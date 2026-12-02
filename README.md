@@ -1,0 +1,243 @@
+# Révision E4 — BTS CIEL option A
+
+Application de révision : cours en mots simples avec schémas, 466 exercices corrigés,
+6 sujets blancs (entraînement libre ou **mode examen** noté sur 20), quiz éclair, flashcards à
+répétition espacée, Pomodoro, XP / niveaux / série de jours / badges, notes par thème, raccourcis clavier.
+
+Elle existe en **deux versions qui partagent exactement le même code** :
+
+| Version | Pour qui | Mises à jour |
+|---|---|---|
+| **Application Windows** (`.exe`) | ton PC | automatiques, depuis les GitHub Releases |
+| **Application web / PWA** | téléphone, tablette, n’importe quel navigateur | automatiques, via GitHub Pages |
+
+Les deux fonctionnent **100 % hors connexion**.
+
+---
+
+## 1. Installer l’application Windows (utilisateur)
+
+1. Va sur <https://github.com/baexs/revision-bts/releases> et télécharge le dernier
+   `Revision-E4-Setup-x.y.z.exe`.
+2. Double-clique dessus. Windows peut afficher « Windows a protégé votre ordinateur »
+   (l’application n’est pas signée par un certificat payant) : clique **Informations
+   complémentaires** → **Exécuter quand même**.
+3. Choisis le dossier d’installation → **Installer**. Un raccourci **Révision E4** est créé
+   sur le Bureau et dans le menu Démarrer.
+
+Ensuite, tu n’as plus rien à faire : à chaque lancement, l’application regarde s’il existe une
+nouvelle version, la télécharge en arrière-plan et affiche **« Mise à jour vX.Y.Z prête »** avec
+deux boutons :
+
+- **Redémarrer maintenant** : elle s’installe en quelques secondes et l’appli se relance ;
+- **Plus tard** : elle s’installera toute seule quand tu fermeras l’application.
+
+Après une mise à jour, un écran **« Quoi de neuf »** résume les nouveautés.
+Dans **Plus → Paramètres** : numéro de version, bouton **Rechercher des mises à jour**,
+historique des versions.
+
+**Ta progression est conservée** lors des mises à jour (et même si tu désinstalles puis
+réinstalles). Pour la copier sur un autre appareil : **Plus → Sauvegarde → Exporter**, puis
+**Importer** de l’autre côté.
+
+Pour désinstaller : *Paramètres Windows → Applications → Révision E4 → Désinstaller*.
+
+---
+
+## 2. Préparer ton PC (développeur, une seule fois)
+
+1. Installe **Node.js** (version LTS) : <https://nodejs.org>.
+2. Installe **Git** : <https://git-scm.com>.
+3. Dans un terminal PowerShell, va dans le dossier du projet et installe les outils :
+
+```powershell
+cd C:\Users\genua\Desktop\revision
+```
+
+```powershell
+npm install
+```
+
+### Lancer l’appli sans l’installer (pour tester une modif)
+
+```powershell
+npm start
+```
+
+### Fabriquer le `.exe` sur ton PC
+
+```powershell
+npm run build:win
+```
+
+L’installateur apparaît dans `dist-desktop\Revision-E4-Setup-x.y.z.exe`
+(compter 1 à 3 minutes). Ce `.exe` local ne publie rien sur Internet.
+
+---
+
+## 3. Mettre le projet sur GitHub (une seule fois)
+
+1. Sur <https://github.com>, crée le dépôt **`revision-bts`** sur le compte **baexs**,
+   en **Public** (obligatoire : les mises à jour automatiques lisent les Releases sans mot de passe).
+   Ne coche rien d’autre (pas de README).
+2. Dans PowerShell :
+
+```powershell
+cd C:\Users\genua\Desktop\revision
+git init
+git add .
+git commit -m "Révision E4 v1.0.0"
+git branch -M main
+git remote add origin https://github.com/baexs/revision-bts.git
+git push -u origin main
+```
+
+Le fichier `.gitignore` empêche d’envoyer le dossier `cours/` (tes PDF), `node_modules/` et
+les `.exe` compilés.
+
+3. Publie la première version (voir la partie 4, en sautant l’étape de changement de version :
+   tape simplement les deux commandes ci-dessous).
+
+```powershell
+git tag v1.0.0
+```
+
+```powershell
+git push origin v1.0.0
+```
+
+---
+
+## 4. Publier une nouvelle version (à chaque fois)
+
+Tout est automatique à partir du moment où tu envoies un **tag** de version. Exemple pour passer en 1.0.1 :
+
+**Étape 1 — Écris les nouveautés** dans `changelog.json`, en ajoutant un bloc **en haut** de la liste :
+
+```json
+[
+  {
+    "version": "1.0.1",
+    "date": "2026-12-05",
+    "notes": [
+      "Correction de l’exercice SQL n°12.",
+      "Nouveau sujet blanc."
+    ]
+  },
+  { "version": "1.0.0", "...": "l’ancien bloc reste en dessous" }
+]
+```
+
+Ces lignes s’affichent dans l’écran « Quoi de neuf ».
+
+**Étape 2 — Enregistre tes modifications (commit)** :
+
+```powershell
+git add -A
+git commit -m "Nouveautés de la 1.0.1"
+```
+
+**Étape 3 — Change le numéro de version** (une seule commande) :
+
+```powershell
+npm version 1.0.1
+```
+
+Cette commande change la version dans `package.json`, la recopie automatiquement dans
+`version.js` et `sw.js` (version web), fait le commit **et** crée le tag `v1.0.1`.
+Tu peux aussi écrire `npm version patch` (1.0.0 → 1.0.1), `npm version minor` (→ 1.1.0)
+ou `npm version major` (→ 2.0.0).
+
+**Étape 4 — Envoie sur GitHub** :
+
+```powershell
+git push --follow-tags
+```
+
+**Et c’est tout.** GitHub Actions (onglet **Actions** du dépôt) :
+
+1. vérifie que le tag correspond à la version de `package.json` ;
+2. compile le `.exe` sur un Windows de GitHub (≈ 5 minutes) ;
+3. crée la Release `v1.0.1` avec `Revision-E4-Setup-1.0.1.exe`, son `.blockmap` et `latest.yml`.
+
+Tu n’as **aucun secret ni mot de passe** à créer : le workflow utilise le `GITHUB_TOKEN` fourni
+automatiquement par GitHub Actions. Les applications déjà installées verront la mise à jour à
+leur prochain lancement.
+
+> **Le numéro de version n’existe qu’à un seul endroit : `package.json`.** Ne modifie pas
+> `version.js` ni la ligne `VERSION` de `sw.js` à la main, ils sont générés.
+
+### Si le workflow échoue
+
+- *« Le tag … ne correspond pas à la version … »* : tu as créé le tag à la main sans changer
+  `package.json`. Utilise `npm version` comme à l’étape 3.
+- *Erreur 403 / « Resource not accessible by integration »* : dans le dépôt, **Settings →
+  Actions → General → Workflow permissions** → coche **Read and write permissions** → Save,
+  puis relance le workflow (bouton **Re-run jobs**).
+
+---
+
+## 5. Version web / PWA (téléphone, tablette)
+
+La même application peut être servie par **GitHub Pages**, depuis le même dépôt :
+
+1. Dans le dépôt : **Settings → Pages** → *Source* : **Deploy from a branch** →
+   *Branch* : `main` et `/ (root)` → **Save**.
+2. Après 1 à 2 minutes, l’adresse s’affiche : `https://baexs.github.io/revision-bts/`.
+
+Installation :
+
+- **Android (Chrome)** : bouton **Installer l’appli** dans la page (ou menu ⋮ → *Installer l’application*).
+- **iPhone / iPad (Safari)** : bouton **Partager** → **Sur l’écran d’accueil**.
+- **PC (Chrome ou Edge)** : bouton **Installer l’appli** ou icône à droite de la barre d’adresse.
+
+Ouvre l’appli **une fois avec Internet** : tout est mis en cache, ensuite elle marche sans connexion.
+Chaque `git push` met le site à jour ; grâce à `npm version`, la version du service worker
+change aussi, donc les téléphones récupèrent la nouvelle version au lancement suivant.
+
+Si tu ajoutes un fichier dans `data/`, ajoute-le dans `index.html`, dans la liste `ASSETS` de `sw.js`
+**et** vérifie qu’il est bien couvert par `data/**` dans `package.json` (c’est le cas par défaut).
+
+Tester la version web en local :
+
+```powershell
+python -m http.server 8765
+```
+
+puis ouvre <http://localhost:8765/>.
+
+---
+
+## Contenu du dossier
+
+| Fichier / dossier | Rôle |
+|---|---|
+| `index.html`, `app.css`, `app.js` | l’application (commune au web et à Windows) |
+| `data/*.js` | cours, exercices, sujets blancs, quiz, schémas |
+| `changelog.json` | notes de version (« Quoi de neuf ») |
+| `version.js` | numéro de version, **généré** depuis `package.json` |
+| `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |
+| `desktop/` | partie Windows : `main.js` (fenêtre, mises à jour), `preload.js`, `splash.html` |
+| `build/icon.ico` | icône de l’`.exe` et de l’installateur |
+| `scripts/sync-version.js` | recopie la version de `package.json` dans `version.js` et `sw.js` |
+| `.github/workflows/release.yml` | compile et publie le `.exe` quand on pousse un tag `v…` |
+| `package.json` | **la** version, et les réglages de l’installateur |
+| `revision-un-fichier.html` | toute l’application en un seul fichier HTML, à copier où tu veux (régénéré par `npm version`, ou à la main avec `npm run build:single`) |
+| `scripts/build-single.js` | fabrique `revision-un-fichier.html` |
+
+## Bon à savoir
+
+- **Nom du fichier sans accent** : l’installateur s’appelle `Revision-E4-Setup-…exe` (sans « é »)
+  parce que GitHub renomme les fichiers accentués des Releases, ce qui casserait les mises à jour.
+  L’application, les raccourcis et la fenêtre s’appellent bien **Révision E4**.
+- **Sécurité** : la page tourne isolée (`contextIsolation` activé, `nodeIntegration` désactivé,
+  `sandbox`), sans aucun accès aux fichiers du PC. Elle ne peut appeler que 4 fonctions :
+  infos de version, rechercher / installer une mise à jour, suivre leur état.
+- **Données** : la progression est dans `%APPDATA%\Révision E4` (clé `btsE4rev.v1`, même
+  format que la version web). Elle n’est pas effacée à la désinstallation.
+
+## Raccourcis clavier (PC)
+
+Appuie sur **?** dans l’application : `/` recherche, `H` accueil, `T` thèmes, `F` flashcards,
+`Q` quiz, `E` erreurs, `P` Pomodoro, `I` / `C` indice / correction, `R` / `Z` réussi / raté,
+`1-4` réponses du quiz et notes des flashcards.

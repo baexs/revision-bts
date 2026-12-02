@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Révision E4</title>
+<style>
+  html,body{margin:0;height:100%;background:radial-gradient(70% 60% at 50% 35%,#1b1440,#090b14);color:#f1f2ff;
+    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-app-region:drag;user-select:none;overflow:hidden}
+  .c{height:100%;display:grid;place-items:center;align-content:center;gap:6px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+  img{width:88px;height:88px;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.55);margin-bottom:10px}
+  b{font-size:24px;font-weight:800;letter-spacing:-.4px}
+  span{color:#8a91b8;font-size:13px}
+  i{display:block;width:140px;height:4px;border-radius:4px;background:#212748;overflow:hidden;margin-top:14px}
+  i::after{content:"";display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#db2777,#f97316);transform-origin:left;animation:fill 1.2s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes pop{from{opacity:0;transform:scale(.9)}}
+  @keyframes fill{from{transform:scaleX(0)}}
+  @media (prefers-reduced-motion:reduce){.c,i::after{animation:none}}
+</style>
+</head>
+<body>
+  <div class="c">
+    <img src="../icons/icon-192.png" alt="">
+    <b>Révision E4</b>
+    <span id="v">BTS CIEL · option A</span>
+    <i></i>
+  </div>
+  <script>
+    var v = new URLSearchParams(location.search).get('v');
+    if (v) document.getElementById('v').textContent = 'BTS CIEL · option A · version ' + v;
+  </script>
+</body>
+</html>

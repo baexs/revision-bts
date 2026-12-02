@@ -1,0 +1,12 @@
+# Dépendances et compilations
+node_modules/
+dist-desktop/
+dist-test/
+
+# Supports de cours personnels (PDF, Word…) : ne pas publier
+cours/
+
+# Fichiers locaux d'outils
+.claude/
+.impeccable/
+*.log

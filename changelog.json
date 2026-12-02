@@ -1,0 +1,13 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Première version de l’application Windows (installateur, raccourcis Bureau et menu Démarrer).",
+      "Mises à jour automatiques : l’application se met à jour toute seule depuis GitHub.",
+      "466 exercices corrigés, 6 sujets blancs avec mode examen noté sur 20.",
+      "Flashcards à répétition espacée, Pomodoro, XP, niveaux, série de jours et badges.",
+      "Fonctionne entièrement hors connexion."
+    ]
+  }
+]

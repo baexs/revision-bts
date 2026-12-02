@@ -1,0 +1,42 @@
+# Publie l'application Windows quand on pousse un tag de version (ex : v1.1.0).
+# Le .exe et latest.yml (utilisé par les mises à jour automatiques) sont envoyés
+# dans une GitHub Release. Aucun secret à créer : le GITHUB_TOKEN est fourni par Actions.
+name: Publier l'application Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # nécessaire pour créer la Release et y déposer les fichiers
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Vérifier que le tag correspond à la version de package.json
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à la version v$VERSION de package.json"
+            exit 1
+          fi
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler et publier le .exe dans la Release
+        run: npm run release:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

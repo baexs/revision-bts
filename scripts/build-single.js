@@ -1,0 +1,25 @@
+// Génère revision-un-fichier.html : toute l'application dans un seul fichier HTML
+// (CSS, scripts, données et icônes intégrés). Usage : npm run build:single
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const dataUri = f => {
+  const ext = path.extname(f).slice(1);
+  const mime = ext === 'svg' ? 'image/svg+xml' : 'image/' + ext;
+  return `data:${mime};base64,${fs.readFileSync(path.join(root, f)).toString('base64')}`;
+};
+
+let html = read('index.html');
+html = html.replace(/<link rel="manifest"[^>]*>\n?/, '')
+           .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
+           .replace(/<link rel="icon" href="icons\/icon-192\.png"[^>]*>\n?/, '')
+           .replace('<link rel="stylesheet" href="app.css">', () => `<style>\n${read('app.css')}\n</style>`)
+           .replace(/<script defer src="([^"]+)"><\/script>/g, (_, src) =>
+             `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}\n</script>`)
+           .replace(/(src|href)="(icons\/[\w.-]+)"/g, (_, attr, f) => `${attr}="${dataUri(f)}"`);
+
+const left = html.match(/(?:src|href)="(?!data:|#|https?:)[^"]+\.(js|css|png|svg|webmanifest)"/g);
+if (left) { console.error('Ressources non intégrées :', left); process.exit(1); }
+fs.writeFileSync(path.join(root, 'revision-un-fichier.html'), html);
+console.log(`revision-un-fichier.html : ${(html.length / 1024).toFixed(0)} Ko`);

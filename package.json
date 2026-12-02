@@ -1,0 +1,87 @@
+{
+  "name": "revision-e4",
+  "productName": "Révision E4",
+  "version": "1.0.0",
+  "description": "Révision de l'épreuve E4 du BTS CIEL option A : cours, exercices corrigés, sujets blancs, quiz et flashcards.",
+  "author": "baexs",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "desktop/main.js",
+  "homepage": "https://github.com/baexs/revision-bts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baexs/revision-bts.git"
+  },
+  "scripts": {
+    "sync-version": "node scripts/sync-version.js",
+    "version": "node scripts/sync-version.js && node scripts/build-single.js && git add version.js sw.js changelog.json revision-un-fichier.html",
+    "build:single": "npm run sync-version && node scripts/build-single.js",
+    "start": "npm run sync-version && electron .",
+    "build:win": "npm run sync-version && electron-builder --win --x64 --publish never",
+    "release:win": "npm run sync-version && electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "fr.baexs.revision-e4",
+    "productName": "Révision E4",
+    "executableName": "Revision-E4",
+    "artifactName": "Revision-E4-Setup-${version}.${ext}",
+    "copyright": "Révision E4 — usage personnel",
+    "compression": "maximum",
+    "directories": {
+      "output": "dist-desktop",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "index.html",
+      "app.css",
+      "app.js",
+      "version.js",
+      "manifest.webmanifest",
+      "changelog.json",
+      "data/**",
+      "icons/**",
+      "package.json",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Révision E4",
+      "uninstallDisplayName": "Révision E4",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "baexs",
+        "repo": "revision-bts",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
