@@ -6,9 +6,9 @@ const ASSETS = [
   './', './index.html', './app.css', './app.js', './version.js', './changelog.json', './manifest.webmanifest',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
-  './data/t_uml.js', './data/t_sql.js', './data/t_ip.js', './data/t_proto.js', './data/t_wifi.js',
+  './data/t_uml.js', './data/t_sql.js', './data/t_ip.js', './data/t_proto.js', './data/t_wifi.js', './data/t_iot.js',
   './data/t_secu.js', './data/t_web.js', './data/t_prog.js', './data/t_bus.js', './data/t_phys.js',
-  './data/t_sys.js', './data/ext_a.js', './data/ext_b.js', './data/ext_c.js', './data/blancs1.js', './data/blancs2.js', './data/blancs3.js', './data/quiz.js', './data/prio.js',
+  './data/t_sys.js', './data/ext_a.js', './data/ext_b.js', './data/ext_c.js', './data/ext_d.js', './data/ext_e.js', './data/blancs1.js', './data/blancs2.js', './data/blancs3.js', './data/quiz.js', './data/prio.js',
   './data/diagrams.js'
 ];
 

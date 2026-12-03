@@ -11,7 +11,7 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 var EXAM_DATE=new Date(2026,11,9,8,0,0);
 var LVL={1:{n:'Échauffement',c:'l1'},2:{n:'Examen',c:'l2'},3:{n:'Hard',c:'l3'}};
 var COV={hors:['hors','Pas dans tes cours'],part:['part','En partie dans tes cours'],cours:['cours','Dans tes cours']};
-var TS={uml:['#a78bfa','#7c3aed'],sql:['#2dd4bf','#0f766e'],ip:['#60a5fa','#2563eb'],proto:['#818cf8','#4338ca'],wifi:['#f472b6','#be185d'],secu:['#fb7185','#e11d48'],web:['#fcd34d','#d97706'],prog:['#4ade80','#15803d'],bus:['#fdba74','#ea580c'],phys:['#bef264','#4d7c0f'],sys:['#7dd3fc','#0369a1']};
+var TS={uml:['#a78bfa','#7c3aed'],sql:['#2dd4bf','#0f766e'],ip:['#60a5fa','#2563eb'],proto:['#818cf8','#4338ca'],wifi:['#f472b6','#be185d'],iot:['#34d399','#047857'],secu:['#fb7185','#e11d48'],web:['#fcd34d','#d97706'],prog:['#4ade80','#15803d'],bus:['#fdba74','#ea580c'],phys:['#bef264','#4d7c0f'],sys:['#7dd3fc','#0369a1']};
 
 /* ================= état / sauvegarde (même format que la v1) ================= */
 var KEY='btsE4rev.v1';
@@ -96,7 +96,7 @@ function md(src,docs){if(!src)return '';var lines=String(src).replace(/\r/g,'').
   while(i<lines.length){var l=lines[i];if(!l.trim()){i++;continue;}
     if((m=l.match(/^\s*~~~\s*([\w-]*)/))){var lang=m[1],buf=[];i++;while(i<lines.length&&!/^\s*~~~\s*$/.test(lines[i])){buf.push(lines[i]);i++;}i++;out+=codeBlock(dedent(buf).join('\n'),lang);continue;}
     if((m=l.match(/^\s*@(\w+)\s*$/))){out+=docBox(m[1],docs);i++;continue;}
-    if(/^\s*\|/.test(l)){var rows=[];while(i<lines.length&&/^\s*\|/.test(lines[i])){rows.push(lines[i]);i++;}out+=table(rows);continue;}
+    if(/^\s*\|/.test(l)){var rows=[];while(i<lines.length&&/^\s*\|/.test(lines[i])){if(rows.length>1&&/^\s*\|?\s*:?-{2,}/.test(lines[i+1]||''))break;rows.push(lines[i]);i++;}out+=table(rows);continue;}
     if(/^\s*[-•] /.test(l)){var it=[];while(i<lines.length&&/^\s*[-•] /.test(lines[i])){it.push(lines[i].replace(/^\s*[-•] /,''));i++;}out+='<ul>'+it.map(function(x){return '<li>'+inl(x)+'</li>'}).join('')+'</ul>';continue;}
     if(/^\s*\d+[.)] /.test(l)){var it2=[];while(i<lines.length&&/^\s*\d+[.)] /.test(lines[i])){it2.push(lines[i].replace(/^\s*\d+[.)] /,''));i++;}out+='<ol>'+it2.map(function(x){return '<li>'+inl(x)+'</li>'}).join('')+'</ol>';continue;}
     if((m=l.match(/^\s*(> |!! |\+\+ )/))){var kind=m[1],cb=[];while(i<lines.length&&lines[i].trim().indexOf(kind.trim()+' ')===0){cb.push(lines[i].trim().slice(kind.length));i++;}out+='<div class="call'+(kind==='!! '?' warn':kind==='++ '?' tip':'')+'"><p>'+cb.map(inl).join('<br>')+'</p></div>';continue;}
@@ -207,7 +207,7 @@ function tCard(t,x,why){var st=S.th[t.id]||{},p=thProg(t);
   return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,46)+'<span class="sp"></span>'+(st.mai?'<span class="chip ok">'+ico('check','sm')+'Maîtrisé</span>':st.revu?'<span class="chip">Revu</span>':'')+'</div><h3>'+esc(t.name)+'</h3><div class="muted small" style="margin-bottom:12px">'+esc(reason)+'</div>'+bar(p/100)+'</a>';}
 
 function vThemes(){
-  setView('<div class="eyebrow">'+ico('grid','sm')+'11 thèmes</div><h1>Thèmes</h1><p class="lead">Chaque thème contient une fiche en mots simples, ce qui est demandé à l’examen, des pièges et une série d’exercices corrigés.</p><div class="grid g3" style="margin-top:22px">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>','Thèmes');}
+  setView('<div class="eyebrow">'+ico('grid','sm')+TH.length+' thèmes</div><h1>Thèmes</h1><p class="lead">Chaque thème contient une fiche en mots simples, ce qui est demandé à l’examen, des pièges et une série d’exercices corrigés.</p><div class="grid g3" style="margin-top:22px">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>','Thèmes');}
 function modeCard(href,i,c1,c2,title,desc,extra){return '<a class="mode rv" href="'+href+'">'+gico(i,c1,c2,52)+'<div style="flex:1;min-width:0"><h3>'+title+'</h3><p>'+desc+'</p></div>'+(extra||ico('arrow'))+'</a>';}
 function vTrain(){var errN=Object.keys(S.err).length;
   setView('<div class="eyebrow">'+ico('target','sm')+'Entraînement</div><h1>S’entraîner</h1><p class="lead">Choisis ton mode : sujet complet chronométré, exercices au hasard, quiz express ou rattrapage de tes erreurs.</p><div class="grid g2" style="margin-top:22px">'+
@@ -471,7 +471,7 @@ var BADGES=[
  ['fc200','Mémoire d’éléphant','200 flashcards révisées','cards',function(b){return b.fc>=200}],
  ['pomo4','Concentration','4 pomodoros terminés','clock',function(b){return b.pomo>=4}],
  ['err10','Ardoise propre','Sortir 10 exercices de « Mes erreurs »','retry',function(b){return b.errOut>=10}],
- ['revu','Tour complet','Marquer les 11 thèmes « Revu »','grid',function(b){return b.revu>=TH.length}],
+ ['revu','Tour complet','Marquer les '+TH.length+' thèmes « Revu »','grid',function(b){return b.revu>=TH.length}],
  ['mai5','Spécialiste','5 thèmes « Maîtrisé »','star',function(b){return b.mai>=5}],
  ['notes3','Prise de notes','Écrire des notes dans 3 thèmes','book',function(b){return b.notes>=3}],
  ['lvl5','Niveau 5','Atteindre le niveau 5','sparkle',function(b){return b.lvl>=5}],

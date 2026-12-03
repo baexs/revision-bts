@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Nouveau thème « IoT et réseaux sans fil » : MQTT (broker, topics, QoS, 1883 / 8883), LoRa / LoRaWAN, Zigbee, Bluetooth / BLE, 4G / 5G / LTE-M / NB-IoT, architectures centralisées, décentralisées, réparties, cloud et edge.",
+      "Programmation : sockets TCP et UDP (Python et C++), threads et mutex, machine à états en embarqué.",
+      "SysML : diagrammes de blocs (bdd, ibd). SQL : méthode MERISE (MCD, MLD, passage au relationnel).",
+      "Physique : diviseur de tension et lois de Kirchhoff, caractéristiques des capteurs, chaîne d’action et boucle fermée, moyenne glissante.",
+      "Protocoles : SMTP / POP / IMAP, SNMP, NTP, SIP / RTP. Cybersécurité : NIS2, ISO 27001 / 27005, ANSSI, cybermalveillance.gouv.fr, privacy by design. Projet : MOA / MOE, fiche de recette, tests d’intégration.",
+      "64 nouveaux exercices corrigés (530 au total), dont 17 avec une documentation en anglais comme à l’E4, plus un mini-glossaire anglais-français.",
+      "28 nouvelles questions de quiz et flashcards. Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-03",
     "notes": [

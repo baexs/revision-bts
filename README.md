@@ -1,6 +1,6 @@
 # Révision E4 — BTS CIEL option A
 
-Application de révision : cours en mots simples avec schémas, 466 exercices corrigés,
+Application de révision : cours en mots simples avec schémas, 530 exercices corrigés (12 thèmes),
 6 sujets blancs (entraînement libre ou **mode examen** noté sur 20), quiz éclair, flashcards à
 répétition espacée, Pomodoro, XP / niveaux / série de jours / badges, notes par thème, raccourcis clavier.
 

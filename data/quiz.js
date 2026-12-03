@@ -168,3 +168,34 @@ REV.quiz.push(
 ['sys','L’intégration continue consiste à…',['déployer en production à la main','compiler et tester automatiquement à chaque push','sauvegarder la base','écrire la documentation'],1,'CI ; le CD déploie.'],
 ['sys','EBIOS RM compte…',['3 ateliers','5 ateliers','7 ateliers','10 ateliers'],1,'Cadrage, sources de risque, scénarios stratégiques, opérationnels, traitement.']
 );
+/* ---- Ajouts v1.1 (toujours en fin de fichier : l’index des questions sert d’identifiant aux flashcards) ---- */
+REV.quiz.push(
+['iot','Dans MQTT, le serveur central s’appelle…',['le broker','le publisher','le subscriber','la passerelle'],0,'Le **broker** (ex : Mosquitto) reçoit et redistribue les messages.'],
+['iot','Port par défaut de MQTT sur TLS :',['1883','8883','5683','443'],1,'1883 en clair, **8883** chiffré.'],
+['iot','L’abonnement [[maison/+/temp]] reçoit…',['maison/salon/temp','maison/salon/capteur/temp','maison/temp','tous les topics'],0,'[[+]] remplace **un seul** niveau.'],
+['iot','QoS 1 en MQTT signifie…',['au plus une fois','au moins une fois (doublons possibles)','exactement une fois','sans accusé'],1,'QoS 1 : PUBLISH + PUBACK, renvoi possible donc doublons.'],
+['iot','Le message « retain » est…',['supprimé après lecture','gardé par le broker et envoyé aux nouveaux abonnés','chiffré','prioritaire'],1,'Le broker garde le **dernier** message retenu du topic.'],
+['iot','LoRa (et non LoRaWAN) désigne…',['le protocole réseau','la modulation radio','le serveur réseau','une classe d’objets'],1,'LoRa = couche physique ; LoRaWAN = protocole réseau.'],
+['iot','En Europe, LoRaWAN utilise principalement la bande…',['433 MHz','868 MHz','2,4 GHz','5 GHz'],1,'868 MHz, bande libre avec duty cycle de 1 %.'],
+['iot','Classe LoRaWAN la plus économe en énergie :',['A','B','C','toutes pareilles'],0,'Classe A : réception seulement juste après chaque émission.'],
+['iot','Zigbee repose sur la norme…',['802.3','802.11','802.15.4','802.1X'],2,'IEEE **802.15.4** (couches PHY et MAC).'],
+['iot','Dans un réseau Zigbee, un capteur sur pile est en général…',['coordinateur','routeur','end device','broker'],2,'Il dort pour économiser sa pile et ne relaie pas.'],
+['iot','En BLE, le smartphone qui scanne et se connecte au capteur est…',['le peripheral','le central','le broker','le coordinateur'],1,'Le capteur est **périphérique** (il s’annonce), le smartphone **central**.'],
+['iot','La famille 5G dédiée à une latence d’environ 1 ms :',['eMBB','URLLC','mMTC','LTE-M'],1,'URLLC = Ultra-Reliable Low-Latency Communications.'],
+['iot','Traiter les données au plus près du capteur s’appelle…',['le cloud','l’edge computing','le SaaS','le peering'],1,'**Edge** : faible latence, fonctionne sans Internet.'],
+['iot','Dans une spécification, « shall » signifie…',['recommandé','facultatif','obligatoire','interdit'],2,'shall / must = obligatoire ; should = recommandé ; may = facultatif.'],
+['prog','Côté serveur UDP, on reçoit avec…',['accept()','recvfrom()','listen()','connect()'],1,'Pas de connexion en UDP : recvfrom() renvoie données + adresse.'],
+['prog','Deux threads modifient la même variable : on la protège avec…',['un mutex','un join','un socket','un delay'],0,'Le mutex (verrou) rend la section critique exclusive.'],
+['prog','Deux threads attendent chacun le verrou tenu par l’autre : c’est…',['une race condition','un interblocage (deadlock)','un débordement','un timeout'],1,'Solution : toujours prendre les verrous dans le même ordre.'],
+['sql','En MERISE, une association (0,n)–(0,n) devient dans le MLD…',['une clé étrangère','une nouvelle table','rien','une clé primaire simple'],1,'Association n-n → table dont la clé est composée des deux clés étrangères.'],
+['phys','Diviseur R1 = R2 alimenté en 10 V : la tension sur R2 vaut…',['2,5 V','5 V','10 V','0 V'],1,'Vs = Ve × R2 / (R1 + R2) = 10 / 2.'],
+['phys','La loi des nœuds dit que…',['la somme des tensions d’une maille est nulle','les courants entrants égalent les courants sortants','U = RI','P = UI'],1,'Σ I entrants = Σ I sortants.'],
+['phys','Une sonde de constante de temps τ atteint 95 % d’un saut en…',['τ','2τ','3τ','10τ'],2,'63 % en τ, 95 % en 3τ.'],
+['phys','En boucle fermée, l’erreur vaut…',['mesure − consigne','consigne − mesure','consigne × mesure','commande − mesure'],1,'ε = consigne − mesure.'],
+['proto','Les traps SNMP sont envoyés vers le superviseur sur le port…',['UDP 161','UDP 162','TCP 25','UDP 123'],1,'161 = requêtes vers l’agent, **162** = traps vers le superviseur.'],
+['proto','Le protocole qui transporte la voix pendant un appel SIP est…',['SIP','RTP','SMTP','NTP'],1,'SIP = signalisation ; **RTP** = voix (UDP).'],
+['proto','Pour lire ses mails sur plusieurs appareils synchronisés, on choisit…',['POP3','IMAP','SMTP','SNMP'],1,'IMAP laisse les messages sur le serveur.'],
+['secu','NIS2 impose une alerte précoce après un incident important sous…',['24 h','72 h','1 semaine','1 mois'],0,'24 h alerte, 72 h notification, 1 mois rapport final.'],
+['secu','La norme certifiable du système de management de la sécurité est…',['ISO 27001','ISO 27002','ISO 27005','ISO 9001'],0,'27002 = guide des mesures ; 27005 = gestion des risques.'],
+['sys','Dans un projet, la MOA…',['développe la solution','exprime le besoin et valide la recette','teste les modules','installe le matériel'],1,'MOA = client ; MOE = réalisation.']
+);
