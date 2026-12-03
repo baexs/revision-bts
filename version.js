@@ -1,2 +1,2 @@
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '1.0.0';
+window.APP_VERSION = '1.1.0';

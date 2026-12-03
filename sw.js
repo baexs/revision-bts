@@ -1,7 +1,7 @@
 /* Service worker — Révision E4
    Stratégie : tout est mis en cache à l'installation (fonctionne 100 % hors connexion),
    puis « cache d'abord, mise à jour en arrière-plan ». Changer VERSION à chaque déploiement. */
-const VERSION = 'e4-v1.0.0';
+const VERSION = 'e4-v1.1.0';
 const ASSETS = [
   './', './index.html', './app.css', './app.js', './version.js', './changelog.json', './manifest.webmanifest',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png',
