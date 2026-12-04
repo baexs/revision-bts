@@ -7,7 +7,7 @@
      plus mélanger l'ancien app.js avec le nouveau version.js ;
    - activation : suppression des anciens caches, sauf celui des moteurs du Labo.
    VERSION est réécrit par scripts/sync-version.js (ne pas modifier à la main). */
-const VERSION = 'e4-v1.2.0';
+const VERSION = 'e4-v1.2.1';
 const ASSETS = [
   './', './index.html', './app.css', './app.js', './version.js', './changelog.json', './manifest.webmanifest',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png',
