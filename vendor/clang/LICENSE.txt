@@ -1,0 +1,4 @@
+@yowasp/clang 22.0.0-git20695-13 — paquet ISC (https://github.com/YoWASP/clang)
+LLVM, Clang, LLD, libc++, libc++abi, compiler-rt : Apache License 2.0 with LLVM Exceptions (https://llvm.org/LICENSE.txt)
+wasi-libc : Apache-2.0 WITH LLVM-exception / MIT / CC0 (https://github.com/WebAssembly/wasi-libc)
+Modification : llvm-resources.tar est élagué des en-têtes propres à d'autres processeurs (x86, ARM, PowerPC, Hexagon…) et des bibliothèques d'autres cibles.

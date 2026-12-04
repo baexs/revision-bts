@@ -1,0 +1,4 @@
+Pyodide 314.0.8 — Mozilla Public License 2.0
+Source : https://github.com/pyodide/pyodide
+Fichiers distribués sans modification. Texte de la licence : https://www.mozilla.org/MPL/2.0/
+CPython est distribué sous la licence PSF : https://docs.python.org/3/license.html

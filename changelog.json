@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-04",
+    "notes": [
+      "Nouvel onglet « Labo » : on pratique comme en TP et chaque réussite est vérifiée automatiquement.",
+      "Simulateur réseau façon Packet Tracer : topologie à glisser-déposer, CLI Cisco (VLAN, trunk, routage, NAT/PAT, ACL, DHCP, SSH…), PC avec ping, tracert, ipconfig, et mode simulation qui montre chaque trame.",
+      "20 labs réseau auto-corrigés, du premier switch aux architectures des sujets blancs.",
+      "Code exécuté dans l’appli, même hors connexion : Python, SQL sur les bases des sujets, C et C++ avec un vrai compilateur. 37 exercices auto-corrigés avec tests cachés et indices.",
+      "Terminal Linux et iptables simulés (10 exercices), calculateur IP / VLSM, décodeur de trames, constructeur Modbus avec CRC, conversions, éditeur UML vérifié et générateur infini d’exercices.",
+      "Bouton « Ouvrir dans le labo » sur 154 exercices de l’appli (SQL, Python, C/C++, iptables). Les moteurs ne sont téléchargés qu’à la première utilisation."
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-03",
     "notes": [
