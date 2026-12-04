@@ -1,0 +1,6 @@
+# Moteurs et bundles générés : copiés tels quels (aucune conversion de fin de ligne)
+vendor/** -text
+lab/cm.js -text
+*.wasm binary
+*.tar binary
+*.zip binary
