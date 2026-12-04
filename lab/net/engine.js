@@ -1,0 +1,932 @@
+/* =====================================================================
+   Moteur de simulation réseau pédagogique (sans interface, testable sous Node).
+   Ce n'est PAS un émulateur Cisco : il reproduit les comportements utiles au
+   BTS CIEL — trames Ethernet, ARP, table MAC, VLAN et 802.1Q, routage
+   (connecté, statique, défaut), NAT statique / PAT, ACL standard et étendues,
+   DHCP (+ relais), TCP simplifié (SYN / SYN-ACK / RST), DNS, pare-feu à états.
+   Chaque paquet perdu l'est pour une raison explicite (drops[].reason).
+   ===================================================================== */
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f(require('./addr.js'));
+  else root.NetEngine = f(root.NetAddr);
+})(this, function (A) {
+  'use strict';
+  const BC = 'ffffffffffff';
+  const SW_DEF = Object.freeze({ mode: 'access', access: 1, allowed: null, native: 1, shutdown: false, desc: '' });
+
+  /* ------------------------- catalogue des équipements ------------------------- */
+  const swPorts = [];
+  for (let i = 1; i <= 24; i++) swPorts.push('FastEthernet0/' + i);
+  swPorts.push('GigabitEthernet0/1', 'GigabitEthernet0/2');
+  const TYPES = {
+    pc:       { label: 'PC', ports: ['FastEthernet0'], kind: 'host' },
+    laptop:   { label: 'Portable Wi-Fi', ports: ['Wireless0'], kind: 'host' },
+    server:   { label: 'Serveur', ports: ['FastEthernet0'], kind: 'host' },
+    switch:   { label: 'Switch 2960', ports: swPorts, kind: 'switch', cli: true },
+    router:   { label: 'Routeur', ports: ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'GigabitEthernet0/2'], kind: 'router', cli: true },
+    firewall: { label: 'Pare-feu', ports: ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'GigabitEthernet0/2', 'GigabitEthernet0/3'], kind: 'router', cli: true, fw: true },
+    ap:       { label: 'Point d’accès Wi-Fi', ports: ['GigabitEthernet0'], kind: 'ap', wireless: true },
+    cloud:    { label: 'Internet', ports: ['Ethernet0', 'Ethernet1', 'Ethernet2'], kind: 'router' },
+  };
+  const IFABBR = [['fastethernet', 'FastEthernet'], ['gigabitethernet', 'GigabitEthernet'], ['ethernet', 'Ethernet'], ['wireless', 'Wireless'], ['vlan', 'Vlan']];
+  // "g0/1", "gi 0/1", "GigabitEthernet0/1.10" → "GigabitEthernet0/1.10" (ou null)
+  function ifName(s) {
+    const m = String(s || '').trim().match(/^([a-zA-Z]+)\s*(\d+(?:\/\d+)*(?:\.\d+)?)$/);
+    if (!m) return null;
+    const p = m[1].toLowerCase();
+    const hits = IFABBR.filter(([k]) => k.startsWith(p));
+    if (hits.length !== 1) return null;
+    return hits[0][1] + m[2];
+  }
+  function shortIf(n) { return String(n).replace('FastEthernet', 'Fa').replace('GigabitEthernet', 'Gi').replace('Ethernet', 'Eth').replace('Wireless', 'Wl'); }
+
+  function secDef() {
+    return { enableSecret: null, enablePassword: null, users: {}, domain: '', rsa: false, pwdEnc: false, banner: '',
+      vty: { login: null, password: null, transport: 'all', acl: null }, con: { password: null, login: false } };
+  }
+  function defCfg(type, name) {
+    switch (type) {
+      case 'pc': case 'laptop': case 'server':
+        return { hostname: name, ip: '', mask: '', gw: '', dns: '', dhcp: false, lease: null,
+          services: type === 'server' ? { http: true, https: true, dns: false, ssh: false, dhcp: false } : {},
+          dnsRecords: [], dhcpPools: [], wifi: type === 'laptop' ? { ssid: '', key: '' } : null };
+      case 'switch':
+        return { hostname: name, vlans: { 1: 'default' }, ifaces: {}, svi: {}, defaultGw: '', sec: secDef(), startup: null };
+      case 'router': case 'firewall': case 'cloud':
+        return { hostname: name, ifaces: {}, routes: [], acls: {}, nat: { statics: [], rules: [], pools: {} },
+          dhcp: { excluded: [], pools: {} }, sec: secDef(), startup: null,
+          fw: type === 'firewall' ? { rules: [] } : null,
+          hosts: type === 'cloud' ? [
+            { ip: '8.8.8.8', name: 'dns.google', services: { dns: true } },
+            { ip: '93.184.216.34', name: 'www.exemple.com', services: { http: true, https: true } }] : null };
+      case 'ap':
+        return { hostname: name, ssid: 'BTS-CIEL', key: '', startup: null };
+    }
+    throw new Error('Type inconnu : ' + type);
+  }
+
+  function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function macOf(devId, idx) {
+    const h = hash(devId);
+    const b = [0x00, 0x60 + (h & 15), (h >>> 8) & 255, (h >>> 16) & 255, (h >>> 24) & 255, idx & 255];
+    return b.map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  function macDot(m) { return m.slice(0, 4) + '.' + m.slice(4, 8) + '.' + m.slice(8); }
+  function macDash(m) { return m.match(/../g).join('-').toUpperCase(); }
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const PORTS = { ftp: 21, ssh: 22, telnet: 23, smtp: 25, domain: 53, dns: 53, bootps: 67, bootpc: 68, tftp: 69, www: 80, http: 80, pop3: 110, ntp: 123, snmp: 161, https: 443, mqtt: 1883 };
+  const SERVICE_PORTS = { http: 80, https: 443, dns: 53, ssh: 22, ftp: 21, smtp: 25, mqtt: 1883, mqtts: 8883, modbus: 502, mysql: 3306 };
+
+  /* ===================================================================== */
+  class Net {
+    constructor(topo) {
+      this.topo = topo || { devices: [], links: [] };
+      this.topo.devices = this.topo.devices || [];
+      this.topo.links = this.topo.links || [];
+      this.rt = {};
+      for (const d of this.topo.devices) this._init(d);
+    }
+    _init(d) {
+      if (!d.cfg) d.cfg = defCfg(d.type, d.name);
+      if (d.type === 'switch') d.cfg.vlans = d.cfg.vlans || { 1: 'default' };
+      this.rt[d.id] = { mac: {}, arp: {}, pend: [], nat: [], sess: {}, leases: {} };
+    }
+    /* ----------- topologie ----------- */
+    get devices() { return this.topo.devices; }
+    get links() { return this.topo.links; }
+    dev(idOrName) {
+      return this.topo.devices.find((d) => d.id === idOrName) ||
+        this.topo.devices.find((d) => d.name.toLowerCase() === String(idOrName).toLowerCase()) || null;
+    }
+    addDevice(type, opts) {
+      if (!TYPES[type]) throw new Error('Type inconnu : ' + type);
+      opts = opts || {};
+      const base = { pc: 'PC', laptop: 'Portable', server: 'Serveur', switch: 'SW', router: 'R', firewall: 'FW', ap: 'AP', cloud: 'Internet' }[type];
+      let name = opts.name;
+      if (!name) { let i = 1; while (this.dev(base + i)) i++; name = type === 'cloud' && !this.dev('Internet') ? 'Internet' : base + i; }
+      if (this.topo.devices.some((d) => d.name.toLowerCase() === name.toLowerCase())) throw new Error('Nom déjà utilisé : ' + name);
+      let id = opts.id; if (!id) { let i = 1; while (this.topo.devices.some((d) => d.id === 'd' + i)) i++; id = 'd' + i; }
+      const d = { id, type, name, x: opts.x || 100, y: opts.y || 100, cfg: defCfg(type, name) };
+      if (TYPES[type].kind === 'switch' || TYPES[type].kind === 'router') d.cfg.hostname = name;
+      this.topo.devices.push(d); this._init(d); this.invalidate();
+      return d;
+    }
+    removeDevice(id) {
+      this.topo.links = this.topo.links.filter((l) => l.a.dev !== id && l.b.dev !== id);
+      this.topo.devices = this.topo.devices.filter((d) => d.id !== id);
+      delete this.rt[id]; this.invalidate();
+    }
+    ports(d) {
+      if (d.type === 'ap') {           // l'AP accepte autant de clients Wi-Fi que nécessaire
+        const radios = this.topo.links.filter((l) => (l.a.dev === d.id && /^Radio/.test(l.a.port)) || (l.b.dev === d.id && /^Radio/.test(l.b.port))).length;
+        const out = ['GigabitEthernet0']; for (let i = 1; i <= radios + 1; i++) out.push('Radio' + i); return out;
+      }
+      return TYPES[d.type].ports;
+    }
+    linkAt(devId, port) {
+      for (const l of this.topo.links) {
+        if (l.a.dev === devId && l.a.port === port) return { link: l, peer: l.b };
+        if (l.b.dev === devId && l.b.port === port) return { link: l, peer: l.a };
+      }
+      return null;
+    }
+    freePorts(d, wireless) {
+      return this.ports(d).filter((p) => !this.linkAt(d.id, p) && (wireless ? /^(Radio|Wireless)/.test(p) : !/^(Radio|Wireless)/.test(p)));
+    }
+    connect(aDev, aPort, bDev, bPort) {
+      const a = this.dev(aDev), b = this.dev(bDev);
+      if (!a || !b) throw new Error('Équipement introuvable');
+      if (a.id === b.id) throw new Error('Impossible de relier un équipement à lui-même');
+      const wl = /^(Wireless|Radio)/;
+      if (wl.test(aPort) !== wl.test(bPort)) throw new Error('Une liaison Wi-Fi relie un portable à un point d’accès');
+      if (aPort === 'Radio') aPort = this.freePorts(a, true)[0];
+      if (bPort === 'Radio') bPort = this.freePorts(b, true)[0];
+      for (const [d, p] of [[a, aPort], [b, bPort]]) {
+        if (!this.ports(d).includes(p)) throw new Error(d.name + ' n’a pas de port ' + p);
+        if (this.linkAt(d.id, p)) throw new Error(d.name + ' ' + p + ' est déjà utilisé');
+      }
+      let i = 1; while (this.topo.links.some((l) => l.id === 'l' + i)) i++;
+      const l = { id: 'l' + i, a: { dev: a.id, port: aPort }, b: { dev: b.id, port: bPort }, kind: wl.test(aPort) ? 'wifi' : 'copper' };
+      this.topo.links.push(l); this.invalidate(); return l;
+    }
+    disconnect(linkId) { this.topo.links = this.topo.links.filter((l) => l.id !== linkId); this.invalidate(); }
+    invalidate() { for (const id in this.rt) { const r = this.rt[id]; r.mac = {}; r.arp = {}; r.pend = []; r.nat = []; r.sess = {}; } }
+    clearDynamic(id) { const r = this.rt[id]; if (r) { r.mac = {}; } }
+
+    /* ----------- configuration des interfaces ----------- */
+    ifc(d, name) {
+      const c = d.cfg.ifaces || (d.cfg.ifaces = {});
+      if (!c[name]) {
+        if (d.type === 'switch') c[name] = { mode: 'access', access: 1, allowed: null, native: 1, shutdown: false, desc: '' };
+        else c[name] = { ip: null, mask: null, shutdown: d.type === 'cloud' ? false : !/\./.test(name), desc: '', nat: null, aclIn: null, aclOut: null, helpers: [], vlan: null };
+      }
+      return c[name];
+    }
+    macOfPort(d, port) {
+      const i = Math.max(0, this.ports(d).indexOf(port.split('.')[0]));
+      return macOf(d.id, i + 1);
+    }
+    adminUp(d, port) {
+      if (d.type === 'switch' || d.type === 'router' || d.type === 'firewall' || d.type === 'cloud') {
+        const c = d.cfg.ifaces && d.cfg.ifaces[port];
+        if (!c) return d.type === 'switch' || d.type === 'cloud';
+        return !c.shutdown;
+      }
+      return true;
+    }
+    // État d'un port : { up, reason }
+    portState(d, port) {
+      const ln = this.linkAt(d.id, port);
+      if (!ln) return { up: false, reason: 'non connecté' };
+      const p = this.dev(ln.peer.dev);
+      if (!this.adminUp(d, port)) return { up: false, reason: 'désactivé (shutdown)', admin: true };
+      if (!this.adminUp(p, ln.peer.port)) return { up: false, reason: 'l’autre extrémité (' + p.name + ' ' + shortIf(ln.peer.port) + ') est désactivée' };
+      if (ln.link.kind === 'wifi') {
+        const ap = d.type === 'ap' ? d : p, cl = d.type === 'ap' ? p : d;
+        const w = cl.cfg.wifi || {};
+        if ((w.ssid || '') !== (ap.cfg.ssid || '')) return { up: false, reason: 'Wi-Fi : SSID « ' + (w.ssid || '') + ' » différent de celui du point d’accès' };
+        if ((ap.cfg.key || '') && (w.key || '') !== ap.cfg.key) return { up: false, reason: 'Wi-Fi : clé WPA2 incorrecte' };
+      }
+      return { up: true };
+    }
+
+    /* ----------- adresses de niveau 3 ----------- */
+    hostAddr(d) {                    // PC / serveur / portable
+      const c = d.cfg;
+      if (c.dhcp) {
+        if (c.lease) return { ip: A.ip2n(c.lease.ip), len: A.maskStr2len(c.lease.mask), gw: A.ip2n(c.lease.gw || ''), dns: c.lease.dns || '' };
+        return null;
+      }
+      const ip = A.ip2n(c.ip || ''), len = A.maskStr2len(c.mask || '');
+      if (ip === null || len < 0) return null;
+      return { ip, len, gw: A.ip2n(c.gw || ''), dns: c.dns || '' };
+    }
+    // interfaces L3 d'un équipement : [{name, ip, len, mac, port, vlan}]
+    l3ifaces(d) {
+      const out = [];
+      const T = TYPES[d.type].kind;
+      if (T === 'host') {
+        const a = this.hostAddr(d); const port = TYPES[d.type].ports[0];
+        if (a) out.push({ name: port, ip: a.ip, len: a.len, gw: a.gw, mac: this.macOfPort(d, port), port, vlan: null });
+      } else if (T === 'switch') {
+        for (const v in (d.cfg.svi || {})) {
+          const s = d.cfg.svi[v]; const ip = A.ip2n(s.ip || ''), len = A.maskStr2len(s.mask || '');
+          if (ip !== null && len >= 0 && !s.shutdown) out.push({ name: 'Vlan' + v, ip, len, gw: A.ip2n(d.cfg.defaultGw || ''), mac: macOf(d.id, 0), port: null, vlan: +v, svi: true });
+        }
+      } else if (T === 'router') {
+        for (const n in (d.cfg.ifaces || {})) {
+          const c = d.cfg.ifaces[n]; const ip = A.ip2n(c.ip || ''), len = A.maskStr2len(c.mask || '');
+          if (ip === null || len < 0) continue;
+          const phys = n.split('.')[0];
+          if (c.shutdown || !this.adminUp(d, phys)) continue;
+          if (/\./.test(n) && !c.vlan) continue;
+          out.push({ name: n, ip, len, mac: this.macOfPort(d, phys), port: phys, vlan: /\./.test(n) ? c.vlan : null });
+        }
+      }
+      return out;
+    }
+    ownsIp(d, ip) {
+      if (this.l3ifaces(d).some((i) => i.ip === ip)) return true;
+      if (d.type === 'cloud') return (d.cfg.hosts || []).some((h) => A.ip2n(h.ip) === ip);
+      return false;
+    }
+    // table de routage d'un routeur : [{code, net, len, via, iface, ad}]
+    routes(d) {
+      const out = [];
+      for (const i of this.l3ifaces(d)) {
+        if (!this.portState(d, i.port).up) continue;
+        out.push({ code: 'C', net: A.net(i.ip, i.len), len: i.len, iface: i.name, ad: 0 });
+        out.push({ code: 'L', net: i.ip, len: 32, iface: i.name, ad: 0 });
+      }
+      for (const r of (d.cfg.routes || [])) {
+        const net = A.ip2n(r.net), len = A.maskStr2len(r.mask);
+        if (net === null || len < 0) continue;
+        if (r.via) {
+          const nh = A.ip2n(r.via);
+          const outIf = out.find((x) => x.code === 'C' && A.same(nh, x.net, x.len));
+          if (!outIf) continue;                    // prochain saut injoignable : route non installée
+          out.push({ code: len === 0 ? 'S*' : 'S', net: A.net(net, len), len, via: nh, iface: outIf.iface, ad: r.ad || 1 });
+        } else if (r.iface) {
+          const c = out.find((x) => x.code === 'C' && x.iface === r.iface);
+          if (!c) continue;
+          out.push({ code: len === 0 ? 'S*' : 'S', net: A.net(net, len), len, via: null, iface: r.iface, ad: r.ad || 1 });
+        }
+      }
+      return out;
+    }
+    lookup(d, dst) {
+      let best = null;
+      for (const r of this.routes(d)) {
+        if (r.code === 'L') continue;
+        if (A.net(dst, r.len) === r.net && (!best || r.len > best.len || (r.len === best.len && r.ad < best.ad))) best = r;
+      }
+      return best;
+    }
+
+    /* ===================== simulation d'événements ===================== */
+    _sim(label) {
+      return { label, t: 0, q: [], ev: [], drops: [], n: 0, max: 6000, app: {}, notes: [] };
+    }
+    _drop(s, d, reason, frame, extra) {
+      s.drops.push({ t: s.t, dev: d.name, reason, frame: frame ? clone(frame) : null, kind: (extra && extra.kind) || 'drop' });
+      s.ev.push({ t: s.t, at: d.id, kind: 'drop', reason, frame: frame ? clone(frame) : null });
+    }
+    _emit(s, d, port, frame, note) {
+      const st = this.portState(d, port);
+      if (!st.up) { this._drop(s, d, d.name + ' ' + shortIf(port) + ' : port ' + st.reason, frame); return; }
+      const ln = this.linkAt(d.id, port);
+      const fr = clone(frame);
+      s.q.push({ t: s.t + 1, dev: ln.peer.dev, port: ln.peer.port, frame: fr, from: { dev: d.id, port } });
+      s.ev.push({ t: s.t + 1, kind: 'tx', from: { dev: d.id, port }, to: { dev: ln.peer.dev, port: ln.peer.port }, link: ln.link.id, frame: clone(fr), note: note || '' });
+    }
+    _run(s) {
+      while (s.q.length) {
+        if (++s.n > s.max) { s.drops.push({ t: s.t, dev: '-', reason: 'Tempête de broadcast : boucle de commutation sans Spanning Tree (simulation interrompue)' }); s.storm = true; break; }
+        const it = s.q.shift(); s.t = it.t;
+        const d = this.dev(it.dev); if (!d) continue;
+        const k = TYPES[d.type].kind;
+        if (k === 'switch' || k === 'ap') this._swRecv(s, d, it.port, it.frame);
+        else if (k === 'router') this._rtRecv(s, d, it.port, it.frame);
+        else this._hostRecv(s, d, it.port, it.frame);
+      }
+      // ARP restés sans réponse
+      for (const id in this.rt) {
+        const r = this.rt[id]; const d = this.dev(id);
+        if (!d || !r.pend.length) continue;
+        const seen = {};
+        for (const p of r.pend) {
+          if (seen[p.nh]) continue; seen[p.nh] = 1;
+          this._drop(s, d, d.name + ' : requête ARP sans réponse pour ' + A.n2ip(p.nh) + ' — aucun appareil de ce réseau'
+            + (p.iface.vlan ? ' (VLAN ' + p.iface.vlan + ')' : '') + ' ne possède cette adresse, ou il est injoignable (VLAN, câble, port).', null, { kind: 'arp' });
+        }
+        r.pend = [];
+      }
+      return s;
+    }
+
+    /* ----------------------------- commutateur ----------------------------- */
+    _swPortCfg(d, port) {
+      if (d.type === 'ap') return SW_DEF;
+      return (d.cfg.ifaces || {})[port] || SW_DEF;
+    }
+    _vlanAllowed(d, c, v) {
+      if (d.type === 'ap') return true;
+      if (c.mode !== 'trunk') return +c.access === +v && !!d.cfg.vlans[v];
+      if (c.allowed && c.allowed.indexOf(+v) < 0) return false;
+      return !!d.cfg.vlans[v];
+    }
+    _swRecv(s, d, port, fr) {
+      const c = this._swPortCfg(d, port);
+      let vlan;
+      if (c.mode === 'trunk') {
+        vlan = fr.vlan == null ? (+c.native || 1) : fr.vlan;
+        if (c.allowed && c.allowed.indexOf(vlan) < 0) {
+          this._drop(s, d, d.name + ' ' + shortIf(port) + ' : trame du VLAN ' + vlan + ' refusée, ce VLAN n’est pas autorisé sur le trunk (switchport trunk allowed vlan ' + c.allowed.join(',') + ')', fr); return;
+        }
+      } else {
+        if (fr.vlan != null) {
+          this._drop(s, d, d.name + ' ' + shortIf(port) + ' : trame étiquetée VLAN ' + fr.vlan + ' reçue sur un port en mode access (l’autre extrémité est-elle en trunk ?)', fr); return;
+        }
+        vlan = +c.access || 1;
+      }
+      if (d.type === 'switch' && !d.cfg.vlans[vlan]) {
+        this._drop(s, d, d.name + ' : le VLAN ' + vlan + ' n’existe pas sur ce switch (à créer avec « vlan ' + vlan + ' »), le port ' + shortIf(port) + ' est inactif', fr); return;
+      }
+      const tbl = this.rt[d.id].mac;
+      tbl[vlan + '|' + fr.src] = { port, vlan, mac: fr.src };
+      // SVI de gestion du switch
+      if (d.type === 'switch') {
+        const svi = this.l3ifaces(d).find((i) => i.vlan === vlan);
+        if (svi && (fr.dst === svi.mac || fr.dst === BC)) {
+          this._l3Input(s, d, svi, fr);
+          if (fr.dst === svi.mac) return;
+        }
+      }
+      this._swForward(s, d, vlan, fr, port);
+    }
+    _swForward(s, d, vlan, fr, inPort) {
+      const tbl = this.rt[d.id].mac;
+      const known = fr.dst !== BC && tbl[vlan + '|' + fr.dst];
+      const outs = known ? [known.port] : this.ports(d).filter((p) => p !== inPort && this.linkAt(d.id, p));
+      for (const p of outs) {
+        if (p === inPort || p === '(SVI)') continue;
+        const c = this._swPortCfg(d, p);
+        if (!this._vlanAllowed(d, c, vlan)) {
+          if (known) this._drop(s, d, d.name + ' ' + shortIf(p) + ' : le VLAN ' + vlan + ' n’est pas autorisé sur ce port', fr);
+          continue;
+        }
+        if (!this.portState(d, p).up) { if (known) this._drop(s, d, d.name + ' ' + shortIf(p) + ' : port ' + this.portState(d, p).reason, fr); continue; }
+        const o = Object.assign({}, fr);
+        o.vlan = (c.mode === 'trunk' && vlan !== (+c.native || 1)) ? vlan : null;
+        this._emit(s, d, p, o, known ? 'commutation' : 'inondation');
+      }
+    }
+
+    /* ----------------------------- pile IP commune ----------------------------- */
+    _arpKey(iface) { return iface.name; }
+    _l3Input(s, d, iface, fr) {
+      if (fr.type === 'arp') return this._arpIn(s, d, iface, fr);
+      if (fr.type !== 'ipv4') return;
+      const ip = fr.ip;
+      const mine = ip.dst === iface.ip || this.ownsIp(d, ip.dst);
+      const bcast = ip.dst === 0xffffffff || ip.dst === A.bcast(iface.ip, iface.len);
+      if (mine || bcast) return this._local(s, d, iface, ip, fr);
+      if (TYPES[d.type].kind === 'router') return this._forward(s, d, iface, ip, fr);
+      // un hôte ne route pas
+    }
+    _arpIn(s, d, iface, fr) {
+      const a = fr.arp, cache = this.rt[d.id].arp[this._arpKey(iface)] || (this.rt[d.id].arp[this._arpKey(iface)] = {});
+      if (a.op === 'request') {
+        if (a.tpa !== iface.ip && !this._natGlobal(d, iface, a.tpa)) return;
+        cache[a.spa] = a.sha;
+        this._sendFrame(s, d, iface, { src: iface.mac, dst: a.sha, type: 'arp', arp: { op: 'reply', sha: iface.mac, spa: a.tpa, tha: a.sha, tpa: a.spa } }, 'réponse ARP');
+        this._flush(s, d, iface, a.spa);
+      } else if (a.op === 'reply' && a.tha === iface.mac) {
+        cache[a.spa] = a.sha;
+        this._flush(s, d, iface, a.spa);
+      }
+    }
+    // adresse publique d'un NAT statique / d'un pool : le routeur répond à l'ARP sur l'interface outside
+    _natGlobal(d, iface, ipn) {
+      if (TYPES[d.type].kind !== 'router' || !d.cfg.nat) return false;
+      const c = (d.cfg.ifaces || {})[iface.name]; if (!c || c.nat !== 'outside') return false;
+      if (d.cfg.nat.statics.some((s) => A.ip2n(s.outside) === ipn)) return true;
+      for (const k in d.cfg.nat.pools) { const p = d.cfg.nat.pools[k]; if (ipn >= A.ip2n(p.start) && ipn <= A.ip2n(p.end)) return true; }
+      return false;
+    }
+    _flush(s, d, iface, ipn) {
+      const r = this.rt[d.id]; const keep = [];
+      for (const p of r.pend) {
+        if (p.nh === ipn && p.iface.name === iface.name) this._sendFrame(s, d, iface, { src: iface.mac, dst: r.arp[iface.name][ipn], type: 'ipv4', ip: p.pkt }, p.note);
+        else keep.push(p);
+      }
+      r.pend = keep;
+    }
+    // envoie une trame depuis une interface L3 (gère SVI et sous-interfaces 802.1Q)
+    _sendFrame(s, d, iface, fr, note) {
+      if (iface.svi) {
+        const f2 = Object.assign({ vlan: null }, fr);
+        // la trame part de la SVI vers le plan de commutation, dans son VLAN
+        this.rt[d.id].mac[iface.vlan + '|' + iface.mac] = { port: '(SVI)', vlan: iface.vlan, mac: iface.mac };
+        s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'SVI Vlan' + iface.vlan + ' : ' + (note || '') });
+        return this._swForward(s, d, iface.vlan, f2, null);
+      }
+      fr.vlan = iface.vlan || null;
+      this._emit(s, d, iface.port, fr, note);
+    }
+    _arpThen(s, d, iface, nh, pkt, note) {
+      const cache = this.rt[d.id].arp[iface.name] || (this.rt[d.id].arp[iface.name] = {});
+      if (nh === 0xffffffff || nh === A.bcast(iface.ip, iface.len)) {
+        return this._sendFrame(s, d, iface, { src: iface.mac, dst: BC, type: 'ipv4', ip: pkt }, note);
+      }
+      if (cache[nh]) return this._sendFrame(s, d, iface, { src: iface.mac, dst: cache[nh], type: 'ipv4', ip: pkt }, note);
+      const r = this.rt[d.id];
+      const already = r.pend.some((p) => p.nh === nh && p.iface.name === iface.name);
+      r.pend.push({ nh, iface, pkt, note });
+      if (!already) this._sendFrame(s, d, iface, { src: iface.mac, dst: BC, type: 'arp', arp: { op: 'request', sha: iface.mac, spa: iface.ip, tha: '000000000000', tpa: nh } }, 'requête ARP : qui a ' + A.n2ip(nh) + ' ?');
+    }
+    // envoi d'un paquet IP créé par l'équipement d (hôte, SVI ou routeur)
+    _send(s, d, pkt, note) {
+      const k = TYPES[d.type].kind;
+      const ifs = this.l3ifaces(d);
+      if (k === 'router') {
+        const r = this.lookup(d, pkt.dst);
+        if (!r) { this._drop(s, d, d.name + ' : aucune route vers ' + A.n2ip(pkt.dst) + ' (ajoutez une route statique ou une route par défaut)'); return false; }
+        const iface = ifs.find((i) => i.name === r.iface);
+        if (!pkt.src) pkt.src = iface.ip;
+        this._arpThen(s, d, iface, r.via || pkt.dst, pkt, note); return true;
+      }
+      if (!ifs.length) { this._drop(s, d, d.name + ' : pas d’adresse IP configurée'); return false; }
+      let iface = ifs.find((i) => A.same(i.ip, pkt.dst, i.len)) || ifs[0];
+      if (pkt.dst === 0xffffffff) iface = ifs[0];
+      if (!pkt.src) pkt.src = iface.ip;
+      if (pkt.dst === 0xffffffff || A.same(iface.ip, pkt.dst, iface.len)) { this._arpThen(s, d, iface, pkt.dst, pkt, note); return true; }
+      if (!iface.gw) { this._drop(s, d, d.name + ' : la destination ' + A.n2ip(pkt.dst) + ' est dans un autre réseau et aucune passerelle par défaut n’est configurée'); return false; }
+      if (!A.same(iface.ip, iface.gw, iface.len)) { this._drop(s, d, d.name + ' : la passerelle ' + A.n2ip(iface.gw) + ' n’est pas dans le réseau de l’interface (' + A.n2ip(A.net(iface.ip, iface.len)) + '/' + iface.len + ')'); return false; }
+      this._arpThen(s, d, iface, iface.gw, pkt, note); return true;
+    }
+
+    /* ----------------------------- hôtes ----------------------------- */
+    _hostRecv(s, d, port, fr) {
+      const st = this.portState(d, port); if (!st.up) return;
+      if (fr.vlan != null) return;
+      const iface = this.l3ifaces(d)[0];
+      const mymac = this.macOfPort(d, port);
+      if (fr.dst !== mymac && fr.dst !== BC) return;           // trame pour un autre
+      if (!iface) {                                             // client DHCP sans adresse
+        if (fr.type === 'ipv4' && fr.ip.udp && fr.ip.udp.dhcp && fr.ip.udp.dhcp.chaddr === mymac) this._dhcpClient(s, d, fr.ip);
+        return;
+      }
+      if (fr.type === 'ipv4' && fr.ip.udp && fr.ip.udp.dhcp && fr.ip.udp.dhcp.chaddr === mymac) return this._dhcpClient(s, d, fr.ip);
+      this._l3Input(s, d, iface, fr);
+    }
+    _services(d) {
+      if (d.type === 'server') return d.cfg.services || {};
+      return {};
+    }
+    // paquet destiné à l'équipement lui-même
+    _local(s, d, iface, ip, fr) {
+      const k = TYPES[d.type].kind;
+      const app = s.app[d.id];
+      if (ip.icmp) {
+        if (ip.icmp.type === 'echo-request') {
+          const ttl = k === 'host' ? 128 : 255;
+          const rep = { src: ip.dst === 0xffffffff ? iface.ip : ip.dst, dst: ip.src, ttl, proto: 'icmp', icmp: { type: 'echo-reply', id: ip.icmp.id, seq: ip.icmp.seq } };
+          if (d.type === 'cloud' || k === 'router') return this._routerOriginate(s, d, rep, 'réponse ICMP (echo-reply)', iface);
+          return this._send(s, d, rep, 'réponse ICMP (echo-reply)');
+        }
+        if (app) app(ip, d);
+        return;
+      }
+      if (ip.tcp) {
+        if (ip.tcp.flags === 'SYN') {
+          const open = this._tcpOpen(d, ip.dst, ip.tcp.dport, ip.src);
+          const rep = { src: ip.dst, dst: ip.src, ttl: k === 'host' ? 128 : 255, proto: 'tcp', tcp: { sport: ip.tcp.dport, dport: ip.tcp.sport, flags: open.ok ? 'SYN-ACK' : 'RST', why: open.why } };
+          if (k === 'router') return this._routerOriginate(s, d, rep, open.ok ? 'TCP SYN-ACK (port ouvert)' : 'TCP RST (port fermé)', iface);
+          return this._send(s, d, rep, open.ok ? 'TCP SYN-ACK (port ouvert)' : 'TCP RST (port fermé)');
+        }
+        if (app) app(ip, d);
+        return;
+      }
+      if (ip.udp) {
+        if (ip.udp.dhcp) return this._dhcpServerIn(s, d, iface, ip, fr);
+        if (ip.udp.dport === 53 && ip.udp.dns && ip.udp.dns.q) return this._dnsServer(s, d, ip);
+        if (app) app(ip, d);
+      }
+    }
+    _tcpOpen(d, dstIp, port, srcIp) {
+      if (d.type === 'cloud') {
+        const h = (d.cfg.hosts || []).find((x) => A.ip2n(x.ip) === dstIp);
+        if (h) return { ok: Object.keys(h.services || {}).some((k) => h.services[k] && SERVICE_PORTS[k] === port) };
+        return { ok: false };
+      }
+      if (TYPES[d.type].kind === 'host') {
+        const sv = this._services(d);
+        return { ok: Object.keys(sv).some((k) => sv[k] && SERVICE_PORTS[k] === port) };
+      }
+      // routeur / switch : accès distant (vty)
+      const sec = d.cfg.sec || secDef();
+      if (port !== 22 && port !== 23) return { ok: false };
+      const tr = sec.vty.transport || 'all';
+      if (tr === 'none') return { ok: false, why: 'transport input none' };
+      if (port === 23 && tr === 'ssh') return { ok: false, why: 'Telnet interdit (transport input ssh)' };
+      if (port === 22 && tr === 'telnet') return { ok: false, why: 'SSH interdit (transport input telnet)' };
+      if (port === 22 && (!sec.rsa || !sec.domain)) return { ok: false, why: 'SSH non activé (ip domain-name + crypto key generate rsa)' };
+      if (!sec.vty.login) return { ok: false, why: 'aucune authentification configurée sur les lignes vty (login / login local)' };
+      if (sec.vty.login === 'password' && !sec.vty.password) return { ok: false, why: 'mot de passe vty absent' };
+      if (sec.vty.acl) {
+        const acl = (d.cfg.acls || {})[sec.vty.acl];
+        if (acl && !this._aclEval(acl, { src: srcIp, dst: dstIp, proto: 'tcp', tcp: { dport: port } }).permit) return { ok: false, why: 'refusé par access-class ' + sec.vty.acl };
+      }
+      return { ok: true };
+    }
+    _dnsServer(s, d, ip) {
+      let recs = [];
+      if (d.type === 'server' && d.cfg.services.dns) recs = d.cfg.dnsRecords || [];
+      if (d.type === 'cloud') recs = (d.cfg.hosts || []).map((h) => ({ name: h.name, ip: h.ip }));
+      const q = ip.udp.dns.q.toLowerCase();
+      const hit = recs.find((r) => r.name.toLowerCase() === q);
+      const rep = { src: ip.dst, dst: ip.src, ttl: 128, proto: 'udp', udp: { sport: 53, dport: ip.udp.sport, dns: { q: ip.udp.dns.q, a: hit ? hit.ip : null } } };
+      if (TYPES[d.type].kind === 'router') this._routerOriginate(s, d, rep, 'réponse DNS');
+      else this._send(s, d, rep, 'réponse DNS');
+    }
+
+    /* ----------------------------- DHCP ----------------------------- */
+    _dhcpClient(s, d, ip) {
+      const x = ip.udp.dhcp; const st = s.dhcp && s.dhcp[d.id];
+      if (!st || x.xid !== st.xid) return;
+      if (x.op === 'OFFER' && !st.offer) {
+        st.offer = x;
+        const mac = this.macOfPort(d, TYPES[d.type].ports[0]);
+        const req = { src: 0, dst: 0xffffffff, ttl: 128, proto: 'udp', udp: { sport: 68, dport: 67, dhcp: { op: 'REQUEST', xid: st.xid, chaddr: mac, req: x.yiaddr, server: x.server } } };
+        this._emit(s, d, TYPES[d.type].ports[0], { src: mac, dst: BC, type: 'ipv4', ip: req }, 'DHCP REQUEST');
+      } else if (x.op === 'ACK') {
+        st.ack = x;
+      }
+    }
+    _dhcpServerIn(s, d, iface, ip, fr) {
+      const x = ip.udp.dhcp; const k = TYPES[d.type].kind;
+      // réponses du serveur arrivant sur un relais
+      if ((x.op === 'OFFER' || x.op === 'ACK') && k === 'router' && x.giaddr != null) {
+        const out = this.l3ifaces(d).find((i) => i.ip === x.giaddr);
+        if (!out) return;
+        const rep = { src: out.ip, dst: 0xffffffff, ttl: 255, proto: 'udp', udp: { sport: 67, dport: 68, dhcp: Object.assign({}, x) } };
+        return this._sendFrame(s, d, out, { src: out.mac, dst: BC, type: 'ipv4', ip: rep }, 'DHCP ' + x.op + ' relayé vers le client');
+      }
+      if (x.op !== 'DISCOVER' && x.op !== 'REQUEST') return;
+      // relais : ip helper-address sur l'interface d'entrée
+      if (k === 'router' && x.giaddr == null) {
+        const c = d.cfg.ifaces[iface.name];
+        if (c && c.helpers && c.helpers.length) {
+          for (const h of c.helpers) {
+            const rel = { src: iface.ip, dst: A.ip2n(h), ttl: 255, proto: 'udp', udp: { sport: 67, dport: 67, dhcp: Object.assign({}, x, { giaddr: iface.ip }) } };
+            this._send(s, d, rel, 'DHCP ' + x.op + ' relayé vers ' + h + ' (ip helper-address)');
+          }
+          return;
+        }
+      }
+      const giaddr = x.giaddr != null ? x.giaddr : iface.ip;
+      const pool = this._dhcpPool(d, giaddr);
+      if (!pool) {
+        if (k === 'host' && !(d.cfg.services && d.cfg.services.dhcp)) return;
+        if (k === 'router' && !Object.keys(d.cfg.dhcp.pools || {}).length) return;
+        this._drop(s, d, d.name + ' : aucun pool DHCP ne correspond au réseau ' + A.n2ip(giaddr) + (x.giaddr != null ? ' (adresse du relais)' : ''));
+        return;
+      }
+      let addr;
+      if (x.op === 'DISCOVER') {
+        addr = this._dhcpAlloc(d, pool, x.chaddr);
+        if (addr == null) { this._drop(s, d, d.name + ' : le pool DHCP « ' + pool.name + ' » est épuisé'); return; }
+      } else addr = x.req;
+      const lease = { op: x.op === 'DISCOVER' ? 'OFFER' : 'ACK', xid: x.xid, chaddr: x.chaddr, yiaddr: addr, mask: A.n2ip(A.len2mask(pool.len)),
+        gw: pool.gw || '', dns: pool.dns || '', server: iface.ip, giaddr: x.giaddr };
+      if (x.giaddr != null) {
+        const rep = { src: iface.ip, dst: x.giaddr, ttl: 255, proto: 'udp', udp: { sport: 67, dport: 67, dhcp: lease } };
+        if (k === 'router') this._routerOriginate(s, d, rep, 'DHCP ' + lease.op + ' vers le relais');
+        else this._send(s, d, rep, 'DHCP ' + lease.op + ' vers le relais');
+      } else {
+        const rep = { src: iface.ip, dst: 0xffffffff, ttl: k === 'host' ? 128 : 255, proto: 'udp', udp: { sport: 67, dport: 68, dhcp: lease } };
+        this._sendFrame(s, d, iface, { src: iface.mac, dst: BC, type: 'ipv4', ip: rep }, 'DHCP ' + lease.op);
+      }
+      if (lease.op === 'ACK') this.rt[d.id].leases[x.chaddr] = addr;
+    }
+    _dhcpPool(d, giaddr) {
+      if (TYPES[d.type].kind === 'router') {
+        for (const name in (d.cfg.dhcp.pools || {})) {
+          const p = d.cfg.dhcp.pools[name];
+          const net = A.ip2n(p.network || ''), len = A.maskStr2len(p.mask || '');
+          if (net === null || len < 0) continue;
+          if (A.same(net, giaddr, len)) return { name, net: A.net(net, len), len, gw: p.gw, dns: p.dns, router: true };
+        }
+        return null;
+      }
+      if (!(d.cfg.services && d.cfg.services.dhcp)) return null;
+      for (const p of (d.cfg.dhcpPools || [])) {
+        const start = A.ip2n(p.start || ''), len = A.maskStr2len(p.mask || '');
+        if (start === null || len < 0) continue;
+        if (A.same(start, giaddr, len)) return { name: p.name, net: A.net(start, len), len, gw: p.gw, dns: p.dns, start, max: +p.max || 50 };
+      }
+      return null;
+    }
+    _usedIps() {
+      const used = new Set();
+      for (const d of this.topo.devices) {
+        for (const i of this.l3ifaces(d)) used.add(i.ip);
+        if (d.cfg.dhcp && d.cfg.lease) used.add(A.ip2n(d.cfg.lease.ip));
+      }
+      return used;
+    }
+    _dhcpAlloc(d, pool, chaddr) {
+      const r = this.rt[d.id];
+      if (r.leases[chaddr] != null) return r.leases[chaddr];
+      // le client a peut-être déjà un bail enregistré (rechargement de la topologie)
+      const cl = this.topo.devices.find((x) => x.cfg.dhcp && x.cfg.lease && this.macOfPort(x, TYPES[x.type].ports[0]) === chaddr);
+      if (cl && A.same(A.ip2n(cl.cfg.lease.ip), pool.net, pool.len)) return A.ip2n(cl.cfg.lease.ip);
+      const used = this._usedIps();
+      for (const k in r.leases) used.add(r.leases[k]);
+      const excl = (d.cfg.dhcp && d.cfg.dhcp.excluded) || [];
+      const isExcl = (n) => excl.some(([a, b]) => n >= A.ip2n(a) && n <= A.ip2n(b || a));
+      const first = pool.start != null ? pool.start : pool.net + 1;
+      const last = pool.start != null ? Math.min(pool.start + pool.max - 1, A.bcast(pool.net, pool.len) - 1) : A.bcast(pool.net, pool.len) - 1;
+      const gw = A.ip2n(pool.gw || '');
+      for (let n = first; n <= last; n++) {
+        if (used.has(n) || isExcl(n) || n === gw) continue;
+        return n;
+      }
+      return null;
+    }
+
+    /* ----------------------------- routeur ----------------------------- */
+    _rtIfaceFor(d, port, fr) {
+      const ifs = this.l3ifaces(d).filter((i) => i.port === port);
+      if (fr.vlan != null) return ifs.find((i) => i.vlan === fr.vlan) || null;
+      return ifs.find((i) => !i.vlan) || null;
+    }
+    _rtRecv(s, d, port, fr) {
+      if (!this.portState(d, port).up) return;
+      const iface = this._rtIfaceFor(d, port, fr);
+      if (!iface) {
+        if (fr.vlan != null) this._drop(s, d, d.name + ' ' + shortIf(port) + ' : trame étiquetée VLAN ' + fr.vlan + ' mais aucune sous-interface « encapsulation dot1Q ' + fr.vlan + ' »', fr);
+        else this._drop(s, d, d.name + ' ' + shortIf(port) + ' : l’interface n’a pas d’adresse IP (ou n’est pas activée)', fr);
+        return;
+      }
+      if (fr.dst !== iface.mac && fr.dst !== BC) return;
+      // le « cloud » refuse les adresses privées venant des clients (pas de NAT = pas d'Internet)
+      if (d.type === 'cloud' && fr.type === 'ipv4' && A.isPrivate(fr.ip.src) && !this.ownsIp(d, fr.ip.src)) {
+        this._drop(s, d, 'Internet : paquet ignoré, l’adresse source ' + A.n2ip(fr.ip.src) + ' est privée et n’est pas routable sur Internet (il manque la traduction NAT/PAT)', fr); return;
+      }
+      if (fr.type === 'ipv4') {
+        const ip = fr.ip;
+        // ACL en entrée
+        const c = d.cfg.ifaces[iface.name] || {};
+        if (c.aclIn && !this._aclCheck(s, d, c.aclIn, ip, iface.name, 'in', fr)) return;
+        // NAT extérieur → intérieur (avant le routage)
+        if (c.nat === 'outside') this._natIn(s, d, ip);
+      }
+      this._l3Input(s, d, iface, fr);
+    }
+    _aclEval(acl, ip) {
+      for (let i = 0; i < acl.rules.length; i++) {
+        const r = acl.rules[i];
+        if (r.remark) continue;
+        if (!this._aclMatch(acl, r, ip)) continue;
+        return { permit: r.action === 'permit', rule: r, idx: i };
+      }
+      return { permit: false, rule: null, idx: -1 };
+    }
+    _aclMatch(acl, r, ip) {
+      const m = (spec, addr) => !spec || spec.any || A.wildMatch(addr, A.ip2n(spec.ip), spec.wild != null ? A.ip2n(spec.wild) : 0);
+      if (acl.type === 'standard') return m(r.src, ip.src);
+      const proto = ip.proto;
+      if (r.proto !== 'ip' && r.proto !== proto) return false;
+      if (!m(r.src, ip.src) || !m(r.dst, ip.dst)) return false;
+      const l4 = ip.tcp || ip.udp;
+      const portOk = (cond, p) => {
+        if (!cond) return true; if (!l4) return false;
+        if (cond.op === 'eq') return cond.ports.indexOf(p) >= 0;
+        if (cond.op === 'neq') return cond.ports.indexOf(p) < 0;
+        if (cond.op === 'gt') return p > cond.ports[0];
+        if (cond.op === 'lt') return p < cond.ports[0];
+        if (cond.op === 'range') return p >= cond.ports[0] && p <= cond.ports[1];
+        return true;
+      };
+      if (!portOk(r.sport, l4 && l4.sport) || !portOk(r.dport, l4 && l4.dport)) return false;
+      if (r.established && !(ip.tcp && ip.tcp.flags !== 'SYN')) return false;
+      if (r.icmpType && !(ip.icmp && ip.icmp.type === r.icmpType)) return false;
+      return true;
+    }
+    _aclCheck(s, d, name, ip, ifn, dir, fr) {
+      const acl = (d.cfg.acls || {})[name];
+      if (!acl) return true;                       // ACL appliquée mais inexistante : tout passe (comme IOS)
+      const res = this._aclEval(acl, ip);
+      if (res.rule) res.rule.hits = (res.rule.hits || 0) + 1;
+      if (!res.permit) {
+        this._drop(s, d, d.name + ' : paquet ' + ipSummary(ip) + ' refusé par l’ACL ' + name + ' en ' + (dir === 'in' ? 'entrée' : 'sortie') + ' sur ' + shortIf(ifn) +
+          (res.rule ? ' (règle : ' + aclRuleText(acl, res.rule) + ')' : ' (refus implicite « deny any » en fin de liste)'), fr, { kind: 'acl' });
+        return false;
+      }
+      return true;
+    }
+    _forward(s, d, inIf, ip0, fr) {
+      const ip = Object.assign({}, ip0);
+      if (ip.ttl <= 1) {
+        this._drop(s, d, d.name + ' : TTL expiré, le paquet est détruit (message ICMP « time exceeded » renvoyé)', fr, { kind: 'ttl' });
+        const te = { src: inIf.ip, dst: ip.src, ttl: 255, proto: 'icmp', icmp: { type: 'time-exceeded', id: ip.icmp && ip.icmp.id, seq: ip.icmp && ip.icmp.seq } };
+        return this._routerOriginate(s, d, te, 'ICMP time exceeded', inIf);
+      }
+      ip.ttl -= 1;
+      const r = this.lookup(d, ip.dst);
+      if (!r) { this._drop(s, d, d.name + ' : aucune route vers ' + A.n2ip(ip.dst) + ' dans la table de routage (route statique ou route par défaut manquante)', fr, { kind: 'route' }); return; }
+      const outIf = this.l3ifaces(d).find((i) => i.name === r.iface);
+      // pare-feu à états
+      if (d.cfg.fw && !this._fwCheck(s, d, inIf, outIf, ip, fr)) return;
+      const co = d.cfg.ifaces[outIf.name] || {};
+      if (co.aclOut && !this._aclCheck(s, d, co.aclOut, ip, outIf.name, 'out', fr)) return;
+      const ci = d.cfg.ifaces[inIf.name] || {};
+      if (ci.nat === 'inside' && co.nat === 'outside') { if (!this._natOut(s, d, ip, outIf, fr)) return; }
+      this._arpThen(s, d, outIf, r.via || ip.dst, ip, 'routage vers ' + shortIf(outIf.name) + (r.via ? ' (via ' + A.n2ip(r.via) + ')' : ''));
+    }
+    // paquet créé par le routeur lui-même (réponses, relais…)
+    _routerOriginate(s, d, ip, note) {
+      const r = this.lookup(d, ip.dst);
+      if (!r) { this._drop(s, d, d.name + ' : aucune route pour répondre à ' + A.n2ip(ip.dst)); return; }
+      const outIf = this.l3ifaces(d).find((i) => i.name === r.iface);
+      if (!ip.src) ip.src = outIf.ip;
+      this._arpThen(s, d, outIf, r.via || ip.dst, ip, note);
+    }
+    _fwCheck(s, d, inIf, outIf, ip, fr) {
+      const sess = this.rt[d.id].sess;
+      const l4 = ip.tcp || ip.udp; const id = ip.icmp ? ip.icmp.id : (l4 ? l4.sport + '>' + l4.dport : '');
+      const rid = ip.icmp ? ip.icmp.id : (l4 ? l4.dport + '>' + l4.sport : '');
+      const key = (a, b, x) => a + '|' + b + '|' + ip.proto + '|' + x;
+      if (sess[key(ip.dst, ip.src, rid)]) return true;    // retour d'une connexion autorisée
+      const port = l4 ? l4.dport : null;
+      for (const r of d.cfg.fw.rules) {
+        if (r.in && r.in !== 'any' && r.in !== inIf.name) continue;
+        if (r.out && r.out !== 'any' && r.out !== outIf.name) continue;
+        if (r.proto && r.proto !== 'any' && r.proto !== ip.proto) continue;
+        if (!cidrMatch(r.src, ip.src) || !cidrMatch(r.dst, ip.dst)) continue;
+        if (r.port && r.port !== 'any' && +r.port !== port) continue;
+        if (r.action === 'allow') { sess[key(ip.src, ip.dst, id)] = 1; return true; }
+        this._drop(s, d, d.name + ' : pare-feu, la règle « ' + fwRuleText(r) + ' » bloque ' + ipSummary(ip), fr, { kind: 'fw' }); return false;
+      }
+      this._drop(s, d, d.name + ' : pare-feu, aucune règle n’autorise ' + ipSummary(ip) + ' de ' + shortIf(inIf.name) + ' vers ' + shortIf(outIf.name) + ' (politique par défaut : refus)', fr, { kind: 'fw' });
+      return false;
+    }
+    /* NAT / PAT */
+    _natOut(s, d, ip, outIf, fr) {
+      const nat = d.cfg.nat; const tbl = this.rt[d.id].nat;
+      const l4 = ip.tcp || ip.udp; const lport = ip.icmp ? ip.icmp.id : l4 ? l4.sport : 0;
+      for (const st of nat.statics) {
+        if (A.ip2n(st.inside) === ip.src) {
+          const g = A.ip2n(st.outside);
+          if (!tbl.some((t) => t.static && t.il === ip.src)) tbl.push({ static: true, proto: '-', il: ip.src, ig: g });
+          s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'NAT statique : ' + A.n2ip(ip.src) + ' → ' + st.outside });
+          ip.src = g; return true;
+        }
+      }
+      for (const rule of nat.rules) {
+        const acl = (d.cfg.acls || {})[rule.acl];
+        if (!acl || !this._aclEval(acl, ip).permit) continue;
+        let g;
+        if (rule.iface) { const oi = this.l3ifaces(d).find((i) => i.name === rule.iface); if (!oi) continue; g = oi.ip; }
+        else { const p = nat.pools[rule.pool]; if (!p) continue; g = A.ip2n(p.start); }
+        let ex = tbl.find((t) => !t.static && t.proto === ip.proto && t.il === ip.src && t.lp === lport);
+        if (!ex) {
+          let gp = lport; if (rule.overload) { gp = 1024 + tbl.length; }
+          ex = { proto: ip.proto, il: ip.src, lp: lport, ig: g, gp, ol: ip.dst };
+          tbl.push(ex);
+        }
+        s.ev.push({ t: s.t, kind: 'note', at: d.id, note: (rule.overload ? 'PAT' : 'NAT') + ' : ' + A.n2ip(ip.src) + ':' + lport + ' → ' + A.n2ip(ex.ig) + ':' + ex.gp });
+        ip.src = ex.ig;
+        if (ip.icmp) ip.icmp = Object.assign({}, ip.icmp, { id: ex.gp });
+        else if (ip.tcp) ip.tcp = Object.assign({}, ip.tcp, { sport: ex.gp });
+        else if (ip.udp) ip.udp = Object.assign({}, ip.udp, { sport: ex.gp });
+        return true;
+      }
+      return true;   // pas de règle : le paquet part sans traduction (Internet le refusera s'il est privé)
+    }
+    _natIn(s, d, ip) {
+      const tbl = this.rt[d.id].nat;
+      const l4 = ip.tcp || ip.udp; const gport = ip.icmp ? ip.icmp.id : l4 ? l4.dport : 0;
+      const dyn = tbl.find((t) => !t.static && t.proto === ip.proto && t.ig === ip.dst && t.gp === gport);
+      if (dyn) {
+        s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'NAT retour : ' + A.n2ip(ip.dst) + ':' + gport + ' → ' + A.n2ip(dyn.il) + ':' + dyn.lp });
+        ip.dst = dyn.il;
+        if (ip.icmp) ip.icmp = Object.assign({}, ip.icmp, { id: dyn.lp });
+        else if (ip.tcp) ip.tcp = Object.assign({}, ip.tcp, { dport: dyn.lp });
+        else if (ip.udp) ip.udp = Object.assign({}, ip.udp, { dport: dyn.lp });
+        return;
+      }
+      for (const st of d.cfg.nat.statics) {
+        if (A.ip2n(st.outside) === ip.dst) {
+          s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'NAT statique retour : ' + st.outside + ' → ' + st.inside });
+          if (!tbl.some((t) => t.static && t.il === A.ip2n(st.inside))) tbl.push({ static: true, proto: '-', il: A.ip2n(st.inside), ig: ip.dst });
+          ip.dst = A.ip2n(st.inside); return;
+        }
+      }
+    }
+
+    /* ===================== applications (ce que l'élève lance) ===================== */
+    _srcDev(name) { const d = this.dev(name); if (!d) throw new Error('Équipement introuvable : ' + name); return d; }
+    // résolution DNS pour ping/curl par nom
+    resolve(srcName, host) {
+      const ipn = A.ip2n(host); if (ipn !== null) return { ip: ipn };
+      const d = this._srcDev(srcName); const ha = this.hostAddr(d);
+      const dns = ha && A.ip2n(ha.dns || '');
+      if (!dns) return { ip: null, reason: 'Pas de serveur DNS configuré pour résoudre « ' + host + ' »' };
+      const s = this._sim('dns'); let ans;
+      s.app[d.id] = (ip) => { if (ip.udp && ip.udp.dns) ans = ip.udp.dns; };
+      this._send(s, d, { src: 0, dst: dns, ttl: 128, proto: 'udp', udp: { sport: 53000, dport: 53, dns: { q: host } } }, 'requête DNS : ' + host);
+      this._run(s);
+      if (!ans) return { ip: null, reason: 'Le serveur DNS ' + A.n2ip(dns) + ' ne répond pas', sim: s };
+      if (!ans.a) return { ip: null, reason: 'Le serveur DNS ne connaît pas « ' + host + ' »', sim: s };
+      return { ip: A.ip2n(ans.a), sim: s };
+    }
+    // un seul échange ICMP echo ; renvoie {ok, sim, reply}
+    echo(srcName, dst, opts) {
+      opts = opts || {};
+      const d = this._srcDev(srcName);
+      const s = this._sim('ping'); let got = null;
+      const id = opts.id || (1 + (hash(srcName + dst) % 30000)), seq = opts.seq || 1;
+      s.app[d.id] = (ip) => { if (ip.icmp && ip.icmp.id === id && (ip.icmp.type === 'echo-reply' || ip.icmp.type === 'time-exceeded')) got = got || ip; };
+      const pkt = { src: 0, dst, ttl: opts.ttl || (TYPES[d.type].kind === 'host' ? 128 : 255), proto: 'icmp', icmp: { type: 'echo-request', id, seq } };
+      if (TYPES[d.type].kind === 'router') { if (opts.src) pkt.src = opts.src; this._routerOriginate(s, d, pkt, 'ICMP echo-request'); }
+      else this._send(s, d, pkt, 'ICMP echo-request');
+      this._run(s);
+      return { ok: !!(got && got.icmp.type === 'echo-reply'), reply: got, sim: s, reason: explain(s) };
+    }
+    ping(srcName, host, count) {
+      count = count || 4;
+      const r = this.resolve(srcName, host);
+      if (r.ip === null) return { ok: false, sent: 0, received: 0, reason: r.reason, sims: r.sim ? [r.sim] : [], dst: host };
+      const res = { ok: false, sent: count, received: 0, sims: [], replies: [], dst: A.n2ip(r.ip) };
+      for (let i = 1; i <= count; i++) {
+        const e = this.echo(srcName, r.ip, { seq: i });
+        res.sims.push(e.sim); res.replies.push(e.ok ? e.reply : null);
+        if (e.ok) res.received++; else if (!res.reason) res.reason = e.reason;
+      }
+      res.ok = res.received > 0;
+      return res;
+    }
+    tracert(srcName, host, maxHops) {
+      maxHops = maxHops || 30;
+      const r = this.resolve(srcName, host);
+      if (r.ip === null) return { ok: false, hops: [], reason: r.reason };
+      const hops = [];
+      for (let ttl = 1; ttl <= maxHops; ttl++) {
+        const e = this.echo(srcName, r.ip, { ttl, id: 9000 + ttl });
+        if (!e.reply) { hops.push({ ttl, ip: null, reason: e.reason }); if (hops.filter((h) => !h.ip).length >= 3) break; continue; }
+        hops.push({ ttl, ip: e.reply.src });
+        if (e.reply.icmp.type === 'echo-reply') return { ok: true, hops, dst: A.n2ip(r.ip) };
+      }
+      return { ok: false, hops, dst: A.n2ip(r.ip), reason: (hops.find((h) => h.reason) || {}).reason };
+    }
+    tcp(srcName, host, port) {
+      const r = this.resolve(srcName, host);
+      if (r.ip === null) return { ok: false, state: 'dns', reason: r.reason };
+      const d = this._srcDev(srcName); const s = this._sim('tcp'); let got = null;
+      const sport = 49152 + (hash(srcName + host + port) % 10000);
+      s.app[d.id] = (ip) => { if (ip.tcp && ip.tcp.dport === sport) got = got || ip; };
+      this._send(s, d, { src: 0, dst: r.ip, ttl: 128, proto: 'tcp', tcp: { sport, dport: +port, flags: 'SYN' } }, 'TCP SYN vers le port ' + port);
+      this._run(s);
+      if (got && got.tcp.flags === 'SYN-ACK') return { ok: true, state: 'open', sim: s };
+      if (got) return { ok: false, state: 'refused', sim: s, reason: 'Connexion refusée par ' + A.n2ip(r.ip) + ' : port ' + port + ' fermé' + (got.tcp.why ? ' (' + got.tcp.why + ')' : '') };
+      return { ok: false, state: 'timeout', sim: s, reason: explain(s) || 'Aucune réponse' };
+    }
+    dhcp(srcName) {
+      const d = this._srcDev(srcName);
+      if (TYPES[d.type].kind !== 'host') throw new Error('DHCP client : PC, portable ou serveur uniquement');
+      const s = this._sim('dhcp'); const xid = 1 + (hash(srcName + Date.now()) % 99999);
+      const mac = this.macOfPort(d, TYPES[d.type].ports[0]);
+      s.dhcp = { [d.id]: { xid } };
+      d.cfg.lease = null;
+      const disc = { src: 0, dst: 0xffffffff, ttl: 128, proto: 'udp', udp: { sport: 68, dport: 67, dhcp: { op: 'DISCOVER', xid, chaddr: mac } } };
+      this._emit(s, d, TYPES[d.type].ports[0], { src: mac, dst: BC, type: 'ipv4', ip: disc }, 'DHCP DISCOVER (diffusion)');
+      this._run(s);
+      const st = s.dhcp[d.id];
+      if (st.ack) {
+        d.cfg.lease = { ip: A.n2ip(st.ack.yiaddr), mask: st.ack.mask, gw: st.ack.gw || '', dns: st.ack.dns || '', server: A.n2ip(st.ack.server) };
+        this.invalidate();
+        return { ok: true, lease: d.cfg.lease, sim: s };
+      }
+      const apipa = '169.254.' + (hash(mac) % 254 + 1) + '.' + ((hash(mac + 'x') % 254) + 1);
+      return { ok: false, apipa, sim: s, reason: explain(s) || 'Aucun serveur DHCP n’a répondu (DHCP DISCOVER sans réponse)' };
+    }
+    // tables pour les commandes show
+    macTable(d) { return Object.values(this.rt[d.id].mac).filter((e) => e.port !== '(SVI)').sort((a, b) => a.vlan - b.vlan || a.mac.localeCompare(b.mac)); }
+    arpTable(d) {
+      const out = []; const ar = this.rt[d.id].arp;
+      for (const k in ar) for (const ip in ar[k]) out.push({ iface: k, ip: +ip, mac: ar[k][ip] });
+      return out;
+    }
+    natTable(d) { return this.rt[d.id].nat; }
+    toJSON() { return clone(this.topo); }
+  }
+
+  /* ------------------------- textes explicatifs ------------------------- */
+  function ipSummary(ip) {
+    const l4 = ip.tcp ? 'TCP ' + ip.tcp.dport : ip.udp ? 'UDP ' + ip.udp.dport : ip.icmp ? 'ICMP' : ip.proto;
+    return '(' + A.n2ip(ip.src) + ' → ' + A.n2ip(ip.dst) + ', ' + l4 + ')';
+  }
+  function specText(sp) { if (!sp || sp.any) return 'any'; if (!sp.wild || sp.wild === '0.0.0.0') return 'host ' + sp.ip; return sp.ip + ' ' + sp.wild; }
+  function portText(c) { if (!c) return ''; return ' ' + c.op + ' ' + c.ports.join(' '); }
+  function aclRuleText(acl, r) {
+    if (acl.type === 'standard') return r.action + ' ' + specText(r.src);
+    return r.action + ' ' + r.proto + ' ' + specText(r.src) + portText(r.sport) + ' ' + specText(r.dst) + portText(r.dport) + (r.established ? ' established' : '') + (r.icmpType ? ' ' + r.icmpType : '');
+  }
+  function cidrMatch(spec, ip) {
+    if (!spec || spec === 'any') return true;
+    const c = A.cidr(spec.includes('/') ? spec : spec + '/32'); if (!c) return false;
+    return A.same(c.ip, ip, c.len);
+  }
+  function fwRuleText(r) { return (r.action === 'allow' ? 'autoriser' : 'bloquer') + ' ' + (r.proto || 'any') + ' ' + (r.src || 'any') + ' → ' + (r.dst || 'any') + (r.port && r.port !== 'any' ? ' port ' + r.port : ''); }
+  function explain(s) {
+    if (s.storm) return s.drops[s.drops.length - 1].reason;
+    const order = ['acl', 'fw', 'route', 'drop', 'ttl', 'arp'];
+    for (const k of order) { const x = s.drops.find((d) => d.kind === k); if (x) return x.reason; }
+    return s.drops.length ? s.drops[0].reason : '';
+  }
+
+  return { Net, TYPES, defCfg, ifName, shortIf, macDot, macDash, macOf, aclRuleText, specText, ipSummary, explain, PORTS, SERVICE_PORTS, secDef, clone };
+});

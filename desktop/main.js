@@ -31,16 +31,17 @@ if (!app.requestSingleInstanceLock()) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json))$/;
 
 function serveApp(request) {
   const url = new URL(request.url);
   let p = decodeURIComponent(url.pathname);
   if (p === '/' || p === '') p = '/index.html';
-  if (url.host !== HOST || !ALLOWED.test(p)) {
+  if (url.host !== HOST || !ALLOWED.test(p) || p.includes('..')) {
     return new Response('Introuvable', { status: 404 });
   }
   const file = path.join(ROOT, p);
@@ -48,13 +49,18 @@ function serveApp(request) {
     const data = fs.readFileSync(file);            // fonctionne aussi dans l'archive app.asar
     const headers = {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': 'no-cache',
+      // isolation « cross-origin » : saisie interactive (input(), cin) dans le Labo via SharedArrayBuffer
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
+      'Cross-Origin-Resource-Policy': 'same-origin'
     };
-    if (p === '/index.html') {
-      headers['Content-Security-Policy'] =
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
-        "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
-    }
+    // CSP : 'wasm-unsafe-eval' autorise seulement la compilation WebAssembly (Python, SQLite, Clang
+    // du Labo), pas eval() en JavaScript. Workers et modules restent limités aux fichiers de l'appli.
+    const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; " +
+      "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; " +
+      "base-uri 'none'; frame-ancestors 'none'";
+    if (p === '/index.html' || /.(js|mjs)$/.test(p)) headers['Content-Security-Policy'] = CSP;
     return new Response(data, { status: 200, headers });
   } catch (e) {
     return new Response('Introuvable', { status: 404 });

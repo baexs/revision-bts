@@ -2,7 +2,10 @@
 
 Application de révision : cours en mots simples avec schémas, 530 exercices corrigés (12 thèmes),
 6 sujets blancs (entraînement libre ou **mode examen** noté sur 20), quiz éclair, flashcards à
-répétition espacée, Pomodoro, XP / niveaux / série de jours / badges, notes par thème, raccourcis clavier.
+répétition espacée, Pomodoro, XP / niveaux / série de jours / badges, notes par thème, raccourcis clavier,
+et un **Labo d’entraînement** : simulateur réseau façon Packet Tracer (CLI Cisco, 20 labs auto-corrigés),
+code Python / SQL / C / C++ exécuté dans l’appli (37 exercices auto-corrigés), terminal Linux et
+iptables simulés, outils (IP/VLSM, trames, Modbus, UML) — voir la section 6.
 
 Elle existe en **deux versions qui partagent exactement le même code** :
 
@@ -205,6 +208,97 @@ python -m http.server 8765
 ```
 
 puis ouvre <http://localhost:8765/>.
+
+## 6. Le Labo d’entraînement
+
+Onglet **Labo** : on pratique comme en TP, et chaque réussite est **vérifiée automatiquement**
+(pas de case « j’ai réussi » à cocher). Tout fonctionne hors connexion.
+
+| Outil | Ce qu’il fait réellement |
+|---|---|
+| **Simulateur réseau** | topologie à glisser-déposer (PC, portable Wi-Fi, serveur, switch, routeur, pare-feu, point d’accès, Internet), câblage port par port, zoom et déplacement (souris ou doigts), sauvegarde / ouverture / export JSON |
+| **CLI façon Cisco IOS** | modes `>` `#` `(config)#` `(config-if)#` `(config-vlan)#`…, abréviations (`conf t`, `sh ip int br`), `?`, Tab, historique, `% Invalid input detected` avec le `^`. Commandes : hostname, interface (et `interface range`), ip address, shutdown, vlan / name, switchport mode access/trunk, access vlan, trunk allowed vlan, sous-interfaces + `encapsulation dot1Q`, ip route, NAT (statique, PAT `overload`, pool), ACL standard / étendues / nommées, ip access-group, DHCP (pool, excluded-address), ip helper-address, enable secret, username, line vty + login local + transport input ssh, crypto key, copy run start, reload, show running-config / ip interface brief / vlan brief / ip route / mac address-table / access-lists / interfaces trunk / ip nat translations / arp / cdp neighbors… |
+| **Moteur de simulation** | trames Ethernet, ARP, table MAC, VLAN et 802.1Q, routage (connecté, statique, défaut), NAT/PAT, ACL, DHCP + relais, DNS, TCP simplifié (SYN/SYN-ACK/RST), pare-feu à états. Un ping réussit ou échoue **selon la configuration**, et l’appli dit **pourquoi** (« VLAN 10 non autorisé sur le trunk », « aucune route vers… », « refusé par l’ACL 110 »…) |
+| **PC du simulateur** | configuration IP (statique / DHCP), invite de commandes : `ipconfig`, `ping`, `tracert`, `arp -a`, `nslookup`, `curl`, `ssh`, `telnet` (session distante sur le routeur avec authentification réelle) |
+| **Mode simulation** | les trames voyagent sur les câbles étape par étape, avec le détail de chaque champ (MAC, VLAN, IP, TTL, ports, DHCP…) |
+| **20 labs guidés** | du premier switch aux sujets blancs (Médiathèques, Laiterie, Aquarium), vérifiés par de vrais tests dans le simulateur |
+| **Code Lab** | éditeur CodeMirror ; **Python** (Pyodide), **SQL** (SQLite, bases des sujets), **C et C++** (vrai compilateur **Clang 22**). Console avec `input()` / `cin`, erreurs du compilateur cliquables, arrêt, temps limite |
+| **37 exercices de code** | tests cachés, indice ciblé par test raté, solution débloquée après un essai |
+| **Terminal Linux simulé** | fichiers, droits, utilisateurs, `ip`, `ping`, services, journaux, tubes, et **iptables** (INPUT / OUTPUT / FORWARD, politiques, états) + 10 exercices |
+| **Outils** | calculateur IP / VLSM pas à pas, décodeur de trames (Ethernet, 802.1Q, ARP, IP, TCP, UDP, ICMP, Modbus RTU/TCP + CRC), constructeur Modbus, conversions + interrupteurs DIP, éditeur UML vérifié, générateur infini d’exercices |
+| **« Ouvrir dans le labo »** | sur les exercices de l’appli qui contiennent du SQL, du Python, du C/C++ ou des règles iptables |
+
+### Poids et chargement
+
+Rien n’est chargé au démarrage : le Labo et ses moteurs sont téléchargés **à la première
+utilisation**, puis gardés en cache pour le hors-ligne (bouton « Télécharger les moteurs » sur
+l’accueil du Labo pour tout préparer d’avance). Dans l’application Windows, tout est déjà inclus.
+
+| Moteur | Licence | Taille (compressée) |
+|---|---|---|
+| CodeMirror 6 (`lab/cm.js`) | MIT | 0,6 Mo |
+| Pyodide 314.0.8 (`vendor/pyodide/`) | MPL-2.0 (CPython : PSF) | 13 Mo (≈ 6 Mo) |
+| sql.js 1.17 (`vendor/sqljs/`) | MIT | 0,7 Mo |
+| Clang/LLD 22 YoWASP (`vendor/clang/`) | ISC + Apache-2.0 avec exception LLVM | 92 Mo (≈ 27 Mo) |
+| browser_wasi_shim 0.4.2 (`vendor/wasi/`) | MIT / Apache-2.0 | 0,04 Mo |
+
+### Sécurité (garanties et limites)
+
+- Le code de l’élève tourne **dans le bac à sable du navigateur** (WebAssembly, Web Workers) :
+  pas d’accès aux fichiers de l’ordinateur, pas de réseau depuis Python ou C/C++, pas de privilèges.
+  Ce n’est **pas** une machine virtuelle : c’est l’isolation standard d’une page web.
+- Chaque programme a un **temps limite** (Python 8 s, C/C++ 5 s), une **sortie plafonnée** (200 Ko),
+  une mémoire plafonnée pour le C/C++ (64 Mo) et peut être **arrêté** à tout moment.
+- Dans l’appli Windows, la CSP n’ajoute que `'wasm-unsafe-eval'` (compilation WebAssembly, pas `eval`)
+  et le protocole `app://` n’accepte que les fichiers de `lab/` et `vendor/` (aucune remontée `..`).
+- La saisie clavier interactive (`input()`, `cin`) utilise `SharedArrayBuffer`, qui exige une page
+  « isolée » (en-têtes COOP/COEP ajoutés par l’appli Windows et par le service worker). Lors de la
+  toute première visite du site web, avant que le service worker soit actif, on passe par la zone
+  « Entrée standard » (les lignes sont envoyées au programme à l’avance).
+
+### Limites connues
+
+- **C++** : vrai Clang (C++17, STL complète) mais **sans exceptions** (`throw`/`try` refusés), sans
+  threads ni sockets ; les fichiers sont dans un disque virtuel. Premier usage : téléchargement de
+  ≈ 27 Mo, compilation ≈ 1,5 à 3 s.
+- **Réseau** : simulation pédagogique, pas un vrai IOS. Pas de STP, OSPF/RIP, IPv6, VTP,
+  port-security ni QoS ; le Wi-Fi est simplifié (SSID + clé) ; le pare-feu se règle par un tableau.
+- **Terminal Linux** : simulé (pas un vrai shell), seulement les commandes listées par `help`.
+- La version « un seul fichier » (`revision-un-fichier.html`) ne contient pas le Labo.
+
+### Pour le développeur
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build:lab
+```
+
+`build:lab` régénère `lab/cm.js` (éditeur) et `vendor/` (moteurs, avec élagage des en-têtes Clang
+inutiles) à partir de `node_modules`. Ces fichiers sont versionnés : le site GitHub Pages et
+l’appli Windows les servent tels quels.
+
+```powershell
+npm test
+```
+
+`npm test` lance les tests Node : moteur réseau et CLI, les 20 labs (échec au départ → réussite
+une fois corrigés → toujours réussis après sauvegarde/rechargement), les 37 exercices de code
+exécutés dans les **vrais** moteurs (Pyodide, Clang + WASI, SQLite), le terminal, les outils, le
+générateur et l’UML (≈ 2 minutes à cause des compilations C++).
+
+| Fichier | Rôle |
+|---|---|
+| `lab/core.js`, `lab/lab.css` | accueil du Labo, chargement à la demande, console, stockage (`btsE4lab.v1`) |
+| `lab/net/` | `engine.js` (simulation), `cli.js` (IOS), `pc.js` (invite des PC), `labs.js` (labs), `ui.js` (interface) |
+| `lab/code.js`, `lab/runners.js`, `lab/*-worker.js` | Code Lab, exécution Python / C / C++ / SQL |
+| `lab/codeex.js`, `lab/sqldb.js` | exercices de code et bases d’exemple |
+| `lab/term.js`, `lab/tools.js`, `lab/gen.js`, `lab/uml.js` | terminal, outils, générateur, UML |
+| `scripts/build-lab.js`, `scripts/lab/` | construction de l’éditeur et des moteurs |
+| `tests/` | tests automatiques (`npm test`) |
+
 
 ---
 

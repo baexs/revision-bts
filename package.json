@@ -1,7 +1,7 @@
 {
   "name": "revision-e4",
   "productName": "Révision E4",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Révision de l'épreuve E4 du BTS CIEL option A : cours, exercices corrigés, sujets blancs, quiz et flashcards.",
   "author": "baexs",
   "license": "UNLICENSED",
@@ -18,14 +18,28 @@
     "build:single": "npm run sync-version && node scripts/build-single.js",
     "start": "npm run sync-version && electron .",
     "build:win": "npm run sync-version && electron-builder --win --x64 --publish never",
-    "release:win": "npm run sync-version && electron-builder --win --x64 --publish always"
+    "release:win": "npm run sync-version && electron-builder --win --x64 --publish always",
+    "build:lab": "node scripts/build-lab.js",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@yowasp/clang": "22.0.0-git20695-13",
+    "codemirror": "6.0.2",
     "electron": "^45.6.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "esbuild": "0.28.2",
+    "pyodide": "314.0.8",
+    "sql.js": "1.17.0"
   },
   "build": {
     "appId": "fr.baexs.revision-e4",
@@ -47,6 +61,8 @@
       "manifest.webmanifest",
       "changelog.json",
       "data/**",
+      "vendor/**",
+      "lab/**",
       "icons/**",
       "package.json",
       "!**/*.map"
@@ -83,5 +99,9 @@
         "releaseType": "release"
       }
     ]
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
   }
 }
