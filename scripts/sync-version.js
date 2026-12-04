@@ -1,6 +1,7 @@
 /* Recopie le numéro de version de package.json (source unique) vers :
    - version.js        → affiché dans l'appli (PWA et Windows)
    - sw.js (VERSION)   → renouvelle le cache hors ligne de la PWA
+   - index.html (?v=)  → URL des scripts et du CSS propres à chaque version
    et vérifie que changelog.json contient une entrée pour cette version.
    Lancé automatiquement par « npm version », « npm start » et les compilations. */
 const fs = require('fs');
@@ -21,9 +22,19 @@ if (swNew === sw && !sw.includes("'e4-v" + version + "'")) {
 }
 fs.writeFileSync(swPath, swNew);
 
+// index.html : ?v=<version> sur les scripts et la feuille de style, pour que ni le cache HTTP
+// ni un ancien service worker ne puissent mélanger deux versions de l'appli.
+const idxPath = path.join(root, 'index.html');
+const idx = fs.readFileSync(idxPath, 'utf8');
+let n = 0;
+const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|app|version)\.(?:js|css))(?:\?v=[^"]*)?"/g,
+  (m, pre, file) => { n++; return pre + file + '?v=' + version + '"'; });
+if (!n) { console.error('sync-version : aucun script à versionner dans index.html'); process.exit(1); }
+fs.writeFileSync(idxPath, idxNew);
+
 const changelog = JSON.parse(fs.readFileSync(path.join(root, 'changelog.json'), 'utf8'));
 if (!changelog.some((e) => e.version === version)) {
   console.warn('⚠ changelog.json ne contient pas encore d’entrée pour la version ' + version +
     ' : ajoute ce qui a changé pour l’écran « Quoi de neuf ».');
 }
-console.log('Version ' + version + ' synchronisée (version.js, sw.js).');
+console.log('Version ' + version + ' synchronisée (version.js, sw.js, ' + n + ' liens de index.html).');

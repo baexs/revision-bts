@@ -6,7 +6,7 @@
    - mises à jour automatiques via GitHub Releases (electron-updater)
    ===================================================================== */
 'use strict';
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu } = require('electron');
+const { app, BrowserWindow, protocol, ipcMain, shell, Menu, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -177,9 +177,28 @@ app.on('second-instance', () => {
   if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); }
 });
 
-app.whenReady().then(() => {
+/* ---------- nouvelle version : purge des caches ----------
+   À chaque changement de version, on vide le stockage des service workers, le Cache Storage
+   et le cache HTTP, pour qu'aucun fichier d'une ancienne version ne puisse être servi.
+   Le localStorage (progression de l'élève, labos) n'est PAS touché. */
+const VERSION_FILE = () => path.join(app.getPath('userData'), 'version-precedente.json');
+async function purgeOldCachesIfNewVersion() {
+  const current = app.getVersion();
+  let previous = null;
+  try { previous = JSON.parse(fs.readFileSync(VERSION_FILE(), 'utf8')).version; } catch (e) { /* premier lancement */ }
+  if (previous === current) return false;
+  try {
+    await session.defaultSession.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
+    await session.defaultSession.clearCache();
+  } catch (e) { /* une purge ratée ne doit pas empêcher l'appli de démarrer */ }
+  try { fs.writeFileSync(VERSION_FILE(), JSON.stringify({ version: current, previous, date: new Date().toISOString() })); } catch (e) { /* sans importance */ }
+  return true;
+}
+
+app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   protocol.handle('app', serveApp);
+  await purgeOldCachesIfNewVersion();
   createSplash();
   createMainWindow();
   mainWin.webContents.once('did-finish-load', () => {

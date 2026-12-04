@@ -14,7 +14,7 @@
   },
   "scripts": {
     "sync-version": "node scripts/sync-version.js",
-    "version": "node scripts/sync-version.js && node scripts/build-single.js && git add version.js sw.js changelog.json revision-un-fichier.html",
+    "version": "node scripts/sync-version.js && node scripts/build-single.js && git add version.js sw.js index.html changelog.json revision-un-fichier.html",
     "build:single": "npm run sync-version && node scripts/build-single.js",
     "start": "npm run sync-version && electron .",
     "build:win": "npm run sync-version && electron-builder --win --x64 --publish never",

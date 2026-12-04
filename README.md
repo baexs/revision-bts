@@ -196,7 +196,13 @@ Installation :
 
 Ouvre l’appli **une fois avec Internet** : tout est mis en cache, ensuite elle marche sans connexion.
 Chaque `git push` met le site à jour ; grâce à `npm version`, la version du service worker
-change aussi, donc les téléphones récupèrent la nouvelle version au lancement suivant.
+change aussi. Les mises à jour sont **atomiques** : chaque version a son propre cache,
+entièrement téléchargé (sans passer par le cache HTTP) avant de prendre la main ; la page
+se recharge alors toute seule, après avoir enregistré la progression. L’appli vérifie aussi
+les mises à jour quand on revient sur l’onglet et toutes les 30 minutes. `npm version` ajoute
+`?v=<version>` aux scripts de `index.html` ; `npm test` vérifie que tout est cohérent.
+L’appli Windows, elle, vide ses caches (service workers, Cache Storage, cache HTTP) au premier
+démarrage d’une nouvelle version, sans toucher à la progression.
 
 Si tu ajoutes un fichier dans `data/`, ajoute-le dans `index.html`, dans la liste `ASSETS` de `sw.js`
 **et** vérifie qu’il est bien couvert par `data/**` dans `package.json` (c’est le cas par défaut).

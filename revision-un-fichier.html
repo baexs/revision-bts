@@ -9560,7 +9560,9 @@ var S=blank(),storageOK=true;
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){storageOK=false;}
 fixState();
 var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}},250);}
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
+function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}}
+window.addEventListener('pagehide',saveNow);
 function ex(id){return S.ex[id]||(S.ex[id]={})}
 
 /* ================= données ================= */
@@ -10284,13 +10286,24 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('[data-inst
   else if(isIOS)toast('Sur iPhone : touche Partager puis « Sur l’écran d’accueil »');});
 
 /* ================= service worker ================= */
+// Une nouvelle version s'installe en entier dans son propre cache, prend la main tout de suite
+// (skipWaiting + clients.claim) et la page se recharge : jamais de mélange ancien / nouveau.
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(reg){
-    reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){
-      if(nw.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version disponible','Mettre à jour',function(){nw.postMessage('skipWaiting');});});});
-  }).catch(function(e){console.warn('Service worker non enregistré',e);});});
+  window.addEventListener('load',function(){
+    // updateViaCache 'none' : sw.js est toujours vérifié sur le réseau, jamais dans le cache HTTP
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
+      var check=function(){reg.update().catch(function(){});};
+      setInterval(check,30*60*1000);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+      reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)toast('Mise à jour en cours d’installation…');});});
+    }).catch(function(e){console.warn('Service worker non enregistré',e);});});
   var hadCtrl=!!navigator.serviceWorker.controller,reloading=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading||!hadCtrl)return;reloading=true;location.reload();});
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloading||!hadCtrl)return;reloading=true;
+    // on enregistre tout avant de recharger : progression, code du Labo en cours d'édition
+    try{if(window.LAB&&LAB.leave)LAB.leave();}catch(e){}
+    saveNow();location.reload();});
 }
 
 /* ================= démarrage ================= */

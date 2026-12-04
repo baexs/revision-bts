@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.1",
+    "date": "2026-12-04",
+    "notes": [
+      "Correction : après une mise à jour, l’application pouvait afficher le nouveau numéro de version tout en gardant l’ancienne interface (sans l’onglet Labo). Les mises à jour s’installent maintenant d’un seul bloc et la page se recharge toute seule, sans perdre ta progression.",
+      "L’application vérifie les mises à jour quand tu reviens sur l’onglet et toutes les 30 minutes.",
+      "Le Labo reste utilisable hors connexion juste après une mise à jour.",
+      "Application Windows : les anciens caches sont vidés au premier démarrage d’une nouvelle version (ta progression est conservée)."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-04",
     "notes": [
