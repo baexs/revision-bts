@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Révision E4 — trois directions visuelles</title>
+<style>
+@font-face{font-family:Barlow;src:url(design-demo/fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(design-demo/fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(design-demo/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(design-demo/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(design-demo/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(design-demo/fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(design-demo/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(design-demo/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Kalam;src:url(design-demo/fonts/kalam-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Kalam;src:url(design-demo/fonts/kalam-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Archivo;src:url(design-demo/fonts/archivo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(design-demo/fonts/archivo-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Archivo;src:url(design-demo/fonts/archivo-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(design-demo/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(design-demo/fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+/* ---------- habillage neutre de la page de démo ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e9eaec;color:#222;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.demo-top{max-width:1240px;margin:0 auto;padding:28px 20px 8px}
+.demo-top h1{font-size:26px;margin:0 0 6px;font-weight:650}
+.demo-top p{margin:0 0 16px;max-width:70ch;color:#444}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.picker button{font:inherit;border:1px solid #b8bcc2;background:#fff;color:#222;padding:8px 14px;border-radius:8px;cursor:pointer}
+.picker button[aria-pressed="true"]{background:#222;color:#fff;border-color:#222}
+.picker .sep{width:1px;height:28px;background:#c4c7cc;margin:0 6px}
+.picker button:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
+.dir{display:none;max-width:1240px;margin:0 auto;padding:12px 20px 60px}
+.dir.on{display:block}
+.card-id{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;background:#fff;border:1px solid #d6d8dc;border-radius:12px;padding:22px 24px;margin:8px 0 22px}
+.card-id h2{margin:0 0 6px;font-size:22px}
+.card-id .amb{margin:0 0 14px;color:#333;max-width:60ch}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw div{width:96px;font-size:12px;color:#333}
+.sw i{display:block;height:44px;border-radius:6px;border:1px solid rgba(0,0,0,.12);margin-bottom:4px}
+.sw b{display:block;font-weight:600}
+.typo p{margin:0 0 10px}
+.typo small{display:block;color:#555;font-size:12px}
+.frame-t{font-size:13px;color:#444;margin:26px 0 8px;font-weight:600}
+.frame{border-radius:12px;overflow:hidden;border:1px solid #c9ccd1;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+@media (max-width:820px){.card-id{grid-template-columns:1fr}}
+
+/* =====================================================================
+   DIRECTION A — Baie de brassage
+   ===================================================================== */
+.A{--bg:#1d2125;--panel:#2a2f35;--raise:#343a41;--line:#454d56;--tx:#e7eaed;--mu:#a9b2bb;--blue:#6aa8ee;--btn:#2a6fc0;--orange:#e8853d;--green:#4cc56f;--amber:#f0a92c;--red:#f07068;--brown:#a0703f;--silk:#cfd5db;
+  font-family:Barlow,system-ui,sans-serif;color:var(--tx);background:var(--bg)}
+.A.light{--bg:#cfd4d9;--panel:#e8ebee;--raise:#f5f6f7;--line:#aeb5bd;--tx:#1b2026;--mu:#454e58;--blue:#1a5599;--btn:#1f5fa8;--orange:#9a4512;--green:#176b35;--amber:#7a4e00;--red:#a8281f;--silk:#38404a}
+.A .cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+.A .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.A .scr{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:560px}
+.A nav{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.A nav .brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px}
+.A nav .brand b{font-family:"Barlow Condensed";font-size:22px;font-weight:700}
+.A nav .brand span{display:block;font-size:12px;color:var(--mu)}
+.A .badge{width:34px;height:34px;border-radius:6px;background:var(--raise);border:1px solid var(--line);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:700;color:var(--blue)}
+.A nav a{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;padding:8px 10px;border-radius:6px;font-weight:600}
+.A nav a.cur{background:var(--raise);box-shadow:inset 3px 0 0 var(--blue)}
+.A nav a i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.A nav a i.g{background:var(--green)}
+.A nav a i.a{background:var(--amber)}
+.A main{padding:22px 26px;min-width:0}
+.A .front{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.A .front h3{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1.05;margin:0 0 6px}
+.A .front p{margin:0;color:var(--mu)}
+.A .count{display:flex;gap:6px}
+.A .count div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;text-align:center;min-width:64px}
+.A .count b{display:block;font-family:"Barlow Condensed";font-size:34px;font-weight:700;line-height:1;color:var(--amber)}
+.A .count span{font-size:12px;color:var(--mu)}
+.A .ptitle{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px}
+.A .ptitle h4{margin:0;font-family:"Barlow Condensed";font-size:20px;font-weight:700}
+.A .ptitle small{color:var(--mu)}
+.A .patch{background:linear-gradient(var(--raise),var(--panel));border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.A .port{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.A .led{width:9px;height:9px;border-radius:50%;background:#14171a;border:1px solid var(--line)}
+.A.light .led{background:#9aa2ab}
+.A .led.g{background:var(--green);border-color:var(--green)}
+.A .led.a{background:var(--amber);border-color:var(--amber)}
+.A .rj{width:100%;max-width:46px;aspect-ratio:1/0.82;background:#0f1215;border-radius:3px;position:relative;border:1px solid #000;clip-path:polygon(0 0,100% 0,100% 72%,74% 72%,74% 100%,26% 100%,26% 72%,0 72%)}
+.A.light .rj{background:#2a3037}
+.A .rj::after{content:"";position:absolute;left:14%;right:14%;top:12%;height:20%;background:repeating-linear-gradient(90deg,#c9a24a 0 2px,transparent 2px 5px)}
+.A .rj.c{border-top:4px solid var(--cc)}
+.A .port span{font-family:"Barlow Condensed";font-weight:600;font-size:14px;line-height:1.1;color:var(--silk)}
+.A .port small{font-size:11px;color:var(--mu)}
+.A .legend{display:flex;gap:16px;font-size:13px;color:var(--mu);margin-top:8px;flex-wrap:wrap}
+.A .legend span{display:inline-flex;align-items:center;gap:6px}
+.A .run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.A .run div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;border-top:3px solid var(--cc)}
+.A .run b{display:block;font-weight:600}
+.A .run small{color:var(--mu)}
+.A .btn{font:600 15px Barlow,sans-serif;border:1px solid var(--line);background:var(--raise);color:var(--tx);padding:9px 16px;border-radius:6px;cursor:pointer}
+.A .btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}
+.A .btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* exercice A */
+.A .exw{max-width:820px}
+.A .crumb{font-size:13px;color:var(--mu);margin-bottom:6px}
+.A .mod{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.A .mod header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--raise);border-bottom:1px solid var(--line)}
+.A .mod header b{font-family:"Barlow Condensed";font-size:15px;color:var(--mu);font-weight:600}
+.A .mod header .pts{margin-left:auto;font-family:"Barlow Condensed";font-weight:700;color:var(--amber)}
+.A .mod .bd{padding:16px 18px}
+.A .mod h3{font-family:"Barlow Condensed";font-size:28px;margin:0 0 8px;font-weight:700}
+.A .simple{border-left:3px solid var(--blue);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;margin:12px 0;color:var(--tx)}
+.A .simple b{display:block;font-size:13px;color:var(--blue)}
+.A textarea{width:100%;min-height:92px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:10px;font:14px/1.5 "JetBrains Mono",monospace}
+.A .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.A .corr{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.A .corr div{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:10px;padding:8px 14px;border-top:1px solid var(--line);align-items:center}
+.A .corr div:first-child{border-top:0;background:var(--raise);font-size:13px;color:var(--mu)}
+.A .ok{color:var(--green);font-weight:600}
+.A .ko{color:var(--red);font-weight:600}
+/* simulateur A */
+.A .simw{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+.A .tool{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.A .canvas{background-color:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--line);border-radius:8px;height:400px;position:relative}
+.A .canvas svg{width:100%;height:100%}
+.A .term div,.B .term div,.C .term div{white-space:pre}
+.A .term{background:#0e1114;color:#d7dde3;border-radius:8px;border:1px solid var(--line);padding:12px;font:13px/1.55 "JetBrains Mono",monospace;height:270px;overflow:hidden}
+.A.light .term{background:#1f252b}
+.A .term .p{color:#8fd19e}
+.A .checks{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:14px}
+.A .checks div{display:flex;gap:8px;align-items:center;padding:3px 0}
+
+/* =====================================================================
+   DIRECTION B — Cahier de labo
+   ===================================================================== */
+.B{--paper:#fcfdfe;--grid:#dfe8f3;--grid2:#c8d7ea;--ink:#1f4e9e;--tx:#23262b;--mu:#5d6570;--red:#c62828;--hl:#ffe45c;--ok:#2e7d32;--card:#ffffff;--rule:#e2a6a6;
+  font-family:Atkinson,system-ui,sans-serif;color:var(--tx);background:var(--paper)}
+.B.dark{--paper:#0f2846;--grid:#183a63;--grid2:#21497a;--ink:#9cc8ff;--tx:#eaf1fa;--mu:#a8bbd3;--red:#ff8f85;--hl:rgba(255,214,64,.38);--ok:#86d48b;--card:#132f52;--rule:#8a4a5a}
+.B .paper{background-color:var(--paper);background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.B .hand{font-family:Kalam,cursive;color:var(--red)}
+.B .scr{min-height:560px;display:grid;grid-template-columns:64px minmax(0,1fr)}
+.B .margin{border-right:2px solid var(--rule);background:var(--paper)}
+.B .margin a{display:block;writing-mode:vertical-rl;transform:rotate(180deg);padding:16px 0;margin:10px auto;color:var(--mu);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.B .margin a.cur{color:var(--ink)}
+.B main{padding:26px 34px;min-width:0;position:relative}
+.B h3{font-size:30px;line-height:1.15;margin:0 0 4px;color:var(--ink);font-weight:700}
+.B .date{color:var(--mu);margin:0 0 18px}
+.B .twocol{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px}
+.B h4{font-size:19px;margin:0 0 10px;color:var(--tx);border-bottom:2px solid var(--ink);display:inline-block;padding-bottom:2px}
+.B ol.plan{list-style:none;margin:0;padding:0;counter-reset:p}
+.B ol.plan li{counter-increment:p;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--grid2)}
+.B ol.plan li::before{content:counter(p);font-weight:700;color:var(--ink);font-size:18px}
+.B ol.plan small{display:block;color:var(--mu)}
+.B ol.plan .min{font-weight:700;color:var(--ink);white-space:nowrap}
+.B .note{transform:rotate(-2deg);font-size:21px;line-height:1.2;margin:-4px 0 10px;max-width:34ch}
+.B .gauge{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.B .gauge i{display:block;height:12px;border:1.5px solid var(--tx);border-radius:2px;position:relative;background:var(--paper)}
+.B .gauge i::after{content:"";position:absolute;inset:1px auto 1px 1px;width:var(--w);background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,transparent 2px 5px)}
+.B .gauge b{text-align:right}
+.B mark{background:linear-gradient(transparent 35%,var(--hl) 35%,var(--hl) 90%,transparent 90%);color:inherit;padding:0 2px}
+.B .btn{font:700 16px Atkinson,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:8px 16px;cursor:pointer}
+.B .btn.pri{background:var(--ink);color:var(--paper)}
+.B .btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* exercice B */
+.B .sheet{max-width:780px;background:var(--card);border:1px solid var(--grid2);box-shadow:0 1px 0 var(--grid2);padding:22px 26px 22px 56px;position:relative}
+.B .sheet::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--rule)}
+.B .tag{font-size:14px;color:var(--mu);margin-bottom:4px}
+.B .sheet h3{font-size:26px}
+.B .simple{margin:12px 0;padding:6px 0 6px 14px;border-left:3px solid var(--ink)}
+.B .answer{font:16px/1.7 "Plex Mono",monospace;background:var(--paper);border:1.5px solid var(--grid2);padding:10px 12px;margin:10px 0;white-space:pre-line;position:relative}
+.B .answer s{text-decoration-color:var(--red);text-decoration-thickness:2px}
+.B .answer .fix{position:absolute;left:250px;top:46px;font-size:20px;line-height:1.1}
+.B .score{position:absolute;right:-14px;top:-18px;width:86px;height:86px;border:3px solid var(--red);border-radius:50%;display:grid;place-items:center;font-size:30px;transform:rotate(-8deg);background:var(--card)}
+.B .steps{margin:8px 0 0;padding-left:20px}
+.B .steps li{padding:3px 0}
+.B .steps .pt{font-family:Kalam;color:var(--red);font-size:18px;margin-left:6px}
+/* simulateur B */
+.B .simw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+.B .canvas{height:410px;border:1.5px solid var(--tx);position:relative}
+.B .canvas svg{width:100%;height:100%}
+.B .term{background:var(--card);border:1.5px solid var(--tx);padding:12px;font:13px/1.6 "Plex Mono",monospace;height:250px;overflow:hidden;color:var(--tx)}
+.B .term .p{color:var(--ink);font-weight:600}
+.B .crit{margin-top:12px;font-size:15px}
+.B .crit div{padding:3px 0}
+.B .box{display:inline-block;width:16px;height:16px;border:2px solid var(--tx);vertical-align:-3px;margin-right:8px;position:relative}
+.B .box.v::after{content:"✓";position:absolute;left:1px;top:-9px;font:700 22px Kalam;color:var(--ok)}
+
+/* =====================================================================
+   DIRECTION C — Supervision (écran de conduite industriel)
+   ===================================================================== */
+.C{--bg:#cfd3d7;--panel:#e4e7ea;--panel2:#f2f4f5;--line:#9ba3ab;--tx:#151a1f;--mu:#4c5661;--sel:#1f6fb2;--selbtn:#1f6fb2;--al1:#d0021b;--al2:#e8b100;--run:#2e7d4f;--fill:#5d6975;
+  font-family:Archivo,system-ui,sans-serif;color:var(--tx);background:var(--bg);font-variant-numeric:tabular-nums}
+.C.dark{--bg:#1c2024;--panel:#262b31;--panel2:#2e343b;--line:#4d5661;--tx:#dfe4e9;--mu:#9aa5b1;--sel:#7db6ee;--selbtn:#2b68a3;--al1:#ff5a5f;--al2:#f2c230;--run:#5cbf86;--fill:#8b98a6}
+.C .scr{min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.C .bar{display:flex;align-items:center;gap:18px;padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.C .bar b{font-weight:800;font-size:16px}
+.C .bar nav{display:flex;gap:2px;margin-left:12px}
+.C .bar nav a{padding:6px 12px;color:var(--tx);text-decoration:none;border-radius:3px}
+.C .bar nav a.cur{background:var(--selbtn);color:#fff}
+.C .bar .clk{margin-left:auto;color:var(--mu)}
+.C .alarm{display:flex;align-items:center;gap:12px;padding:8px 18px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:14px}
+.C .alarm .p1{width:16px;height:16px;background:var(--al1);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.C .alarm .p2{width:14px;height:14px;background:var(--al2);transform:rotate(45deg)}
+.C .alarm span{color:var(--mu)}
+.C .alarm button{margin-left:auto}
+.C main{padding:18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;min-width:0}
+.C .pane{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:12px 14px}
+.C .pane h4{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--mu)}
+.C .tanks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end}
+.C .tank{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center}
+.C .tank .v{height:150px;width:100%;max-width:34px;border:1.5px solid var(--tx);border-radius:2px;position:relative;background:var(--panel2)}
+.C .tank .v i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:var(--fill)}
+.C .tank .v i.lo{background:var(--al2)}
+.C .tank .v::after{content:"";position:absolute;left:-5px;right:-5px;bottom:80%;border-top:2px dashed var(--sel)}
+.C .tank b{font-size:14px}
+.C .tank span{color:var(--mu);line-height:1.15}
+.C .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.C .kpi div{background:var(--panel2);border:1px solid var(--line);padding:8px 10px}
+.C .kpi b{display:block;white-space:nowrap;font-size:26px;font-weight:800;line-height:1.1}
+.C .kpi span{font-size:13px;color:var(--mu)}
+.C .seq{margin:0;padding:0;list-style:none}
+.C .seq li{display:grid;grid-template-columns:22px minmax(0,1fr) 54px;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.C .seq li .st{width:12px;height:12px;border-radius:50%;border:2px solid var(--mu)}
+.C .seq li .st.run{background:var(--run);border-color:var(--run)}
+.C .seq small{display:block;color:var(--mu)}
+.C .btn{font:600 14px Archivo,sans-serif;padding:7px 14px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:3px;cursor:pointer}
+.C .btn.pri{background:var(--selbtn);border-color:var(--selbtn);color:#fff}
+.C .btn:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.C svg.trend{width:100%;height:90px}
+/* exercice C */
+.C .ex{grid-template-columns:minmax(0,1fr) 300px}
+.C .face h3{font-size:24px;font-weight:800;margin:0 0 6px}
+.C .face .tagline{display:flex;gap:16px;font-size:13px;color:var(--mu);margin-bottom:10px}
+.C .face .simple{background:var(--panel2);border:1px solid var(--line);padding:8px 10px;margin:10px 0;font-size:14px}
+.C .face textarea{width:100%;min-height:90px;font:14px/1.5 "Plex Mono",monospace;background:var(--panel2);color:var(--tx);border:1px solid var(--line);padding:8px}
+.C .log{font-size:14px}
+.C .log div{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.C .log .bad{color:var(--al1);font-weight:600}
+.C .gaugeh{height:14px;border:1.5px solid var(--tx);position:relative;margin:6px 0 2px;background:var(--panel2)}
+.C .gaugeh i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--fill)}
+/* simulateur C */
+.C .sim{grid-template-columns:minmax(0,1fr) 340px}
+.C .canvas{height:420px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.C .canvas svg{width:100%;height:100%}
+.C .term{background:var(--panel2);border:1px solid var(--line);padding:10px;font:13px/1.55 "Plex Mono",monospace;height:230px;overflow:hidden}
+.C .term .p{font-weight:600}
+@media (max-width:900px){
+  .A .scr{grid-template-columns:1fr}.A nav{display:none}.A .patch{grid-template-columns:repeat(6,minmax(0,1fr))}.A .run,.A .simw{grid-template-columns:1fr}.A .front{grid-template-columns:1fr}
+  .B .twocol,.B .simw{grid-template-columns:1fr}.B .note{position:static;transform:none;text-align:left;margin-bottom:10px}
+  .C main,.C .ex,.C .sim{grid-template-columns:1fr}.C .tanks{grid-template-columns:repeat(6,minmax(0,1fr))}.C .bar nav{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.A .led.blink{animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.25}}}
+</style>
+</head>
+<body>
+<div class="demo-top">
+  <h1>Révision E4 : trois directions visuelles</h1>
+  <p>Chaque direction est appliquée aux trois mêmes écrans réels : l’accueil, un exercice et le simulateur réseau. Choisis-en une ; elle sera ensuite appliquée partout (site, appli Windows, écran de démarrage, icônes), en mode sombre et clair.</p>
+  <div class="picker" role="group" aria-label="Direction et mode">
+    <button type="button" data-d="A" aria-pressed="true">A · Baie de brassage</button>
+    <button type="button" data-d="B" aria-pressed="false">B · Cahier de labo</button>
+    <button type="button" data-d="C" aria-pressed="false">C · Supervision</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="mode" aria-pressed="false">Voir l’autre mode (clair / sombre)</button>
+  </div>
+</div>
+
+<!-- ============================ A ============================ -->
+<section class="dir on" id="dA" aria-label="Direction A">
+  <div class="card-id">
+    <div>
+      <h2>A · Baie de brassage</h2>
+      <p class="amb">La façade d’une baie réseau : tôle graphite, sérigraphie claire, voyants de port. Ta progression s’allume thème par thème comme les ports d’un switch, et les couleurs viennent du câblage T568B.</p>
+      <div class="sw">
+        <div><i style="background:#1d2125"></i><b>Graphite</b>#1D2125</div>
+        <div><i style="background:#2a2f35"></i><b>Tôle</b>#2A2F35</div>
+        <div><i style="background:#e7eaed"></i><b>Sérigraphie</b>#E7EAED</div>
+        <div><i style="background:#3d8be0"></i><b>Paire bleue</b>#3D8BE0 · actions</div>
+        <div><i style="background:#4cc56f"></i><b>Voyant vert</b>#4CC56F · maîtrisé</div>
+        <div><i style="background:#f0a92c"></i><b>Voyant ambre</b>#F0A92C · en cours</div>
+      </div>
+    </div>
+    <div class="typo">
+      <p style="font:700 30px/1.1 'Barlow Condensed'">Barlow Condensed — titres<small>comme la sérigraphie des équipements</small></p>
+      <p style="font:400 17px Barlow">Barlow — texte courant, lisible et technique<small>même famille, largeur normale</small></p>
+      <p style="font:400 14px 'JetBrains Mono'">R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1<small>JetBrains Mono — CLI et trames uniquement</small></p>
+      <p style="margin-top:12px;font-size:13px;color:#555">Mode sombre natif ; mode clair = baie gris clair.</p>
+    </div>
+  </div>
+
+  <div class="frame-t">Accueil</div>
+  <div class="frame"><div class="A th">
+    <div class="scr">
+      <nav aria-label="Navigation (démo)">
+        <div class="brand"><span class="badge">E4</span><div><b>Révision E4</b><span>BTS CIEL option A</span></div></div>
+        <a class="cur" href="#"><i class="g"></i>Aujourd’hui</a>
+        <a href="#"><i></i>Thèmes</a>
+        <a href="#"><i class="a"></i>Mes erreurs (7)</a>
+        <a href="#"><i></i>Flashcards</a>
+        <a href="#"><i></i>Sujets blancs</a>
+        <a href="#"><i></i>Labo</a>
+      </nav>
+      <main>
+        <div class="front">
+          <div><h3>Examen blanc mercredi 9 décembre</h3><p>Programme du jour prêt : 1 h 30, centré sur tes points faibles.</p></div>
+          <div class="count" aria-label="Temps restant"><div><b>02</b><span>jours</span></div><div><b>04</b><span>heures</span></div><div><b>31</b><span>min</span></div></div>
+        </div>
+        <div class="ptitle"><h4>Panneau des thèmes</h4><small>9 ports actifs sur 12</small></div>
+        <div class="patch">
+          <div class="port"><i class="led g"></i><div class="rj c" style="--cc:#e8853d"></div><span>UML</span><small>86 %</small></div>
+          <div class="port"><i class="led g"></i><div class="rj c" style="--cc:#4cc56f"></div><span>SQL</span><small>81 %</small></div>
+          <div class="port"><i class="led a blink"></i><div class="rj c" style="--cc:#3d8be0"></div><span>IPv4</span><small>54 %</small></div>
+          <div class="port"><i class="led a"></i><div class="rj c" style="--cc:#a0703f"></div><span>Protocoles</span><small>62 %</small></div>
+          <div class="port"><i class="led g"></i><div class="rj c" style="--cc:#e8853d"></div><span>Wi-Fi</span><small>80 %</small></div>
+          <div class="port"><i class="led a"></i><div class="rj c" style="--cc:#4cc56f"></div><span>IoT</span><small>47 %</small></div>
+          <div class="port"><i class="led a blink"></i><div class="rj c" style="--cc:#3d8be0"></div><span>Cyber</span><small>38 %</small></div>
+          <div class="port"><i class="led g"></i><div class="rj c" style="--cc:#a0703f"></div><span>Web</span><small>83 %</small></div>
+          <div class="port"><i class="led a"></i><div class="rj c" style="--cc:#e8853d"></div><span>Prog.</span><small>58 %</small></div>
+          <div class="port"><i class="led"></i><div class="rj"></div><span>Bus</span><small>—</small></div>
+          <div class="port"><i class="led"></i><div class="rj"></div><span>Physique</span><small>—</small></div>
+          <div class="port"><i class="led"></i><div class="rj"></div><span>Systèmes</span><small>—</small></div>
+        </div>
+        <div class="legend"><span><i class="led g"></i>maîtrisé (80 % et plus)</span><span><i class="led a"></i>en cours</span><span><i class="led a blink"></i>à revoir aujourd’hui</span><span><i class="led"></i>pas commencé</span></div>
+        <div class="ptitle"><h4>Programme du jour</h4><button class="btn pri" type="button">Commencer la séance</button></div>
+        <div class="run">
+          <div style="--cc:#e5534b"><b>Reprendre 7 erreurs</b><small>Cybersécurité, IPv4 · 20 min</small></div>
+          <div style="--cc:#3d8be0"><b>Exercices VLSM et routage</b><small>6 exercices · 35 min</small></div>
+          <div style="--cc:#f0a92c"><b>Flashcards à revoir</b><small>24 cartes · 15 min</small></div>
+        </div>
+      </main>
+    </div>
+  </div></div>
+
+  <div class="frame-t">Exercice</div>
+  <div class="frame"><div class="A th"><main style="padding:22px 26px">
+    <div class="exw">
+      <div class="crumb">Adressage IPv4 › Exercices › 3 sur 51</div>
+      <div class="mod">
+        <header><span class="badge" style="width:28px;height:28px">ip</span><b>Échauffement · ip-41</b><span class="pts">2 points</span></header>
+        <div class="bd">
+          <h3>CIDR vers masque décimal</h3>
+          <p style="margin:0">Donne le masque en notation décimale pointée : /8, /16, /24, /25, /26, /27, /28, /30.</p>
+          <div class="simple"><b>Ce qu’on te demande en mots simples</b>Pour chaque /n, écris les 4 octets du masque : n bits à 1 en partant de la gauche.</div>
+          <label for="ansA" style="font-weight:600;font-size:14px">Ta réponse</label>
+          <textarea id="ansA">/25 = 255.255.255.128
+/26 = 255.255.255.192
+/27 = 255.255.255.240</textarea>
+          <div class="row"><button class="btn pri" type="button">Voir la correction</button><button class="btn" type="button">Indice</button><button class="btn" type="button">Je l’ai réussi</button></div>
+          <div class="corr" role="table" aria-label="Correction">
+            <div role="row"><span>Préfixe</span><span>Masque attendu</span><span>Points</span></div>
+            <div role="row"><span>/25</span><span class="mono">255.255.255.128 <span class="ok">✓</span></span><span>0,25</span></div>
+            <div role="row"><span>/26</span><span class="mono">255.255.255.192 <span class="ok">✓</span></span><span>0,25</span></div>
+            <div role="row"><span>/27</span><span class="mono">255.255.255.224 <span class="ko">ta réponse : .240</span></span><span>0</span></div>
+            <div role="row"><span>/30</span><span class="mono">255.255.255.252</span><span>0,25</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main></div></div>
+
+  <div class="frame-t">Simulateur réseau</div>
+  <div class="frame"><div class="A th"><main style="padding:18px 22px">
+    <div class="tool"><button class="btn" type="button">Sélection</button><button class="btn" type="button">Câbler</button><button class="btn" type="button">Poser une sonde</button><span style="flex:1"></span><button class="btn" type="button">Mode simulation</button><button class="btn pri" type="button">Vérifier le lab</button></div>
+    <div class="simw">
+      <div class="canvas">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Topologie : R1 relié en trunk à SW1, PC1 VLAN 10 et PC2 VLAN 20">
+          <g stroke-width="3" fill="none">
+            <path d="M300 92 V178" stroke="#e8853d"/>
+            <path d="M285 222 L160 312" stroke="#3d8be0"/>
+            <path d="M315 222 L440 312" stroke="#3d8be0"/>
+          </g>
+          <text x="310" y="140" font-family="Barlow Condensed" font-size="15" fill="#e8853d">trunk 802.1Q</text>
+          <g font-family="Barlow Condensed" font-weight="700" font-size="16" fill="currentColor" style="color:var(--tx)">
+            <rect x="252" y="50" width="96" height="42" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="300" y="77" text-anchor="middle">R1</text>
+            <rect x="240" y="178" width="120" height="44" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="300" y="206" text-anchor="middle">SW1</text>
+            <g fill="#4cc56f"><circle cx="252" cy="186" r="3"/><circle cx="262" cy="186" r="3"/><circle cx="272" cy="186" r="3"/></g>
+            <rect x="110" y="312" width="100" height="42" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="160" y="339" text-anchor="middle">PC1</text>
+            <rect x="390" y="312" width="100" height="42" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="440" y="339" text-anchor="middle">PC2</text>
+          </g>
+          <g font-family="Barlow" font-size="13" fill="var(--mu)"><text x="160" y="374" text-anchor="middle">VLAN 10 · 192.168.10.10</text><text x="440" y="374" text-anchor="middle">VLAN 20 · 192.168.20.10</text></g>
+          <circle cx="222" cy="267" r="9" fill="none" stroke="#f0a92c" stroke-width="2.5"/><circle cx="222" cy="267" r="3" fill="#f0a92c"/>
+        </svg>
+      </div>
+      <div>
+        <div class="term" aria-label="Console de R1"><div>R1#configure terminal</div><div>R1(config)#interface g0/0.10</div><div>R1(config-subif)#encapsulation dot1Q 10</div><div>R1(config-subif)#ip address 192.168.10.1 255.255.255.0</div><div>R1(config-subif)#exit</div><div>R1(config)#interface g0/0</div><div>R1(config-if)#no shutdown</div><div class="p">%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up</div><div>R1(config-if)#█</div></div>
+        <div class="checks"><div><span class="ok">●</span>Sous-interface Gi0/0.10 en dot1Q 10</div><div><span class="ko">●</span>Sous-interface Gi0/0.20 absente</div><div><span style="color:var(--mu)">●</span>PC1 joint PC2 : pas encore testé</div></div>
+      </div>
+    </div>
+  </main></div></div>
+</section>
+
+<!-- ============================ B ============================ -->
+<section class="dir" id="dB" aria-label="Direction B">
+  <div class="card-id">
+    <div>
+      <h2>B · Cahier de labo</h2>
+      <p class="amb">Un cahier de TP sur papier millimétré, corrigé au stylo rouge comme une vraie copie. Le surligneur marque ce qu’il faut retenir ; le mode sombre devient un plan bleu d’architecte.</p>
+      <div class="sw">
+        <div><i style="background:#fcfdfe"></i><b>Papier</b>#FCFDFE</div>
+        <div><i style="background:#dfe8f3"></i><b>Quadrillage</b>#DFE8F3</div>
+        <div><i style="background:#1f4e9e"></i><b>Encre bleue</b>#1F4E9E · actions</div>
+        <div><i style="background:#c62828"></i><b>Stylo rouge</b>#C62828 · corrections</div>
+        <div><i style="background:#ffe45c"></i><b>Surligneur</b>#FFE45C · à retenir</div>
+        <div><i style="background:#0f2846"></i><b>Plan bleu</b>#0F2846 · mode sombre</div>
+      </div>
+    </div>
+    <div class="typo">
+      <p style="font:700 30px/1.1 Atkinson">Atkinson Hyperlegible<small>titres et texte : conçue pour la lisibilité (malvoyance, dyslexie)</small></p>
+      <p style="font:400 24px Kalam;color:#c62828">Revois le VLSM !<small style="font-family:system-ui">Kalam — uniquement les annotations du correcteur</small></p>
+      <p style="font:400 14px 'Plex Mono'">SW1(config-if)# switchport mode trunk<small>IBM Plex Mono — CLI et trames</small></p>
+      <p style="margin-top:12px;font-size:13px;color:#555">Mode clair natif ; mode sombre = plan bleu.</p>
+    </div>
+  </div>
+
+  <div class="frame-t">Accueil</div>
+  <div class="frame"><div class="B th">
+    <div class="scr">
+      <div class="margin" role="navigation" aria-label="Navigation (démo)"><a class="cur" href="#">Aujourd’hui</a><a href="#">Thèmes</a><a href="#">Erreurs</a><a href="#">Labo</a></div>
+      <main class="paper">
+        <h3>Lundi 7 décembre</h3>
+        <p class="date">Examen blanc E4 dans 2 jours. Séance du jour : 1 h 30.</p>
+        <div class="twocol">
+          <div>
+            <h4>Programme de la séance</h4>
+            <ol class="plan">
+              <li><span><b>Reprendre mes erreurs</b><small>Cybersécurité (4), IPv4 (3)</small></span><span class="min">20 min</span></li>
+              <li><span><b>Exercices <mark>VLSM et routage statique</mark></b><small>6 exercices, niveau examen</small></span><span class="min">35 min</span></li>
+              <li><span><b>Lab : ACL étendue, Wi-Fi invités</b><small>simulateur, auto-corrigé</small></span><span class="min">20 min</span></li>
+              <li><span><b>Flashcards à revoir</b><small>24 cartes</small></span><span class="min">15 min</span></li>
+            </ol>
+            <p style="margin-top:16px"><button class="btn pri" type="button">Commencer la séance</button> <button class="btn" type="button">Régler la durée</button></p>
+          </div>
+          <div>
+            <h4>Où j’en suis</h4>
+            <p class="note hand">Surtout le VLSM et les ACL : 7 erreurs à reprendre</p>
+            <div class="gauge"><span>UML &amp; SysML</span><i style="--w:86%"></i><b>86 %</b></div>
+            <div class="gauge"><span>SQL</span><i style="--w:81%"></i><b>81 %</b></div>
+            <div class="gauge"><span>Adressage IPv4</span><i style="--w:54%"></i><b>54 %</b></div>
+            <div class="gauge"><span>Protocoles</span><i style="--w:62%"></i><b>62 %</b></div>
+            <div class="gauge"><span>Cybersécurité</span><i style="--w:38%"></i><b class="hand" style="font-size:18px">38 %</b></div>
+            <div class="gauge"><span>Web, HTTP &amp; API</span><i style="--w:83%"></i><b>83 %</b></div>
+            <div class="gauge"><span>Bus de terrain</span><i style="--w:0%"></i><b>—</b></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div></div>
+
+  <div class="frame-t">Exercice</div>
+  <div class="frame"><div class="B th"><main class="paper" style="padding:30px 34px">
+    <div class="sheet">
+      <div class="score hand">1,5<small style="font-size:16px">/2</small></div>
+      <div class="tag">Adressage IPv4 · échauffement · ip-41</div>
+      <h3>CIDR vers masque décimal</h3>
+      <p style="margin:0">Donne le masque en notation décimale pointée : /8, /16, /24, /25, /26, /27, /28, /30.</p>
+      <div class="simple"><b>En mots simples :</b> pour chaque /n, <mark>n bits à 1 en partant de la gauche</mark>, puis convertis chaque octet.</div>
+      <div class="answer">/25 = 255.255.255.128
+/26 = 255.255.255.192
+/27 = 255.255.255.<s>240</s>
+<span class="fix hand">224 : 3 bits à 1 → 128+64+32</span></div>
+      <ol class="steps">
+        <li>/8, /16, /24 : octets entiers à 255 <span class="pt">0,5</span></li>
+        <li>/25 à /28 : 128, 192, 224, 240 <span class="pt">0,75</span></li>
+        <li>/30 : 255.255.255.252 <span class="pt">0,25</span></li>
+      </ol>
+      <p style="margin:14px 0 0"><button class="btn pri" type="button">Je l’ai réussi</button> <button class="btn" type="button">À refaire</button></p>
+    </div>
+  </main></div></div>
+
+  <div class="frame-t">Simulateur réseau</div>
+  <div class="frame"><div class="B th"><main class="paper" style="padding:22px 28px">
+    <p style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Sélection</button><button class="btn" type="button">Câbler</button><button class="btn" type="button">Poser une sonde</button><span style="flex:1"></span><button class="btn pri" type="button">Vérifier le lab</button></p>
+    <div class="simw">
+      <div class="canvas">
+        <svg viewBox="0 0 600 410" role="img" aria-label="Schéma : R1 relié en trunk à SW1, PC1 VLAN 10 et PC2 VLAN 20" style="color:var(--tx)">
+          <g stroke="currentColor" stroke-width="2" fill="none">
+            <path d="M300 106 V176"/><path d="M300 106 V176" stroke-dasharray="2 5" stroke-width="7" stroke="var(--ink)" opacity=".5"/>
+            <path d="M270 214 L160 310"/><path d="M330 214 L440 310"/>
+            <circle cx="300" cy="78" r="28" fill="var(--paper)"/><path d="M285 70 l10 8 M285 70 h7 M285 70 v7 M315 86 l-10 -8 M315 86 h-7 M315 86 v-7"/>
+            <rect x="250" y="176" width="100" height="38" fill="var(--paper)"/><path d="M265 190 h22 m-6 -5 l6 5 -6 5 M335 200 h-22 m6 -5 l-6 5 6 5"/>
+            <rect x="120" y="310" width="80" height="50" fill="var(--paper)"/><rect x="400" y="310" width="80" height="50" fill="var(--paper)"/>
+          </g>
+          <g font-family="Atkinson" font-size="15" fill="currentColor" font-weight="700"><text x="340" y="82">R1</text><text x="362" y="200">SW1</text><text x="160" y="340" text-anchor="middle">PC1</text><text x="440" y="340" text-anchor="middle">PC2</text></g>
+          <g font-family="Atkinson" font-size="13" fill="var(--mu)"><text x="160" y="380" text-anchor="middle">VLAN 10 — .10.10/24</text><text x="440" y="380" text-anchor="middle">VLAN 20 — .20.10/24</text></g>
+          <text x="310" y="148" font-family="Kalam" font-size="18" fill="var(--red)">trunk : VLAN 10 et 20</text>
+          <path d="M196 262 q-30 -10 -44 -34" stroke="var(--red)" stroke-width="2" fill="none"/><text x="70" y="220" font-family="Kalam" font-size="17" fill="var(--red)">sonde posée ici</text>
+        </svg>
+      </div>
+      <div>
+        <div class="term"><div>R1#conf t</div><div>R1(config)#int g0/0.10</div><div>R1(config-subif)#encapsulation dot1Q 10</div><div>R1(config-subif)#ip add 192.168.10.1 255.255.255.0</div><div>R1(config-subif)#int g0/0</div><div>R1(config-if)#no shut</div><div class="p">%LINK-5-CHANGED: Gi0/0 up</div></div>
+        <div class="crit"><b>Critères de réussite</b><div><span class="box v"></span>Sous-interface Gi0/0.10</div><div><span class="box"></span>Sous-interface Gi0/0.20</div><div><span class="box"></span>PC1 joint PC2</div></div>
+      </div>
+    </div>
+  </main></div></div>
+</section>
+
+<!-- ============================ C ============================ -->
+<section class="dir" id="dC" aria-label="Direction C">
+  <div class="card-id">
+    <div>
+      <h2>C · Supervision</h2>
+      <p class="amb">Un écran de conduite industriel (norme ISA-101) : des gris calmes, et la couleur réservée à ce qui demande ton attention. Tes thèmes sont des cuves qui se remplissent jusqu’à la consigne, tes erreurs sont des alarmes à acquitter.</p>
+      <div class="sw">
+        <div><i style="background:#cfd3d7"></i><b>Fond procédé</b>#CFD3D7</div>
+        <div><i style="background:#e4e7ea"></i><b>Panneau</b>#E4E7EA</div>
+        <div><i style="background:#151a1f"></i><b>Texte</b>#151A1F</div>
+        <div><i style="background:#1f6fb2"></i><b>Sélection</b>#1F6FB2 · actions</div>
+        <div><i style="background:#d0021b"></i><b>Alarme 1</b>#D0021B · erreurs</div>
+        <div><i style="background:#e8b100"></i><b>Alarme 2</b>#E8B100 · sous consigne</div>
+      </div>
+    </div>
+    <div class="typo">
+      <p style="font:800 30px/1.1 Archivo">Archivo — titres et valeurs<small>chiffres tabulaires, alignés comme sur un afficheur</small></p>
+      <p style="font:400 17px Archivo">Archivo — texte courant, sobre et dense</p>
+      <p style="font:400 14px 'Plex Mono'">ESP32 → aquarium/bassin1/temp : 24.6<small>IBM Plex Mono — CLI, trames, MQTT</small></p>
+      <p style="margin-top:12px;font-size:13px;color:#555">Mode clair natif (salle de contrôle) ; mode sombre = conduite de nuit.</p>
+    </div>
+  </div>
+
+  <div class="frame-t">Accueil</div>
+  <div class="frame"><div class="C th">
+    <div class="scr">
+      <div class="bar"><b>Révision E4</b><nav aria-label="Navigation (démo)"><a class="cur" href="#">Synoptique</a><a href="#">Thèmes</a><a href="#">Alarmes</a><a href="#">Labo</a></nav><span class="clk">Examen blanc : mercredi 9 déc., dans 2 j 04 h</span></div>
+      <div class="alarm"><i class="p1" aria-hidden="true"></i><b>7 erreurs à reprendre</b><span>Cybersécurité 4, IPv4 3</span><i class="p2" aria-hidden="true" style="margin-left:14px"></i><b>3 thèmes sous la consigne</b><button class="btn" type="button">Voir les alarmes</button></div>
+      <main>
+        <div class="pane">
+          <h4>Niveau par thème (consigne 80 %)</h4>
+          <div class="tanks">
+            <div class="tank"><b>86</b><div class="v"><i style="--h:86%"></i></div><span>UML</span></div>
+            <div class="tank"><b>81</b><div class="v"><i style="--h:81%"></i></div><span>SQL</span></div>
+            <div class="tank"><b>54</b><div class="v"><i class="lo" style="--h:54%"></i></div><span>IPv4</span></div>
+            <div class="tank"><b>62</b><div class="v"><i style="--h:62%"></i></div><span>Proto.</span></div>
+            <div class="tank"><b>80</b><div class="v"><i style="--h:80%"></i></div><span>Wi-Fi</span></div>
+            <div class="tank"><b>47</b><div class="v"><i style="--h:47%"></i></div><span>IoT</span></div>
+            <div class="tank"><b>38</b><div class="v"><i class="lo" style="--h:38%"></i></div><span>Cyber</span></div>
+            <div class="tank"><b>83</b><div class="v"><i style="--h:83%"></i></div><span>Web</span></div>
+            <div class="tank"><b>58</b><div class="v"><i style="--h:58%"></i></div><span>Prog.</span></div>
+            <div class="tank"><b>12</b><div class="v"><i class="lo" style="--h:12%"></i></div><span>Bus</span></div>
+            <div class="tank"><b>0</b><div class="v"><i style="--h:0%"></i></div><span>Phys.</span></div>
+            <div class="tank"><b>0</b><div class="v"><i style="--h:0%"></i></div><span>Syst.</span></div>
+          </div>
+          <h4 style="margin-top:16px">XP des 14 derniers jours</h4>
+          <svg class="trend" viewBox="0 0 400 90" preserveAspectRatio="none" role="img" aria-label="Tendance de l’XP en hausse"><path d="M0 70 H400" stroke="var(--sel)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--tx)" stroke-width="2" points="0,80 30,74 60,76 90,60 120,64 150,52 180,58 210,44 240,48 270,36 300,40 330,26 360,30 400,18"/></svg>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="pane"><div class="kpi"><div><b>1 h 30</b><span>séance du jour</span></div><div><b>6</b><span>jours de suite</span></div><div><b>64 %</b><span>réussite globale</span></div></div></div>
+          <div class="pane">
+            <h4>Séquence du jour</h4>
+            <ol class="seq">
+              <li><i class="st run"></i><span>Reprendre 7 erreurs<small>Cybersécurité, IPv4</small></span><span>20 min</span></li>
+              <li><i class="st"></i><span>Exercices VLSM<small>6 exercices</small></span><span>35 min</span></li>
+              <li><i class="st"></i><span>Lab ACL étendue<small>simulateur</small></span><span>20 min</span></li>
+              <li><i class="st"></i><span>Flashcards<small>24 cartes</small></span><span>15 min</span></li>
+            </ol>
+            <p style="margin:12px 0 0"><button class="btn pri" type="button">Démarrer la séance</button></p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div></div>
+
+  <div class="frame-t">Exercice</div>
+  <div class="frame"><div class="C th"><main class="ex">
+    <div class="pane face">
+      <div class="tagline"><span>Adressage IPv4</span><span>Échauffement</span><span>ip-41</span><span>2 points</span></div>
+      <h3>CIDR vers masque décimal</h3>
+      <p style="margin:0">Donne le masque en notation décimale pointée : /8, /16, /24, /25, /26, /27, /28, /30.</p>
+      <div class="simple"><b>En mots simples :</b> pour chaque /n, écris les 4 octets du masque : n bits à 1 en partant de la gauche.</div>
+      <label for="ansC" style="font-size:14px;font-weight:600">Saisie</label>
+      <textarea id="ansC">/25 = 255.255.255.128
+/26 = 255.255.255.192
+/27 = 255.255.255.240</textarea>
+      <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button">Valider</button><button class="btn" type="button">Indice</button><button class="btn" type="button">Correction</button></p>
+    </div>
+    <div class="pane">
+      <h4>Journal de correction</h4>
+      <div class="log"><div><span>/25</span><span>255.255.255.128</span><span>0,25</span></div><div><span>/26</span><span>255.255.255.192</span><span>0,25</span></div><div class="bad"><span>/27</span><span>attendu .224, saisi .240</span><span>0</span></div><div><span>/30</span><span>255.255.255.252</span><span>0,25</span></div></div>
+      <h4 style="margin-top:14px">Score</h4>
+      <div class="gaugeh"><i style="--w:75%"></i></div><span style="font-size:14px">1,5 sur 2</span>
+    </div>
+  </main></div></div>
+
+  <div class="frame-t">Simulateur réseau</div>
+  <div class="frame"><div class="C th"><main class="sim">
+    <div>
+      <p style="margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button">Sélection</button><button class="btn" type="button">Câbler</button><button class="btn" type="button">Poser une sonde</button><span style="flex:1"></span><button class="btn pri" type="button">Vérifier</button></p>
+      <div class="canvas">
+        <svg viewBox="0 0 600 420" role="img" aria-label="Synoptique : R1, SW1, PC1 et PC2, lien vers PC2 en défaut" style="color:var(--tx)">
+          <g stroke="var(--line)" stroke-width="3" fill="none"><path d="M300 100 V180"/><path d="M280 222 L160 318"/></g>
+          <path d="M320 222 L440 318" stroke="var(--al1)" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+          <g fill="var(--panel)" stroke="currentColor" stroke-width="1.5"><rect x="255" y="60" width="90" height="40"/><rect x="245" y="180" width="110" height="42"/><rect x="115" y="318" width="90" height="40"/><rect x="395" y="318" width="90" height="40"/></g>
+          <g font-family="Archivo" font-weight="600" font-size="15" fill="currentColor" text-anchor="middle"><text x="300" y="85">R1</text><text x="300" y="206">SW1</text><text x="160" y="343">PC1</text><text x="440" y="343">PC2</text></g>
+          <g font-family="Archivo" font-size="12" fill="var(--mu)" text-anchor="middle"><text x="160" y="376">VLAN 10</text><text x="440" y="376">VLAN 20</text><text x="345" y="145" text-anchor="start">trunk</text></g>
+          <g transform="translate(398 262)"><path d="M0 -11 L11 9 H-11 Z" fill="var(--al1)"/><text x="16" y="5" font-family="Archivo" font-size="13" fill="var(--al1)" font-weight="600">VLAN 20 refusé sur le trunk</text></g>
+        </svg>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="term"><div>SW1#show interfaces trunk</div><div>Port   Mode  Encap   Status   Native</div><div>Gi0/1  on    802.1q  trunking 1</div><div>&nbsp;</div><div>Port   Vlans allowed on trunk</div><div class="p">Gi0/1  10</div><div>SW1#█</div></div>
+      <div class="pane" style="font-size:14px"><h4>Critères</h4><div>● Sous-interface Gi0/0.10 : conforme</div><div style="color:var(--al1)">▲ PC1 vers PC2 : échec, VLAN 20 non autorisé</div></div>
+    </div>
+  </main></div></div>
+</section>
+
+<script>
+(function(){
+  var cur='A', alt=false;
+  var DEF={A:'',B:'',C:''}, ALT={A:'light',B:'dark',C:'dark'};
+  function apply(){
+    document.querySelectorAll('.dir').forEach(function(s){s.classList.toggle('on',s.id==='d'+cur);});
+    document.querySelectorAll('[data-d]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.d===cur));});
+    document.querySelectorAll('#d'+cur+' .th').forEach(function(t){t.className=cur+' th'+(alt?' '+ALT[cur]:'');});
+    var m=document.getElementById('mode');m.setAttribute('aria-pressed',String(alt));
+    m.textContent=alt?'Revenir au mode '+(cur==='A'?'sombre':'clair'):'Voir le mode '+(cur==='A'?'clair':'sombre');
+  }
+  document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){cur=b.dataset.d;alt=false;apply();};});
+  document.getElementById('mode').onclick=function(){alt=!alt;apply();};
+  document.querySelectorAll('.th').forEach(function(t){var s=t.closest('.dir').id.slice(1);t.classList.add(s);});
+  apply();
+})();
+</script>
+</body>
+</html>
