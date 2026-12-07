@@ -231,7 +231,7 @@
   }
   function deviceSub(d) {
     const k = TYPES[d.type].kind;
-    if (k === 'host') { const a = S.net.hostAddr(d); return a ? A.n2ip(a.ip) + '/' + a.len : (d.cfg.dhcp ? 'DHCP' : ''); }
+    if (k === 'host') { const a = S.net.hostAddr(d); if (a) return A.n2ip(a.ip) + '/' + a.len; const g = A.ip6cidr(d.cfg.ip6 || ''); return g ? A.ip6fmt(g.ip) + '/' + g.len : (d.cfg.dhcp ? 'DHCP' : ''); }
     return '';
   }
 
@@ -467,12 +467,18 @@
       '<label>Masque</label><input class="lb-in mono" id="fmask" value="' + esc(c.mask) + '" placeholder="255.255.255.0"' + (c.dhcp ? ' disabled' : '') + '>' +
       '<label>Passerelle</label><input class="lb-in mono" id="fgw" value="' + esc(c.gw) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
       '<label>DNS</label><input class="lb-in mono" id="fdns" value="' + esc(c.dns) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
+      '<label>Adresse IPv6</label><input class="lb-in mono" id="fip6" value="' + esc(c.ip6 || '') + '" placeholder="2001:db8:1::10/64 (facultatif)">' +
+      '<label>Passerelle IPv6</label><input class="lb-in mono" id="fgw6" value="' + esc(c.gw6 || '') + '" placeholder="fe80::1">' +
       '</div><p class="lb-note" id="fmsg">' + (c.dhcp ? (c.lease ? 'Bail DHCP : ' + esc(c.lease.ip + ' / ' + c.lease.mask + ' — passerelle ' + (c.lease.gw || '—')) : 'Pas encore de bail : clique « Demander une adresse ».') : 'MAC : ' + E.macDash(S.net.macOfPort(d, TYPES[d.type].ports[0]))) + '</p>' +
       '<p><button type="button" class="lb-btn pri" id="fapply">' + ico('check', 'sm') + 'Appliquer</button> ' + (c.dhcp ? '<button type="button" class="lb-btn" id="frenew">' + ico('sync', 'sm') + 'Demander une adresse (DHCP)</button>' : '') + '</p></div>';
     body.querySelectorAll('input[name=fm]').forEach((r) => r.onchange = () => { d.cfg.dhcp = r.value === 'dhcp' && r.checked; if (!d.cfg.dhcp) d.cfg.lease = null; S.net.invalidate(); changed(); side(); });
     body.querySelector('#fapply').onclick = () => {
       const nm = body.querySelector('#fname').value.trim();
       if (nm && nm !== d.name) { if (S.net.devices.some((x) => x !== d && x.name.toLowerCase() === nm.toLowerCase())) return API.toast('Nom déjà utilisé'); d.name = nm; d.cfg.hostname = nm; }
+      const ip6 = body.querySelector('#fip6').value.trim(), gw6 = body.querySelector('#fgw6').value.trim();
+      if (ip6 && !A.ip6cidr(ip6)) { document.getElementById('fmsg').innerHTML = '<span class="lb-status ko">Adresse IPv6 invalide : écris-la avec son préfixe, ex. 2001:db8:1::10/64</span>'; return; }
+      if (gw6 && !A.ip6parse(gw6)) { document.getElementById('fmsg').innerHTML = '<span class="lb-status ko">Passerelle IPv6 invalide</span>'; return; }
+      d.cfg.ip6 = ip6; d.cfg.gw6 = gw6;
       if (!d.cfg.dhcp) {
         let ip = body.querySelector('#fip').value.trim(), mask = body.querySelector('#fmask').value.trim();
         const m = ip.match(/^(.+)\/(\d+)$/); if (m) { ip = m[1]; mask = A.n2ip(A.len2mask(+m[2])); }
@@ -521,8 +527,29 @@
     body.querySelector('#wok').onclick = () => { w.ssid = body.querySelector('#wss').value; w.key = body.querySelector('#wkey').value; S.net.invalidate(); changed(); side(); API.toast('Paramètres Wi-Fi enregistrés'); };
   }
   function apTab(body, d) {
-    body.innerHTML = '<div style="padding:12px"><div class="lb-form"><label>SSID</label><input class="lb-in" id="ass" value="' + esc(d.cfg.ssid) + '"><label>Clé WPA2-PSK</label><input class="lb-in" id="akey" value="' + esc(d.cfg.key) + '" placeholder="vide = réseau ouvert"><label>Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"></div><p><button type="button" class="lb-btn pri" id="aok">Appliquer</button></p><p class="lb-note">Le point d’accès fait le pont entre le Wi-Fi et son port filaire (comme un switch à un seul VLAN : celui du port du switch auquel il est relié).</p></div>';
-    body.querySelector('#aok').onclick = () => { d.cfg.ssid = body.querySelector('#ass').value; d.cfg.key = body.querySelector('#akey').value; const n = body.querySelector('#anm').value.trim(); if (n) d.name = d.cfg.hostname = n; S.net.invalidate(); changed(); side(); };
+    // plusieurs SSID, chacun éventuellement associé à un VLAN (le port filaire devient alors un trunk 802.1Q)
+    const list = S.net.apSsids(d).map((x) => Object.assign({}, x));
+    const row = (x, i) => '<tr><td><input data-s="' + i + '" data-k="ssid" value="' + esc(x.ssid) + '" aria-label="SSID"></td><td><input data-s="' + i + '" data-k="key" value="' + esc(x.key || '') + '" placeholder="ouvert" aria-label="Clé WPA2"></td><td><input data-s="' + i + '" data-k="vlan" value="' + esc(x.vlan || '') + '" placeholder="—" style="width:60px" aria-label="VLAN"></td><td><button type="button" class="lb-btn" data-rm="' + i + '" aria-label="Supprimer ce SSID">×</button></td></tr>';
+    body.innerHTML = '<div style="padding:12px;overflow:auto"><div class="lb-form"><label>Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"><label>VLAN natif</label><input class="lb-in" id="anat" value="' + esc(d.cfg.native || 1) + '" style="max-width:90px"></div>' +
+      '<h4 style="margin:14px 0 6px">SSID diffusés</h4><table class="lb-fw" style="width:100%"><tr><th>SSID</th><th>Clé WPA2</th><th>VLAN</th><th></th></tr>' + list.map(row).join('') + '</table>' +
+      '<p style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn" id="aadd">Ajouter un SSID</button><button type="button" class="lb-btn pri" id="aok">Appliquer</button></p>' +
+      '<p class="lb-note">Sans VLAN, l’AP fait simplement le pont entre le Wi-Fi et son port filaire. Dès qu’un SSID a un <b>VLAN</b>, l’AP étiquette les trames en 802.1Q : le port du switch en face doit être en <b>trunk</b>. Un SSID sans VLAN utilise alors le VLAN natif.</p></div>';
+    const read = () => { body.querySelectorAll('[data-s]').forEach((el) => { const x = list[+el.getAttribute('data-s')]; const k = el.getAttribute('data-k'); x[k] = k === 'vlan' ? (el.value.trim() ? +el.value.trim() : null) : el.value; }); };
+    body.onclick = (e) => {
+      const t = e.target;
+      if (t.id === 'aadd') { read(); list.push({ ssid: 'SSID' + (list.length + 1), key: '', vlan: null }); d.cfg.ssids = list; changed(); side(); }
+      else if (t.getAttribute('data-rm') != null) { read(); if (list.length < 2) return API.toast('Il faut au moins un SSID'); list.splice(+t.getAttribute('data-rm'), 1); d.cfg.ssids = list; S.net.invalidate(); changed(); side(); }
+      else if (t.id === 'aok') {
+        read();
+        const bad = list.find((x) => !x.ssid.trim() || (x.vlan != null && !(x.vlan >= 1 && x.vlan <= 4094)) || (x.key && x.key.length < 8));
+        if (bad) return API.toast(!bad.ssid.trim() ? 'SSID vide' : bad.key && bad.key.length < 8 ? 'Une clé WPA2 fait au moins 8 caractères' : 'VLAN invalide (1 à 4094)');
+        if (new Set(list.map((x) => x.ssid)).size !== list.length) return API.toast('Deux SSID portent le même nom');
+        d.cfg.ssids = list; d.cfg.ssid = list[0].ssid; d.cfg.key = list[0].key;
+        const nat = +body.querySelector('#anat').value; d.cfg.native = nat >= 1 && nat <= 4094 ? nat : 1;
+        const n = body.querySelector('#anm').value.trim(); if (n) d.name = d.cfg.hostname = n;
+        S.net.invalidate(); changed(); side(); API.toast('Point d’accès configuré');
+      }
+    };
   }
   function cloudTab(body, d) {
     const ifs = TYPES.cloud.ports;
@@ -565,6 +592,7 @@
   function frameKind(f) {
     if (!f) return 'drop';
     if (f.type === 'arp') return 'arp';
+    if (f.type === 'ipv6') return 'icmp';
     const ip = f.ip || {};
     if (ip.udp && ip.udp.dhcp) return 'dhcp';
     if (ip.udp && ip.udp.dns) return 'dns';
@@ -573,6 +601,7 @@
   function frameSummary(f) {
     if (!f) return '';
     if (f.type === 'arp') return f.arp.op === 'request' ? 'ARP : qui a ' + A.n2ip(f.arp.tpa) + ' ?' : 'ARP : ' + A.n2ip(f.arp.spa) + ' est à ' + E.macDot(f.arp.sha);
+    if (f.type === 'ipv6') { const c = f.ip6.icmp6 || {}; return c.type === 'ns' ? 'NDP : qui a ' + A.ip6fmt(c.target) + ' ?' : c.type === 'na' ? 'NDP : ' + A.ip6fmt(c.target) + ' est à ' + E.macDot(c.lladdr || f.src) : 'ICMPv6 ' + c.type + ' ' + A.ip6fmt(f.ip6.src) + ' → ' + A.ip6fmt(f.ip6.dst); }
     const ip = f.ip;
     if (ip.udp && ip.udp.dhcp) return 'DHCP ' + ip.udp.dhcp.op + (ip.udp.dhcp.yiaddr != null ? ' (' + A.n2ip(ip.udp.dhcp.yiaddr) + ')' : '');
     if (ip.udp && ip.udp.dns) return 'DNS ' + (ip.udp.dns.a ? 'réponse ' + ip.udp.dns.q + ' = ' + ip.udp.dns.a : 'requête ' + ip.udp.dns.q);
@@ -585,7 +614,11 @@
     const mac = (m) => m === 'ffffffffffff' ? 'FFFF.FFFF.FFFF (diffusion)' : E.macDot(m);
     let o = '<b>Ethernet II</b>\n  MAC destination : ' + mac(f.dst) + '\n  MAC source      : ' + mac(f.src) + '\n';
     if (f.vlan != null) o += '<b>802.1Q</b>\n  VLAN : ' + f.vlan + '  (étiquette de 4 octets ajoutée sur le trunk)\n';
-    o += '  Type : ' + (f.type === 'arp' ? '0x0806 (ARP)' : '0x0800 (IPv4)') + '\n';
+    o += '  Type : ' + (f.type === 'arp' ? '0x0806 (ARP)' : f.type === 'ipv6' ? '0x86DD (IPv6)' : '0x0800 (IPv4)') + '\n';
+    if (f.type === 'ipv6') {
+      const p = f.ip6, c = p.icmp6 || {};
+      return o + '<b>IPv6</b>\n  Source : ' + A.ip6fmt(p.src) + '\n  Destination : ' + A.ip6fmt(p.dst) + '\n  Limite de sauts : ' + p.hlim + '\n<b>ICMPv6</b>\n  Type : ' + c.type + (c.target ? '\n  Cible : ' + A.ip6fmt(c.target) : '') + (c.lladdr ? '\n  Adresse MAC annoncée : ' + E.macDot(c.lladdr) : '') + (c.id != null ? '\n  Identifiant : ' + c.id + '  Séquence : ' + c.seq : '');
+    }
     if (f.type === 'arp') {
       const a = f.arp;
       o += '<b>ARP</b> ' + (a.op === 'request' ? 'requête (1)' : 'réponse (2)') + '\n  Émetteur : ' + A.n2ip(a.spa) + ' / ' + E.macDot(a.sha) + '\n  Cible    : ' + A.n2ip(a.tpa) + ' / ' + (a.op === 'request' ? '0000.0000.0000 (inconnue)' : E.macDot(a.tha));

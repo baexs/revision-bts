@@ -30,6 +30,12 @@
         const c = A.cidr(cidr); const ip = A.ip2n(r.lease.ip);
         return { ok: A.same(ip, c.ip, c.len), why: name + ' a reçu ' + r.lease.ip + ', attendu dans ' + cidr };
       },
+      ping6(a, b) { const r = net.ping6(a, b, 2); return { ok: r.received > 0, why: r.reason }; },
+      // Spanning Tree : pont racine d'un VLAN et liste des ports bloqués « SW Gi0/1 »
+      stpRoot(v) { const s = net.stp(v); const ids = [...new Set(Object.values(s.root))]; return ids.length === 1 ? net.dev(ids[0]).name : null; },
+      blocked(v) { return [...net.stp(v).blocked].map((k) => { const [id, p] = k.split('|'); return net.dev(id).name + ' ' + E.shortIf(p); }); },
+      ospfFull(a, b) { const da = net.dev(a), db = net.dev(b); const L = (net.ospf().nbrs[da.id] || []).filter((x) => x.dev === db.id); const f = L.find((x) => x.state === 'FULL'); return { ok: !!f, why: f ? '' : L.length ? L[0].why : a + ' et ' + b + ' ne se voient pas en OSPF (network … area 0 de chaque côté ?)' }; },
+      hasRoute(r, cidr, code) { const c = A.cidr(cidr); const x = net.routes(net.dev(r)).find((y) => y.net === A.net(c.ip, c.len) && y.len === c.len && (!code || y.code === code)); return { ok: !!x, why: x ? '' : r + ' ne connaît pas ' + cidr + (code ? ' par ' + (code[0] === 'O' ? 'OSPF' : code) : '') }; },
       cfg: (n) => net.dev(n).cfg,
       port: (n, p) => (net.dev(n).cfg.ifaces || {})[p] || { mode: 'access', access: 1 },
     };
@@ -533,6 +539,218 @@ L’administration doit toujours tout atteindre.`),
       hints: ['Masque générique de /26 : 0.0.0.63.', 'permit tcp 192.168.20.0 0.0.0.63 host 192.168.30.4 eq 8883 — et rien d’autre.'],
       sol: { R1: 'en\nconf t\naccess-list 120 permit tcp 192.168.20.0 0.0.0.63 host 192.168.30.4 eq 8883\nint g0/0.20\nip access-group 120 in\nend' },
       explain: 'Les objets connectés sont souvent les maillons faibles (mots de passe partagés, mises à jour rares). Les isoler dans un VLAN avec une liste blanche minimale applique le moindre privilège.',
+    },
+    /* =================== v1.3 : IPv6, Spanning Tree, OSPF, Wi-Fi multi-SSID =================== */
+    {
+      id: 'ipv6-base', lvl: 1, tags: ['IPv6', 'routage'], title: 'IPv6 : adresser le routeur',
+      goal: 'Donner des adresses IPv6 au routeur pour que les deux LAN communiquent.',
+      brief: R(`Les PC sont déjà configurés en IPv6 :
+- **PC1** 2001:db8:acad:1::10/64, passerelle **fe80::1** ;
+- **PC2** 2001:db8:acad:2::10/64, passerelle **fe80::1**.
+Configure **R1** :
+- Gi0/0 : [[ipv6 address 2001:db8:acad:1::1/64]] et l’adresse lien-local [[fe80::1]] ;
+- Gi0/1 : [[ipv6 address 2001:db8:acad:2::1/64]] et [[fe80::1]] (la même lien-local sur deux liens différents est permise) ;
+- active les interfaces et le **routage IPv6** ([[ipv6 unicast-routing]]).
+Vérifie avec [[show ipv6 interface brief]] puis un [[ping 2001:db8:acad:2::10]] depuis PC1.`),
+      devices: [['router', 'R1', 380, 90], ['switch', 'SW1', 200, 250], ['switch', 'SW2', 560, 250], ['pc', 'PC1', 120, 410, PCIP('', '', '', { ip6: '2001:db8:acad:1::10/64', gw6: 'fe80::1' })], ['pc', 'PC2', 640, 410, PCIP('', '', '', { ip6: '2001:db8:acad:2::10/64', gw6: 'fe80::1' })]],
+      links: [['R1', G(0), 'SW1', G(1)], ['R1', G(1), 'SW2', G(1)], ['PC1', NIC, 'SW1', FA(1)], ['PC2', NIC, 'SW2', FA(1)]],
+      checks: [
+        ['PC1 joint sa passerelle fe80::1', (h) => h.ping6('PC1', 'fe80::1')],
+        ['PC1 joint R1 (2001:db8:acad:1::1)', (h) => h.ping6('PC1', '2001:db8:acad:1::1')],
+        ['Le routage IPv6 est activé sur R1', (h) => ok(h.cfg('R1').ipv6routing, 'Il manque « ipv6 unicast-routing » en configuration globale')],
+        ['PC1 joint PC2 en IPv6', (h) => h.ping6('PC1', '2001:db8:acad:2::10')],
+      ],
+      hints: ['Une interface de routeur est éteinte par défaut : « no shutdown ».', 'Lien-local : « ipv6 address fe80::1 link-local » dans chaque interface.', 'Sans « ipv6 unicast-routing », R1 répond aux ping mais ne fait pas passer les paquets d’un LAN à l’autre.'],
+      sol: { R1: 'en\nconf t\nipv6 unicast-routing\nint g0/0\nipv6 address 2001:db8:acad:1::1/64\nipv6 address fe80::1 link-local\nno shut\nint g0/1\nipv6 address 2001:db8:acad:2::1/64\nipv6 address fe80::1 link-local\nno shut\nend' },
+      explain: 'En IPv6, chaque interface a une adresse lien-local (FE80::/10) utilisée pour la découverte des voisins (NDP, qui remplace ARP) ; on la fixe souvent à FE80::1 pour que la passerelle soit facile à retenir. « ipv6 unicast-routing » transforme l’équipement en routeur IPv6.',
+    },
+    {
+      id: 'ipv6-statique', lvl: 2, tags: ['IPv6', 'routage statique'], title: 'IPv6 : routes statiques entre deux routeurs',
+      goal: 'Écrire les routes statiques IPv6 pour joindre le LAN distant.',
+      brief: R(`R1 et R2 sont déjà adressés en IPv6 et routent ([[ipv6 unicast-routing]]). Liaison R1–R2 : **2001:db8:12::/64** (R1 = ::1, R2 = ::2).
+- LAN 1 : 2001:db8:1::/64 (PC1 = ::10)
+- LAN 2 : 2001:db8:2::/64 (PC2 = ::10)
+Ajoute sur chaque routeur la route statique vers le LAN distant :
+[[ipv6 route <préfixe/longueur> <prochain saut>]].`),
+      devices: [['pc', 'PC1', 80, 300, PCIP('', '', '', { ip6: '2001:db8:1::10/64', gw6: 'fe80::1' })], ['router', 'R1', 260, 160], ['router', 'R2', 500, 160], ['pc', 'PC2', 680, 300, PCIP('', '', '', { ip6: '2001:db8:2::10/64', gw6: 'fe80::1' })]],
+      links: [['PC1', NIC, 'R1', G(0)], ['R1', G(1), 'R2', G(1)], ['R2', G(0), 'PC2', NIC]],
+      pre: {
+        R1: 'en\nconf t\nipv6 unicast-routing\nint g0/0\nipv6 address 2001:db8:1::1/64\nipv6 address fe80::1 link-local\nno shut\nint g0/1\nipv6 address 2001:db8:12::1/64\nno shut',
+        R2: 'en\nconf t\nipv6 unicast-routing\nint g0/0\nipv6 address 2001:db8:2::1/64\nipv6 address fe80::1 link-local\nno shut\nint g0/1\nipv6 address 2001:db8:12::2/64\nno shut',
+      },
+      checks: [
+        ['R1 a une route vers 2001:db8:2::/64', (h) => ok(h.net.routes6(h.dev('R1')).some((r) => r.code === 'S' && r.len === 64 && A.ip6fmt(r.net) === '2001:db8:2::'), 'Pas de route statique installée vers 2001:db8:2::/64 sur R1')],
+        ['R2 a une route vers 2001:db8:1::/64', (h) => ok(h.net.routes6(h.dev('R2')).some((r) => r.code === 'S' && r.len === 64 && A.ip6fmt(r.net) === '2001:db8:1::'), 'Pas de route statique installée vers 2001:db8:1::/64 sur R2')],
+        ['PC1 joint PC2 en IPv6', (h) => h.ping6('PC1', '2001:db8:2::10')],
+      ],
+      hints: ['Le prochain saut doit être dans un réseau directement connecté : sur R1, c’est 2001:db8:12::2.', 'ipv6 route 2001:db8:2::/64 2001:db8:12::2'],
+      sol: { R1: 'en\nconf t\nipv6 route 2001:db8:2::/64 2001:db8:12::2\nend', R2: 'en\nconf t\nipv6 route 2001:db8:1::/64 2001:db8:12::1\nend' },
+      explain: 'Le principe est le même qu’en IPv4 : un routeur ne connaît que ses réseaux connectés. Chaque routeur doit savoir où envoyer les paquets vers le réseau distant, et le retour doit aussi être prévu.',
+    },
+    {
+      id: 'stp-boucle', lvl: 2, tags: ['Spanning Tree', 'switch', 'boucle'], title: 'Boucle de commutation et Spanning Tree',
+      goal: 'Faire cesser la tempête de diffusion causée par une boucle.',
+      brief: R(`Pour la redondance, les trois switchs sont reliés en triangle. Quelqu’un a **désactivé le Spanning Tree** sur les trois : la moindre diffusion (une requête ARP) tourne en boucle, c’est une **tempête de diffusion** et PC1 ne joint plus PC2.
+1. Constate la panne : ping de PC1 vers 192.168.1.20.
+2. Réactive le Spanning Tree pour le VLAN 1 sur **chaque** switch : [[spanning-tree vlan 1]].
+3. Avec [[show spanning-tree]], trouve le port **bloqué** (rôle Altn, état BLK) et le **pont racine**.`),
+      devices: [['switch', 'SW1', 380, 80], ['switch', 'SW2', 220, 260], ['switch', 'SW3', 540, 260], ['pc', 'PC1', 120, 420, PCIP('192.168.1.10', '255.255.255.0')], ['pc', 'PC2', 640, 420, PCIP('192.168.1.20', '255.255.255.0')]],
+      links: [['SW1', G(1), 'SW2', G(1)], ['SW1', G(2), 'SW3', G(1)], ['SW2', G(2), 'SW3', G(2)], ['PC1', NIC, 'SW2', FA(1)], ['PC2', NIC, 'SW3', FA(1)]],
+      pre: { SW1: 'en\nconf t\nno spanning-tree vlan 1', SW2: 'en\nconf t\nno spanning-tree vlan 1', SW3: 'en\nconf t\nno spanning-tree vlan 1' },
+      checks: [
+        ['Spanning Tree actif sur les trois switchs', (h) => ok(['SW1', 'SW2', 'SW3'].every((n) => h.net.stpOn(h.dev(n), 1)), 'Un switch a encore « no spanning-tree vlan 1 »')],
+        ['Un seul port est bloqué', (h) => { const b = h.blocked(1); return ok(b.length === 1, b.length + ' port(s) bloqué(s)'); }],
+        ['PC1 joint PC2', (h) => h.ping('PC1', '192.168.1.20')],
+      ],
+      hints: ['La commande se tape en configuration globale de chaque switch.', 'Un seul port suffit à casser la boucle : c’est le pont racine (BID le plus petit) qui décide.'],
+      sol: { SW1: 'en\nconf t\nspanning-tree vlan 1\nend', SW2: 'en\nconf t\nspanning-tree vlan 1\nend', SW3: 'en\nconf t\nspanning-tree vlan 1\nend' },
+      explain: 'Ethernet n’a pas de durée de vie (TTL) : une trame de diffusion dans une boucle tourne indéfiniment et sature le réseau. STP élit un pont racine (plus petit BID = priorité + MAC), puis bloque les ports redondants ; si un lien tombe, un port bloqué repasse en transmission.',
+    },
+    {
+      id: 'stp-racine', lvl: 3, tags: ['Spanning Tree', 'VLAN', 'conception'], title: 'Choisir le pont racine',
+      goal: 'Faire du switch de cœur le pont racine des VLAN 1 et 10.',
+      brief: R(`Le cœur de réseau **SW-CORE** est relié aux switchs d’accès **SW-A** et **SW-B**, eux-mêmes reliés entre eux (triangle de trunks). Un technicien a donné une priorité basse à **SW-A**, qui est devenu pont racine : le trafic passe par un switch d’accès.
+Fais de **SW-CORE** le pont racine des **VLAN 1 et 10** :
+[[spanning-tree vlan 1,10 root primary]] (ou une priorité plus basse que celle de SW-A, multiple de 4096).
+Le port bloqué doit alors se trouver **entre SW-A et SW-B**.`),
+      devices: [['switch', 'SW-CORE', 380, 80], ['switch', 'SW-A', 220, 270], ['switch', 'SW-B', 540, 270], ['pc', 'PC-A', 140, 430, PCIP('192.168.10.11', '255.255.255.0')], ['pc', 'PC-B', 620, 430, PCIP('192.168.10.12', '255.255.255.0')]],
+      links: [['SW-CORE', G(1), 'SW-A', G(1)], ['SW-CORE', G(2), 'SW-B', G(1)], ['SW-A', G(2), 'SW-B', G(2)], ['PC-A', NIC, 'SW-A', FA(1)], ['PC-B', NIC, 'SW-B', FA(1)]],
+      pre: {
+        'SW-CORE': 'en\nconf t\nvlan 10\nname SERVICES\nint range g0/1 - 2\nswitchport mode trunk',
+        'SW-A': 'en\nconf t\nvlan 10\nname SERVICES\nint range g0/1 - 2\nswitchport mode trunk\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nexit\nspanning-tree vlan 1,10 priority 28672',
+        'SW-B': 'en\nconf t\nvlan 10\nname SERVICES\nint range g0/1 - 2\nswitchport mode trunk\nint fa0/1\nswitchport mode access\nswitchport access vlan 10',
+      },
+      checks: [
+        ['SW-CORE est pont racine du VLAN 1', (h) => ok(h.stpRoot(1) === 'SW-CORE', 'Pont racine actuel du VLAN 1 : ' + h.stpRoot(1))],
+        ['SW-CORE est pont racine du VLAN 10', (h) => ok(h.stpRoot(10) === 'SW-CORE', 'Pont racine actuel du VLAN 10 : ' + h.stpRoot(10))],
+        ['Le port bloqué est sur le lien SW-A ↔ SW-B', (h) => { const b = h.blocked(10); return ok(b.length === 1 && /^SW-(A|B) Gi0\/2$/.test(b[0]), 'Port(s) bloqué(s) : ' + (b.join(', ') || 'aucun')); }],
+        ['PC-A joint PC-B (VLAN 10)', (h) => h.ping('PC-A', '192.168.10.12')],
+      ],
+      hints: ['Le pont racine est celui qui a le plus petit BID : priorité d’abord, adresse MAC ensuite.', 'SW-A est à 28672 : SW-CORE doit descendre à 24576 ou moins.', '« spanning-tree vlan 1,10 root primary » choisit automatiquement une priorité plus basse que la racine actuelle.'],
+      sol: { 'SW-CORE': 'en\nconf t\nspanning-tree vlan 1,10 root primary\nend' },
+      explain: 'Le pont racine doit être un switch central et puissant (cœur ou distribution), sinon le trafic peut traverser un switch d’accès. On le fixe toujours à la main : sans réglage, c’est le switch à la plus petite adresse MAC, souvent le plus ancien, qui gagne.',
+    },
+    {
+      id: 'ospf-base', lvl: 2, tags: ['OSPF', 'routage dynamique'], title: 'OSPF zone 0 entre trois routeurs',
+      goal: 'Remplacer les routes statiques par OSPF.',
+      brief: R(`Trois routeurs en triangle, déjà adressés (liaisons en /30 dans 10.0.0.0/24, LAN 192.168.1.0/24 sur R1, 192.168.2.0/24 sur R2, 192.168.3.0/24 sur R3). Aucun routage n’est configuré.
+Active **OSPF processus 1, zone 0** sur les trois routeurs, en annonçant **tous** leurs réseaux :
+~~~cisco
+router ospf 1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.255 area 0
+~~~
+Attention au **masque générique** (wildcard) : c’est l’inverse du masque. Vérifie avec [[show ip ospf neighbor]] et [[show ip route ospf]].`),
+      devices: [['router', 'R1', 200, 120], ['router', 'R2', 560, 120], ['router', 'R3', 380, 330], ['pc', 'PC1', 60, 40, PCIP('192.168.1.10', '255.255.255.0', '192.168.1.1')], ['pc', 'PC2', 700, 40, PCIP('192.168.2.10', '255.255.255.0', '192.168.2.1')], ['pc', 'PC3', 380, 480, PCIP('192.168.3.10', '255.255.255.0', '192.168.3.1')]],
+      links: [['R1', G(1), 'R2', G(1)], ['R2', G(2), 'R3', G(2)], ['R3', G(1), 'R1', G(2)], ['PC1', NIC, 'R1', G(0)], ['PC2', NIC, 'R2', G(0)], ['PC3', NIC, 'R3', G(0)]],
+      pre: {
+        R1: 'en\nconf t\nint g0/0\nip add 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip add 10.0.0.1 255.255.255.252\nno shut\nint g0/2\nip add 10.0.0.9 255.255.255.252\nno shut',
+        R2: 'en\nconf t\nint g0/0\nip add 192.168.2.1 255.255.255.0\nno shut\nint g0/1\nip add 10.0.0.2 255.255.255.252\nno shut\nint g0/2\nip add 10.0.0.5 255.255.255.252\nno shut',
+        R3: 'en\nconf t\nint g0/0\nip add 192.168.3.1 255.255.255.0\nno shut\nint g0/2\nip add 10.0.0.6 255.255.255.252\nno shut\nint g0/1\nip add 10.0.0.10 255.255.255.252\nno shut',
+      },
+      checks: [
+        ['R1 et R2 voisins OSPF', (h) => h.ospfFull('R1', 'R2')],
+        ['R2 et R3 voisins OSPF', (h) => h.ospfFull('R2', 'R3')],
+        ['R1 apprend 192.168.3.0/24 par OSPF', (h) => h.hasRoute('R1', '192.168.3.0/24', 'O')],
+        ['PC1 joint PC2 et PC3', (h) => { const a = h.ping('PC1', '192.168.2.10'), b = h.ping('PC1', '192.168.3.10'); return ok(a.ok && b.ok, a.ok ? b.why : a.why); }],
+      ],
+      hints: ['Le masque générique de /24 est 0.0.0.255, celui de /30 est 0.0.0.3.', 'Une commande « network 10.0.0.0 0.0.0.255 area 0 » couvre toutes les liaisons 10.0.0.x.', 'Les deux extrémités d’une liaison doivent être dans la même aire (0).'],
+      sol: {
+        R1: 'en\nconf t\nrouter ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0\nend',
+        R2: 'en\nconf t\nrouter ospf 1\nnetwork 192.168.2.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0\nend',
+        R3: 'en\nconf t\nrouter ospf 1\nnetwork 192.168.3.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0\nend',
+      },
+      explain: 'OSPF est un protocole à état de liens : chaque routeur découvre ses voisins (Hello), échange la carte du réseau puis calcule les plus courts chemins (algorithme de Dijkstra, coût = bande passante de référence / débit). Si un lien tombe, les routes sont recalculées sans intervention.',
+    },
+    {
+      id: 'ospf-depannage', lvl: 3, tags: ['OSPF', 'dépannage'], title: 'Dépannage OSPF : trois voisinages cassés',
+      goal: 'Trouver et corriger les trois erreurs qui empêchent OSPF de fonctionner.',
+      brief: R(`Même triangle que le lab précédent, OSPF déjà configuré… mais trois erreurs ont été glissées :
+- un voisinage ne monte pas entre **R1 et R2** ;
+- un voisinage ne monte pas entre **R2 et R3** ;
+- le **LAN de R3** (192.168.3.0/24) n’est connu de personne.
+Outils : [[show ip ospf neighbor]] (le labo indique la cause), [[show ip ospf interface]], [[show ip protocols]], [[show running-config]].`),
+      devices: [['router', 'R1', 200, 120], ['router', 'R2', 560, 120], ['router', 'R3', 380, 330], ['pc', 'PC1', 60, 40, PCIP('192.168.1.10', '255.255.255.0', '192.168.1.1')], ['pc', 'PC3', 380, 480, PCIP('192.168.3.10', '255.255.255.0', '192.168.3.1')]],
+      links: [['R1', G(1), 'R2', G(1)], ['R2', G(2), 'R3', G(2)], ['R3', G(1), 'R1', G(2)], ['PC1', NIC, 'R1', G(0)], ['PC3', NIC, 'R3', G(0)]],
+      pre: {
+        R1: 'en\nconf t\nint g0/0\nip add 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip add 10.0.0.1 255.255.255.252\nip ospf hello-interval 5\nno shut\nint g0/2\nip add 10.0.0.9 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0',
+        R2: 'en\nconf t\nint g0/0\nip add 192.168.2.1 255.255.255.0\nno shut\nint g0/1\nip add 10.0.0.2 255.255.255.252\nno shut\nint g0/2\nip add 10.0.0.5 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 192.168.2.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0\npassive-interface g0/2',
+        R3: 'en\nconf t\nint g0/0\nip add 192.168.3.1 255.255.255.0\nno shut\nint g0/2\nip add 10.0.0.6 255.255.255.252\nno shut\nint g0/1\nip add 10.0.0.10 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 192.168.3.0 0.0.0.0 area 0\nnetwork 10.0.0.0 0.0.0.255 area 0',
+      },
+      checks: [
+        ['R1 et R2 voisins OSPF', (h) => h.ospfFull('R1', 'R2')],
+        ['R2 et R3 voisins OSPF', (h) => h.ospfFull('R2', 'R3')],
+        ['R1 apprend 192.168.3.0/24 par OSPF', (h) => h.hasRoute('R1', '192.168.3.0/24', 'O')],
+        ['PC1 joint PC3', (h) => h.ping('PC1', '192.168.3.10')],
+      ],
+      hints: ['R1–R2 : les timers Hello/Dead doivent être identiques des deux côtés.', 'R2–R3 : une interface passive n’envoie plus de Hello.', 'R3 : « network 192.168.3.0 0.0.0.0 » ne correspond qu’à l’adresse 192.168.3.0, pas à l’interface 192.168.3.1.'],
+      sol: {
+        R1: 'en\nconf t\nint g0/1\nno ip ospf hello-interval\nend',
+        R2: 'en\nconf t\nrouter ospf 1\nno passive-interface g0/2\nend',
+        R3: 'en\nconf t\nrouter ospf 1\nno network 192.168.3.0 0.0.0.0 area 0\nnetwork 192.168.3.0 0.0.0.255 area 0\nend',
+      },
+      explain: 'Deux routeurs OSPF ne deviennent voisins que si : même sous-réseau et même masque, même aire, mêmes timers Hello/Dead, interfaces non passives, router-id différents. « passive-interface » se met sur les interfaces des LAN (vers les PC), jamais entre deux routeurs.',
+    },
+    {
+      id: 'ospf-defaut', lvl: 3, tags: ['OSPF', 'NAT', 'Internet'], title: 'OSPF : diffuser la route par défaut vers Internet',
+      goal: 'Que tout le réseau OSPF sorte vers Internet par le routeur de bordure.',
+      brief: R(`**R-EDGE** est relié à Internet : il a une route par défaut ([[ip route 0.0.0.0 0.0.0.0 203.0.113.1]]) et fait le PAT. **R-IN** dessert le LAN 192.168.50.0/24. OSPF tourne déjà entre les deux, mais R-IN n’a **pas de route par défaut** : le PC n’atteint pas 8.8.8.8.
+Sur **R-EDGE**, fais annoncer la route par défaut dans OSPF : [[default-information originate]].
+Vérifie sur R-IN avec [[show ip route]] : une route **O*E2 0.0.0.0/0** doit apparaître.`),
+      devices: [['pc', 'PC1', 60, 300, PCIP('192.168.50.10', '255.255.255.0', '192.168.50.1', { dns: '8.8.8.8' })], ['router', 'R-IN', 240, 160], ['router', 'R-EDGE', 470, 160], ['cloud', 'Internet', 680, 160]],
+      links: [['PC1', NIC, 'R-IN', G(0)], ['R-IN', G(1), 'R-EDGE', G(1)], ['R-EDGE', G(0), 'Internet', 'Ethernet0']],
+      setup: (net) => { net.dev('Internet').cfg.ifaces.Ethernet0 = { ip: '203.0.113.1', mask: '255.255.255.252', shutdown: false }; },
+      pre: {
+        'R-IN': 'en\nconf t\nint g0/0\nip add 192.168.50.1 255.255.255.0\nno shut\nint g0/1\nip add 10.0.0.1 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 192.168.50.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.3 area 0\npassive-interface g0/0',
+        'R-EDGE': 'en\nconf t\nint g0/1\nip add 10.0.0.2 255.255.255.252\nip nat inside\nno shut\nint g0/0\nip add 203.0.113.2 255.255.255.252\nip nat outside\nno shut\nexit\naccess-list 1 permit 192.168.0.0 0.0.255.255\nip nat inside source list 1 interface g0/0 overload\nip route 0.0.0.0 0.0.0.0 203.0.113.1\nrouter ospf 1\nnetwork 10.0.0.0 0.0.0.3 area 0',
+      },
+      checks: [
+        ['R-IN reçoit une route par défaut OSPF (O*E2)', (h) => ok(h.net.routes(h.dev('R-IN')).some((r) => r.code === 'O*E2' && r.len === 0), 'R-IN n’a pas de route 0.0.0.0/0 apprise par OSPF')],
+        ['R-EDGE connaît le LAN 192.168.50.0/24 par OSPF', (h) => h.hasRoute('R-EDGE', '192.168.50.0/24', 'O')],
+        ['PC1 joint 8.8.8.8', (h) => h.ping('PC1', '8.8.8.8')],
+      ],
+      hints: ['La commande se tape dans « router ospf 1 » de R-EDGE.', '« default-information originate » ne fonctionne que si le routeur possède lui-même une route par défaut (ou avec le mot-clé « always »).'],
+      sol: { 'R-EDGE': 'en\nconf t\nrouter ospf 1\ndefault-information originate\nend' },
+      explain: 'Plutôt que d’écrire une route par défaut sur chaque routeur interne, le routeur de bordure l’injecte dans OSPF (route externe de type 2, « O*E2 »). Si le lien Internet tombe, la route statique disparaît et l’annonce est retirée.',
+    },
+    {
+      id: 'wifi-ssid-vlan', lvl: 2, tags: ['Wi-Fi', 'VLAN', '802.1Q'], title: 'Wi-Fi : un SSID par VLAN',
+      goal: 'Séparer le Wi-Fi du personnel et celui des invités sur deux VLAN.',
+      brief: R(`Le point d’accès **AP1** ne diffuse qu’un SSID par défaut. On veut :
+| SSID | Sécurité | VLAN | Réseau |
+|---|---|---|---|
+| **STAFF** | WPA2, clé **Ciel2026!** | 10 | 192.168.10.0/24 |
+| **INVITES** | ouvert | 20 | 192.168.20.0/24 |
+1. Sur AP1 (onglet **Wi-Fi**) : crée les deux SSID et associe chacun à son VLAN. L’AP étiquette alors les trames (802.1Q) sur son port filaire.
+2. Sur **SW1** : le port Gi0/1 relié à l’AP doit passer en **trunk** ([[switchport mode trunk]]).
+Le routeur R1 (router-on-a-stick) et les VLAN de SW1 sont déjà prêts ; les portables sont déjà configurés.`),
+      devices: [['router', 'R1', 560, 80], ['switch', 'SW1', 380, 220], ['ap', 'AP1', 200, 220], ['server', 'SRV', 560, 360, PCIP('192.168.10.5', '255.255.255.0', '192.168.10.1', { services: { http: true } })], ['laptop', 'PC-STAFF', 60, 100, PCIP('192.168.10.20', '255.255.255.0', '192.168.10.1', { wifi: { ssid: 'STAFF', key: 'Ciel2026!' } })], ['laptop', 'TEL-INVITE', 60, 360, PCIP('192.168.20.20', '255.255.255.0', '192.168.20.1', { wifi: { ssid: 'INVITES', key: '' } })]],
+      links: [['AP1', 'GigabitEthernet0', 'SW1', G(1)], ['R1', G(0), 'SW1', G(2)], ['SRV', NIC, 'SW1', FA(1)], ['PC-STAFF', 'Wireless0', 'AP1', 'Radio'], ['TEL-INVITE', 'Wireless0', 'AP1', 'Radio']],
+      pre: {
+        SW1: 'en\nconf t\nvlan 10\nname STAFF\nvlan 20\nname INVITES\nint g0/2\nswitchport mode trunk\nint fa0/1\nswitchport mode access\nswitchport access vlan 10',
+        R1: 'en\nconf t\nint g0/0\nno shut\nint g0/0.10\nencapsulation dot1Q 10\nip add 192.168.10.1 255.255.255.0\nint g0/0.20\nencapsulation dot1Q 20\nip add 192.168.20.1 255.255.255.0',
+      },
+      checks: [
+        ['AP1 diffuse STAFF (VLAN 10) et INVITES (VLAN 20)', (h) => { const s = h.net.apSsids(h.dev('AP1')); const st = s.find((x) => x.ssid === 'STAFF'), gu = s.find((x) => x.ssid === 'INVITES'); return ok(st && +st.vlan === 10 && gu && +gu.vlan === 20, 'Les SSID ou leurs VLAN ne correspondent pas au tableau'); }],
+        ['STAFF est protégé par la clé WPA2', (h) => { const st = h.net.apSsids(h.dev('AP1')).find((x) => x.ssid === 'STAFF'); return ok(st && st.key === 'Ciel2026!', 'La clé du SSID STAFF doit être Ciel2026!'); }],
+        ['Le portable du personnel joint le serveur (VLAN 10)', (h) => h.ping('PC-STAFF', '192.168.10.5')],
+        ['Le téléphone invité joint sa passerelle (VLAN 20)', (h) => h.ping('TEL-INVITE', '192.168.20.1')],
+      ],
+      hints: ['Onglet Wi-Fi de l’AP : « Ajouter un SSID », puis le numéro de VLAN de chacun.', 'Dès qu’un SSID a un VLAN, l’AP envoie des trames étiquetées : le port du switch en face doit être en trunk.'],
+      sol: {
+        AP1: (net, d) => { d.cfg.ssids = [{ ssid: 'STAFF', key: 'Ciel2026!', vlan: 10 }, { ssid: 'INVITES', key: '', vlan: 20 }]; },
+        SW1: 'en\nconf t\nint g0/1\nswitchport mode trunk\nend',
+      },
+      solution: R(`**AP1** (onglet Wi-Fi) : SSID **STAFF**, clé Ciel2026!, VLAN **10** · SSID **INVITES**, sans clé, VLAN **20**.
+**SW1**
+~~~sh
+en
+conf t
+int g0/1
+switchport mode trunk
+end
+~~~`),
+      explain: 'Un point d’accès d’entreprise diffuse plusieurs SSID et place chacun dans un VLAN : les invités se retrouvent isolés dans leur propre réseau (filtré ensuite par une ACL ou un pare-feu). Le lien AP–switch transporte les deux VLAN, c’est donc un trunk 802.1Q.',
     },
   ];
   function R(s) { return s; }

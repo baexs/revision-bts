@@ -59,7 +59,9 @@
       const mac = this.net.macOfPort(d, E.TYPES[d.type].ports[0]);
       let o = '\nConfiguration IP de Windows\n\n' + (d.type === 'laptop' ? 'Carte réseau sans fil Wi-Fi :' : 'Carte Ethernet ' + E.TYPES[d.type].ports[0] + ' :') + '\n\n';
       if (all) o += '   Adresse physique . . . . . . . . . . .: ' + E.macDash(mac) + '\n   DHCP activé. . . . . . . . . . . . . .: ' + (d.cfg.dhcp ? 'Oui' : 'Non') + '\n';
-      if (!a) return o + '   Adresse IPv4. . . . . . . . . . . . . .: ' + (d.cfg.dhcp ? '(aucun bail DHCP : tapez « ipconfig /renew »)' : 'non configurée') + '\n';
+      const i6 = this.net.l3if6(d)[0];
+      if (i6) { for (const x of i6.addrs) o += '   Adresse IPv6. . . . . . . . . . . . . .: ' + A.ip6fmt(x.ip) + '\n'; o += '   Adresse IPv6 de liaison locale. . . . .: ' + A.ip6fmt(i6.ll) + '%2\n'; }
+      if (!a) return o + '   Adresse IPv4. . . . . . . . . . . . . .: ' + (d.cfg.dhcp ? '(aucun bail DHCP : tapez « ipconfig /renew »)' : 'non configurée') + '\n' + (i6 ? '   Passerelle par défaut. . . . . . . . . : ' + (i6.gw ? A.ip6fmt(i6.gw) : '') + '\n' : '');
       o += '   Adresse IPv4. . . . . . . . . . . . . .: ' + A.n2ip(a.ip) + '\n   Masque de sous-réseau. . . . . . . . . : ' + A.n2ip(A.len2mask(a.len)) + '\n   Passerelle par défaut. . . . . . . . . : ' + (a.gw ? A.n2ip(a.gw) : '') + '\n';
       if (all) { o += '   Serveurs DNS. . . . . . . . . . . . . : ' + (a.dns || '') + '\n'; if (d.cfg.dhcp && d.cfg.lease) o += '   Serveur DHCP . . . . . . . . . . . . . : ' + d.cfg.lease.server + '\n'; }
       return o;
@@ -68,6 +70,7 @@
       let n = 4, host = null;
       for (let i = 0; i < args.length; i++) { if (args[i] === '-n') n = Math.max(1, Math.min(10, +args[++i] || 4)); else host = args[i]; }
       if (!host) return 'Utilisation : ping [-n nombre] <adresse>';
+      if (/:/.test(host)) return this.ping6(host, n);
       const r = this.net.ping(this.d.name, host, n);
       this.lastSim = r.sims && r.sims[0];
       if (r.sent === 0) return 'La requête Ping n’a pas pu trouver l’hôte ' + host + '. Vérifiez le nom et essayez à nouveau.\n↳ Labo : ' + r.reason;
@@ -81,6 +84,16 @@
           o += noRoute ? (a ? 'Réponse de ' + A.n2ip(a.ip) + ' : Impossible de joindre l’hôte de destination.\n' : 'Échec de la transmission. Défaillance générale.\n') : 'Délai d’attente de la demande dépassé.\n';
         }
       });
+      o += '\nStatistiques Ping pour ' + r.dst + ':\n    Paquets : envoyés = ' + r.sent + ', reçus = ' + r.received + ', perdus = ' + (r.sent - r.received) + ' (perte ' + Math.round(100 * (r.sent - r.received) / r.sent) + '%),';
+      if (!r.ok && r.reason) o += '\n↳ Labo : ' + r.reason;
+      return o;
+    }
+    ping6(host, n) {
+      const r = this.net.ping6(this.d.name, host, n);
+      if (!r.sent) return 'La requête Ping n’a pas pu trouver l’hôte ' + host + '.\n↳ Labo : ' + r.reason;
+      this.lastSim = r.sims && r.sims[0];
+      let o = '\nEnvoi d’une requête \'Ping\'  ' + r.dst + ' avec 32 octets de données :\n';
+      r.replies.forEach((rep) => { o += rep ? 'Réponse de ' + A.ip6fmt(rep.src) + ' : temps<1ms\n' : 'Délai d’attente de la demande dépassé.\n'; });
       o += '\nStatistiques Ping pour ' + r.dst + ':\n    Paquets : envoyés = ' + r.sent + ', reçus = ' + r.received + ', perdus = ' + (r.sent - r.received) + ' (perte ' + Math.round(100 * (r.sent - r.received) / r.sent) + '%),';
       if (!r.ok && r.reason) o += '\n↳ Labo : ' + r.reason;
       return o;

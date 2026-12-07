@@ -10,7 +10,7 @@
   'use strict';
   const { ifName, shortIf } = E;
   const SUFFIX = { user: '>', priv: '#', config: '(config)#', if: '(config-if)#', subif: '(config-subif)#', range: '(config-if-range)#',
-    vlan: '(config-vlan)#', line: '(config-line)#', std: '(config-std-nacl)#', ext: '(config-ext-nacl)#', dhcp: '(dhcp-config)#' };
+    vlan: '(config-vlan)#', line: '(config-line)#', std: '(config-std-nacl)#', ext: '(config-ext-nacl)#', dhcp: '(dhcp-config)#', ospf: '(config-router)#' };
   const HELP = {
     enable: 'Activer les commandes privilégiées', disable: 'Quitter le mode privilégié', exit: 'Quitter le mode courant', end: 'Revenir au mode privilégié',
     configure: 'Entrer en mode configuration', terminal: 'Configurer depuis le terminal', show: 'Afficher des informations', ping: 'Envoyer des echo ICMP',
@@ -24,6 +24,8 @@
     'dns-server': 'Serveur DNS donné aux clients', mode: 'Mode du port', access: 'Port d’accès (un VLAN)', trunk: 'Port trunk 802.1Q (plusieurs VLAN)', allowed: 'VLAN autorisés',
     native: 'VLAN natif', address: 'Adresse IP', route: 'Route statique', nat: 'Traduction d’adresses', 'access-group': 'Appliquer une ACL', 'helper-address': 'Relais DHCP',
     dhcp: 'Serveur DHCP', 'default-gateway': 'Passerelle du switch', 'domain-name': 'Nom de domaine', 'access-class': 'Filtrer les accès vty', secret: 'Mot de passe chiffré (MD5)',
+    'spanning-tree': 'Protocole Spanning Tree', ipv6: 'Commandes IPv6', 'unicast-routing': 'Activer le routage IPv6', ospf: 'Protocole OSPF', router: 'Protocole de routage', area: 'Aire OSPF',
+    'passive-interface': 'Ne pas envoyer de Hello OSPF', 'router-id': 'Identifiant du routeur OSPF', 'default-information': 'Annoncer la route par défaut', priority: 'Priorité du pont', root: 'Devenir pont racine', 'link-local': 'Adresse lien-local (FE80::)',
   };
 
   /* ---------- types de paramètres ---------- */
@@ -36,6 +38,9 @@
     NUM: { ok: (t) => /^\d+$/.test(t), help: '<0-4294967295>' },
     VID: { ok: (t) => /^\d+$/.test(t) && +t >= 1 && +t <= 4094, help: '<1-4094>  Numéro de VLAN' },
     IPN: { ok: (t) => isIp(t) || !!ifName(t), help: 'A.B.C.D  Prochain saut, ou interface de sortie' },
+    IP6: { ok: (t) => !!A.ip6parse(t), help: 'X:X:X:X::X  Adresse IPv6' },
+    IP6NET: { ok: (t) => !!A.ip6cidr(t), help: 'X:X:X:X::X/<0-128>  Préfixe IPv6' },
+    IP6N: { ok: (t) => !!A.ip6parse(t) || !!ifName(t), help: 'X:X:X:X::X  Prochain saut IPv6, ou interface de sortie' },
   };
 
   /* ---------- table des commandes : [modes, motif, fonction, types d'équipement] ---------- */
@@ -138,7 +143,6 @@
   add('C', 'no ip dhcp excluded-address <IP> <IP>', (c, a) => { c.d.cfg.dhcp.excluded = c.d.cfg.dhcp.excluded.filter((x) => !(x[0] === a[0] && x[1] === a[1])); }, RT);
   add('C', 'ip dhcp pool <WORD>', (c, a) => { c.d.cfg.dhcp.pools[a[0]] = c.d.cfg.dhcp.pools[a[0]] || { network: '', mask: '', gw: '', dns: '' }; c.ctx.pool = a[0]; c.mode = 'dhcp'; }, RT);
   add('C', 'no ip dhcp pool <WORD>', (c, a) => { delete c.d.cfg.dhcp.pools[a[0]]; }, RT);
-  add('C', 'spanning-tree mode <WORD>', () => '', SW);
   add('C', 'cdp run', () => '');
 
   /* ----- INTERFACE ----- */
@@ -164,7 +168,6 @@
   add('IR', 'switchport trunk encapsulation dot1q', () => '', SW);
   add('IR', 'switchport nonegotiate', () => '', SW);
   add('IR', 'switchport port-security', () => '% Port-security n’est pas simulé dans ce labo (commande acceptée sans effet).', SW);
-  add('IR', 'spanning-tree portfast', () => '%Warning: portfast should only be enabled on ports connected to a single host.', SW);
   add('IR', 'speed <WORD>', () => '');
   add('IR', 'duplex <WORD>', () => '');
   add('S', 'encapsulation dot1Q <VID>', (c, a) => { cur(c).vlan = +a[0]; }, RT);
@@ -213,10 +216,97 @@
   add('D', 'domain-name <WORD>', () => '');
   add('D', 'lease <LINE>', () => '');
 
+
+  /* ----- Spanning Tree (switchs) ----- */
+  function stpCfg(c) { return c.d.cfg.stp || (c.d.cfg.stp = { mode: 'pvst', off: [], prio: {} }); }
+  add('C', 'spanning-tree vlan <VLIST> priority <NUM>', (c, a) => {
+    const p = +a[1]; if (p % 4096 || p > 61440) return '% Bridge Priority must be in increments of 4096.\n% Allowed values are:\n  0     4096  8192  12288 16384 20480 24576 28672\n  32768 36864 40960 45056 49152 53248 57344 61440';
+    const s = stpCfg(c); for (const v of vlist(a[0]) || []) s.prio[v] = p;
+  }, SW);
+  add('C', 'no spanning-tree vlan <VLIST> priority', (c, a) => { const s = stpCfg(c); for (const v of vlist(a[0]) || []) delete s.prio[v]; }, SW);
+  add('C', 'spanning-tree vlan <VLIST> root primary', (c, a) => {
+    const s = stpCfg(c); const out = [];
+    for (const v of vlist(a[0]) || []) {
+      c.net.invalidate();
+      const st = c.net.stp(v); const rid = st.root[c.d.id]; const root = rid && c.net.dev(rid);
+      const rp = root && root !== c.d ? c.net.stpPrio(root, v) : 32768;
+      s.prio[v] = root === c.d ? Math.min(24576, c.net.stpPrio(c.d, v)) : rp > 24576 ? 24576 : Math.max(0, rp - 4096);
+      out.push('VLAN ' + v + ' : priorité ' + s.prio[v]);
+    }
+    c.net.invalidate();
+    return '↳ Labo : ' + out.join(', ');
+  }, SW);
+  add('C', 'spanning-tree vlan <VLIST> root secondary', (c, a) => { const s = stpCfg(c); for (const v of vlist(a[0]) || []) s.prio[v] = 28672; }, SW);
+  add('C', 'spanning-tree vlan <VLIST>', (c, a) => { const s = stpCfg(c); const vs = vlist(a[0]) || []; s.off = (s.off || []).filter((v) => vs.indexOf(v) < 0); }, SW);
+  add('C', 'no spanning-tree vlan <VLIST>', (c, a) => { const s = stpCfg(c); for (const v of vlist(a[0]) || []) if (s.off.indexOf(v) < 0) s.off.push(v); return '↳ Labo : attention, sans Spanning Tree une boucle provoque une tempête de diffusion.'; }, SW);
+  add('C', 'spanning-tree mode <WORD>', (c, a) => { const m = a[0].toLowerCase(); if (['pvst', 'rapid-pvst', 'mst'].indexOf(m) < 0) return '% Invalid input detected (pvst, rapid-pvst)'; stpCfg(c).mode = m; return m === 'mst' ? '↳ Labo : MST est accepté mais simulé comme PVST.' : ''; }, SW);
+  add('IR', 'spanning-tree portfast', (c) => { eachIf(c, (i) => { i.portfast = true; }); return '%Warning: portfast should only be enabled on ports connected to a single\n host. Connecting hubs, concentrators, switches, bridges, etc... to this\n interface  when portfast is enabled, can cause temporary bridging loops.\n Use with CAUTION'; }, SW);
+  add('IR', 'no spanning-tree portfast', (c) => eachIf(c, (i) => { i.portfast = false; }), SW);
+  add('IR', 'spanning-tree cost <NUM>', (c, a) => eachIf(c, (i) => { i.stpCost = +a[0]; }), SW);
+  add('IR', 'no spanning-tree cost', (c) => eachIf(c, (i) => { delete i.stpCost; }), SW);
+  add('IR', 'spanning-tree port-priority <NUM>', (c, a) => { if (+a[0] % 16 || +a[0] > 240) return '% Port Priority in increments of 16 is required'; return eachIf(c, (i) => { i.stpPrio = +a[0]; }); }, SW);
+  add('UP', 'show spanning-tree', (c) => showStp(c.net, c.d, null), SW);
+  add('UP', 'show spanning-tree vlan <VID>', (c, a) => showStp(c.net, c.d, +a[0]), SW);
+  add('UP', 'show spanning-tree root', (c) => showStpRoot(c.net, c.d), SW);
+
+  /* ----- IPv6 (routeurs) ----- */
+  add('C', 'ipv6 unicast-routing', (c) => { c.d.cfg.ipv6routing = true; }, RT);
+  add('C', 'no ipv6 unicast-routing', (c) => { c.d.cfg.ipv6routing = false; }, RT);
+  add('C', 'ipv6 route <IP6NET> <IP6N>', (c, a) => addRoute6(c, a[0], a[1], null), RT);
+  add('C', 'ipv6 route <IP6NET> <IF> <IP6>', (c, a) => addRoute6(c, a[0], a[2], a[1]), RT);
+  add('C', 'no ipv6 route <IP6NET> <IP6N>', (c, a) => { const p = A.ip6cidr(a[0]); c.d.cfg.routes6 = (c.d.cfg.routes6 || []).filter((r) => !(sameNet6(r.net, p) && (A.ip6parse(r.via || '') === A.ip6parse(a[1]) || r.iface === ifName(a[1])))); }, RT);
+  add('C', 'no ipv6 route <IP6NET>', (c, a) => { const p = A.ip6cidr(a[0]); c.d.cfg.routes6 = (c.d.cfg.routes6 || []).filter((r) => !sameNet6(r.net, p)); }, RT);
+  add('IS', 'ipv6 address <IP6NET>', (c, a) => { const i = cur(c); const p = A.ip6cidr(a[0]); if (A.ip6linkLocal(p.ip)) return '% Utilisez « ipv6 address ' + A.ip6fmt(p.ip) + ' link-local » pour une adresse lien-local'; i.ip6 = (i.ip6 || []).filter((x) => !sameNet6(x, p)); i.ip6.push(A.ip6fmt(p.ip) + '/' + p.len); }, RT);
+  add('IS', 'ipv6 address <IP6NET> eui-64', (c, a) => { const i = cur(c); const p = A.ip6cidr(a[0]); if (p.len !== 64) return '% EUI-64 nécessite un préfixe /64'; const ip = A.ip6eui64(A.ip6net(p.ip, 64), c.net.macOfPort(c.d, c.ctx.ifaces[0].split('.')[0])); i.ip6 = (i.ip6 || []).filter((x) => !sameNet6(x, p)); i.ip6.push(A.ip6fmt(ip) + '/64'); return '↳ Labo : adresse calculée ' + A.ip6fmt(ip) + ' (préfixe + identifiant EUI-64 tiré de la MAC)'; }, RT);
+  add('IS', 'ipv6 address <IP6> link-local', (c, a) => { if (!A.ip6linkLocal(A.ip6parse(a[0]))) return '% Une adresse lien-local commence par FE80::/10'; cur(c).ll6 = A.ip6fmt(A.ip6parse(a[0])); }, RT);
+  add('IS', 'ipv6 enable', (c) => { cur(c).ip6en = true; }, RT);
+  add('IS', 'no ipv6 address', (c) => { const i = cur(c); i.ip6 = []; delete i.ll6; }, RT);
+  add('IS', 'no ipv6 address <IP6NET>', (c, a) => { const i = cur(c); const p = A.ip6cidr(a[0]); i.ip6 = (i.ip6 || []).filter((x) => !sameNet6(x, p)); }, RT);
+  add('UP', 'show ipv6 interface brief', (c) => showIpv6Brief(c.net, c.d), RT);
+  add('UP', 'show ipv6 route', (c) => showIpv6Route(c.net, c.d), RT);
+  add('UP', 'show ipv6 neighbors', (c) => showIpv6Nbr(c.net, c.d), RT);
+  add('UP', 'ping ipv6 <WORD>', (c, a) => doPing(c, a[0]));
+
+  /* ----- OSPF zone unique ----- */
+  add('C', 'router ospf <NUM>', (c, a) => { const o = c.d.cfg.ospf; if (o && o.pid !== +a[0]) return '% Le labo gère un seul processus OSPF par routeur (déjà : router ospf ' + o.pid + ')'; c.d.cfg.ospf = o || { pid: +a[0], nets: [], passive: [], rid: null, defOrig: null }; c.mode = 'ospf'; }, RT);
+  add('C', 'no router ospf <NUM>', (c) => { c.d.cfg.ospf = null; }, RT);
+  add('O', 'network <IP> <WILD> area <WORD>', (c, a) => {
+    if (!/^\d+$/.test(a[2]) && !isIp(a[2])) return '% Invalid input detected (numéro d’aire)';
+    const area = isIp(a[2]) ? String(A.ip2n(a[2])) : String(+a[2]); const o = c.d.cfg.ospf;
+    o.nets = o.nets.filter((n) => !(n.net === a[0] && n.wild === a[1])); o.nets.push({ net: a[0], wild: a[1], area });
+    if (/^255\.255\./.test(a[1]) && a[1] !== '255.255.255.255') return '↳ Labo : attention, « ' + a[1] + ' » ressemble à un masque de sous-réseau ; OSPF attend un masque générique (wildcard), ex. 0.0.0.255.';
+  }, RT);
+  add('O', 'no network <IP> <WILD> area <WORD>', (c, a) => { const o = c.d.cfg.ospf; o.nets = o.nets.filter((n) => !(n.net === a[0] && n.wild === a[1])); }, RT);
+  add('O', 'router-id <IP>', (c, a) => { c.d.cfg.ospf.rid = a[0]; return 'Reload or use "clear ip ospf process" command, for this to take effect\n↳ Labo : pris en compte immédiatement.'; }, RT);
+  add('O', 'no router-id', (c) => { c.d.cfg.ospf.rid = null; }, RT);
+  add('O', 'passive-interface default', (c) => { const o = c.d.cfg.ospf; o.passiveDefault = true; o.active = []; }, RT);
+  add('O', 'no passive-interface default', (c) => { const o = c.d.cfg.ospf; o.passiveDefault = false; }, RT);
+  add('O', 'passive-interface <IF>', (c, a) => { const o = c.d.cfg.ospf, n = ifName(a[0]); if (o.passiveDefault) o.active = (o.active || []).filter((x) => x !== n); else if (o.passive.indexOf(n) < 0) o.passive.push(n); }, RT);
+  add('O', 'no passive-interface <IF>', (c, a) => { const o = c.d.cfg.ospf, n = ifName(a[0]); if (o.passiveDefault) { o.active = o.active || []; if (o.active.indexOf(n) < 0) o.active.push(n); } else o.passive = o.passive.filter((x) => x !== n); }, RT);
+  add('O', 'default-information originate', (c) => { c.d.cfg.ospf.defOrig = true; }, RT);
+  add('O', 'default-information originate always', (c) => { c.d.cfg.ospf.defOrig = 'always'; }, RT);
+  add('O', 'no default-information originate', (c) => { c.d.cfg.ospf.defOrig = null; }, RT);
+  add('O', 'auto-cost reference-bandwidth <NUM>', (c, a) => { c.d.cfg.ospf.refBw = +a[0]; return '% OSPF: Reference bandwidth is changed.\n        Please ensure reference bandwidth is consistent across all routers.'; }, RT);
+  add('O', 'log-adjacency-changes', () => '', RT);
+  add('IS', 'ip ospf cost <NUM>', (c, a) => { cur(c).ospfCost = +a[0]; }, RT);
+  add('IS', 'no ip ospf cost', (c) => { delete cur(c).ospfCost; }, RT);
+  add('IS', 'ip ospf hello-interval <NUM>', (c, a) => { cur(c).ospfHello = +a[0]; }, RT);
+  add('IS', 'no ip ospf hello-interval', (c) => { delete cur(c).ospfHello; }, RT);
+  add('IS', 'ip ospf dead-interval <NUM>', (c, a) => { cur(c).ospfDead = +a[0]; }, RT);
+  add('IS', 'no ip ospf dead-interval', (c) => { delete cur(c).ospfDead; }, RT);
+  add('IS', 'ip ospf <NUM> area <WORD>', (c, a) => { if (!c.d.cfg.ospf) c.d.cfg.ospf = { pid: +a[0], nets: [], passive: [], rid: null, defOrig: null }; cur(c).ospfArea = isIp(a[1]) ? String(A.ip2n(a[1])) : String(+a[1]); }, RT);
+  add('IS', 'no ip ospf <NUM> area <WORD>', (c) => { delete cur(c).ospfArea; }, RT);
+  add('UP', 'show ip ospf neighbor', (c) => showOspfNbr(c.net, c.d), RT);
+  add('UP', 'show ip ospf interface brief', (c) => showOspfIf(c.net, c.d), RT);
+  add('UP', 'show ip ospf interface', (c) => showOspfIf(c.net, c.d, true), RT);
+  add('UP', 'show ip protocols', (c) => showProtocols(c.net, c.d), RT);
+  add('UP', 'show ip route ospf', (c) => showRoute(c.net, c.d, 'O'), RT);
+  add('P', 'clear ip ospf process', () => 'Reset ALL OSPF processes? [no]: yes', RT);
+
   /* ----- communs à tous les modes de configuration ----- */
-  add('CISRVLND', 'end', (c) => { c.mode = 'priv'; c.ctx = {}; });
-  add('CISRVLND', 'exit', (c) => { c.mode = { config: 'priv', if: 'config', subif: 'config', range: 'config', vlan: 'config', line: 'config', std: 'config', ext: 'config', dhcp: 'config' }[c.mode] || 'priv'; if (c.mode === 'priv') c.ctx = {}; });
-  add('CISRVLND', 'do <LINE>', (c, a) => { const m = c.mode; c.mode = 'priv'; const out = c.execOne(a[0], true); c.mode = m; return out; });
+  add('CISRVLNDO', 'end', (c) => { c.mode = 'priv'; c.ctx = {}; });
+  add('CISRVLNDO', 'exit', (c) => { c.mode = { config: 'priv', if: 'config', subif: 'config', range: 'config', vlan: 'config', line: 'config', std: 'config', ext: 'config', dhcp: 'config', ospf: 'config' }[c.mode] || 'priv'; if (c.mode === 'priv') c.ctx = {}; });
+  add('CISRVLNDO', 'do <LINE>', (c, a) => { const m = c.mode; c.mode = 'priv'; const out = c.execOne(a[0], true); c.mode = m; return out; });
 
   /* ===================== utilitaires de commande ===================== */
   function range(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; }
@@ -388,6 +478,12 @@
   /* ===================== commandes de diagnostic ===================== */
   function doPing(c, host) {
     const net = c.net;
+    if (/:/.test(host)) {
+      const r = net.ping6(c.d.name, host, 5); if (!r.sent) return '% Unrecognized host or address : ' + host;
+      c.lastSim = r.sims[r.sims.length - 1];
+      const line = r.replies.map((x) => (x ? '!' : '.')).join('');
+      return 'Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ' + r.dst.toUpperCase() + ', timeout is 2 seconds:\n' + line + '\nSuccess rate is ' + (r.received * 20) + ' percent (' + r.received + '/5)' + (r.received ? ', round-trip min/avg/max = 0/1/2 ms' : '') + (!r.received && r.reason ? '\n↳ Labo : ' + r.reason : '');
+    }
     const r = net.resolve(c.d.name, host);
     if (r.ip === null) return 'Translating "' + host + '"...domain server (255.255.255.255)\n% Unrecognized host or address, or protocol not running.';
     let line = '', ok = 0, reason = '';
@@ -403,6 +499,101 @@
     for (const h of t.hops) out += '  ' + h.ttl + ' ' + (h.ip != null ? A.n2ip(h.ip) + ' 0 msec 0 msec 1 msec' : '*  *  *') + '\n';
     if (!t.ok && t.reason) out += '↳ Labo : ' + t.reason;
     return out.replace(/\n$/, '');
+  }
+
+  /* ===================== IPv6, Spanning Tree, OSPF : utilitaires et affichages ===================== */
+  function sameNet6(x, p) { const q = typeof x === 'string' ? A.ip6cidr(x) : x; return !!(q && p && q.len === p.len && A.ip6net(q.ip, q.len) === A.ip6net(p.ip, p.len)); }
+  function addRoute6(c, net, via, iface) {
+    const p = A.ip6cidr(net); const r = { net: A.ip6fmt(A.ip6net(p.ip, p.len)) + '/' + p.len };
+    if (iface) { r.iface = ifName(iface); r.via = A.ip6fmt(A.ip6parse(via)); }
+    else if (A.ip6parse(via)) { r.via = A.ip6fmt(A.ip6parse(via)); if (A.ip6linkLocal(A.ip6parse(via))) return '% Interface has to be specified for a link-local nexthop'; }
+    else r.iface = ifName(via);
+    c.d.cfg.routes6 = (c.d.cfg.routes6 || []).filter((x) => !(sameNet6(x.net, p) && x.via === r.via && x.iface === r.iface));
+    c.d.cfg.routes6.push(r);
+    if (!c.d.cfg.ipv6routing) return '↳ Labo : la route est enregistrée, mais le routeur ne transmettra rien tant que « ipv6 unicast-routing » n’est pas activé.';
+  }
+  function stpVlans(net, d) { return Object.keys(d.cfg.vlans).map(Number).sort((a, b) => a - b).filter((v) => E.TYPES[d.type].ports.some((p) => net.stp(v).roles[d.id + '|' + p])); }
+  function bidText(net, d, v) { const p = net.stpPrio(d, v); return { prio: p + v, base: p, mac: E.macDot(E.macOf(d.id, 0)) }; }
+  function showStp(net, d, only) {
+    if (only && (!d.cfg.vlans[only] || !net.stpOn(d, only))) return 'Spanning tree instance(s) for vlan ' + only + ' does not exist.' + (d.cfg.vlans[only] ? '\n↳ Labo : le Spanning Tree est désactivé pour ce VLAN (no spanning-tree vlan ' + only + ').' : '');
+    const vs = only ? [only] : stpVlans(net, d).filter((v) => net.stpOn(d, v));
+    if (!vs.length) return 'No spanning tree instance exists.' + ((d.cfg.stp && d.cfg.stp.off && d.cfg.stp.off.length) ? '\n↳ Labo : le Spanning Tree est désactivé (no spanning-tree vlan …).' : '');
+    const out = [];
+    for (const v of vs) {
+      const st = net.stp(v), root = net.dev(st.root[d.id]), me = bidText(net, d, v), rb = bidText(net, root, v);
+      let o = 'VLAN' + String(v).padStart(4, '0') + '\n  Spanning tree enabled protocol ' + ((d.cfg.stp && d.cfg.stp.mode === 'rapid-pvst') ? 'rstp' : 'ieee') + '\n';
+      o += '  Root ID    Priority    ' + rb.prio + '\n             Address     ' + rb.mac + '\n';
+      if (root === d) o += '             This bridge is the root\n';
+      else { const rp = st.rootPort[d.id]; o += '             Cost        ' + st.cost[d.id] + '\n             Port        ' + (E.TYPES[d.type].ports.indexOf(rp) + 1) + ' (' + rp + ')\n'; }
+      o += '             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec\n\n';
+      o += '  Bridge ID  Priority    ' + me.prio + '  (priority ' + me.base + ' sys-id-ext ' + v + ')\n             Address     ' + me.mac + '\n             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec\n             Aging Time  300 sec\n\n';
+      o += pad('Interface', 20) + 'Role Sts Cost      Prio.Nbr Type\n' + '------------------- ---- --- --------- -------- --------------------------------\n';
+      for (const p of E.TYPES[d.type].ports) {
+        const r = st.roles[d.id + '|' + p]; if (!r) continue;
+        const ci = d.cfg.ifaces[p] || {};
+        o += pad(shortIf(p), 20) + pad(r.role, 5) + pad(r.state, 4) + pad(net.stpPortCost(d, p), 10) + pad(((ci.stpPrio != null ? ci.stpPrio : 128) + '.' + (E.TYPES[d.type].ports.indexOf(p) + 1)), 9) + 'P2p' + (ci.portfast ? ' Edge' : '') + '\n';
+      }
+      out.push(o.replace(/\n$/, ''));
+    }
+    return out.join('\n\n');
+  }
+  function showStpRoot(net, d) {
+    let o = pad('', 23) + pad('Root    Hello Max Fwd', 22) + '\nVlan                   Root ID          Cost    Time  Age Dly  Root Port\n---------------- -------------------- --------- ----- --- ---  ------------\n';
+    for (const v of stpVlans(net, d)) { if (!net.stpOn(d, v)) continue; const st = net.stp(v), r = net.dev(st.root[d.id]), b = bidText(net, r, v); o += pad('VLAN' + String(v).padStart(4, '0'), 17) + pad(b.prio + ' ' + b.mac, 21) + pad(st.cost[d.id], 10) + '  2   20  15  ' + (st.rootPort[d.id] ? shortIf(st.rootPort[d.id]) : '') + '\n'; }
+    return o.replace(/\n$/, '');
+  }
+  function showIpv6Brief(net, d) {
+    const out = [];
+    for (const n of E.TYPES[d.type].ports.concat(Object.keys(d.cfg.ifaces || {}).filter((x) => /\./.test(x))).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+      const s = ifStatus(net, d, n)[0]; const i6 = net.l3if6(d).find((x) => x.name === n); const ci = (d.cfg.ifaces || {})[n] || {};
+      out.push(pad(n, 27) + '[' + (s === 'up' ? 'up/up' : s === 'administratively down' ? 'administratively down/down' : 'down/down') + ']');
+      if (i6) { out.push('    ' + A.ip6fmt(i6.ll).toUpperCase()); for (const a of i6.addrs) out.push('    ' + A.ip6fmt(a.ip).toUpperCase()); }
+      else if (ci.ip6 && ci.ip6.length) for (const a of ci.ip6) out.push('    ' + a.toUpperCase().replace(/\/\d+$/, ''));
+      else out.push('    unassigned');
+    }
+    return out.join('\n');
+  }
+  function showIpv6Route(net, d) {
+    const r = net.routes6(d);
+    let o = 'IPv6 Routing Table - default - ' + (r.length + 1) + ' entries\nCodes: C - Connected, L - Local, S - Static, O - OSPF Intra\n\n';
+    for (const x of r) o += pad(x.code, 3) + A.ip6fmt(x.net).toUpperCase() + '/' + x.len + ' [' + x.ad + '/0]\n     via ' + (x.via ? A.ip6fmt(x.via).toUpperCase() : x.iface + (x.code === 'L' ? ', receive' : ', directly connected')) + '\n';
+    o += 'L   FF00::/8 [0/0]\n     via Null0, receive';
+    if (!d.cfg.ipv6routing) o += '\n↳ Labo : « ipv6 unicast-routing » n’est pas activé : le routeur répond en IPv6 mais ne transmet pas les paquets.';
+    for (const x of (d.cfg.routes6 || [])) if (!r.some((y) => y.code === 'S' && sameNet6(x.net, { ip: y.net, len: y.len }))) o += '\n↳ Labo : la route ' + x.net + ' via ' + (x.via || x.iface) + ' n’est pas installée (prochain saut hors des réseaux IPv6 connectés ?).';
+    return o;
+  }
+  function showIpv6Nbr(net, d) {
+    let o = pad('IPv6 Address', 42) + 'Age Link-layer Addr State Interface\n';
+    for (const e of net.nd6Table(d)) o += pad(A.ip6fmt(e.ip).toUpperCase(), 42) + pad('0', 4) + pad(E.macDot(e.mac), 15) + pad('REACH', 6) + shortIf(e.iface) + '\n';
+    return o.replace(/\n$/, '');
+  }
+  function showOspfNbr(net, d) {
+    if (!d.cfg.ospf) return '';
+    const L = net.ospf().nbrs[d.id] || [];
+    let o = '\n' + pad('Neighbor ID', 17) + pad('Pri', 5) + pad('State', 17) + pad('Dead Time', 12) + pad('Address', 17) + 'Interface\n';
+    for (const n of L.filter((x) => x.state === 'FULL')) o += pad(A.n2ip(n.rid), 17) + pad('1', 5) + pad('FULL/DR', 17) + pad('00:00:3' + (n.rid % 10), 12) + pad(A.n2ip(n.ip), 17) + n.iface + '\n';
+    for (const n of L.filter((x) => x.state !== 'FULL')) o += '↳ Labo : pas de voisinage avec ' + net.dev(n.dev).name + ' sur ' + shortIf(n.iface) + ' — ' + n.why + '\n';
+    if (!L.length) o += '↳ Labo : aucun voisin détecté. Vérifie les commandes « network … area … » (masque générique !) de chaque côté et que les interfaces sont actives.\n';
+    return o.replace(/\n$/, '');
+  }
+  function showOspfIf(net, d, full) {
+    if (!d.cfg.ospf) return '% OSPF: No router process';
+    const IF = net.ospfIfs(d); const nb = net.ospf().nbrs[d.id] || [];
+    if (!full) {
+      let o = pad('Interface', 10) + pad('PID', 5) + pad('Area', 16) + pad('IP Address/Mask', 20) + pad('Cost', 6) + pad('State', 6) + 'Nbrs F/C\n';
+      for (const x of IF) { const k = nb.filter((n) => n.iface === x.i.name); o += pad(shortIf(x.i.name), 10) + pad(d.cfg.ospf.pid, 5) + pad(x.area, 16) + pad(A.n2ip(x.i.ip) + '/' + x.i.len, 20) + pad(x.cost, 6) + pad(x.passive ? 'DOWN' : 'DR', 6) + k.filter((n) => n.state === 'FULL').length + '/' + k.length + '\n'; }
+      return IF.length ? o.replace(/\n$/, '') : '↳ Labo : aucune interface ne correspond aux commandes « network ».';
+    }
+    return IF.map((x) => x.i.name + ' is up, line protocol is up\n  Internet Address ' + A.n2ip(x.i.ip) + '/' + x.i.len + ', Area ' + x.area + '\n  Process ID ' + d.cfg.ospf.pid + ', Router ID ' + A.n2ip(net.ospfRid(d)) + ', Network Type BROADCAST, Cost: ' + x.cost + '\n' + (x.passive ? '  No Hellos (Passive interface)' : '  Timer intervals configured, Hello ' + x.hello + ', Dead ' + x.dead + ', Wait ' + x.dead + ', Retransmit 5') + '\n  Neighbor Count is ' + nb.filter((n) => n.iface === x.i.name && n.state === 'FULL').length).join('\n') || '↳ Labo : aucune interface ne correspond aux commandes « network ».';
+  }
+  function showProtocols(net, d) {
+    const o = d.cfg.ospf;
+    if (!o) return '*** IP Routing is NSF aware ***\n\n↳ Labo : aucun protocole de routage dynamique configuré.';
+    let s = '*** IP Routing is NSF aware ***\n\nRouting Protocol is "ospf ' + o.pid + '"\n  Router ID ' + A.n2ip(net.ospfRid(d)) + '\n  Number of areas in this router is 1. 1 normal 0 stub 0 nssa\n  Routing for Networks:\n';
+    for (const n of o.nets) s += '    ' + n.net + ' ' + n.wild + ' area ' + n.area + '\n';
+    const pas = net.ospfIfs(d).filter((x) => x.passive); if (pas.length) s += '  Passive Interface(s):\n' + pas.map((x) => '    ' + x.i.name).join('\n') + '\n';
+    s += '  Distance: (default is 110)';
+    return s;
   }
 
   /* ===================== affichages « show » ===================== */
@@ -433,7 +624,12 @@
     if (sec.domain) L.push('ip domain-name ' + sec.domain);
     if (sec.rsa) L.push('crypto key generate rsa general-keys modulus ' + sec.rsa);
     if (sec.domain || sec.rsa) L.push('!');
-    if (sw) L.push('spanning-tree mode pvst', '!');
+    if (sw) {
+      const st = c.stp || {}; L.push('spanning-tree mode ' + (st.mode || 'pvst'));
+      for (const v of (st.off || [])) L.push('no spanning-tree vlan ' + v);
+      for (const v in (st.prio || {})) L.push('spanning-tree vlan ' + v + ' priority ' + st.prio[v]);
+      L.push('!');
+    } else if (c.ipv6routing) L.push('ipv6 unicast-routing', '!');
     const ports = E.TYPES[d.type].ports;
     const names = Object.keys(c.ifaces || {}).filter((n) => /\./.test(n));
     const all = []; for (const p of ports) { all.push(p); for (const n of names.filter((x) => x.split('.')[0] === p).sort()) all.push(n); }
@@ -444,9 +640,19 @@
       if (sw) {
         if (i.mode === 'trunk') { if (i.native && i.native !== 1) L.push(' switchport trunk native vlan ' + i.native); if (i.allowed) L.push(' switchport trunk allowed vlan ' + vstr(i.allowed)); L.push(' switchport mode trunk'); }
         else { if (i.access && +i.access !== 1) L.push(' switchport access vlan ' + i.access); if (i.mode === 'access' && i.explicit) L.push(' switchport mode access'); }
+        if (i.stpCost) L.push(' spanning-tree cost ' + i.stpCost);
+        if (i.stpPrio != null) L.push(' spanning-tree port-priority ' + i.stpPrio);
+        if (i.portfast) L.push(' spanning-tree portfast');
       } else {
         if (i.vlan) L.push(' encapsulation dot1Q ' + i.vlan);
         L.push(i.ip ? ' ip address ' + i.ip + ' ' + i.mask : ' no ip address');
+        if (i.ospfArea != null) L.push(' ip ospf ' + ((c.ospf && c.ospf.pid) || 1) + ' area ' + i.ospfArea);
+        if (i.ospfCost) L.push(' ip ospf cost ' + i.ospfCost);
+        if (i.ospfHello) L.push(' ip ospf hello-interval ' + i.ospfHello);
+        if (i.ospfDead) L.push(' ip ospf dead-interval ' + i.ospfDead);
+        if (i.ll6) L.push(' ipv6 address ' + i.ll6.toUpperCase() + ' link-local');
+        for (const a of (i.ip6 || [])) L.push(' ipv6 address ' + a.toUpperCase());
+        if (i.ip6en) L.push(' ipv6 enable');
         for (const h of (i.helpers || [])) L.push(' ip helper-address ' + h);
         if (i.aclIn) L.push(' ip access-group ' + i.aclIn + ' in');
         if (i.aclOut) L.push(' ip access-group ' + i.aclOut + ' out');
@@ -463,7 +669,18 @@
       for (const st of c.nat.statics) L.push('ip nat inside source static ' + st.inside + ' ' + st.outside);
       for (const p in c.nat.pools) { const x = c.nat.pools[p]; L.push('ip nat pool ' + p + ' ' + x.start + ' ' + x.end + ' netmask ' + x.mask); }
       for (const r of c.nat.rules) L.push('ip nat inside source list ' + r.acl + (r.iface ? ' interface ' + r.iface : ' pool ' + r.pool) + (r.overload ? ' overload' : ''));
+      if (c.ospf) {
+        const o = c.ospf; L.push('router ospf ' + o.pid);
+        if (o.rid) L.push(' router-id ' + o.rid);
+        if (o.refBw) L.push(' auto-cost reference-bandwidth ' + o.refBw);
+        if (o.passiveDefault) { L.push(' passive-interface default'); for (const x of (o.active || [])) L.push(' no passive-interface ' + x); }
+        else for (const x of (o.passive || [])) L.push(' passive-interface ' + x);
+        for (const n of o.nets) L.push(' network ' + n.net + ' ' + n.wild + ' area ' + n.area);
+        if (o.defOrig) L.push(' default-information originate' + (o.defOrig === 'always' ? ' always' : ''));
+        L.push('!');
+      }
       for (const r of c.routes) L.push('ip route ' + r.net + ' ' + r.mask + ' ' + (r.via || r.iface) + (r.ad && r.ad !== 1 ? ' ' + r.ad : ''));
+      for (const r of (c.routes6 || [])) L.push('ipv6 route ' + r.net.toUpperCase() + ' ' + (r.iface ? r.iface + (r.via ? ' ' + r.via.toUpperCase() : '') : r.via.toUpperCase()));
       L.push('!');
       for (const name in c.acls) {
         const a = c.acls[name];
@@ -563,8 +780,8 @@
     if (!t.length) o += '\n↳ Labo : la table se remplit quand des trames circulent (faites un ping entre deux PC).';
     return o;
   }
-  function showRoute(net, d) {
-    const r = net.routes(d);
+  function showRoute(net, d, only) {
+    const r = net.routes(d).filter((x) => !only || x.code[0] === only);
     const def = r.find((x) => x.len === 0);
     let o = 'Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       * - candidate default\n\n';
     o += def ? 'Gateway of last resort is ' + (def.via != null ? A.n2ip(def.via) : 'directly connected') + ' to network 0.0.0.0\n\n' : 'Gateway of last resort is not set\n\n';
@@ -572,7 +789,7 @@
     for (const x of r) {
       const dest = A.n2ip(x.net) + '/' + x.len;
       if (x.code === 'C' || x.code === 'L') o += pad(x.code, 9) + dest + ' is directly connected, ' + x.iface + '\n';
-      else o += pad(x.code, 6) + dest + ' [' + x.ad + '/0]' + (x.via != null ? ' via ' + A.n2ip(x.via) : ' is directly connected, ' + x.iface) + '\n';
+      else o += pad(x.code, 6) + dest + ' [' + x.ad + '/' + (x.metric || 0) + ']' + (x.via != null ? ' via ' + A.n2ip(x.via) + (x.code[0] === 'O' ? ', 00:01:12, ' + x.iface : '') : ' is directly connected, ' + x.iface) + '\n';
     }
     const ignored = (d.cfg.routes || []).filter((x) => !r.some((y) => y.code[0] === 'S' && A.n2ip(y.net) === x.net && y.via === A.ip2n(x.via || '')) && x.via);
     for (const x of ignored) o += '↳ Labo : la route ' + x.net + ' ' + x.mask + ' via ' + x.via + ' n’est pas installée (prochain saut hors des réseaux connectés ou interface down).\n';
@@ -626,7 +843,7 @@
   }
 
   /* ===================== interpréteur ===================== */
-  const MODECH = { user: 'U', priv: 'P', config: 'C', if: 'I', subif: 'S', range: 'R', vlan: 'V', line: 'L', std: 'N', ext: 'N', dhcp: 'D' };
+  const MODECH = { user: 'U', priv: 'P', config: 'C', if: 'I', subif: 'S', range: 'R', vlan: 'V', line: 'L', std: 'N', ext: 'N', dhcp: 'D', ospf: 'O' };
   function tokenize(line) {
     const t = line.trim().split(/\s+/).filter(Boolean);
     // « gi 0/1 » → « gi0/1 » (et « vlan 10 » après « interface »)
@@ -708,12 +925,22 @@
       return out;
     }
     execOne(raw, viaDo) {
+      // filtre de sortie IOS : « show … | include X », « | exclude X », « | begin X »
+      const pipe = raw.match(/^(.*?)\s+\|\s*(i|in|inc|incl|include|e|ex|exc|exclude|b|be|beg|begin)\s+(.+)$/i);
+      if (pipe) {
+        const out = this.execOne(pipe[1], viaDo); const kind = pipe[2][0].toLowerCase(); let re;
+        try { re = new RegExp(pipe[3].trim(), 'i'); } catch (e) { return '% Invalid regular expression'; }
+        const lines = out.split('\n');
+        if (kind === 'i') return lines.filter((l) => re.test(l)).join('\n');
+        if (kind === 'e') return lines.filter((l) => !re.test(l)).join('\n');
+        const k = lines.findIndex((l) => re.test(l)); return k < 0 ? '' : lines.slice(k).join('\n');
+      }
       const toks = tokenize(raw);
       if (!toks.length) return '';
       // « no » devant une commande qui n'a pas de forme « no » : accepter silencieusement les formes connues
       let r = match(this.cands(), toks);
       // comme IOS : depuis un sous-mode, une commande globale fait remonter en (config)
-      if (r.error && ['if', 'subif', 'range', 'vlan', 'line', 'std', 'ext', 'dhcp'].indexOf(this.mode) >= 0) {
+      if (r.error && ['if', 'subif', 'range', 'vlan', 'line', 'std', 'ext', 'dhcp', 'ospf'].indexOf(this.mode) >= 0) {
         const t = this.d.type;
         const g = match(CMDS.filter((c) => c.modes.indexOf('C') >= 0 && (!c.dev || c.dev.indexOf(t) >= 0)), toks);
         if (!g.error) { this.mode = 'config'; this.ctx = {}; r = g; }

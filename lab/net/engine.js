@@ -161,7 +161,7 @@
     hasProbe(linkId) { return this.topo.probes.indexOf(linkId) >= 0; }
     clearCapture() { this.cap.frames = []; }
     captured(linkId) { return this.cap.frames.filter((f) => linkId == null || f.link === linkId); }
-    invalidate() { for (const id in this.rt) { const r = this.rt[id]; r.mac = {}; r.arp = {}; r.pend = []; r.nat = []; r.sess = {}; } }
+    invalidate() { this._stp = {}; this._ospf = null; for (const id in this.rt) { const r = this.rt[id]; r.mac = {}; r.arp = {}; r.pend = []; r.nat = []; r.sess = {}; r.nd = {}; r.pend6 = []; } }
     clearDynamic(id) { const r = this.rt[id]; if (r) { r.mac = {}; } }
 
     /* ----------- configuration des interfaces ----------- */
@@ -195,8 +195,9 @@
       if (ln.link.kind === 'wifi') {
         const ap = d.type === 'ap' ? d : p, cl = d.type === 'ap' ? p : d;
         const w = cl.cfg.wifi || {};
-        if ((w.ssid || '') !== (ap.cfg.ssid || '')) return { up: false, reason: 'Wi-Fi : SSID « ' + (w.ssid || '') + ' » différent de celui du point d’accès' };
-        if ((ap.cfg.key || '') && (w.key || '') !== ap.cfg.key) return { up: false, reason: 'Wi-Fi : clé WPA2 incorrecte' };
+        const ent = this.apSsids(ap).find((x) => x.ssid === (w.ssid || ''));
+        if (!ent) return { up: false, reason: 'Wi-Fi : le point d’accès ne diffuse pas le SSID « ' + (w.ssid || '') + ' » (SSID disponibles : ' + this.apSsids(ap).map((x) => x.ssid).join(', ') + ')' };
+        if ((ent.key || '') && (w.key || '') !== ent.key) return { up: false, reason: 'Wi-Fi : clé WPA2 incorrecte pour « ' + ent.ssid + ' »' };
       }
       return { up: true };
     }
@@ -263,6 +264,7 @@
           out.push({ code: len === 0 ? 'S*' : 'S', net: A.net(net, len), len, via: null, iface: r.iface, ad: r.ad || 1 });
         }
       }
+      for (const r of this.ospfRoutes(d)) if (!out.some((x) => (x.code === 'C' || x.code[0] === 'S') && x.net === r.net && x.len === r.len && x.ad <= r.ad)) out.push(Object.assign({}, r));
       return out;
     }
     lookup(d, dst) {
@@ -298,7 +300,7 @@
     }
     _run(s) {
       while (s.q.length) {
-        if (++s.n > s.max) { s.drops.push({ t: s.t, dev: '-', reason: 'Tempête de broadcast : boucle de commutation sans Spanning Tree (simulation interrompue)' }); s.storm = true; break; }
+        if (++s.n > s.max) { s.drops.push({ t: s.t, dev: '-', reason: 'Tempête de broadcast : boucle de commutation sans Spanning Tree (simulation interrompue). Active le Spanning Tree (« spanning-tree vlan 1 ») pour qu’un port se bloque.' }); s.storm = true; break; }
         const it = s.q.shift(); s.t = it.t;
         const d = this.dev(it.dev); if (!d) continue;
         const k = TYPES[d.type].kind;
@@ -323,11 +325,15 @@
 
     /* ----------------------------- commutateur ----------------------------- */
     _swPortCfg(d, port) {
-      if (d.type === 'ap') return SW_DEF;
+      if (d.type === 'ap') {
+        const tagged = this.apSsids(d).some((x) => x.vlan), native = +d.cfg.native || 1;
+        if (/^Radio/.test(port)) { const e = this._apSsid(d, port); return { mode: 'access', access: (e && +e.vlan) || native, allowed: null, native: 1 }; }
+        return tagged ? { mode: 'trunk', access: 1, allowed: null, native } : SW_DEF;
+      }
       return (d.cfg.ifaces || {})[port] || SW_DEF;
     }
     _vlanAllowed(d, c, v) {
-      if (d.type === 'ap') return true;
+      if (d.type === 'ap') return c.mode === 'trunk' || +c.access === +v;
       if (c.mode !== 'trunk') return +c.access === +v && !!d.cfg.vlans[v];
       if (c.allowed && c.allowed.indexOf(+v) < 0) return false;
       return !!d.cfg.vlans[v];
@@ -349,6 +355,7 @@
       if (d.type === 'switch' && !d.cfg.vlans[vlan]) {
         this._drop(s, d, d.name + ' : le VLAN ' + vlan + ' n’existe pas sur ce switch (à créer avec « vlan ' + vlan + ' »), le port ' + shortIf(port) + ' est inactif', fr); return;
       }
+      if (this.stpBlocked(d, port, vlan)) return;      // port bloqué par le Spanning Tree : trame ignorée
       const tbl = this.rt[d.id].mac;
       tbl[vlan + '|' + fr.src] = { port, vlan, mac: fr.src };
       // SVI de gestion du switch
@@ -367,6 +374,7 @@
       const outs = known ? [known.port] : this.ports(d).filter((p) => p !== inPort && this.linkAt(d.id, p));
       for (const p of outs) {
         if (p === inPort || p === '(SVI)') continue;
+        if (this.stpBlocked(d, p, vlan)) continue;
         const c = this._swPortCfg(d, p);
         if (!this._vlanAllowed(d, c, vlan)) {
           if (known) this._drop(s, d, d.name + ' ' + shortIf(p) + ' : le VLAN ' + vlan + ' n’est pas autorisé sur ce port', fr);
@@ -467,6 +475,7 @@
     _hostRecv(s, d, port, fr) {
       const st = this.portState(d, port); if (!st.up) return;
       if (fr.vlan != null) return;
+      if (fr.type === 'ipv6') return this._rx6(s, d, port, fr);
       const iface = this.l3ifaces(d)[0];
       const mymac = this.macOfPort(d, port);
       if (fr.dst !== mymac && fr.dst !== BC) return;           // trame pour un autre
@@ -676,6 +685,7 @@
     }
     _rtRecv(s, d, port, fr) {
       if (!this.portState(d, port).up) return;
+      if (fr.type === 'ipv6') return this._rx6(s, d, port, fr);
       const iface = this._rtIfaceFor(d, port, fr);
       if (!iface) {
         if (fr.vlan != null) this._drop(s, d, d.name + ' ' + shortIf(port) + ' : trame étiquetée VLAN ' + fr.vlan + ' mais aucune sous-interface « encapsulation dot1Q ' + fr.vlan + ' »', fr);
@@ -989,7 +999,330 @@
     }
     natTable(d) { return this.rt[d.id].nat; }
     toJSON() { return clone(this.topo); }
+
+    /* ===================================================================
+       Spanning Tree (PVST simplifié) : élection du pont racine, port racine,
+       ports désignés, ports bloqués — calculé pour chaque VLAN.
+       =================================================================== */
+    stpOn(d, v) { const s = d.cfg.stp; return !(s && s.off && s.off.indexOf(+v) >= 0); }
+    stpPrio(d, v) { const s = d.cfg.stp || {}; return s.prio && s.prio[v] != null ? +s.prio[v] : 32768; }
+    _bidKey(d, v) { return (this.stpPrio(d, v) + +v).toString(16).padStart(4, '0') + macOf(d.id, 0); }
+    stpPortCost(d, p) { const c = (d.cfg.ifaces || {})[p]; return c && c.stpCost ? +c.stpCost : /^Gigabit/.test(p) ? 4 : 19; }
+    stpPortId(d, p) { const c = (d.cfg.ifaces || {})[p]; return ((c && c.stpPrio != null ? +c.stpPrio : 128) * 256) + this.ports(d).indexOf(p) + 1; }
+    _carries(d, p, v) { if (!this.linkAt(d.id, p) || !this.portState(d, p).up) return false; return this._vlanAllowed(d, this._swPortCfg(d, p), v); }
+    stp(v) {
+      v = +v; this._stp = this._stp || {};
+      if (this._stp[v]) return this._stp[v];
+      const sw = this.topo.devices.filter((d) => d.type === 'switch' && d.cfg.vlans[v] && this.stpOn(d, v));
+      const ids = new Set(sw.map((d) => d.id));
+      const edges = [];
+      for (const l of this.topo.links) {
+        if (!ids.has(l.a.dev) || !ids.has(l.b.dev)) continue;
+        const a = this.dev(l.a.dev), b = this.dev(l.b.dev);
+        if (this._carries(a, l.a.port, v) && this._carries(b, l.b.port, v)) edges.push({ a, pa: l.a.port, b, pb: l.b.port });
+      }
+      const res = { v, root: {}, cost: {}, rootPort: {}, roles: {}, blocked: new Set() };
+      // composantes connexes : un pont racine par composante
+      const comp = {}; let n = 0;
+      for (const d of sw) {
+        if (comp[d.id] != null) continue;
+        const q = [d]; comp[d.id] = n;
+        while (q.length) { const x = q.shift(); for (const e of edges) { const y = e.a === x ? e.b : e.b === x ? e.a : null; if (y && comp[y.id] == null) { comp[y.id] = n; q.push(y); } } }
+        n++;
+      }
+      for (let c = 0; c < n; c++) {
+        const members = sw.filter((d) => comp[d.id] === c);
+        const root = members.reduce((m, d) => (this._bidKey(d, v) < this._bidKey(m, v) ? d : m));
+        const dist = {}; for (const d of members) dist[d.id] = Infinity; dist[root.id] = 0;
+        const todo = new Set(members.map((d) => d.id));
+        while (todo.size) {
+          let u = null; for (const id of todo) if (u === null || dist[id] < dist[u]) u = id;
+          todo.delete(u); if (dist[u] === Infinity) break;
+          for (const e of edges) {
+            if (e.a.id === u && dist[u] + this.stpPortCost(e.b, e.pb) < dist[e.b.id]) dist[e.b.id] = dist[u] + this.stpPortCost(e.b, e.pb);
+            if (e.b.id === u && dist[u] + this.stpPortCost(e.a, e.pa) < dist[e.a.id]) dist[e.a.id] = dist[u] + this.stpPortCost(e.a, e.pa);
+          }
+        }
+        for (const d of members) { res.root[d.id] = root.id; res.cost[d.id] = dist[d.id]; }
+        // port racine : coût vers la racine, puis BID du voisin, puis identifiant de port du voisin, puis le sien
+        for (const d of members) {
+          if (d === root) continue;
+          let best = null;
+          for (const e of edges) {
+            const me = e.a === d ? [e.pa, e.b, e.pb] : e.b === d ? [e.pb, e.a, e.pa] : null; if (!me) continue;
+            const [p, nb, np] = me;
+            const key = [dist[nb.id] + this.stpPortCost(d, p), this._bidKey(nb, v), this.stpPortId(nb, np), this.stpPortId(d, p)];
+            if (!best || cmpKey(key, best.key) < 0) best = { p, key };
+          }
+          if (best) res.rootPort[d.id] = best.p;
+        }
+      }
+      // rôles des ports des liaisons entre switchs
+      for (const e of edges) {
+        const ka = [res.cost[e.a.id], this._bidKey(e.a, v), this.stpPortId(e.a, e.pa)], kb = [res.cost[e.b.id], this._bidKey(e.b, v), this.stpPortId(e.b, e.pb)];
+        const desA = cmpKey(ka, kb) < 0;
+        for (const [d, p, des] of [[e.a, e.pa, desA], [e.b, e.pb, !desA]]) {
+          const k = d.id + '|' + p;
+          if (res.rootPort[d.id] === p) res.roles[k] = { role: 'Root', state: 'FWD' };
+          else if (des) res.roles[k] = { role: 'Desg', state: 'FWD' };
+          else { res.roles[k] = { role: 'Altn', state: 'BLK' }; res.blocked.add(k); }
+        }
+      }
+      for (const d of sw) for (const p of this.ports(d)) { const k = d.id + '|' + p; if (!res.roles[k] && this._carries(d, p, v)) res.roles[k] = { role: 'Desg', state: 'FWD' }; }
+      this._stp[v] = res;
+      return res;
+    }
+    stpBlocked(d, port, v) { if (d.type !== 'switch' || !this.stpOn(d, v)) return false; return this.stp(v).blocked.has(d.id + '|' + port); }
+
+    /* ===================================================================
+       Point d'accès Wi-Fi : plusieurs SSID, chacun relié à un VLAN
+       =================================================================== */
+    apSsids(ap) { return ap.cfg.ssids && ap.cfg.ssids.length ? ap.cfg.ssids : [{ ssid: ap.cfg.ssid || '', key: ap.cfg.key || '', vlan: null }]; }
+    _apSsid(ap, radio) { const ln = this.linkAt(ap.id, radio); if (!ln) return null; const cl = this.dev(ln.peer.dev); const w = (cl && cl.cfg.wifi) || {}; return this.apSsids(ap).find((s) => s.ssid === (w.ssid || '')) || null; }
+
+    /* ===================================================================
+       IPv6 : adresses globales + lien-local (EUI-64), découverte des voisins
+       (NDP), ping, routage statique. Adresses = 32 chiffres hexadécimaux.
+       =================================================================== */
+    l3if6(d) {
+      const out = []; const k = TYPES[d.type].kind;
+      if (k === 'host') {
+        const c = d.cfg, port = TYPES[d.type].ports[0];
+        const g = A.ip6cidr(c.ip6 || ''); if (!g) return out;
+        const mac = this.macOfPort(d, port);
+        out.push({ name: port, port, mac, vlan: null, ll: A.ip6eui64(FE80, mac), addrs: [g], gw: A.ip6parse(c.gw6 || '') });
+      } else if (k === 'router' && d.type !== 'cloud') {
+        for (const n in (d.cfg.ifaces || {})) {
+          const c = d.cfg.ifaces[n]; if (!(c.ip6 && c.ip6.length) && !c.ll6 && !c.ip6en) continue;
+          const phys = n.split('.')[0];
+          if (c.shutdown || !this.adminUp(d, phys)) continue;
+          if (/\./.test(n) && !c.vlan) continue;
+          const mac = this.macOfPort(d, phys);
+          out.push({ name: n, port: phys, mac, vlan: /\./.test(n) ? c.vlan : null, ll: c.ll6 ? A.ip6parse(c.ll6) : A.ip6eui64(FE80, mac), addrs: (c.ip6 || []).map((x) => A.ip6cidr(x)).filter(Boolean) });
+        }
+      }
+      return out;
+    }
+    owns6(d, ip) { return this.l3if6(d).some((i) => i.ll === ip || i.addrs.some((a) => a.ip === ip)); }
+    routes6(d) {
+      const out = [];
+      for (const i of this.l3if6(d)) {
+        if (!this.portState(d, i.port).up) continue;
+        for (const a of i.addrs) { out.push({ code: 'C', net: A.ip6net(a.ip, a.len), len: a.len, iface: i.name, ad: 0 }); out.push({ code: 'L', net: a.ip, len: 128, iface: i.name, ad: 0 }); }
+      }
+      for (const r of (d.cfg.routes6 || [])) {
+        const p = A.ip6cidr(r.net); if (!p) continue;
+        const net6 = A.ip6net(p.ip, p.len);
+        if (r.via) {
+          const nh = A.ip6parse(r.via); if (!nh) continue;
+          let iface = null;
+          if (r.iface) iface = this.l3if6(d).some((i) => i.name === r.iface && this.portState(d, i.port).up) ? r.iface : null;
+          else { const c = out.find((x) => x.code === 'C' && A.ip6same(nh, x.net, x.len)); iface = c ? c.iface : null; }
+          if (!iface) continue;
+          out.push({ code: 'S', net: net6, len: p.len, via: nh, iface, ad: r.ad || 1 });
+        } else if (r.iface && this.l3if6(d).some((i) => i.name === r.iface)) out.push({ code: 'S', net: net6, len: p.len, via: null, iface: r.iface, ad: r.ad || 1 });
+      }
+      return out;
+    }
+    lookup6(d, dst) {
+      let best = null;
+      for (const r of this.routes6(d)) { if (r.code === 'L') continue; if (A.ip6same(dst, r.net, r.len) && (!best || r.len > best.len || (r.len === best.len && r.ad < best.ad))) best = r; }
+      return best;
+    }
+    _src6For(iface, dst) { if (A.ip6linkLocal(dst)) return iface.ll; const g = iface.addrs.find((a) => A.ip6same(a.ip, dst, a.len)) || iface.addrs[0]; return g ? g.ip : iface.ll; }
+    _tx6(s, d, iface, fr, note) { fr.vlan = iface.vlan || null; this._emit(s, d, iface.port, fr, note); }
+    _nd6Then(s, d, iface, nh, pkt, note) {
+      const r = this.rt[d.id]; const nd = r.nd || (r.nd = {}); const cache = nd[iface.name] || (nd[iface.name] = {});
+      if (cache[nh]) return this._tx6(s, d, iface, { src: iface.mac, dst: cache[nh], type: 'ipv6', ip6: pkt }, note);
+      r.pend6 = r.pend6 || [];
+      const already = r.pend6.some((p) => p.nh === nh && p.iface.name === iface.name);
+      r.pend6.push({ nh, iface, pkt, note });
+      if (!already) {
+        const sol = A.ip6solicited(nh);
+        this._tx6(s, d, iface, { src: iface.mac, dst: A.ip6mcastMac(sol), type: 'ipv6', ip6: { src: this._src6For(iface, nh), dst: sol, hlim: 255, icmp6: { type: 'ns', target: nh, lladdr: iface.mac } } }, 'NDP : sollicitation de voisin, qui a ' + A.ip6fmt(nh) + ' ?');
+      }
+      return true;
+    }
+    _flush6(s, d, iface, ip) {
+      const r = this.rt[d.id]; if (!r.pend6) return; const keep = [];
+      for (const p of r.pend6) { if (p.nh === ip && p.iface.name === iface.name) this._tx6(s, d, iface, { src: iface.mac, dst: r.nd[iface.name][ip], type: 'ipv6', ip6: p.pkt }, p.note); else keep.push(p); }
+      r.pend6 = keep;
+    }
+    _rx6(s, d, port, fr) {
+      const iface = this.l3if6(d).find((i) => i.port === port && (fr.vlan == null ? !i.vlan : i.vlan === fr.vlan));
+      if (!iface) { if (TYPES[d.type].kind === 'router' && fr.dst.slice(0, 4) !== '3333') this._drop(s, d, d.name + ' ' + shortIf(port) + ' : IPv6 n’est pas configuré sur cette interface (ipv6 address …)', fr); return; }
+      const ip = fr.ip6, c = ip.icmp6 || {}, mine = [iface.ll].concat(iface.addrs.map((a) => a.ip));
+      if (fr.dst.slice(0, 4) === '3333') { if (!(ip.dst === ALLNODES || mine.some((m) => A.ip6solicited(m) === ip.dst))) return; }
+      else if (fr.dst !== iface.mac) return;
+      const r = this.rt[d.id]; const nd = r.nd || (r.nd = {}); const cache = nd[iface.name] || (nd[iface.name] = {});
+      if (c.type === 'ns') {
+        if (mine.indexOf(c.target) < 0) return;
+        if (c.lladdr) cache[ip.src] = c.lladdr;
+        this._tx6(s, d, iface, { src: iface.mac, dst: c.lladdr || fr.src, type: 'ipv6', ip6: { src: c.target, dst: ip.src, hlim: 255, icmp6: { type: 'na', target: c.target, lladdr: iface.mac } } }, 'NDP : annonce de voisin, ' + A.ip6fmt(c.target) + ' est à ' + macDot(iface.mac));
+        this._flush6(s, d, iface, ip.src);
+        return;
+      }
+      if (c.type === 'na') { cache[c.target] = c.lladdr || fr.src; this._flush6(s, d, iface, c.target); return; }
+      if (this.owns6(d, ip.dst)) return this._local6(s, d, iface, ip);
+      if (TYPES[d.type].kind === 'router') return this._fwd6(s, d, iface, ip, fr);
+    }
+    _local6(s, d, iface, ip) {
+      const c = ip.icmp6 || {}; const app = s.app[d.id];
+      if (c.type === 'echo-request') {
+        const rep = { src: ip.dst, dst: ip.src, hlim: TYPES[d.type].kind === 'host' ? 128 : 64, icmp6: { type: 'echo-reply', id: c.id, seq: c.seq } };
+        return this._orig6(s, d, rep, 'ICMPv6 echo-reply', iface);
+      }
+      if (app) app(ip, d, 6);
+    }
+    _orig6(s, d, pkt, note, viaIf) {
+      const ifs = this.l3if6(d);
+      if (!ifs.length) { this._drop(s, d, d.name + ' : IPv6 n’est pas configuré'); return false; }
+      if (TYPES[d.type].kind === 'router') {
+        let oi = null, nh = pkt.dst;
+        if (A.ip6linkLocal(pkt.dst)) oi = viaIf || ifs[0];
+        else {
+          const r = this.lookup6(d, pkt.dst);
+          if (!r) { this._drop(s, d, d.name + ' : aucune route IPv6 vers ' + A.ip6fmt(pkt.dst) + ' (ipv6 route …)', null, { kind: 'route' }); return false; }
+          oi = ifs.find((i) => i.name === r.iface); nh = r.via || pkt.dst;
+        }
+        if (!pkt.src) pkt.src = this._src6For(oi, pkt.dst);
+        return this._nd6Then(s, d, oi, nh, pkt, note);
+      }
+      const i = ifs[0]; if (!pkt.src) pkt.src = this._src6For(i, pkt.dst);
+      if (A.ip6linkLocal(pkt.dst) || i.addrs.some((a) => A.ip6same(a.ip, pkt.dst, a.len))) return this._nd6Then(s, d, i, pkt.dst, pkt, note);
+      if (!i.gw) { this._drop(s, d, d.name + ' : la destination ' + A.ip6fmt(pkt.dst) + ' est dans un autre réseau et aucune passerelle IPv6 n’est configurée'); return false; }
+      return this._nd6Then(s, d, i, i.gw, pkt, note);
+    }
+    _fwd6(s, d, inIf, ip0, fr) {
+      if (!d.cfg.ipv6routing) { this._drop(s, d, d.name + ' : le routage IPv6 n’est pas activé (commande « ipv6 unicast-routing ») : le paquet n’est pas transmis', fr, { kind: 'route' }); return; }
+      const ip = Object.assign({}, ip0);
+      if (ip.hlim <= 1) { this._drop(s, d, d.name + ' : limite de sauts (hop limit) atteinte, le paquet est détruit', fr, { kind: 'ttl' }); return; }
+      ip.hlim -= 1;
+      const r = this.lookup6(d, ip.dst);
+      if (!r) { this._drop(s, d, d.name + ' : aucune route IPv6 vers ' + A.ip6fmt(ip.dst) + ' dans la table (ipv6 route …)', fr, { kind: 'route' }); return; }
+      const oi = this.l3if6(d).find((i) => i.name === r.iface);
+      this._nd6Then(s, d, oi, r.via || ip.dst, ip, 'routage IPv6 vers ' + shortIf(oi.name) + (r.via ? ' (via ' + A.ip6fmt(r.via) + ')' : ''));
+    }
+    echo6(srcName, dst, opts) {
+      opts = opts || {};
+      const d = this._srcDev(srcName); const s = this._sim('ping'); let got = null;
+      const id = opts.id || (1 + (hash(srcName + dst) % 30000)), seq = opts.seq || 1;
+      s.app[d.id] = (ip) => { if (ip.icmp6 && ip.icmp6.id === id && ip.icmp6.type === 'echo-reply') got = got || ip; };
+      this._orig6(s, d, { src: null, dst, hlim: TYPES[d.type].kind === 'host' ? 128 : 64, icmp6: { type: 'echo-request', id, seq } }, 'ICMPv6 echo-request');
+      this._run(s);
+      return { ok: !!got, reply: got, sim: s, reason: explain(s) };
+    }
+    ping6(srcName, host, count) {
+      count = count || 4;
+      const dst = A.ip6parse(String(host));
+      if (!dst) return { ok: false, sent: 0, received: 0, reason: 'Adresse IPv6 invalide : ' + host, sims: [], dst: host };
+      const res = { ok: false, sent: count, received: 0, sims: [], replies: [], dst: A.ip6fmt(dst) };
+      for (let i = 1; i <= count; i++) { const e = this.echo6(srcName, dst, { seq: i }); res.sims.push(e.sim); res.replies.push(e.ok ? e.reply : null); if (e.ok) res.received++; else if (!res.reason) res.reason = e.reason; }
+      res.ok = res.received > 0; return res;
+    }
+    nd6Table(d) { const out = []; const nd = this.rt[d.id].nd || {}; for (const k in nd) for (const ip in nd[k]) out.push({ iface: k, ip, mac: nd[k][ip] }); return out; }
+
+    /* ===================================================================
+       OSPF zone unique simplifié : voisinages (avec la raison d'un échec),
+       plus courts chemins (Dijkstra), route par défaut « default-information originate ».
+       =================================================================== */
+    // domaine de diffusion : extrémités L3 joignables en couche 2 depuis (équipement, port, étiquette VLAN)
+    _l2reach(d, port, tag) {
+      const seen = new Set(), out = new Set(); const q = [[d.id, port, tag == null ? null : tag]];
+      while (q.length) {
+        const [id, p, t] = q.shift();
+        const ln = this.linkAt(id, p); if (!ln || !this.portState(this.dev(id), p).up) continue;
+        const pd = this.dev(ln.peer.dev), pp = ln.peer.port; const key = pd.id + '|' + pp + '|' + t;
+        if (seen.has(key)) continue; seen.add(key);
+        const kind = TYPES[pd.type].kind;
+        if (kind === 'switch' || kind === 'ap') {
+          const c = this._swPortCfg(pd, pp); let v;
+          if (c.mode === 'trunk') { v = t == null ? (+c.native || 1) : t; if (c.allowed && c.allowed.indexOf(v) < 0) continue; }
+          else { if (t != null) continue; v = +c.access || 1; }
+          if (pd.type === 'switch' && !pd.cfg.vlans[v]) continue;
+          for (const p2 of this.ports(pd)) {
+            if (p2 === pp || !this.linkAt(pd.id, p2)) continue;
+            const c2 = this._swPortCfg(pd, p2); if (!this._vlanAllowed(pd, c2, v)) continue;
+            q.push([pd.id, p2, (c2.mode === 'trunk' && v !== (+c2.native || 1)) ? v : null]);
+          }
+        } else out.add(pd.id + '|' + pp + '|' + (t == null ? '' : t));
+      }
+      return out;
+    }
+    ospfIfs(d) {
+      const o = d.cfg.ospf; if (!o) return [];
+      const ref = (o.refBw || 100) * 1000;   // Kbit/s
+      return this.l3ifaces(d).filter((i) => this.portState(d, i.port).up).map((i) => {
+        const c = (d.cfg.ifaces || {})[i.name] || {};
+        let area = c.ospfArea != null ? String(c.ospfArea) : null;
+        if (area == null) for (const n of (o.nets || [])) { if (A.wildMatch(i.ip, A.ip2n(n.net), A.ip2n(n.wild))) { area = String(n.area); break; } }
+        if (area == null) return null;
+        const passive = o.passiveDefault ? (o.active || []).indexOf(i.name) < 0 : (o.passive || []).indexOf(i.name) >= 0;
+        const bw = /^Gigabit/.test(i.port) ? 1000000 : 100000;
+        const hello = +c.ospfHello || 10;
+        return { i, area, passive, cost: +c.ospfCost || Math.max(1, Math.floor(ref / bw)), hello, dead: +c.ospfDead || hello * 4 };
+      }).filter(Boolean);
+    }
+    ospfRid(d) { const o = d.cfg.ospf || {}; if (o.rid) return A.ip2n(o.rid); const ips = this.l3ifaces(d).map((i) => i.ip); return ips.length ? Math.max(...ips) >>> 0 : 0; }
+    ospf() {
+      if (this._ospf) return this._ospf;
+      const R = this.topo.devices.filter((d) => d.cfg.ospf && TYPES[d.type].kind === 'router');
+      const IF = {}; for (const d of R) IF[d.id] = this.ospfIfs(d);
+      const nbrs = {}, adj = {}; for (const d of R) { nbrs[d.id] = []; adj[d.id] = []; }
+      for (const a of R) for (const ia of IF[a.id]) {
+        const reach = this._l2reach(a, ia.i.port, ia.i.vlan);
+        for (const b of R) {
+          if (b === a) continue;
+          for (const ib of IF[b.id]) {
+            if (!reach.has(b.id + '|' + ib.i.port + '|' + (ib.i.vlan == null ? '' : ib.i.vlan))) continue;
+            if (A.net(ia.i.ip, ia.i.len) !== A.net(ib.i.ip, ib.i.len) && A.net(ia.i.ip, Math.min(ia.i.len, ib.i.len)) !== A.net(ib.i.ip, Math.min(ia.i.len, ib.i.len))) continue;
+            let why = '';
+            if (ia.passive || ib.passive) why = 'interface passive (' + (ia.passive ? a.name + ' ' + shortIf(ia.i.name) : b.name + ' ' + shortIf(ib.i.name)) + ') : aucun paquet Hello n’est envoyé';
+            else if (ia.area !== ib.area) why = 'aires différentes : ' + a.name + ' annonce l’aire ' + ia.area + ', ' + b.name + ' l’aire ' + ib.area;
+            else if (ia.i.len !== ib.i.len) why = 'masques différents (/' + ia.i.len + ' et /' + ib.i.len + ')';
+            else if (ia.hello !== ib.hello || ia.dead !== ib.dead) why = 'timers différents (Hello ' + ia.hello + '/' + ib.hello + ' s, Dead ' + ia.dead + '/' + ib.dead + ' s)';
+            else if (this.ospfRid(a) === this.ospfRid(b)) why = 'router-id identique (' + A.n2ip(this.ospfRid(a)) + ')';
+            nbrs[a.id].push({ dev: b.id, rid: this.ospfRid(b), ip: ib.i.ip, iface: ia.i.name, state: why ? 'DOWN' : 'FULL', why });
+            if (!why) adj[a.id].push({ to: b.id, cost: ia.cost, nh: ib.i.ip, iface: ia.i.name });
+          }
+        }
+      }
+      // plus courts chemins depuis chaque routeur
+      const routes = {};
+      for (const src of R) {
+        const dist = {}, first = {}; for (const d of R) dist[d.id] = Infinity; dist[src.id] = 0;
+        const todo = new Set(R.map((d) => d.id));
+        while (todo.size) {
+          let u = null; for (const id of todo) if (u === null || dist[id] < dist[u] || (dist[id] === dist[u] && this.ospfRid(this.dev(id)) > this.ospfRid(this.dev(u)))) u = id;
+          todo.delete(u); if (dist[u] === Infinity) break;
+          for (const e of adj[u]) { const nd = dist[u] + e.cost; if (nd < dist[e.to]) { dist[e.to] = nd; first[e.to] = u === src.id ? e : first[u]; } }
+        }
+        const mine = IF[src.id].map((x) => A.net(x.i.ip, x.i.len) + '/' + x.i.len);
+        const conn = new Set(this.l3ifaces(src).map((i) => A.net(i.ip, i.len) + '/' + i.len));
+        const best = {};
+        for (const x of R) {
+          if (x === src || dist[x.id] === Infinity) continue;
+          for (const xi of IF[x.id]) {
+            const k = A.net(xi.i.ip, xi.i.len) + '/' + xi.i.len; if (conn.has(k) || mine.indexOf(k) >= 0) continue;
+            const m = dist[x.id] + xi.cost, f = first[x.id];
+            if (!best[k] || m < best[k].metric) best[k] = { code: 'O', net: A.net(xi.i.ip, xi.i.len), len: xi.i.len, via: f.nh, iface: f.iface, ad: 110, metric: m };
+          }
+          const o = x.cfg.ospf;
+          const hasDef = (x.cfg.routes || []).some((r) => A.maskStr2len(r.mask) === 0);
+          if (o.defOrig && (o.defOrig === 'always' || hasDef)) {
+            const f = first[x.id], m = 1;
+            if (!best.def || dist[x.id] < best.def.d) best.def = { code: 'O*E2', net: 0, len: 0, via: f.nh, iface: f.iface, ad: 110, metric: m, d: dist[x.id] };
+          }
+        }
+        routes[src.id] = Object.values(best).map((r) => { delete r.d; return r; });
+      }
+      this._ospf = { nbrs, routes, IF };
+      return this._ospf;
+    }
+    ospfRoutes(d) { if (!d.cfg.ospf) return []; const o = this.ospf(); return o.routes[d.id] || []; }
   }
+  const FE80 = 'fe800000000000000000000000000000', ALLNODES = 'ff020000000000000000000000000001';
+  function cmpKey(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; } return 0; }
 
   /* ------------------------- applications : HTTP, Modbus TCP ------------------------- */
   function defModbus() {
@@ -1040,7 +1373,7 @@
   }
   function fwRuleText(r) { return (r.action === 'allow' ? 'autoriser' : 'bloquer') + ' ' + (r.proto || 'any') + ' ' + (r.src || 'any') + ' → ' + (r.dst || 'any') + (r.port && r.port !== 'any' ? ' port ' + r.port : ''); }
   function explain(s) {
-    if (s.storm) return s.drops[s.drops.length - 1].reason;
+    if (s.storm) return (s.drops.find((d) => /^Tempête/.test(d.reason)) || s.drops[0]).reason;
     const order = ['acl', 'fw', 'route', 'drop', 'ttl', 'arp'];
     for (const k of order) { const x = s.drops.find((d) => d.kind === k); if (x) return x.reason; }
     return s.drops.length ? s.drops[0].reason : '';
