@@ -87,13 +87,14 @@ body{margin:0;background:#e9eaec;color:#222;font:15px/1.5 system-ui,-apple-syste
 .A .rj{width:100%;max-width:46px;aspect-ratio:1/0.82;background:#0f1215;border-radius:3px;position:relative;border:1px solid #000;clip-path:polygon(0 0,100% 0,100% 72%,74% 72%,74% 100%,26% 100%,26% 72%,0 72%)}
 .A.light .rj{background:#2a3037}
 .A .rj::after{content:"";position:absolute;left:14%;right:14%;top:12%;height:20%;background:repeating-linear-gradient(90deg,#c9a24a 0 2px,transparent 2px 5px)}
-.A .rj.c{border-top:4px solid var(--cc)}
+.A .rj.c{box-shadow:inset 0 4px 0 var(--cc)}
 .A .port span{font-family:"Barlow Condensed";font-weight:600;font-size:14px;line-height:1.1;color:var(--silk)}
 .A .port small{font-size:11px;color:var(--mu)}
 .A .legend{display:flex;gap:16px;font-size:13px;color:var(--mu);margin-top:8px;flex-wrap:wrap}
 .A .legend span{display:inline-flex;align-items:center;gap:6px}
 .A .run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
-.A .run div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;border-top:3px solid var(--cc)}
+.A .run div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.A .run div b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--cc);margin-right:8px;vertical-align:0}
 .A .run b{display:block;font-weight:600}
 .A .run small{color:var(--mu)}
 .A .btn{font:600 15px Barlow,sans-serif;border:1px solid var(--line);background:var(--raise);color:var(--tx);padding:9px 16px;border-radius:6px;cursor:pointer}
@@ -108,7 +109,7 @@ body{margin:0;background:#e9eaec;color:#222;font:15px/1.5 system-ui,-apple-syste
 .A .mod header .pts{margin-left:auto;font-family:"Barlow Condensed";font-weight:700;color:var(--amber)}
 .A .mod .bd{padding:16px 18px}
 .A .mod h3{font-family:"Barlow Condensed";font-size:28px;margin:0 0 8px;font-weight:700}
-.A .simple{border-left:3px solid var(--blue);padding:8px 12px;background:var(--bg);border-radius:0 6px 6px 0;margin:12px 0;color:var(--tx)}
+.A .simple{border:1px solid var(--line);padding:10px 14px;background:var(--bg);border-radius:6px;margin:12px 0;color:var(--tx)}
 .A .simple b{display:block;font-size:13px;color:var(--blue)}
 .A textarea{width:100%;min-height:92px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:10px;font:14px/1.5 "JetBrains Mono",monospace}
 .A .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -165,7 +166,7 @@ body{margin:0;background:#e9eaec;color:#222;font:15px/1.5 system-ui,-apple-syste
 .B .sheet::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--rule)}
 .B .tag{font-size:14px;color:var(--mu);margin-bottom:4px}
 .B .sheet h3{font-size:26px}
-.B .simple{margin:12px 0;padding:6px 0 6px 14px;border-left:3px solid var(--ink)}
+.B .simple{margin:12px 0;padding:10px 14px;border:1.5px dashed var(--grid2);background:var(--paper)}
 .B .answer{font:16px/1.7 "Plex Mono",monospace;background:var(--paper);border:1.5px solid var(--grid2);padding:10px 12px;margin:10px 0;white-space:pre-line;position:relative}
 .B .answer s{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .B .answer .fix{position:absolute;left:250px;top:46px;font-size:20px;line-height:1.1}
