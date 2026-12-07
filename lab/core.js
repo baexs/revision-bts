@@ -33,6 +33,7 @@
     outil: ['lab/net/addr.js', 'lab/tools.js'],
     uml: ['lab/uml.js'],
     gen: ['lab/net/addr.js', 'lab/gen.js'],
+    phys: ['lab/phys/engine.js', 'lab/phys/physex.js', 'lab/phys/ui.js'],
     iot: ['lab/net/addr.js', 'lab/tools.js', 'lab/cm.js', 'lab/iot/cpp.js', 'lab/iot/mqtt.js', 'lab/iot/modbus.js', 'lab/iot/board.js', 'lab/iot/iotex.js', 'lab/iot/ui.js'],
   };
 
@@ -144,7 +145,8 @@
     return first;
   }
   const done = (key) => !!API.S.lab.done[key];
-  const CAP_N = 12, IOT_N = 14;
+  const CAP_N = 12, IOT_N = 14, PHYS_N = 9;
+  const physDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('phys:') === 0).length;
   const iotDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('iot:') === 0).length;
   const capDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('cap:') === 0).length;
 
@@ -178,6 +180,11 @@
         it('#labo/iot/ex', 'check', 'Exercices IoT auto-corrigés', 'Programmes, MQTT, trames Modbus', iotDone() + '/' + IOT_N) +
         it('#labo/iot/mqtt', 'sync', 'Broker MQTT', 'Topics, jokers, QoS, retain', '') +
         it('#labo/iot/modbus', 'grid', 'Bus Modbus', 'Esclaves virtuels RTU et TCP', '') + '</section>';
+      h += '<section class="lb-sec"><h3>' + ico('chart', 'sm') + 'Physique interactive</h3><p>Instruments de mesure et calculs de la partie physique de l’E4.</p>' +
+        it('#labo/phys/oscillo', 'chart', 'Oscilloscope et générateur', '2 voies, calibres, mesures automatiques', '') +
+        it('#labo/phys/rc', 'sync', 'Filtre RC et diagramme de Bode', 'fc, gain, déphasage en direct', '') +
+        it('#labo/phys/liaison', 'grid', 'Bilans de liaison', 'Radio (Friis) et fibre optique', '') +
+        it('#labo/phys', 'check', 'Exercices guidés de physique', '3 par outil', physDone() + '/' + PHYS_N) + '</section>';
       h += '<section class="lb-sec"><h3>' + ico('dice', 'sm') + 'Outils</h3><p>Calculer, décoder, vérifier — avec l’explication pas à pas.</p>' +
         it('#labo/outil/ip', 'grid', 'Calculateur IP / sous-réseaux / VLSM', 'Explication en binaire', '') +
         it('#labo/outil/trame', 'search', 'Décodeur de trames', 'Ethernet, IP, TCP, UDP, Modbus', '') +
