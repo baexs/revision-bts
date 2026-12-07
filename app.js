@@ -186,7 +186,7 @@ window.addEventListener('hashchange',route);
 
 /* ================= LABO (chargé à la demande) ================= */
 function labCount(pre){var n=0;for(var k in S.lab.done)if(k.indexOf(pre)===0)n++;return n;}
-function labDoneN(){return labCount('net:')+labCount('code:');}
+function labDoneN(){return labCount('net:')+labCount('code:')+labCount('cap:')+labCount('iot:')+labCount('phys:');}
 function labFailN(){return Object.keys(S.lab.fails).length;}
 // exercice existant ouvrable dans le labo : langage détecté dans la correction
 function labKind(e){var s=String(e.sol||'')+'\n'+String(e.q||'');

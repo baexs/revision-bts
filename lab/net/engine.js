@@ -83,6 +83,8 @@
       this.topo = topo || { devices: [], links: [] };
       this.topo.devices = this.topo.devices || [];
       this.topo.links = this.topo.links || [];
+      this.topo.probes = this.topo.probes || [];
+      this.cap = { frames: [], clock: 0 };
       this.rt = {};
       for (const d of this.topo.devices) this._init(d);
     }
@@ -149,7 +151,16 @@
       const l = { id: 'l' + i, a: { dev: a.id, port: aPort }, b: { dev: b.id, port: bPort }, kind: wl.test(aPort) ? 'wifi' : 'copper' };
       this.topo.links.push(l); this.invalidate(); return l;
     }
-    disconnect(linkId) { this.topo.links = this.topo.links.filter((l) => l.id !== linkId); this.invalidate(); }
+    disconnect(linkId) { this.topo.links = this.topo.links.filter((l) => l.id !== linkId); this.topo.probes = this.topo.probes.filter((p) => p !== linkId); this.invalidate(); }
+    /* ----------- sondes de capture (façon Wireshark) ----------- */
+    setProbe(linkId, on) {
+      const has = this.topo.probes.indexOf(linkId) >= 0;
+      if (on && !has && this.topo.links.some((l) => l.id === linkId)) this.topo.probes.push(linkId);
+      if (!on && has) this.topo.probes = this.topo.probes.filter((p) => p !== linkId);
+    }
+    hasProbe(linkId) { return this.topo.probes.indexOf(linkId) >= 0; }
+    clearCapture() { this.cap.frames = []; }
+    captured(linkId) { return this.cap.frames.filter((f) => linkId == null || f.link === linkId); }
     invalidate() { for (const id in this.rt) { const r = this.rt[id]; r.mac = {}; r.arp = {}; r.pend = []; r.nat = []; r.sess = {}; } }
     clearDynamic(id) { const r = this.rt[id]; if (r) { r.mac = {}; } }
 
@@ -265,7 +276,9 @@
 
     /* ===================== simulation d'événements ===================== */
     _sim(label) {
-      return { label, t: 0, q: [], ev: [], drops: [], n: 0, max: 6000, app: {}, notes: [] };
+      // horloge de la capture : un ping par seconde, les échanges TCP quasi instantanés
+      this.cap.clock += label === 'ping' ? 1 : label === 'tcp' ? 0.0213 : 0.31;
+      return { label, t: 0, q: [], ev: [], drops: [], n: 0, max: 6000, app: {}, notes: [], base: this.cap.clock };
     }
     _drop(s, d, reason, frame, extra) {
       s.drops.push({ t: s.t, dev: d.name, reason, frame: frame ? clone(frame) : null, kind: (extra && extra.kind) || 'drop' });
@@ -278,6 +291,10 @@
       const fr = clone(frame);
       s.q.push({ t: s.t + 1, dev: ln.peer.dev, port: ln.peer.port, frame: fr, from: { dev: d.id, port } });
       s.ev.push({ t: s.t + 1, kind: 'tx', from: { dev: d.id, port }, to: { dev: ln.peer.dev, port: ln.peer.port }, link: ln.link.id, frame: clone(fr), note: note || '' });
+      if (this.topo.probes.length && this.topo.probes.indexOf(ln.link.id) >= 0) {
+        this.cap.frames.push({ t: +((s.base || 0) + s.t * 0.000137 + this.cap.frames.length * 0.000001).toFixed(6), link: ln.link.id, from: d.id, to: ln.peer.dev, frame: clone(fr) });
+        if (this.cap.frames.length > 5000) this.cap.frames.splice(0, this.cap.frames.length - 5000);
+      }
     }
     _run(s) {
       while (s.q.length) {
@@ -479,11 +496,26 @@
         return;
       }
       if (ip.tcp) {
-        if (ip.tcp.flags === 'SYN') {
+        const t = ip.tcp;
+        if (t.flags === 'SYN') {
           const open = this._tcpOpen(d, ip.dst, ip.tcp.dport, ip.src);
-          const rep = { src: ip.dst, dst: ip.src, ttl: k === 'host' ? 128 : 255, proto: 'tcp', tcp: { sport: ip.tcp.dport, dport: ip.tcp.sport, flags: open.ok ? 'SYN-ACK' : 'RST', why: open.why } };
+          const isn = hash(A.n2ip(ip.dst) + ':' + t.dport + '>' + A.n2ip(ip.src) + ':' + t.sport) >>> 0;
+          if (open.ok) (this.rt[d.id].tcpc || (this.rt[d.id].tcpc = {}))[A.n2ip(ip.src) + ':' + t.sport + '>' + t.dport] = { seq: (isn + 1) >>> 0 };
+          const rep = { src: ip.dst, dst: ip.src, ttl: k === 'host' ? 128 : 255, proto: 'tcp', tcp: { sport: ip.tcp.dport, dport: ip.tcp.sport, flags: open.ok ? 'SYN-ACK' : 'RST', why: open.why, seq: open.ok ? isn : 0, ack: ((t.seq || 0) + 1) >>> 0, len: 0, mss: open.ok ? 1460 : undefined } };
           if (k === 'router') return this._routerOriginate(s, d, rep, open.ok ? 'TCP SYN-ACK (port ouvert)' : 'TCP RST (port fermé)', iface);
           return this._send(s, d, rep, open.ok ? 'TCP SYN-ACK (port ouvert)' : 'TCP RST (port fermé)');
+        }
+        // données ou fermeture reçues par un service à l'écoute (le client, lui, a un port éphémère fermé)
+        const conn = (this.rt[d.id].tcpc || {})[A.n2ip(ip.src) + ':' + t.sport + '>' + t.dport];
+        if (conn && (t.data || /FIN/.test(t.flags))) {
+          const ack = ((t.seq || 0) + (t.len || 0) + (/FIN/.test(t.flags) ? 1 : 0)) >>> 0;
+          let flags = 'FIN-ACK', data = null, len = 0;
+          if (t.data) { data = this._appReply(d, ip, t.data); len = data ? payloadLen(data) : 0; flags = data ? 'PSH-ACK' : 'ACK'; }
+          const rep = { src: ip.dst, dst: ip.src, ttl: k === 'host' ? 128 : 255, proto: 'tcp', tcp: { sport: t.dport, dport: t.sport, flags, seq: conn.seq, ack, len, data } };
+          conn.seq = (conn.seq + len + (flags === 'FIN-ACK' ? 1 : 0)) >>> 0;
+          const note = data ? (data.http ? 'réponse HTTP ' + data.http.status : 'réponse Modbus') : flags === 'FIN-ACK' ? 'TCP FIN-ACK (fermeture)' : 'TCP ACK';
+          if (k === 'router') return this._routerOriginate(s, d, rep, note, iface);
+          return this._send(s, d, rep, note);
         }
         if (app) app(ip, d);
         return;
@@ -866,13 +898,68 @@
       const r = this.resolve(srcName, host);
       if (r.ip === null) return { ok: false, state: 'dns', reason: r.reason };
       const d = this._srcDev(srcName); const s = this._sim('tcp'); let got = null;
-      const sport = 49152 + (hash(srcName + host + port) % 10000);
+      this._tcpN = (this._tcpN || 0) + 1;
+      const sport = 49152 + ((hash(srcName + host + port) + this._tcpN * 7) % 10000);
+      const isn = hash(srcName + ':' + sport + '>' + host + ':' + port) >>> 0;
       s.app[d.id] = (ip) => { if (ip.tcp && ip.tcp.dport === sport) got = got || ip; };
-      this._send(s, d, { src: 0, dst: r.ip, ttl: 128, proto: 'tcp', tcp: { sport, dport: +port, flags: 'SYN' } }, 'TCP SYN vers le port ' + port);
+      this._send(s, d, { src: 0, dst: r.ip, ttl: 128, proto: 'tcp', tcp: { sport, dport: +port, flags: 'SYN', seq: isn, ack: 0, len: 0, mss: 1460 } }, 'TCP SYN vers le port ' + port);
       this._run(s);
-      if (got && got.tcp.flags === 'SYN-ACK') return { ok: true, state: 'open', sim: s };
+      if (got && got.tcp.flags === 'SYN-ACK') return { ok: true, state: 'open', sim: s, sport, dst: r.ip, seq: isn, peerSeq: got.tcp.seq, src: got.dst };
       if (got) return { ok: false, state: 'refused', sim: s, reason: 'Connexion refusée par ' + A.n2ip(r.ip) + ' : port ' + port + ' fermé' + (got.tcp.why ? ' (' + got.tcp.why + ')' : '') };
       return { ok: false, state: 'timeout', sim: s, reason: explain(s) || 'Aucune réponse' };
+    }
+    /* Connexion TCP complète : poignée de main en 3 temps, échange applicatif (HTTP, Modbus TCP),
+       puis fermeture FIN / ACK. app : { http: {method, path, host} } | { modbus: {unit, fc, addr, qty, values} } */
+    session(srcName, host, port, app) {
+      const syn = this.tcp(srcName, host, port);
+      if (!syn.ok) return Object.assign({ sims: syn.sim ? [syn.sim] : [] }, syn);
+      const d = this._srcDev(srcName); const sims = [syn.sim];
+      let cseq = (syn.seq + 1) >>> 0, sseq = (syn.peerSeq + 1) >>> 0, resp = null;
+      const send = (flags, data, note) => {
+        const s = this._sim('tcp'); let got = null;
+        s.app[d.id] = (ip) => { if (ip.tcp && ip.tcp.dport === syn.sport && ip.tcp.sport === +port) got = got || ip; };
+        const len = data ? payloadLen(data) : 0;
+        this._send(s, d, { src: 0, dst: syn.dst, ttl: 128, proto: 'tcp', tcp: { sport: syn.sport, dport: +port, flags, seq: cseq, ack: sseq, len, data: data || undefined } }, note);
+        this._run(s); sims.push(s);
+        cseq = (cseq + len + (/FIN/.test(flags) ? 1 : 0)) >>> 0;
+        return got;
+      };
+      send('ACK', null, 'TCP ACK : fin de la poignée de main');
+      if (app) {
+        const g = send('PSH-ACK', app, app.http ? 'requête HTTP ' + (app.http.method || 'GET') + ' ' + (app.http.path || '/') : 'requête Modbus TCP');
+        if (g && g.tcp.data) { resp = g.tcp.data; sseq = (g.tcp.seq + (g.tcp.len || 0)) >>> 0; send('ACK', null, 'TCP ACK : données reçues'); }
+      }
+      const fin = send('FIN-ACK', null, 'TCP FIN : fermeture de la connexion');
+      if (fin) { sseq = (fin.tcp.seq + 1) >>> 0; send('ACK', null, 'TCP ACK : fermeture confirmée'); }
+      return { ok: true, state: 'open', resp, sims, sim: sims[sims.length - 1], sport: syn.sport };
+    }
+    // réponse d'un service applicatif simulé
+    _appReply(d, ip, data) {
+      const port = ip.tcp.dport;
+      if (data.http) {
+        const h = data.http, path = h.path || '/';
+        const name = d.type === 'cloud' ? ((d.cfg.hosts || []).find((x) => A.ip2n(x.ip) === ip.dst) || {}).name || A.n2ip(ip.dst) : d.name;
+        if (path === '/' || path === '/index.html') {
+          const body = '<html><body><h1>Serveur web de ' + name + '</h1></body></html>';
+          return { http: { status: 200, reason: 'OK', ctype: 'text/html', body, server: d.type === 'cloud' ? 'ECS' : 'Apache/2.4' } };
+        }
+        return { http: { status: 404, reason: 'Not Found', ctype: 'text/html', body: '<html><body>404</body></html>', server: 'Apache/2.4' } };
+      }
+      if (data.modbus && port === 502) {
+        const m = data.modbus, mb = d.cfg.modbus || (d.cfg.modbus = defModbus());
+        const base = { tid: m.tid, unit: m.unit, fc: m.fc, reply: true };
+        if (m.unit !== mb.unit && m.unit !== 0 && m.unit !== 255) return null;   // esclave inconnu : pas de réponse
+        const tbl = m.fc === 1 ? mb.coils : m.fc === 4 ? mb.ir : mb.hr;
+        const bad = (a, q) => a < 0 || a + q > tbl.length;
+        if ([1, 3, 4].indexOf(m.fc) >= 0) {
+          if (!(m.qty >= 1 && m.qty <= 125) || bad(m.addr, m.qty)) return { modbus: Object.assign(base, { exc: 2 }) };
+          return { modbus: Object.assign(base, { values: tbl.slice(m.addr, m.addr + m.qty) }) };
+        }
+        if (m.fc === 6) { if (bad(m.addr, 1)) return { modbus: Object.assign(base, { exc: 2 }) }; mb.hr[m.addr] = m.values[0] & 0xffff; return { modbus: Object.assign(base, { addr: m.addr, values: [mb.hr[m.addr]] }) }; }
+        if (m.fc === 16) { if (bad(m.addr, m.values.length)) return { modbus: Object.assign(base, { exc: 2 }) }; m.values.forEach((v, i) => { mb.hr[m.addr + i] = v & 0xffff; }); return { modbus: Object.assign(base, { addr: m.addr, qty: m.values.length }) }; }
+        return { modbus: Object.assign(base, { exc: 1 }) };
+      }
+      return null;
     }
     dhcp(srcName) {
       const d = this._srcDev(srcName);
@@ -904,6 +991,37 @@
     toJSON() { return clone(this.topo); }
   }
 
+  /* ------------------------- applications : HTTP, Modbus TCP ------------------------- */
+  function defModbus() {
+    // carte de registres d'un automate de démonstration (débit, température ×10, consigne…)
+    return { unit: 1, hr: [215, 1013, 450, 0, 42, 1, 0, 0, 0, 0], ir: [253, 198, 7, 0, 0, 0, 0, 0], coils: [1, 0, 1, 0, 0, 0, 0, 0] };
+  }
+  function httpText(h) {
+    if (h.status) return 'HTTP/1.1 ' + h.status + ' ' + h.reason + '\r\nServer: ' + (h.server || 'Apache') + '\r\nContent-Type: ' + (h.ctype || 'text/html') + '\r\nContent-Length: ' + (h.body || '').length + '\r\n\r\n' + (h.body || '');
+    return (h.method || 'GET') + ' ' + (h.path || '/') + ' HTTP/1.1\r\nHost: ' + (h.host || '') + '\r\nUser-Agent: curl/8.4\r\nAccept: */*\r\n\r\n';
+  }
+  // trame Modbus TCP (MBAP + PDU) en octets
+  function modbusADU(m, isReply) {
+    const pdu = [m.exc ? (m.fc | 0x80) : m.fc];
+    const w16 = (v) => { pdu.push((v >> 8) & 255, v & 255); };
+    if (m.exc) pdu.push(m.exc);
+    else if (!isReply) {
+      if (m.fc === 6) { w16(m.addr); w16(m.values[0]); }
+      else if (m.fc === 16) { w16(m.addr); w16(m.values.length); pdu.push(m.values.length * 2); m.values.forEach(w16); }
+      else { w16(m.addr); w16(m.qty); }
+    } else if (m.fc === 1) { const n = Math.ceil(m.values.length / 8); pdu.push(n); for (let i = 0; i < n; i++) { let b = 0; for (let j = 0; j < 8; j++) if (m.values[i * 8 + j]) b |= 1 << j; pdu.push(b); } }
+    else if (m.fc === 3 || m.fc === 4) { pdu.push(m.values.length * 2); m.values.forEach(w16); }
+    else if (m.fc === 6) { w16(m.addr); w16(m.values[0]); }
+    else if (m.fc === 16) { w16(m.addr); w16(m.qty); }
+    const tid = m.tid || 1;
+    return [(tid >> 8) & 255, tid & 255, 0, 0, ((pdu.length + 1) >> 8) & 255, (pdu.length + 1) & 255, m.unit & 255].concat(pdu);
+  }
+  function payloadLen(data) {
+    if (data.http) return httpText(data.http).length;
+    if (data.modbus) return modbusADU(data.modbus, !!data.modbus.reply).length;
+    return 0;
+  }
+
   /* ------------------------- textes explicatifs ------------------------- */
   function ipSummary(ip) {
     const l4 = ip.tcp ? 'TCP ' + ip.tcp.dport : ip.udp ? 'UDP ' + ip.udp.dport : ip.icmp ? 'ICMP' : ip.proto;
@@ -928,5 +1046,5 @@
     return s.drops.length ? s.drops[0].reason : '';
   }
 
-  return { Net, TYPES, defCfg, ifName, shortIf, macDot, macDash, macOf, aclRuleText, specText, ipSummary, explain, PORTS, SERVICE_PORTS, secDef, clone };
+  return { httpText, modbusADU, payloadLen, defModbus, Net, TYPES, defCfg, ifName, shortIf, macDot, macDash, macOf, aclRuleText, specText, ipSummary, explain, PORTS, SERVICE_PORTS, secDef, clone };
 });

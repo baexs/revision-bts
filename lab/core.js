@@ -26,7 +26,8 @@
   function need(list) { return list.reduce((p, s) => p.then(() => load(s)), Promise.resolve()); }
   const NET = ['lab/net/addr.js', 'lab/net/engine.js', 'lab/net/cli.js', 'lab/net/pc.js', 'lab/net/labs.js'];
   const MODS = {
-    net: NET.concat(['lab/net/ui.js']),
+    net: NET.concat(['lab/net/pcap.js', 'lab/net/wire.js', 'lab/net/ui.js']),
+    capture: NET.concat(['lab/net/pcap.js', 'lab/net/capex.js', 'lab/net/wire.js']),
     code: ['lab/cm.js', 'lab/runners.js', 'lab/sqldb.js', 'lab/codeex.js', 'lab/code.js'],
     terminal: ['lab/term.js'],
     outil: ['lab/net/addr.js', 'lab/tools.js'],
@@ -142,6 +143,8 @@
     return first;
   }
   const done = (key) => !!API.S.lab.done[key];
+  const CAP_N = 12;
+  const capDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('cap:') === 0).length;
 
   /* ---------------- accueil du Labo ---------------- */
   const ENGINES = [
@@ -158,9 +161,10 @@
       const it = (href, i, t, s, k) => '<a class="lb-item" href="' + href + '">' + ico(i, 'sm') + '<span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' + (k ? '<span class="k">' + k + '</span>' : '') + '</a>';
       let h = '<div class="eyebrow" style="--tc:#34d399">' + ico('flask', 'sm') + 'Labo d’entraînement</div><h1>Labo</h1><p class="lead">Pratiquer comme en TP : configurer un réseau, programmer, filtrer, diagnostiquer. Tout fonctionne hors connexion et chaque réussite est vérifiée automatiquement.</p>';
       h += '<div class="lb-hub">';
-      h += '<section class="lb-sec"><h3>' + ico('grid', 'sm') + 'Réseau</h3><p>Simulateur façon Packet Tracer : CLI Cisco, VLAN, routage, NAT, ACL, DHCP.</p>' +
+      h += '<section class="lb-sec"><h3>' + ico('grid', 'sm') + 'Réseau</h3><p>Simulateur façon Packet Tracer : CLI Cisco, VLAN, routage, NAT, ACL, DHCP, capture des trames.</p>' +
         it('#labo/net', 'expand', 'Simulateur libre', 'Construis ta propre topologie', '') +
-        it('#labo/net/labs', 'target', 'Labs guidés auto-corrigés', labs.length + ' labs du switch au sujet blanc', nDone + '/' + labs.length) + '</section>';
+        it('#labo/net/labs', 'target', 'Labs guidés auto-corrigés', labs.length + ' labs du switch au sujet blanc', nDone + '/' + labs.length) +
+        it('#labo/capture', 'search', 'Analyse de trames (Wireshark)', 'Captures à décortiquer, filtres d’affichage', capDone() + '/' + CAP_N) + '</section>';
       h += '<section class="lb-sec"><h3>' + ico('pen', 'sm') + 'Programmer</h3><p>Code exécuté dans l’appli : Python, SQL, C et C++ (vrai compilateur).</p>' +
         it('#labo/code/ex', 'check', 'Exercices de code auto-corrigés', ex.length + ' exercices avec tests cachés', cDone + '/' + ex.length) +
         it('#labo/code/python', 'play', 'Python', 'Console avec input() / print()', '') +

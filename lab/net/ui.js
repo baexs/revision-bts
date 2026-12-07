@@ -90,7 +90,8 @@
     const lab = S.lab;
     b.innerHTML =
       btn('mode-select', 'Sélection', 'arrow', S.mode === 'select') + btn('mode-link', 'Câbler', 'sync', S.mode === 'link') +
-      btn('del', 'Supprimer', 'x') + '<span class="sp"></span>' +
+      btn('mode-probe', 'Sonde', 'search', S.mode === 'probe') + btn('del', 'Supprimer', 'x') +
+      btn('cap', 'Capture' + (S.net.cap.frames.length ? ' (' + S.net.cap.frames.length + ')' : ''), 'chart', !!S.capOpen) + '<span class="sp"></span>' +
       btn('sim', 'Mode simulation', 'play', S.simOn) + btn('ports', 'Ports', 'eye', S.showPorts) +
       (lab ? btn('check', 'Vérifier', 'check', false, 'pri') + btn('reset', 'Réinitialiser', 'reset')
         : btn('new', 'Nouveau', 'reset') + btn('open', 'Ouvrir', 'book') + btn('saveas', 'Enregistrer', 'install') + btn('export', 'Exporter', 'paper') + '<label class="lb-btn">' + ico('sync', 'sm') + 'Importer<input type="file" accept=".json,application/json" id="nimp" hidden></label>');
@@ -101,6 +102,8 @@
   function action(n) {
     if (n === 'mode-select') { S.mode = 'select'; S.linkA = null; S.place = null; tip(''); }
     else if (n === 'mode-link') { S.mode = 'link'; S.linkA = null; tip('Câbler : clique sur le premier équipement'); }
+    else if (n === 'mode-probe') { S.mode = 'probe'; S.linkA = null; tip('Sonde : clique sur un câble pour poser (ou retirer) une sonde de capture, puis lance un ping, un curl, un DHCP…'); }
+    else if (n === 'cap') { S.capOpen = !S.capOpen; capDock(); }
     else if (n === 'del') delSel();
     else if (n === 'sim') { S.simOn = !S.simOn; L.store.set('net:simOn', S.simOn); if (!S.simOn) { stopAnim(); S.sim.i = -1; draw(); } side(); }
     else if (n === 'ports') { S.showPorts = !S.showPorts; L.store.set('net:ports', S.showPorts); draw(); }
@@ -199,6 +202,10 @@
       const sel = S.sel && S.sel.type === 'link' && S.sel.id === l.id;
       h += '<line class="lb-link' + (l.kind === 'wifi' ? ' wifi' : '') + (sel ? ' sel' : '') + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
       h += '<line class="lb-link hit" data-l="' + l.id + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+      if (net.hasProbe(l.id)) {
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        h += '<g class="lb-probe" data-l="' + l.id + '" transform="translate(' + mx + ',' + my + ')"><title>Sonde de capture</title><circle r="11"/><circle r="4.5" cx="-1.5" cy="-1.5" class="lens"/><path d="M2 2l4 4"/></g>';
+      }
       for (const [end, p, q] of [[l.a, a, b], [l.b, b, a]]) {
         const d = net.dev(end.dev); const st = net.portState(d, end.port);
         const len = Math.hypot(q.x - p.x, q.y - p.y) || 1; const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
@@ -248,6 +255,11 @@
         if (S.mode === 'link') { linkClick(id, e); return; }
         const d = S.net.dev(id); const w = toWorld(e.clientX, e.clientY);
         drag = { kind: 'dev', id, dx: w.x - d.x, dy: w.y - d.y, moved: false, sx: e.clientX, sy: e.clientY };
+      } else if (ln && S.mode === 'probe') {
+        const id = ln.getAttribute('data-l'), on = !S.net.hasProbe(id);
+        S.net.setProbe(id, on); save(); draw(); bar();
+        API.toast(on ? 'Sonde posée : les trames de ce câble seront capturées' : 'Sonde retirée');
+        if (on && !S.capOpen) { S.capOpen = true; capDock(); }
       } else if (ln) {
         S.sel = { type: 'link', id: ln.getAttribute('data-l') }; draw(); side();
       } else {
@@ -375,8 +387,10 @@
   function linkPanel(s) {
     const l = S.net.links.find((x) => x.id === S.sel.id); if (!l) { S.sel = null; return side(); }
     const a = S.net.dev(l.a.dev), b = S.net.dev(l.b.dev); const sa = S.net.portState(a, l.a.port), sb = S.net.portState(b, l.b.port);
-    s.innerHTML = '<header>Câble ' + (l.kind === 'wifi' ? 'Wi-Fi' : 'Ethernet') + '</header><div class="body"><div class="lb-kv"><span>Extrémité A</span><b>' + esc(a.name + ' ' + l.a.port) + '</b><span>État</span><b class="' + (sa.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sa.up ? 'actif' : sa.reason) + '</b><span>Extrémité B</span><b>' + esc(b.name + ' ' + l.b.port) + '</b><span>État</span><b class="' + (sb.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sb.up ? 'actif' : sb.reason) + '</b></div><p style="margin-top:14px"><button type="button" class="lb-btn warn" id="ndl">' + ico('x', 'sm') + 'Supprimer ce câble</button></p></div>';
+    const pr = S.net.hasProbe(l.id);
+    s.innerHTML = '<header>Câble ' + (l.kind === 'wifi' ? 'Wi-Fi' : 'Ethernet') + '</header><div class="body"><div class="lb-kv"><span>Extrémité A</span><b>' + esc(a.name + ' ' + l.a.port) + '</b><span>État</span><b class="' + (sa.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sa.up ? 'actif' : sa.reason) + '</b><span>Extrémité B</span><b>' + esc(b.name + ' ' + l.b.port) + '</b><span>État</span><b class="' + (sb.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sb.up ? 'actif' : sb.reason) + '</b></div><p style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn' + (pr ? ' on' : '') + '" id="nprobe">' + ico('search', 'sm') + (pr ? 'Retirer la sonde' : 'Poser une sonde (capture)') + '</button><button type="button" class="lb-btn warn" id="ndl">' + ico('x', 'sm') + 'Supprimer ce câble</button></p></div>';
     document.getElementById('ndl').onclick = delSel;
+    document.getElementById('nprobe').onclick = () => { S.net.setProbe(l.id, !pr); save(); draw(); bar(); if (!pr && !S.capOpen) { S.capOpen = true; capDock(); } side(); };
   }
 
   /* ---------------- CLI Cisco ---------------- */
@@ -423,6 +437,23 @@
       if (S.simOn) { startAnim(); const sp = document.getElementById('nsimp'); if (sp) renderSimList(sp); }
     }
     if (S.lab && S.checked && sig() !== S.checkSig) { S.checked = null; labPanel(); }
+    if (S.net.topo.probes.length) { bar(); if (S.wire) S.wire.refresh(); }
+  }
+
+  /* ---------------- capture (sondes posées sur les câbles) ---------------- */
+  function capDock() {
+    const g = document.querySelector('.lb-net'); if (!g) return;
+    let dock = document.getElementById('ndock');
+    if (!S.capOpen) { if (dock) dock.remove(); g.classList.remove('capopen'); S.wire = null; bar(); return; }
+    if (!dock) {
+      dock = document.createElement('section'); dock.className = 'lb-panel wr-dock'; dock.id = 'ndock';
+      dock.innerHTML = '<header>Capture' + '<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">' + (S.net.topo.probes.length ? S.net.topo.probes.length + ' sonde(s) posée(s)' : 'Aucune sonde : outil « Sonde », puis clique sur un câble') + '</span><button type="button" class="lb-btn" id="ndockx">Fermer</button></header><div class="body" style="padding:0" id="nwire"></div>';
+      g.appendChild(dock); g.classList.add('capopen');
+      document.getElementById('ndockx').onclick = () => { S.capOpen = false; capDock(); };
+      const names = (r) => { const a = S.net.dev(r.from), b = S.net.dev(r.to); return (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); };
+      S.wire = window.NetWire.mount(document.getElementById('nwire'), () => window.NetPcap.analyze(S.net.captured()), { names, onClear: () => { S.net.clearCapture(); bar(); }, file: 'capture-' + (S.lab ? S.lab.id : 'simulateur'), empty: 'Aucune trame : pose une sonde sur un câble, puis lance un ping, un curl, un mbpoll ou un DHCP depuis un PC.' });
+    } else if (S.wire) S.wire.refresh();
+    bar();
   }
 
   /* ---------------- formulaires des hôtes ---------------- */

@@ -178,3 +178,72 @@ body.labwide #view{max-width:none;padding:18px 22px 60px}
   .lb-palette button{width:52px;padding:4px 3px;font-size:9.5px}
   .lb-term{font-size:12.5px}
 }
+
+/* ---------- capture façon Wireshark ---------- */
+.lb-net.capopen{grid-template-rows:auto minmax(260px,1fr) minmax(300px,46vh);height:calc(100vh - 120px)}
+.wr-dock{grid-column:1 / -1;min-height:0}
+.lb-probe circle{fill:#0b1222;stroke:#fbbf24;stroke-width:2}
+.lb-probe circle.lens{fill:none;stroke:#fbbf24;stroke-width:1.8}
+.lb-probe path{stroke:#fbbf24;stroke-width:2;stroke-linecap:round}
+.lb-probe{cursor:pointer}
+.wr{display:grid;grid-template-rows:auto auto minmax(90px,1fr) minmax(140px,1.15fr);height:100%;min-height:340px;font-size:13px}
+.wr-bar{display:flex;gap:6px;align-items:center;padding:6px;border-bottom:1px solid var(--l1);flex-wrap:wrap}
+.wr-f{flex:1;min-width:220px}
+.wr-f input{width:100%;font:13px var(--mono);padding:6px 9px;border-radius:8px;border:1px solid var(--l2);background:var(--bg);color:var(--tx)}
+.wr-f input.ok{background:#0f2a1a;border-color:#22c55e}
+.wr-f input.ko{background:#2b1015;border-color:#f43f5e}
+.wr-count{font:12px var(--mono);color:var(--mut);white-space:nowrap}
+.wr-err{padding:4px 10px;background:#2b1015;color:#fecdd3;font-size:12.5px}
+.wr-list{overflow:auto;border-bottom:1px solid var(--l1);min-height:0}
+.wr-list table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+.wr-list th{position:sticky;top:0;background:var(--s1);text-align:left;font:600 12px var(--sans);color:var(--mut);padding:5px 8px;border-bottom:1px solid var(--l2)}
+.wr-list td{padding:3px 8px;white-space:nowrap;color:#dde3f0}
+.wr-list td:last-child{white-space:normal;min-width:260px}
+.wr-list tr{cursor:pointer}
+.wr-list tbody tr:hover td{background:rgba(255,255,255,.05)}
+.wr-list tr.on td{background:#1e3a8a !important;color:#fff}
+.wr-list tr.p-tcp td{background:rgba(147,197,253,.07)}
+.wr-list tr.p-http td,.wr-list tr.p-modbustcp td{background:rgba(134,239,172,.09)}
+.wr-list tr.p-udp td,.wr-list tr.p-dns td,.wr-list tr.p-dhcp td{background:rgba(125,211,252,.08)}
+.wr-list tr.p-icmp td,.wr-list tr.p-icmpv6 td{background:rgba(249,168,212,.09)}
+.wr-list tr.p-arp td{background:rgba(253,224,71,.08)}
+.wr-empty{padding:18px !important;color:var(--mut) !important;white-space:normal !important;font-family:var(--sans)}
+.wr-low{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:0}
+.wr-tree{overflow:auto;padding:6px 8px;border-right:1px solid var(--l1);font:12.5px var(--mono)}
+.wr-tree summary{cursor:pointer;padding:2px 4px;border-radius:4px;color:var(--tx)}
+.wr-tree ul{list-style:none;margin:0;padding:0 0 0 18px}
+.wr-tree button{all:unset;cursor:pointer;display:block;padding:1px 4px;border-radius:4px;color:#cbd5e1}
+.wr-tree button:hover{background:rgba(255,255,255,.06)}
+.wr-tree button:focus-visible,.wr-tree summary:focus-visible{outline:2px solid #60a5fa}
+.wr-tree .m{background:#1e3a8a !important;color:#fff}
+.wr-tree .bits{color:var(--mut);padding:0 4px}
+.wr-hex{overflow:auto;padding:6px 8px;font:12.5px/1.55 var(--mono);color:#cbd5e1;white-space:nowrap}
+.wr-hex .o{color:var(--mut2);margin-right:12px}
+.wr-hex .h i{font-style:normal;padding:0 3px;cursor:pointer;border-radius:3px}
+.wr-hex .a{margin-left:14px}
+.wr-hex .a i{font-style:normal;cursor:pointer}
+.wr-hex i.m{background:#1e3a8a;color:#fff}
+.wr-ex{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:12px;height:calc(100vh - 140px);min-height:560px}
+.wr-ex .wr-q .body{overflow:auto}
+.wr-cap .body{display:flex;flex-direction:column}
+.wr-qq{padding:10px 0;border-top:1px solid var(--l1)}
+.wr-qq .rt{margin-bottom:6px}
+.wr-qq input.lb-in{width:100%}
+.wr-qq.ok .rt b:first-child{color:#4ade80}
+.wr-qq.ko .rt b:first-child{color:#fb7185}
+.wr-qq .why{color:#fda4af;font-size:13px;margin-top:4px}
+.wr-qq .wr-sol{color:#bbf7d0;font-size:13px;margin-top:4px}
+.wr-opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px;cursor:pointer}
+.wr-opt input{margin-top:3px}
+.wr-topo{margin:10px 0;font-size:13.5px}
+.wr-topo summary{cursor:pointer;color:var(--tx2)}
+.wr-topo ul{margin:6px 0 0;padding-left:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:900px){
+  .lb-net.capopen{grid-template-rows:auto auto minmax(380px,62vh) auto auto;height:auto}
+  .wr-dock{min-height:520px}
+  .wr-low{grid-template-columns:1fr}
+  .wr-tree{border-right:0;border-bottom:1px solid var(--l1);max-height:220px}
+  .wr-ex{grid-template-columns:1fr;height:auto}
+  .wr-cap{min-height:560px}
+}
