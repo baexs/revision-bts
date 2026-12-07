@@ -106,7 +106,7 @@
     const ex = cur.ex; let all = true; const rows = [];
     for (const f of ex.fields) {
       const v = document.getElementById('g_' + f.k).value; const ok = checkField(f, v, ex.ans[f.k]); all = all && ok;
-      document.getElementById('g_' + f.k).style.borderColor = ok ? '#22c55e' : '#f43f5e';
+      document.getElementById('g_' + f.k).style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
       const exp = typeof ex.ans[f.k] === 'number' ? fr(ex.ans[f.k], 3) : ex.ans[f.k];
       rows.push((ok ? '✔ ' : '✖ ') + f.label + ' : ' + (ok ? 'juste' : 'attendu ' + exp + (f.unit ? ' ' + f.unit : '')));
     }

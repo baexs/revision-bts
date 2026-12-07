@@ -31,11 +31,11 @@ if (!app.requestSingleInstanceLock()) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json))$/;
 
 function serveApp(request) {
   const url = new URL(request.url);
@@ -85,7 +85,7 @@ let splash = null;
 function createSplash() {
   splash = new BrowserWindow({
     width: 420, height: 300, frame: false, resizable: false, movable: true, show: true,
-    center: true, skipTaskbar: true, backgroundColor: '#090b14', title: TITLE,
+    center: true, skipTaskbar: true, backgroundColor: '#1d2125', title: TITLE,
     icon: path.join(ROOT, 'icons', 'icon-192.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -97,7 +97,7 @@ function createMainWindow() {
   mainWin = new BrowserWindow({
     x: st.x, y: st.y, width: st.width || 1280, height: st.height || 860,
     minWidth: 380, minHeight: 560,
-    show: false, title: TITLE, backgroundColor: '#090b14',
+    show: false, title: TITLE, backgroundColor: '#1d2125',
     autoHideMenuBar: true,
     icon: path.join(ROOT, 'icons', 'icon-192.png'),
     webPreferences: {

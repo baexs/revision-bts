@@ -2,20 +2,25 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Révision E4</title>
 <style>
-  html,body{margin:0;height:100%;background:radial-gradient(70% 60% at 50% 35%,#1b1440,#090b14);color:#f1f2ff;
-    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-app-region:drag;user-select:none;overflow:hidden}
-  .c{height:100%;display:grid;place-items:center;align-content:center;gap:6px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
-  img{width:88px;height:88px;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.55);margin-bottom:10px}
-  b{font-size:24px;font-weight:800;letter-spacing:-.4px}
-  span{color:#8a91b8;font-size:13px}
-  i{display:block;width:140px;height:4px;border-radius:4px;background:#212748;overflow:hidden;margin-top:14px}
-  i::after{content:"";display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#db2777,#f97316);transform-origin:left;animation:fill 1.2s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes pop{from{opacity:0;transform:scale(.9)}}
-  @keyframes fill{from{transform:scaleX(0)}}
-  @media (prefers-reduced-motion:reduce){.c,i::after{animation:none}}
+  /* Direction A « baie de brassage » : façade graphite, sérigraphie claire, LED d'activité */
+  @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+  html,body{margin:0;height:100%;background:#1d2125;color:#e7eaed;
+    font-family:"Barlow","Bahnschrift","Segoe UI",system-ui,sans-serif;-webkit-app-region:drag;user-select:none;overflow:hidden}
+  body{box-sizing:border-box;border:1px solid #363c43}
+  .c{height:100%;display:grid;place-items:center;align-content:center;gap:4px;animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+  img{width:84px;height:84px;margin-bottom:12px}
+  b{font:700 28px/1.05 "Barlow Condensed","Bahnschrift","Arial Narrow",sans-serif;letter-spacing:.3px}
+  span{color:#a9b2bb;font-size:13px}
+  .leds{display:flex;gap:8px;margin-top:16px}
+  .leds i{display:block;width:9px;height:9px;border-radius:50%;background:#3b424a;animation:led .9s steps(1) infinite}
+  .leds i:nth-child(2){animation-delay:.3s}.leds i:nth-child(3){animation-delay:.6s}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+  @keyframes led{0%{background:#4cc56f}33%{background:#3b424a}}
+  @media (prefers-reduced-motion:reduce){.c{animation:none}.leds i{animation:none;background:#4cc56f}}
 </style>
 </head>
 <body>
@@ -23,7 +28,7 @@
     <img src="../icons/icon-192.png" alt="">
     <b>Révision E4</b>
     <span id="v">BTS CIEL · option A</span>
-    <i></i>
+    <div class="leds" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
   <script>
     var v = new URLSearchParams(location.search).get('v');

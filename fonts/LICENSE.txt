@@ -1,0 +1,4 @@
+Polices embarquées (licence SIL Open Font License 1.1, https://openfontlicense.org) :
+- Barlow et Barlow Condensed — © 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- JetBrains Mono — © 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Fichiers « latin » issus des paquets @fontsource, sans modification.

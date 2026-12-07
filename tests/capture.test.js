@@ -140,3 +140,10 @@ for (const ex of X.LIST) {
     assert.ok(ex.explain && ex.brief);
   });
 }
+
+test('wire.js lit NetCapEx à l’appel (Labo réseau ouvert avant la capture)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lab', 'net', 'wire.js'), 'utf8');
+  // Le Labo réseau charge wire.js sans capex.js : une copie figée au chargement vaudrait undefined.
+  assert.doesNotMatch(src, /=\s*window\.NetCapEx\s*[,;]/);
+  assert.match(src, /get LIST\(\)\s*\{\s*return window\.NetCapEx\.LIST/);
+});

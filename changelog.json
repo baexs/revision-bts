@@ -8,6 +8,7 @@
       "Simulateur réseau : IPv6, Spanning Tree, OSPF zone 0 et point d’accès Wi-Fi à plusieurs SSID reliés à des VLAN, avec les commandes Cisco correspondantes. 8 nouveaux labs auto-corrigés (28 au total).",
       "Carte ESP32 virtuelle programmée en C++ Arduino (LED, bouton, potentiomètre, LM35, débitmètre, relais, écran LCD), broker MQTT avec client graphique et esclaves Modbus virtuels : 14 exercices auto-corrigés.",
       "Physique interactive : oscilloscope 2 voies relié à un générateur, filtre RC avec diagramme de Bode en direct, bilans de liaison radio et fibre optique, avec 3 exercices guidés par outil.",
+      "Nouveau design « baie de brassage » : façade graphite sobre, typographie Barlow embarquée (hors ligne), couleurs des thèmes reprises des câbles réseau, panneau de brassage sur l’accueil (une prise RJ45 et une LED par thème), nouvelles icônes et nouvel écran de démarrage. Mode clair « baie grise » au choix dans Paramètres › Apparence (ou automatique, comme le système).",
       "Ta progression est conservée."
     ]
   },

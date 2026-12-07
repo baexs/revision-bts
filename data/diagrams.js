@@ -1,9 +1,9 @@
 /* ===================== SCHÉMAS SVG (affichés sous « En mots simples ») ===================== */
 (function(){
-var C='#c3c8e6', M='#8a91b8';
+var C='#c9cfd5', M='#a9b2bb';
 function mk(id){return '<marker id="'+id+'o" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="'+C+'" stroke-width="1.6"/></marker>'+
  '<marker id="'+id+'f" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="'+C+'"/></marker>'+
- '<marker id="'+id+'t" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#181d36" stroke="'+C+'" stroke-width="1.5"/></marker>';}
+ '<marker id="'+id+'t" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0,0 L13,7 L0,14 z" fill="#16191c" stroke="'+C+'" stroke-width="1.5"/></marker>';}
 function actor(x,y,label){return '<g class="ln"><circle cx="'+x+'" cy="'+(y-26)+'" r="8"/><path d="M'+x+' '+(y-18)+'v20M'+(x-14)+' '+(y-10)+'h28M'+x+' '+(y+2)+'l-11 14M'+x+' '+(y+2)+'l11 14"/></g><text x="'+x+'" y="'+(y+34)+'" text-anchor="middle">'+label+'</text>';}
 function uc(x,y,label){return '<ellipse class="box" cx="'+x+'" cy="'+y+'" rx="88" ry="24"/><text x="'+x+'" y="'+(y+4.5)+'" text-anchor="middle">'+label+'</text>';}
 
@@ -21,7 +21,7 @@ REV.diagrams.push(
  <rect class="box" x="40" y="14" width="120" height="34" rx="8"/><text x="100" y="36" text-anchor="middle">Lecteur</text>
  <rect class="box" x="270" y="14" width="120" height="34" rx="8"/><text x="330" y="36" text-anchor="middle">Serveur</text>
  <rect class="box" x="500" y="14" width="120" height="34" rx="8"/><text x="560" y="36" text-anchor="middle">Gâche</text>
- <path class="ln dash" d="M100 48V366M330 48V366M560 48V366" style="stroke:#636a91"/>
+ <path class="ln dash" d="M100 48V366M330 48V366M560 48V366" style="stroke:#7d8792"/>
  <rect x="22" y="70" width="616" height="284" rx="8" fill="none" stroke="#a78bfa" stroke-width="1.6"/>
  <path d="M22 70h70v14l-10 10H22z" fill="#a78bfa" opacity=".25"/><text class="tb" x="34" y="88">loop</text><text x="102" y="88" style="fill:#c4b5fd">[tant que le portique est en service]</text>
  <path class="ln" d="M100 120H326" marker-end="url(#u2f)"/><text x="215" y="112" text-anchor="middle">verifier(uid)</text>
@@ -38,7 +38,7 @@ REV.diagrams.push(
  <text class="t2" x="10" y="90">Transport (4)</text><rect x="330" y="72" width="70" height="30" rx="6" fill="#fbbf24"/><text class="tb" x="365" y="92" text-anchor="middle" style="fill:#3b2500">TCP</text><rect x="400" y="72" width="150" height="30" rx="6" fill="#4ade80" opacity=".5"/><text class="t2" x="560" y="92">segment</text>
  <text class="t2" x="10" y="144">Réseau (3)</text><rect x="260" y="126" width="70" height="30" rx="6" fill="#60a5fa"/><text class="tb" x="295" y="146" text-anchor="middle">IP</text><rect x="330" y="126" width="220" height="30" rx="6" fill="#fbbf24" opacity=".35"/><text class="t2" x="560" y="146">paquet</text>
  <text class="t2" x="10" y="198">Liaison (2)</text><rect x="170" y="180" width="90" height="30" rx="6" fill="#a78bfa"/><text class="tb" x="215" y="200" text-anchor="middle">Ethernet</text><rect x="260" y="180" width="290" height="30" rx="6" fill="#60a5fa" opacity=".3"/><rect x="550" y="180" width="44" height="30" rx="6" fill="#a78bfa"/><text class="tb" x="572" y="200" text-anchor="middle" style="font-size:11px">FCS</text><text class="t2" x="602" y="200">trame</text>
- <text class="t2" x="10" y="252">Physique (1)</text><text class="mono" x="170" y="252" style="fill:#c3c8e6">0101101001001011101010111010101110001101110001…</text><text class="t2" x="602" y="252">bits</text>
+ <text class="t2" x="10" y="252">Physique (1)</text><text class="mono" x="170" y="252" style="fill:#c9cfd5">0101101001001011101010111010101110001101110001…</text><text class="t2" x="602" y="252">bits</text>
  <text class="t2" x="330" y="290" text-anchor="middle">À l’émission on descend (7 → 1) en ajoutant les en-têtes ; à la réception on remonte (1 → 7) en les retirant.</text></svg>`},
 
 {t:'proto',chap:2,title:'Où trouver chaque champ dans une trame (octets)',svg:R`<svg class="dg" viewBox="0 0 660 270" role="img" aria-label="Position des champs Ethernet, IPv4 et TCP">
@@ -57,8 +57,8 @@ REV.diagrams.push(
  <rect x="474" y="14" width="86" height="168" rx="8" fill="#f472b6" opacity=".12"/>
  <text class="t2" x="480" y="32">bits d’hôte</text><text class="t2" x="158" y="32">26 bits de réseau</text>
  <text x="10" y="64">Adresse</text><text class="mono" x="158" y="64" style="fill:#fff">11000000.10101000.00000001.10<tspan style="fill:#f9a8d4">000010</tspan></text><text class="t2" x="572" y="64">.130</text>
- <text x="10" y="96">Masque /26</text><text class="mono" x="158" y="96" style="fill:#93c5fd">11111111.11111111.11111111.11<tspan style="fill:#636a91">000000</tspan></text><text class="t2" x="572" y="96">.192</text>
- <path d="M150 108H560" stroke="#8a91b8"/>
+ <text x="10" y="96">Masque /26</text><text class="mono" x="158" y="96" style="fill:#93c5fd">11111111.11111111.11111111.11<tspan style="fill:#7d8792">000000</tspan></text><text class="t2" x="572" y="96">.192</text>
+ <path d="M150 108H560" stroke="#a9b2bb"/>
  <text x="10" y="134" style="fill:#86efac">ET = réseau</text><text class="mono" x="158" y="134" style="fill:#86efac">11000000.10101000.00000001.10<tspan>000000</tspan></text><text class="t2" x="572" y="134">.128</text>
  <text x="10" y="166" style="fill:#fda4af">Broadcast</text><text class="mono" x="158" y="166" style="fill:#fda4af">11000000.10101000.00000001.10<tspan>111111</tspan></text><text class="t2" x="572" y="166">.191</text>
  <text class="t2" x="330" y="210" text-anchor="middle">Pas = 256 − 192 = 64 → réseaux .0 · .64 · .128 · .192 → 130 est dans .128 à .191 (62 hôtes)</text></svg>`},
@@ -71,7 +71,7 @@ REV.diagrams.push(
  <rect class="box" x="550" y="20" width="100" height="40" rx="20"/><text x="600" y="45" text-anchor="middle">Internet</text>
  <path class="ln" d="M160 68H220M280 68H420M480 60L550 42M466 94L540 140"/>
  <text class="t2 mono" x="190" y="58" text-anchor="middle">.254</text><text class="t2 mono" x="350" y="58" text-anchor="middle">10.0.0.0/30</text><text class="t2 mono" x="292" y="86">.1</text><text class="t2 mono" x="398" y="86">.2</text>
- <rect x="10" y="150" width="490" height="130" rx="10" fill="#0d1020" stroke="rgba(255,255,255,.12)"/>
+ <rect x="10" y="150" width="490" height="130" rx="10" fill="#16191c" stroke="rgba(255,255,255,.12)"/>
  <text class="tb" x="24" y="174">Table de R1</text>
  <text class="t2" x="24" y="198">Destination</text><text class="t2" x="200" y="198">Passerelle</text><text class="t2" x="350" y="198">Pourquoi</text>
  <text class="mono" x="24" y="222" style="fill:#86efac">192.168.10.0/24</text><text class="mono" x="200" y="222" style="fill:#86efac">Connected</text><text class="t2" x="350" y="222">R1 a une patte dedans</text>
@@ -81,7 +81,7 @@ REV.diagrams.push(
 {t:'secu',chap:1,title:'INPUT, FORWARD ou OUTPUT ?',svg:R`<svg class="dg" viewBox="0 0 660 308" role="img" aria-label="Chemin d’un paquet dans les chaînes iptables"><defs>`+mk('s1')+R`</defs>
  <text class="t2" x="10" y="64">paquet entrant</text>
  <rect class="box" x="110" y="42" width="120" height="36" rx="8"/><text x="170" y="65" text-anchor="middle">PREROUTING</text>
- <path d="M300 32l50 28-50 28-50-28z" fill="#181d36" stroke="#fbbf24" stroke-width="1.6"/><text x="300" y="58" text-anchor="middle" style="font-size:11.5px;fill:#fcd34d">pour MON</text><text x="300" y="72" text-anchor="middle" style="font-size:11.5px;fill:#fcd34d">IP ?</text>
+ <path d="M300 32l50 28-50 28-50-28z" fill="#16191c" stroke="#fbbf24" stroke-width="1.6"/><text x="300" y="58" text-anchor="middle" style="font-size:11.5px;fill:#fcd34d">pour MON</text><text x="300" y="72" text-anchor="middle" style="font-size:11.5px;fill:#fcd34d">IP ?</text>
  <rect x="420" y="42" width="120" height="36" rx="8" fill="#e11d48"/><text class="tb" x="480" y="65" text-anchor="middle">FORWARD</text>
  <rect class="box" x="540" y="140" width="110" height="36" rx="8"/><text x="595" y="163" text-anchor="middle">POSTROUTING</text>
  <rect x="230" y="140" width="140" height="36" rx="8" fill="#e11d48"/><text class="tb" x="300" y="163" text-anchor="middle">INPUT</text>
@@ -94,7 +94,7 @@ REV.diagrams.push(
 {t:'secu',chap:3,title:'Handshake TLS 1.3 (et reprise PSK)',svg:R`<svg class="dg" viewBox="0 0 660 340" role="img" aria-label="Échanges du handshake TLS 1.3"><defs>`+mk('s3')+R`</defs>
  <rect class="box" x="30" y="10" width="130" height="34" rx="8"/><text x="95" y="32" text-anchor="middle">Client</text>
  <rect class="box" x="500" y="10" width="130" height="34" rx="8"/><text x="565" y="32" text-anchor="middle">Serveur</text>
- <path class="ln dash" d="M95 44V330M565 44V330" style="stroke:#636a91"/>
+ <path class="ln dash" d="M95 44V330M565 44V330" style="stroke:#7d8792"/>
  <path class="ln" d="M95 78H561" marker-end="url(#s3f)"/><text class="tb" x="330" y="68" text-anchor="middle">ClientHello</text><text class="t2" x="330" y="96" text-anchor="middle">versions, suites, key_share (+ pre_shared_key si reprise)</text>
  <path class="ln" d="M565 130H99" marker-end="url(#s3f)"/><text class="tb" x="330" y="120" text-anchor="middle">ServerHello</text><text class="t2" x="330" y="148" text-anchor="middle" style="fill:#fcd34d">supported_versions = TLS 1.3 · key_share · pre_shared_key (Selected Identity)</text>
  <rect x="110" y="164" width="440" height="72" rx="10" fill="#22c55e" opacity=".08" stroke="#22c55e" stroke-opacity=".4"/>

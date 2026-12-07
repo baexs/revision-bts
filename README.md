@@ -20,6 +20,11 @@ Elle existe en **deux versions qui partagent exactement le même code** :
 
 Les deux fonctionnent **100 % hors connexion**.
 
+Design « **baie de brassage** » (v1.3) : façade graphite, sérigraphie claire, couleurs de thèmes prises
+aux câbles réseau, LED d’état. **Mode sombre et mode clair** (Paramètres › Apparence : automatique,
+sombre ou clair) ; polices Barlow, Barlow Condensed et JetBrains Mono embarquées dans `fonts/`
+(licence SIL OFL), donc identiques hors connexion.
+
 ---
 
 ## 1. Installer l’application Windows (utilisateur)
@@ -328,8 +333,8 @@ une fois corrigés → toujours réussis après sauvegarde/rechargement), IPv6 /
 capture (octets et sommes de contrôle, filtres, export .pcap, 12 exercices), les 37 exercices de code
 exécutés dans les **vrais** moteurs (Pyodide, Clang + WASI, SQLite), le simulateur IoT (interpréteur
 C++, temps virtuel, interruptions, MQTT, Modbus, 14 exercices), la physique (mesures, filtre RC,
-bilans, 9 exercices), le planning « Aujourd’hui », le terminal, les outils, le générateur et l’UML
-(≈ 1 minute).
+bilans, 9 exercices), le planning « Aujourd’hui », le terminal, les outils, le générateur et l’UML, et le design (contrastes
+WCAG des deux thèmes, polices hors ligne, icônes) (≈ 2 minutes).
 
 Les fichiers `.pcap` produits ont été vérifiés avec le vrai `tshark` (Wireshark 4) : aucune somme de
 contrôle fausse, aucune trame mal formée.
@@ -355,12 +360,14 @@ contrôle fausse, aucune trame mal formée.
 |---|---|
 | `index.html`, `app.css`, `app.js` | l’application (commune au web et à Windows) |
 | `data/*.js` | cours, exercices, sujets blancs, quiz, schémas ; `data/planner.js` calcule le programme « Aujourd’hui » |
-| `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 (non incluse dans l’appli) |
+| `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |
 | `desktop/` | partie Windows : `main.js` (fenêtre, mises à jour), `preload.js`, `splash.html` |
 | `build/icon.ico` | icône de l’`.exe` et de l’installateur |
+| `fonts/` | polices embarquées (Barlow, Barlow Condensed, JetBrains Mono, licence OFL dans `fonts/LICENSE.txt`) |
+| `scripts/build-icons.js` | régénère toutes les icônes (`icons/`, `build/icon.ico`, `build/icon.png`) : `npm run build:icons` |
 | `scripts/sync-version.js` | recopie la version de `package.json` dans `version.js` et `sw.js` |
 | `.github/workflows/release.yml` | compile et publie le `.exe` quand on pousse un tag `v…` |
 | `package.json` | **la** version, et les réglages de l’installateur |

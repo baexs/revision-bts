@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const dataUri = f => {
   const ext = path.extname(f).slice(1);
-  const mime = ext === 'svg' ? 'image/svg+xml' : 'image/' + ext;
+  const mime = ext === 'svg' ? 'image/svg+xml' : ext === 'woff2' ? 'font/woff2' : 'image/' + ext;
   return `data:${mime};base64,${fs.readFileSync(path.join(root, f)).toString('base64')}`;
 };
 
@@ -14,7 +14,7 @@ let html = read('index.html');
 html = html.replace(/<link rel="manifest"[^>]*>\n?/, '')
            .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
            .replace(/<link rel="icon" href="icons\/icon-192\.png"[^>]*>\n?/, '')
-           .replace(/<link rel="stylesheet" href="app\.css(?:\?v=[^"]*)?">/, () => `<style>\n${read('app.css')}\n</style>`)
+           .replace(/<link rel="stylesheet" href="app\.css(?:\?v=[^"]*)?">/, () => `<style>\n${read('app.css').replace(/url\((fonts\/[\w.-]+\.woff2)\)/g, (m, f) => 'url(' + dataUri(f) + ')')}\n</style>`)
            .replace(/<script defer src="([^"?]+)(?:\?v=[^"]*)?"><\/script>/g, (_, src) =>
              `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}\n</script>`)
            .replace(/(src|href)="(icons\/[\w.-]+)"/g, (_, attr, f) => `${attr}="${dataUri(f)}"`);

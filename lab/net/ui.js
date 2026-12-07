@@ -18,7 +18,7 @@
     ap: '<rect x="6" y="13" width="12" height="6" rx="1.5"/><path d="M12 13V9M8.5 7.5a5 5 0 0 1 7 0M6 5a8.5 8.5 0 0 1 12 0"/>',
     cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/>',
   };
-  const COLOR = { pc: '#93c5fd', laptop: '#c4b5fd', server: '#fcd34d', switch: '#5eead4', router: '#fda4af', firewall: '#fb923c', ap: '#f9a8d4', cloud: '#cbd5e1' };
+  const COLOR = { pc: 'var(--d-pc)', laptop: 'var(--d-laptop)', server: 'var(--d-server)', switch: 'var(--d-switch)', router: 'var(--d-router)', firewall: 'var(--d-firewall)', ap: 'var(--d-ap)', cloud: 'var(--d-cloud)' };
   const PKT = { arp: '#facc15', icmp: '#f472b6', tcp: '#60a5fa', udp: '#4ade80', dhcp: '#34d399', dns: '#2dd4bf' };
 
   let S = null;            // état de l'espace de travail courant
@@ -141,7 +141,7 @@
   /* ---------------- palette (glisser-déposer ou toucher) ---------------- */
   function palette() {
     const p = document.getElementById('npal');
-    p.innerHTML = PAL.map((t) => '<button type="button" data-t="' + t + '" title="' + esc(TYPES[t].label) + '"><svg viewBox="0 0 24 24" fill="none" stroke="' + COLOR[t] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON[t] + '</svg>' + esc(TYPES[t].label.split(' ')[0]) + '</button>').join('');
+    p.innerHTML = PAL.map((t) => '<button type="button" data-t="' + t + '" title="' + esc(TYPES[t].label) + '"><svg viewBox="0 0 24 24" fill="none" style="stroke:' + COLOR[t] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON[t] + '</svg>' + esc(TYPES[t].label.split(' ')[0]) + '</button>').join('');
     p.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('[data-t]'); if (!b) return;
       e.preventDefault();
@@ -149,8 +149,8 @@
       let ghost = null;
       const move = (ev) => {
         if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) {
-          ghost = document.createElement('div'); ghost.style.cssText = 'position:fixed;z-index:300;pointer-events:none;width:40px;height:40px;border-radius:10px;background:#312e81;opacity:.85;transform:translate(-50%,-50%)';
-          ghost.innerHTML = '<svg viewBox="0 0 24 24" style="width:40px;height:40px" fill="none" stroke="' + COLOR[type] + '" stroke-width="1.6">' + ICON[type] + '</svg>';
+          ghost = document.createElement('div'); ghost.style.cssText = 'position:fixed;z-index:300;pointer-events:none;width:40px;height:40px;border-radius:8px;background:var(--btn2);opacity:.85;transform:translate(-50%,-50%)';
+          ghost.innerHTML = '<svg viewBox="0 0 24 24" style="width:40px;height:40px;stroke:' + COLOR[type] + '" fill="none" stroke-width="1.6">' + ICON[type] + '</svg>';
           document.body.appendChild(ghost);
         }
         if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
@@ -193,7 +193,7 @@
   function draw() {
     const svg = document.getElementById('nsvg'); if (!svg || !S) return;
     const net = S.net, v = S.view;
-    let h = '<defs><pattern id="ngrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.035)"/></pattern></defs>';
+    let h = '<defs><pattern id="ngrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" style="stroke:color-mix(in srgb,var(--tx) 7%,transparent)"/></pattern></defs>';
     h += '<rect width="100%" height="100%" fill="url(#ngrid)" data-bg="1"/>';
     h += '<g transform="translate(' + v.x + ',' + v.y + ') scale(' + v.k + ')">';
     // liaisons
@@ -220,13 +220,13 @@
       const sub = deviceSub(d);
       h += '<g class="lb-dev' + (sel || start ? ' sel' : '') + '" data-d="' + d.id + '" transform="translate(' + d.x + ',' + d.y + ')">' +
         '<rect class="bg" x="-30" y="-26" width="60" height="52" rx="12"/>' +
-        '<g transform="translate(-15,-17) scale(1.25)" fill="none" stroke="' + COLOR[d.type] + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICON[d.type] + '</g>' +
-        '<text y="42" text-anchor="middle">' + esc(d.name) + '</text>' + (sub ? '<text y="57" text-anchor="middle" style="font:500 10.5px var(--mono);fill:#94a3b8">' + esc(sub) + '</text>' : '') + '</g>';
+        '<g transform="translate(-15,-17) scale(1.25)" fill="none" style="stroke:' + COLOR[d.type] + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICON[d.type] + '</g>' +
+        '<text y="42" text-anchor="middle">' + esc(d.name) + '</text>' + (sub ? '<text y="57" text-anchor="middle" style="font:500 10.5px var(--mono);fill:var(--mut)">' + esc(sub) + '</text>' : '') + '</g>';
     }
     // paquets du mode simulation
     h += simLayer();
     h += '</g>';
-    if (!net.devices.length) h += '<text x="50%" y="55%" text-anchor="middle" style="fill:#6b7280;font:14px var(--sans)">Glisse un équipement depuis la palette, ou touche-le pour l’ajouter.</text>';
+    if (!net.devices.length) h += '<text x="50%" y="55%" text-anchor="middle" style="fill:var(--mut);font:14px var(--sans)">Glisse un équipement depuis la palette, ou touche-le pour l’ajouter.</text>';
     svg.innerHTML = h;
   }
   function deviceSub(d) {
@@ -334,10 +334,10 @@
     const pop = (ports, cb) => {
       closePop();
       const r = cvRect(); const div = document.createElement('div'); div.id = 'nportpop';
-      div.style.cssText = 'position:absolute;z-index:5;background:#12162a;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;max-width:330px;max-height:240px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.5)';
+      div.style.cssText = 'position:absolute;z-index:5;background:var(--s1);border:1px solid var(--l2);border-radius:var(--r);padding:8px;max-width:330px;max-height:240px;overflow:auto;box-shadow:0 8px 24px var(--shade)';
       div.style.left = Math.min(r.width - 340, Math.max(6, e.clientX - r.left + 10)) + 'px';
       div.style.top = Math.min(r.height - 200, Math.max(6, e.clientY - r.top - 10)) + 'px';
-      div.innerHTML = '<div style="font:700 12px var(--sans);color:#94a3b8;margin-bottom:4px">Port de ' + esc(d.name) + '</div><div class="lb-ports">' +
+      div.innerHTML = '<div style="font:700 12px var(--sans);color:var(--mut);margin-bottom:4px">Port de ' + esc(d.name) + '</div><div class="lb-ports">' +
         S.net.ports(d).filter((p) => !/^(Radio|Wireless)/.test(p)).map((p) => '<button type="button" data-p="' + p + '"' + (free.indexOf(p) < 0 ? ' class="used"' : '') + '>' + esc(E.shortIf(p)) + '</button>').join('') + '</div>';
       div.onclick = (ev) => { const b = ev.target.closest('[data-p]'); if (b) { closePop(); cb(b.getAttribute('data-p')); } };
       document.getElementById('ncv').appendChild(div);

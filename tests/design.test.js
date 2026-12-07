@@ -1,0 +1,100 @@
+// Design « baie de brassage » (direction A) : contrastes WCAG des jetons dans les deux thèmes,
+// polices embarquées hors ligne, icônes, absence de l'ancienne palette violet/rose/orange.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+// Lit les jetons « --nom:#rrggbb » d'un bloc de sélecteur exact (tous les blocs de ce sélecteur)
+function tokens(css, sel) {
+  const out = {};
+  let i = 0;
+  while ((i = css.indexOf(sel + '{', i)) !== -1) {
+    const before = css[i - 1];
+    if (i > 0 && before !== '\n' && before !== '}' && before !== '\r') { i++; continue; }
+    const end = css.indexOf('}', i);
+    for (const m of css.slice(i + sel.length + 1, end).matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase();
+    i = end;
+  }
+  return out;
+}
+const css = read('app.css') + '\n' + read('lab/lab.css');
+const dark = tokens(css, ':root');
+const light = { ...dark, ...tokens(css, ':root[data-theme=light]') };
+const lum = (h) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const col = (t, k) => (k[0] === '#' ? k : t[k]);
+
+// Texte (4,5:1 minimum, WCAG AA) et éléments graphiques (3:1, WCAG 1.4.11)
+const TEXT = [['tx', 'bg'], ['tx', 's1'], ['tx', 'bg2'], ['tx2', 's1'], ['tx2', 's2'], ['mut', 'bg'], ['mut', 's1'], ['mut', 's2'], ['mut', 'bg2'],
+  ['mut2', 's1'], ['blue', 's1'], ['blue', 'bg'], ['okt', 's1'], ['badt', 's1'], ['warnt', 's1'], ['infot', 's1'], ['hors', 's1'],
+  ['codetx', 'code'], ['tx', 'cv'], ['mut', 'cv'], ['#ffffff', 'btn'], ['#ffffff', 'btn2'], ['#ffffff', 'ok2'], ['#ffffff', 'bad2']];
+const GRAPH = ['d-pc', 'd-laptop', 'd-server', 'd-switch', 'd-router', 'd-firewall', 'd-ap', 'd-cloud', 'wifi', 'mut2', 'ok', 'amber'];
+
+for (const [name, t] of [['sombre', dark], ['clair', light]]) {
+  test('contrastes du thème ' + name + ' (texte ≥ 4,5:1, tracés ≥ 3:1)', () => {
+    const bad = [];
+    for (const [a, b] of TEXT) {
+      assert.ok(col(t, a) && col(t, b), 'jeton manquant : ' + a + ' ou ' + b);
+      const r = ratio(col(t, a), col(t, b));
+      if (r < 4.5) bad.push(a + ' sur ' + b + ' = ' + r.toFixed(2));
+    }
+    for (const g of GRAPH) { const r = ratio(t[g], t.cv); if (r < 3) bad.push(g + ' sur le canevas = ' + r.toFixed(2)); }
+    assert.deepEqual(bad, []);
+  });
+}
+
+test('le thème clair redéfinit bien les surfaces et le texte', () => {
+  for (const k of ['bg', 's1', 'tx', 'mut', 'blue', 'cv']) assert.notEqual(light[k], dark[k], k);
+  assert.ok(lum(light.bg) > lum(light.tx), 'fond clair, texte foncé');
+});
+
+test('polices embarquées : présentes, déclarées, en cache hors ligne et dans l’appli Windows', () => {
+  const faces = [...read('app.css').matchAll(/url\((fonts\/[\w.-]+\.woff2)\)/g)].map((m) => m[1]);
+  assert.ok(faces.length >= 5, 'au moins 5 @font-face');
+  const sw = read('sw.js');
+  for (const f of faces) {
+    const b = fs.readFileSync(path.join(root, f));
+    assert.equal(b.slice(0, 4).toString('latin1'), 'wOF2', f + ' doit être un WOFF2');
+    assert.ok(sw.includes(f), f + ' doit être dans le cache du service worker');
+  }
+  assert.ok(fs.existsSync(path.join(root, 'fonts', 'LICENSE.txt')), 'licence OFL fournie');
+  assert.ok(require('../package.json').build.files.includes('fonts/**'));
+  assert.match(read('desktop/main.js'), /woff2/);
+});
+
+test('icônes régénérées dans la direction A (plus de dégradé violet/rose/orange)', () => {
+  const svg = read('icons/favicon.svg');
+  assert.doesNotMatch(svg, /Gradient|#7c3aed|#db2777|#f97316/i);
+  assert.match(svg, /#1d2125/);
+  for (const f of ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'build/icon.png']) {
+    const b = fs.readFileSync(path.join(root, f));
+    assert.equal(b.readUInt32BE(0), 0x89504e47, f);
+    // pixel central de l'en-tête IHDR : largeur = hauteur
+    assert.equal(b.readUInt32BE(16), b.readUInt32BE(20), f + ' carré');
+  }
+  const ico = fs.readFileSync(path.join(root, 'build/icon.ico'));
+  assert.equal(ico.readUInt16LE(2), 1); assert.ok(ico.readUInt16LE(4) >= 5, 'plusieurs tailles dans le .ico');
+  const mf = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(mf.theme_color, '#1d2125'); assert.equal(mf.background_color, '#1d2125');
+});
+
+test('plus aucune trace de l’ancienne palette dans les styles et l’écran de démarrage', () => {
+  for (const f of ['app.css', 'lab/lab.css', 'desktop/splash.html', 'index.html']) {
+    assert.doesNotMatch(read(f), /#7c3aed|#db2777|#f97316|#312e81|#818cf8|#090b14|linear-gradient\(90deg,#db2777/i, f);
+  }
+});
+
+test('choix du thème : script anti-flash dans index.html, réglage dans l’appli', () => {
+  const html = read('index.html'), js = read('app.js');
+  const head = html.slice(0, html.indexOf('app.css'));
+  assert.match(head, /btsE4theme/, 'le thème est appliqué avant le chargement de la CSS');
+  assert.match(js, /function setTheme\(/);
+  assert.match(js, /id="themeSel"/);
+  assert.match(js, /prefers-color-scheme: light/);
+});

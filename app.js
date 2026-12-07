@@ -11,7 +11,12 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 
 var LVL={1:{n:'Échauffement',c:'l1'},2:{n:'Examen',c:'l2'},3:{n:'Hard',c:'l3'}};
 var COV={hors:['hors','Pas dans tes cours'],part:['part','En partie dans tes cours'],cours:['cours','Dans tes cours']};
-var TS={uml:['#a78bfa','#7c3aed'],sql:['#2dd4bf','#0f766e'],ip:['#60a5fa','#2563eb'],proto:['#818cf8','#4338ca'],wifi:['#f472b6','#be185d'],iot:['#34d399','#047857'],secu:['#fb7185','#e11d48'],web:['#fcd34d','#d97706'],prog:['#4ade80','#15803d'],bus:['#fdba74','#ea580c'],phys:['#bef264','#4d7c0f'],sys:['#7dd3fc','#0369a1']};
+// couleurs des thèmes : inspirées du code couleur des fibres optiques (bleu, orange, vert, marron, ardoise, blanc…)
+var TS={ip:['#3d8be0','#3d8be0'],proto:['#e8853d','#e8853d'],sql:['#4cc56f','#4cc56f'],bus:['#b07a45','#b07a45'],sys:['#8fa3b5','#8fa3b5'],uml:['#dfe3e7','#dfe3e7'],secu:['#e5534b','#e5534b'],web:['#f0c93c','#f0c93c'],wifi:['#a78bdb','#a78bdb'],phys:['#e88aa8','#e88aa8'],iot:['#39c5bb','#39c5bb'],prog:['#b7d36a','#b7d36a']};
+// teinte d'un pictogramme décoratif ramenée à la couleur de câble la plus proche
+var CABLES=['#3d8be0','#e8853d','#4cc56f','#b07a45','#8fa3b5','#dfe3e7','#e5534b','#f0c93c','#a78bdb','#e88aa8','#39c5bb','#b7d36a'];
+function cable(hex){var h=String(hex||'').replace('#','');if(h.length!==6)return hex;var rgb=function(x){return [parseInt(x.substr(0,2),16),parseInt(x.substr(2,2),16),parseInt(x.substr(4,2),16)];},a=rgb(h),best=CABLES[0],bd=1e9;
+  CABLES.forEach(function(c){var b=rgb(c.slice(1)),d=(a[0]-b[0])*(a[0]-b[0])*2+(a[1]-b[1])*(a[1]-b[1])*4+(a[2]-b[2])*(a[2]-b[2])*3;if(d<bd){bd=d;best=c;}});return best;}
 
 /* ================= état / sauvegarde (même format que la v1) ================= */
 var KEY='btsE4rev.v1';
@@ -48,9 +53,9 @@ var DIAG={};(REV.diagrams||[]).forEach(function(d){var k=d.t+':'+d.chap;(DIAG[k]
 
 /* ================= petits composants ================= */
 function ico(n,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
-function tc(t){return '--tc:'+((t&&t.color)||'#8b5cf6')+';--tc2:'+((t&&t.c2)||'#6d28d9');}
+function tc(t){return '--tc:'+((t&&t.color)||'#3d8be0')+';--tc2:'+((t&&t.c2)||'#3d8be0');}
 function tico(t,size){return '<span class="tico" style="'+tc(t)+(size?';--s:'+size+'px':'')+'"><svg class="i" aria-hidden="true"><use href="#t-'+t.id+'"/></svg></span>';}
-function gico(n,c1,c2,size){return '<span class="tico" style="--tc:'+c1+';--tc2:'+c2+(size?';--s:'+size+'px':'')+'">'+ico(n)+'</span>';}
+function gico(n,c1,c2,size){c1=cable(c1);return '<span class="tico" style="--tc:'+c1+';--tc2:'+c1+(size?';--s:'+size+'px':'')+'">'+ico(n)+'</span>';}
 function covChip(t){var c=COV[t.cov||'cours'];return '<span class="chip '+c[0]+'">'+c[1]+'</span>';}
 function lvlChip(l){var L=LVL[l]||LVL[2];return '<span class="chip '+L.c+'"><span class="dot"></span>'+L.n+'</span>';}
 function bar(frac,color){return '<div class="bar"'+(color?' style="--tc:'+color+'"':'')+'><i style="--p:'+Math.max(0,Math.min(1,frac)).toFixed(3)+'"></i></div>';}
@@ -123,7 +128,7 @@ function globalProg(){if(!TH.length)return 0;var s=0;TH.forEach(function(t){s+=t
 function toast(msg,actLabel,actFn){var box=$('#toasts'),t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>'+(actLabel?'<button type="button">'+esc(actLabel)+'</button>':'');
   if(actLabel)t.querySelector('button').onclick=function(){actFn();t.remove();};
   box.appendChild(t);setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},260);},actLabel?8000:2400);}
-var CONF=['#8b5cf6','#ec4899','#f97316','#fbbf24','#22c55e','#38bdf8','#f472b6'];
+var CONF=['#3d8be0','#e8853d','#4cc56f','#f0c93c','#dfe3e7','#e5534b','#39c5bb'];
 function confetti(x,y,n){if(RM)return;var fx=$('#fx');n=n||46;
   for(var i=0;i<n;i++){var p=document.createElement('i');p.style.left=x+'px';p.style.top=y+'px';p.style.background=CONF[i%CONF.length];if(i%3===0)p.style.borderRadius='50%';fx.appendChild(p);
     var ang=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3,v=180+Math.random()*260,dx=Math.cos(ang)*v,dy=Math.sin(ang)*v,rot=(Math.random()-.5)*720;
@@ -141,7 +146,7 @@ function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités');
   h+='<h6>Thèmes</h6>';
-  TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span><span class="mini"><i style="--p:'+(thProg(t)/100)+'"></i></span></a>';});
+  TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
   h+='<h6>Entraînement</h6>'+navA('blancs','paper','Sujets blancs')+navA('cible','dice','Révision ciblée')+navA('quiz','bolt','Quiz éclair')+navA('flash','cards','Flashcards',(function(){var d=fcDueCount();return d?'<span class="cnt hot">'+d+'</span>':''})())+navA('pomo','clock','Pomodoro')+navA('err','retry','Mes erreurs','<span class="cnt'+(errN?' hot':'')+'">'+errN+'</span>')+navA('stats','chart','Statistiques');
   h+='<h6>Labo</h6>'+navA('labo','flask','Labo d’entraînement','<span class="cnt">'+labDoneN()+'</span>');
   h+='<h6>Toi</h6>'+navA('badges','trophy','Badges & niveau')+navA('notes','book','Mes notes')+navA('save','sync','Sauvegarde')+navA('settings','gear','Paramètres');
@@ -159,7 +164,7 @@ function markNav(){var r=curRoute(),g=GROUP[r.split('/')[0]]||'home';
   $$('#tabbar a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-g')===g);});}
 
 var V=$('#view'),first=true;
-function setView(html,title){V.innerHTML=html;$('#topTitle').textContent=title||'Révision E4';document.title=(title?title+' · ':'')+'Révision E4';reveal();}
+function setView(html,title){html=String(html).replace(/--tc2?:(#[0-9a-fA-F]{6})/g,function(m,c){return m.slice(0,m.indexOf(':')+1)+cable(c);});V.innerHTML=html;$('#topTitle').textContent=title||'Révision E4';document.title=(title?title+' · ':'')+'Révision E4';reveal();}
 function route(){
   var h=curRoute(),p=h.split('/');closeSearch();
   if(h&&['home','save','more','themes','train'].indexOf(p[0])<0){S.last='#'+h;save();}
@@ -226,12 +231,22 @@ function vHome(){
   h+='<a href="#err">'+statCard('retry','#fb7185','#e11d48',errN,'à refaire')+'</a>';
   h+='<a href="#blancs">'+statCard('paper','#fcd34d','#d97706',REV.blancs.length,'sujets blancs')+'</a>';
   h+='</div>';
+  h+=patchPanel();
   h+='<h2 class="rv">À travailler en priorité</h2><div class="hscroll">'+weak.map(function(w){return tCard(w.t,w.x,true)}).join('')+'</div>';
   h+='<h2 class="rv">Ton parcours</h2><div class="grid g3">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>';
   h+='<div id="homeInstall" style="margin-top:24px">'+installBanner()+'</div>';
   setView(h,'Accueil');
   tick();clearInterval(cdTimer);cdTimer=setInterval(function(){if($('#cd'))tick();else clearInterval(cdTimer);},1000);
 }
+// panneau de brassage : un port par thème ; voyant vert = maîtrisé (80 % et plus), ambre = en cours,
+// ambre clignotant = au programme d'aujourd'hui, éteint = pas commencé
+function patchPanel(){var focus=[];try{focus=todayPlan().focus||[];}catch(e){}
+  var on=0,h='<div class="row rv" style="margin:34px 0 0;align-items:baseline"><h2 style="margin:0">Panneau des thèmes</h2><span class="sp"></span><span class="muted small">';
+  var ports=TH.map(function(t){var p=thProg(t);if(p>0)on++;var led=p>=80?'g':p>0?'a':'',bl=focus.indexOf(t.id)>=0&&p<80;
+    return '<a class="port" href="#t/'+t.id+'" style="'+tc(t)+'" aria-label="'+esc(t.name)+' : '+p+' %'+(bl?', au programme aujourd’hui':'')+'"><i class="led '+(bl?'a blink':led)+'"></i><span class="rj"></span><b>'+esc(t.abbr||t.id)+'</b><small>'+(p?p+' %':'—')+'</small></a>';}).join('');
+  h+=on+' port'+(on>1?'s':'')+' actif'+(on>1?'s':'')+' sur '+TH.length+'</span></div><div class="patch rv">'+ports+'</div>';
+  h+='<div class="legend"><span><i class="led g"></i>maîtrisé (80 % et plus)</span><span><i class="led a"></i>en cours</span><span><i class="led a blink"></i>cerclé et clignotant : au programme d’aujourd’hui</span><span><i class="led"></i>pas commencé</span></div>';
+  return h;}
 function statCard(i,c1,c2,val,lbl){return '<div class="card stat rv">'+gico(i,c1,c2,44)+'<div><div class="kpi">'+val+'</div><div class="muted small">'+lbl+'</div></div></div>';}
 function tick(){var el=$('#cd');if(!el)return;var d=examInfo().date-new Date();
   if(d<=0){el.innerHTML='<div style="text-align:left;min-width:auto"><b style="font-size:20px">C’est passé&nbsp;!</b><span>Cap sur le BTS de juin</span></div>';return;}
@@ -490,7 +505,7 @@ function vStats(){
   h+='<tr><td><b>Total thèmes</b></td><td>'+T[1]+'</td><td>'+T[2]+'</td><td>'+T[3]+'</td><td><b>'+EXL.length+'</b></td></tr><tr><td>Questions des '+REV.blancs.length+' sujets blancs</td><td>'+B[1]+'</td><td>'+B[2]+'</td><td>'+B[3]+'</td><td><b>'+bn+'</b></td></tr><tr><td>Quiz éclair</td><td colspan="3"></td><td><b>'+REV.quiz.length+'</b></td></tr></tbody></table></div>';
   setView(h,'Statistiques');}
 function vSave(){
-  var h='<div class="eyebrow">'+ico('sync','sm')+'Données</div><h1>Sauvegarde</h1><p class="lead">Ta progression est enregistrée automatiquement sur cet appareil'+(storageOK?'':' — <b style="color:#fda4af">stockage indisponible, exporte-la !</b>')+'. Exporte-la pour la transférer entre ton téléphone et ton PC.</p>';
+  var h='<div class="eyebrow">'+ico('sync','sm')+'Données</div><h1>Sauvegarde</h1><p class="lead">Ta progression est enregistrée automatiquement sur cet appareil'+(storageOK?'':' — <b style="color:var(--badt)">stockage indisponible, exporte-la !</b>')+'. Exporte-la pour la transférer entre ton téléphone et ton PC.</p>';
   h+='<div class="grid g3" style="margin-top:22px"><div class="card rv">'+gico('install','#4ade80','#15803d',44)+'<h3 style="margin:12px 0 6px">Exporter</h3><p class="muted small">Fichier .json avec réponses, statistiques, erreurs et cases cochées.</p><button type="button" class="btn pri" id="exp">Exporter</button></div>';
   h+='<div class="card rv">'+gico('sync','#7dd3fc','#0369a1',44)+'<h3 style="margin:12px 0 6px">Importer</h3><p class="muted small">Recharge un fichier exporté (remplace la progression actuelle).</p><label class="btn">Choisir un fichier<input type="file" id="imp" accept=".json,application/json" hidden></label></div>';
   h+='<div class="card rv">'+gico('reset','#fb7185','#e11d48',44)+'<h3 style="margin:12px 0 6px">Tout effacer</h3><p class="muted small">Remet l’application à zéro.</p><button type="button" class="btn bad" id="rst">Réinitialiser</button></div></div>';
@@ -808,9 +823,17 @@ function vSettings(){
   var h='<div class="eyebrow">'+ico('gear','sm')+'Paramètres</div><h1>Paramètres</h1><p class="lead">Version de l’application, mises à jour et réglages.</p>';
   h+='<div class="grid g2" style="margin-top:22px"><div class="card rv"><div class="row">'+gico('install','#4ade80','#15803d',44)+'<div><h3 style="margin:0">Révision E4 <span class="chip">v'+esc(VERSION)+'</span></h3><div class="muted small">'+envName()+'</div></div></div>';
   h+='<p class="small" id="updStatus" style="margin:14px 0">'+esc(updText(UPD))+'</p><div class="row"><button type="button" class="btn pri" data-act="updcheck">'+ico('retry')+'Rechercher des mises à jour</button><button type="button" class="btn ok" id="updInstall" data-upd="install"'+(UPD.state==='ready'?'':' hidden')+'>Redémarrer et installer</button><button type="button" class="btn" data-act="whatsnew">'+ico('sparkle')+'Quoi de neuf</button></div></div>';
-  h+='<div class="card rv"><h3 style="margin:0 0 10px">Réglages</h3><label class="row" style="justify-content:space-between">Objectif quotidien <select class="inp" id="goalSel">'+[30,50,100,150,200].map(function(v){return '<option value="'+v+'"'+(v===S.g.goal?' selected':'')+'>'+v+' XP / jour</option>'}).join('')+'</select></label><label class="row" style="justify-content:space-between;margin-top:10px">Nouvelles flashcards par jour <select class="inp" id="fnewSet">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label><div class="row" style="margin-top:16px"><a class="btn" href="#save">'+ico('sync')+'Sauvegarde / export</a><button type="button" class="btn" data-help>'+ico('keyboard')+'Raccourcis</button></div></div></div>';
+  h+='<div class="card rv"><h3 style="margin:0 0 10px">Réglages</h3><label class="row" style="justify-content:space-between">Apparence <select class="inp" id="themeSel" aria-label="Apparence (thème)">'+[['auto','Automatique (comme le système)'],['dark','Sombre : baie graphite'],['light','Clair : baie grise']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===themeMode()?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><label class="row" style="justify-content:space-between;margin-top:10px">Objectif quotidien <select class="inp" id="goalSel">'+[30,50,100,150,200].map(function(v){return '<option value="'+v+'"'+(v===S.g.goal?' selected':'')+'>'+v+' XP / jour</option>'}).join('')+'</select></label><label class="row" style="justify-content:space-between;margin-top:10px">Nouvelles flashcards par jour <select class="inp" id="fnewSet">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label><div class="row" style="margin-top:16px"><a class="btn" href="#save">'+ico('sync')+'Sauvegarde / export</a><button type="button" class="btn" data-help>'+ico('keyboard')+'Raccourcis</button></div></div></div>';
   setView(h,'Paramètres');
-  var fs=$('#fnewSet');if(fs)fs.onchange=function(){S.fc.newPerDay=+this.value;save();toast('Réglage enregistré');};}
+  var fs=$('#fnewSet');if(fs)fs.onchange=function(){S.fc.newPerDay=+this.value;save();toast('Réglage enregistré');};
+  var ts=$('#themeSel');if(ts)ts.onchange=function(){setTheme(this.value);toast(this.value==='light'?'Mode clair':this.value==='dark'?'Mode sombre':'Apparence automatique');};}
+/* ================= apparence : sombre (baie graphite) ou clair (baie grise) ================= */
+function themeMode(){try{return localStorage.getItem('btsE4theme')||'auto';}catch(e){return 'auto';}}
+function applyTheme(){var m=themeMode(),d=m==='light'||m==='dark'?m:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  document.documentElement.setAttribute('data-theme',d);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',d==='light'?'#cfd4d9':'#1d2125');}
+function setTheme(m){try{localStorage.setItem('btsE4theme',m);}catch(e){}applyTheme();}
+if(window.matchMedia){var mqL=matchMedia('(prefers-color-scheme: light)');if(mqL.addEventListener)mqL.addEventListener('change',function(){if(themeMode()==='auto')applyTheme();});}
+applyTheme();
 
 /* ================= installation (PWA) ================= */
 var deferredPrompt=null;

@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   const L = window.LAB, API = L.API, esc = API.esc, ico = API.ico;
-  const P = window.NetPcap, X = window.NetCapEx, A = window.NetAddr;
+  const P = window.NetPcap, A = window.NetAddr;
+  // NetCapEx est lu à l'appel : le Labo réseau charge wire.js sans capex.js, la capture l'ajoute ensuite.
+  const X = { get LIST() { return window.NetCapEx.LIST; }, prepare: (...a) => window.NetCapEx.prepare(...a), model: (...a) => window.NetCapEx.model(...a), grade: (...a) => window.NetCapEx.grade(...a) };
 
   /* ------------------------- composant capture ------------------------- */
   // host : élément ; getRows() : lignes analysées ; opts : { onClear, title, compact, names(row) }

@@ -76,6 +76,7 @@
   const PROTO = { 1: 'ICMP', 6: 'TCP', 17: 'UDP' };
   const PORTN = { 20: 'FTP-data', 21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 67: 'DHCP serveur', 68: 'DHCP client', 80: 'HTTP', 110: 'POP3', 123: 'NTP', 143: 'IMAP', 161: 'SNMP', 162: 'SNMP trap', 443: 'HTTPS', 502: 'Modbus TCP', 1883: 'MQTT', 3306: 'MySQL', 3389: 'RDP', 8883: 'MQTT TLS' };
   const C = { eth: '#60a5fa', vlan: '#a78bfa', arp: '#facc15', ip: '#34d399', tcp: '#fb923c', udp: '#f472b6', icmp: '#f472b6', mb: '#22d3ee', data: '#94a3b8', crc: '#f87171' };
+  const T = (c) => 'color-mix(in srgb,' + c + ' var(--tmix),var(--tmixc))'; // couleur lisible sur fond clair comme sombre
   const macS = (b, o) => b.slice(o, o + 6).map(hex2).join(':');
   const ipS = (b, o) => b.slice(o, o + 4).join('.');
   // décodage automatique ; kind : 'auto' | 'eth' | 'ip' | 'rtu' | 'mbtcp'
@@ -209,7 +210,7 @@
       const bits = (n) => { const s = A.ipBin(n).replace(/\./g, ''); return '<span class="n">' + s.slice(0, len).replace(/(.{8})/g, '$1.').replace(/\.$/, '') + '</span>' + (len % 8 === 0 && len && len < 32 ? '.' : '') + '<span class="h">' + s.slice(len).replace(/(.{8})/g, '$1.').replace(/\.$/, '') + '</span>'; };
       let o = '<div class="lb-kv"><span>Adresse</span><b>' + n2(r.ip) + ' (classe ' + r.cls + (r.priv ? ', privée RFC 1918' : ', publique') + ')</b><span>Masque</span><b>' + n2(r.mask) + ' (/' + len + ')</b><span>Masque générique</span><b>' + n2(r.wild) + '</b><span>Réseau</span><b>' + n2(r.net) + '</b><span>Diffusion</span><b>' + n2(r.bc) + '</b><span>Plage utilisable</span><b>' + n2(r.first) + ' → ' + n2(r.last) + '</b><span>Hôtes</span><b>' + r.hosts.toLocaleString('fr-FR') + '</b></div>';
       o += '<h4 style="margin:14px 0 6px">Pas à pas en binaire</h4><div class="lb-bits">IP      ' + bits(r.ip) + '<br>Masque  ' + bits(r.mask) + '<br>Réseau  ' + bits(r.net) + '  ← IP ET masque (bits d’hôte à 0)<br>Diffus. ' + bits(r.bc) + '  ← bits d’hôte à 1</div>';
-      o += '<p class="lb-note"><span style="color:#93c5fd">Bleu</span> : partie réseau (' + len + ' bits). <span style="color:#fca5a5">Rouge</span> : partie hôte (' + (32 - len) + ' bits) → 2<sup>' + (32 - len) + '</sup> − 2 = ' + r.hosts + ' adresses utilisables (on retire réseau et diffusion).</p>';
+      o += '<p class="lb-note"><span style="color:var(--infot)">Bleu</span> : partie réseau (' + len + ' bits). <span style="color:var(--badt)">Rouge</span> : partie hôte (' + (32 - len) + ' bits) → 2<sup>' + (32 - len) + '</sup> − 2 = ' + r.hosts + ' adresses utilisables (on retire réseau et diffusion).</p>';
       show(o);
     };
     const show = (h2) => { document.getElementById('tres').innerHTML = h2; };
@@ -250,12 +251,12 @@
       if (!b) { document.getElementById('ffields').innerHTML = '<div class="lb-diag">Nombre impair de chiffres hexadécimaux.</div>'; return; }
       const d = decode(b, document.getElementById('fk').value);
       const owner = new Array(b.length).fill(-1); d.fields.forEach((f, i) => { for (let k = f[0]; k < f[0] + f[1] && k < b.length; k++) owner[k] = i; });
-      document.getElementById('fbytes').innerHTML = b.map((x, i) => '<span data-f="' + owner[i] + '" style="background:' + (owner[i] >= 0 ? d.fields[owner[i]][4] + '33' : 'transparent') + ';color:' + (owner[i] >= 0 ? d.fields[owner[i]][4] : '#94a3b8') + '">' + hex2(x) + '</span>').join(' ') + '<p class="lb-note">' + b.length + ' octets</p>';
+      document.getElementById('fbytes').innerHTML = b.map((x, i) => '<span data-f="' + owner[i] + '" style="background:' + (owner[i] >= 0 ? d.fields[owner[i]][4] + '33' : 'transparent') + ';color:' + (owner[i] >= 0 ? T(d.fields[owner[i]][4]) : 'var(--mut)') + '">' + hex2(x) + '</span>').join(' ') + '<p class="lb-note">' + b.length + ' octets</p>';
       document.getElementById('ffields').innerHTML = (d.notes.length ? '<p class="lb-note" style="margin-top:0">' + d.notes.map(esc).join('<br>') + '</p>' : '') + '<table class="lb-fields" style="width:100%">' + d.fields.map((f, i) => '<tr data-f="' + i + '"><td><span class="sw" style="background:' + f[4] + '"></span>' + esc(f[2]) + '</td><td class="mono">' + esc(String(f[3])) + '</td><td class="muted">' + f[1] + ' o</td></tr>').join('') + '</table>';
     };
     document.getElementById('fhex').oninput = go; document.getElementById('fk').onchange = go;
     document.getElementById('fs').onchange = (e) => { if (e.target.value !== '') { document.getElementById('fhex').value = SAMPLES[+e.target.value][1]; go(); } };
-    document.getElementById('fbytes').onmouseover = (e) => { const i = e.target.getAttribute('data-f'); document.querySelectorAll('#ffields tr').forEach((tr) => tr.style.background = tr.getAttribute('data-f') === i ? '#1e1b4b' : ''); };
+    document.getElementById('fbytes').onmouseover = (e) => { const i = e.target.getAttribute('data-f'); document.querySelectorAll('#ffields tr').forEach((tr) => tr.style.background = tr.getAttribute('data-f') === i ? 'color-mix(in srgb,var(--btn) 24%,transparent)' : ''); };
     go();
   }
 
@@ -281,9 +282,9 @@
       const r = buildModbus(st);
       let o = '<div class="lb-hex" style="font-size:16px">' + r.bytes.map((x, i) => {
         let c = C.mb; if (st.mode === 'rtu') { if (i === 0) c = '#facc15'; else if (i >= r.bytes.length - 2) c = C.crc; } else if (i < 7) c = '#facc15';
-        return '<span style="color:' + c + '">' + hex2(x) + '</span>';
+        return '<span style="color:' + T(c) + '">' + hex2(x) + '</span>';
       }).join(' ') + '</div>';
-      o += '<p class="lb-note"><span style="color:#facc15">Jaune</span> : ' + (st.mode === 'rtu' ? 'adresse de l’esclave' : 'en-tête MBAP (transaction, protocole 0, longueur, unité)') + ' · <span style="color:' + C.mb + '">Bleu</span> : PDU (fonction + données)' + (st.mode === 'rtu' ? ' · <span style="color:' + C.crc + '">Rouge</span> : CRC-16, octet de poids faible en premier' : '') + '. Total ' + r.bytes.length + ' octets.</p>';
+      o += '<p class="lb-note"><span style="color:' + T('#facc15') + '">Jaune</span> : ' + (st.mode === 'rtu' ? 'adresse de l’esclave' : 'en-tête MBAP (transaction, protocole 0, longueur, unité)') + ' · <span style="color:' + T(C.mb) + '">Bleu</span> : PDU (fonction + données)' + (st.mode === 'rtu' ? ' · <span style="color:' + T(C.crc) + '">Rouge</span> : CRC-16, octet de poids faible en premier' : '') + '. Total ' + r.bytes.length + ' octets.</p>';
       if (st.mode === 'rtu') {
         o += '<h4 style="margin:12px 0 4px">Calcul du CRC pas à pas</h4><table class="lb-fields lb-bits" style="width:100%"><tr><th>Octet</th><th>CRC après les 8 décalages</th></tr>' + r.crc.steps.map((s) => '<tr><td>' + hex2(s.byte) + '</td><td>0x' + s.after[7].toString(16).toUpperCase().padStart(4, '0') + '</td></tr>').join('') + '</table><p class="lb-note">Départ 0xFFFF ; pour chaque octet : CRC ⊕ octet, puis 8 fois « décaler à droite, et si le bit sorti vaut 1, ⊕ 0xA001 ». Résultat 0x' + r.crc.crc.toString(16).toUpperCase().padStart(4, '0') + ' → envoyé ' + hex2(r.crc.lo) + ' ' + hex2(r.crc.hi) + '.</p>';
       }

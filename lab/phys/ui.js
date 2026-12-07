@@ -189,7 +189,7 @@
     const f0 = 1, f1 = 1e6, lx = (f) => 46 + (W - 56) * Math.log10(f / f0) / Math.log10(f1 / f0);
     const hG = H * 0.55, hP = H - hG;
     const yG = (db) => 10 + (hG - 26) * (-db) / 60, yP = (ph) => hG + 10 + (hP - 30) * (90 - ph) / 180;
-    g.fillStyle = '#0b1120'; g.fillRect(0, 0, W, H); g.font = '11px ui-monospace,monospace';
+    g.fillStyle = '#121417'; g.fillRect(0, 0, W, H); g.font = '11px ui-monospace,monospace';
     for (let e = 0; e <= 6; e++) { const x = lx(Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.25)'; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, H - 18); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(['1', '10', '100', '1k', '10k', '100k', '1M'][e] + 'Hz', x - 12, H - 5); for (let k = 2; k < 10 && e < 6; k++) { const xx = lx(k * Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.08)'; g.beginPath(); g.moveTo(xx, 6); g.lineTo(xx, H - 18); g.stroke(); } }
     for (const db of [0, -20, -40, -60]) { const y = yG(db); g.strokeStyle = 'rgba(148,163,184,.22)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(db + ' dB', 2, y + 4); }
     for (const ph of [90, 45, 0, -45, -90]) { const y = yP(ph); g.strokeStyle = 'rgba(148,163,184,.18)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(ph + '°', 8, y + 4); }

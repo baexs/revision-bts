@@ -111,8 +111,8 @@
       const y = (i) => 84 + i * 46;
       for (const f of m.frags) {
         const y1 = y(f.from) - 26, y2 = y(f.to == null ? m.msgs.length : f.to) - 14;
-        h += '<rect x="20" y="' + y1 + '" width="' + (W - 40) + '" height="' + Math.max(30, y2 - y1) + '" fill="rgba(129,140,248,.06)" stroke="#818cf8" stroke-width="1.2"/><text x="28" y="' + (y1 + 15) + '" style="font-weight:700;fill:#a5b4fc">' + f.k + ' [' + X(f.cond) + ']</text>';
-        for (const e of f.else) h += '<line x1="20" x2="' + (W - 20) + '" y1="' + (y(e.at) - 26) + '" y2="' + (y(e.at) - 26) + '" stroke="#818cf8" stroke-dasharray="5 4"/><text x="28" y="' + (y(e.at) - 12) + '" style="fill:#a5b4fc">[' + X(e.cond) + ']</text>';
+        h += '<rect x="20" y="' + y1 + '" width="' + (W - 40) + '" height="' + Math.max(30, y2 - y1) + '" fill="rgba(106,168,238,.07)" stroke="#6aa8ee" stroke-width="1.2"/><text x="28" y="' + (y1 + 15) + '" style="font-weight:700;fill:var(--blue)">' + f.k + ' [' + X(f.cond) + ']</text>';
+        for (const e of f.else) h += '<line x1="20" x2="' + (W - 20) + '" y1="' + (y(e.at) - 26) + '" y2="' + (y(e.at) - 26) + '" stroke="#6aa8ee" stroke-dasharray="5 4"/><text x="28" y="' + (y(e.at) - 12) + '" style="fill:var(--blue)">[' + X(e.cond) + ']</text>';
       }
       m.msgs.forEach((g, i) => {
         const a = px(g.from), b = px(g.to), yy = y(i);
@@ -128,8 +128,8 @@
     right.forEach((a, i) => { pos['a:' + a] = { x: W - 70, y: 70 + i * ((H - 100) / Math.max(1, right.length - 1 || 1)) }; });
     ucs.forEach((u, i) => { pos['u:' + u] = { x: W / 2 + (i % 2 ? 60 : -60), y: 55 + i * 64 }; });
     const P = (n) => pos['u:' + n] || pos['a:' + n] || { x: W / 2, y: 30 };
-    let h = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + defs + '<rect x="170" y="16" width="' + (W - 340) + '" height="' + (H - 32) + '" rx="10" ' + st + '/><text x="182" y="36" style="fill:#8a91b8">Système</text>';
-    const edge = (a, b, attrs, label) => { const p = P(a), q = P(b); const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; const sx = p.x + dx / d * (pos['u:' + a] ? 92 : 22), sy = p.y + dy / d * (pos['u:' + a] ? 26 : 22), ex = q.x - dx / d * (pos['u:' + b] ? 92 : 24), ey = q.y - dy / d * (pos['u:' + b] ? 26 : 24); return '<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey + '" ' + attrs + '/>' + (label ? '<text x="' + ((sx + ex) / 2) + '" y="' + ((sy + ey) / 2 - 5) + '" text-anchor="middle" style="fill:#a5b4fc;font-size:12px">' + label + '</text>' : ''); };
+    let h = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + defs + '<rect x="170" y="16" width="' + (W - 340) + '" height="' + (H - 32) + '" rx="10" ' + st + '/><text x="182" y="36" style="fill:var(--mut)">Système</text>';
+    const edge = (a, b, attrs, label) => { const p = P(a), q = P(b); const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; const sx = p.x + dx / d * (pos['u:' + a] ? 92 : 22), sy = p.y + dy / d * (pos['u:' + a] ? 26 : 22), ex = q.x - dx / d * (pos['u:' + b] ? 92 : 24), ey = q.y - dy / d * (pos['u:' + b] ? 26 : 24); return '<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey + '" ' + attrs + '/>' + (label ? '<text x="' + ((sx + ex) / 2) + '" y="' + ((sy + ey) / 2 - 5) + '" text-anchor="middle" style="fill:var(--blue);font-size:12px">' + label + '</text>' : ''); };
     for (const [a, u] of m.assoc) h += edge(a, u, 'stroke="#c3c8e6" stroke-width="1.6"');
     for (const [a, b] of m.include) h += edge(a, b, 'stroke="#c3c8e6" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ua)"', '«include»');
     for (const [a, b] of m.extend) h += edge(a, b, 'stroke="#c3c8e6" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ua)"', '«extend»');

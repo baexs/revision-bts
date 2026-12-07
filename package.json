@@ -20,7 +20,8 @@
     "build:win": "npm run sync-version && electron-builder --win --x64 --publish never",
     "release:win": "npm run sync-version && electron-builder --win --x64 --publish always",
     "build:lab": "node scripts/build-lab.js",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "build:icons": "node scripts/build-icons.js"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -64,6 +65,7 @@
       "vendor/**",
       "lab/**",
       "icons/**",
+      "fonts/**",
       "package.json",
       "!**/*.map"
     ],
