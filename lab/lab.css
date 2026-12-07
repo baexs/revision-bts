@@ -334,4 +334,6 @@ body.labwide #view{max-width:none;padding:18px 22px 60px}
   .ph-bench,.ph-rc{grid-template-columns:1fr}
   .ph-bars>div{grid-template-columns:120px minmax(0,1fr) 76px}
   .ph-qs label{grid-template-columns:1fr}
+  .ph-link .lb-form,.ph-gen .lb-form,.ph-rc .lb-form{grid-template-columns:1fr;gap:4px}
+  .ph-link .lb-form select,.ph-rc .lb-form select{width:100%;min-width:0}
 }
