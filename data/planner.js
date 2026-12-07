@@ -1,0 +1,167 @@
+/* =====================================================================
+   Planning de révision automatique (écran « Aujourd'hui »).
+   Fonction pure, testée sous Node : à partir de la progression (erreurs,
+   taux de réussite par thème, flashcards dues, date d'examen, durée voulue),
+   elle calcule le programme du jour, déterministe pour une date donnée.
+   ===================================================================== */
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f();
+  else root.Planner = f();
+})(this, function () {
+  'use strict';
+  const DAY = 864e5;
+  const EX_MIN = { 1: 4, 2: 7, 3: 10 };     // durée moyenne d'un exercice selon le niveau
+  const ERR_MIN = { 1: 4, 2: 6, 3: 8 };     // une erreur se refait plus vite (déjà vue)
+
+  // générateur pseudo-aléatoire reproductible (même programme toute la journée)
+  function rng(seed) {
+    let h = 2166136261;
+    for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function shuffled(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function daysUntil(now, exam) {
+    const a = new Date(now); a.setHours(0, 0, 0, 0);
+    const b = new Date(exam); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / DAY);
+  }
+  // Phase de révision selon le temps restant
+  function phaseOf(days) {
+    if (days < 0) return { id: 'apres', label: 'Après l’examen', why: 'L’examen est passé : on consolide pour la suite.' };
+    if (days <= 3) return { id: 'sprint', label: 'Dernière ligne droite', why: 'Moins de 4 jours : on reprend les erreurs et on fixe les réflexes, sans ouvrir de nouveau chantier.' };
+    if (days <= 21) return { id: 'final', label: 'Consolidation', why: 'Moins de 3 semaines : priorité aux thèmes faibles, au niveau examen.' };
+    return { id: 'fond', label: 'Travail de fond', why: 'Il reste du temps : on couvre tous les thèmes, en commençant par les moins vus.' };
+  }
+  // part du temps donnée à chaque activité
+  const SHARE = {
+    sprint: { err: 0.35, flash: 0.2, ex: 0.3, quiz: 0.15, lab: 0 },
+    final: { err: 0.25, flash: 0.15, ex: 0.4, quiz: 0.1, lab: 0.1 },
+    fond: { err: 0.15, flash: 0.15, ex: 0.45, quiz: 0.05, lab: 0.2 },
+    apres: { err: 0.2, flash: 0.15, ex: 0.45, quiz: 0.05, lab: 0.15 },
+  };
+  const LEVELS = { sprint: [2, 3, 1], final: [2, 1, 3], fond: [1, 2, 3], apres: [2, 1, 3] };
+
+  /* Score de faiblesse d'un thème : plus il est haut, plus il faut le travailler.
+     rate : taux de réussite (0-100, null si jamais tenté) ; prog : progression (0-100) ;
+     prio : nombre de notions « priorité examen » du thème. */
+  function weakness(t) {
+    const mastery = t.rate == null ? 0.35 : t.rate / 100;
+    const cover = (t.prog || 0) / 100;
+    return (1 - mastery) * 0.65 + (1 - cover) * 0.35 + Math.min(0.3, (t.prio || 0) * 0.06);
+  }
+
+  /* input :
+     { now, exam, minutes,
+       themes:    [{ id, name, rate, prog, prio }],
+       exercises: [{ id, t, lvl, last: 'ok'|'ko'|undefined }],
+       errors:    [{ id, t, lvl }],
+       fcDue, fcNew, quiz: bool, labs: [{ id, title, tags, theme, done }] }
+     sortie : { minutes, daysLeft, phase, steps: [{ kind, title, why, min, ids?, theme?, n?, href? }], focus: [themeId…] } */
+  function plan(input) {
+    const now = input.now || Date.now();
+    const minutes = Math.max(20, Math.min(240, Math.round(input.minutes || 90)));
+    const days = daysUntil(now, input.exam);
+    const ph = phaseOf(days);
+    const share = SHARE[ph.id];
+    const r = rng(new Date(now).toDateString() + '|' + minutes);
+    const themes = (input.themes || []).slice();
+    const byId = {}; for (const t of themes) byId[t.id] = t;
+    const ranked = themes.map((t) => ({ t, w: weakness(t) })).sort((a, b) => b.w - a.w || a.t.id.localeCompare(b.t.id));
+    const steps = [];
+    let used = 0;
+
+    // 1. Erreurs à reprendre (les plus anciennes / les thèmes les plus faibles d'abord)
+    const errors = (input.errors || []).slice().sort((a, b) => (weakness(byId[b.t] || {}) - weakness(byId[a.t] || {})) || (a.d || 0) - (b.d || 0));
+    if (errors.length) {
+      const budget = Math.max(8, Math.round(minutes * share.err));
+      const ids = []; let m = 0;
+      for (const e of errors) { const c = ERR_MIN[e.lvl] || 6; if (ids.length && m + c > budget) break; ids.push(e.id); m += c; }
+      const th = [...new Set(ids.map((id) => (errors.find((e) => e.id === id) || {}).t))].map((id) => (byId[id] || { name: id }).name);
+      steps.push({ kind: 'err', title: 'Reprendre ' + ids.length + ' erreur' + (ids.length > 1 ? 's' : ''), why: 'Une erreur sort de la liste après 2 réussites. Thèmes : ' + th.join(', ') + '.', min: m, ids });
+      used += m;
+    }
+
+    // 2. Flashcards dues (+ quelques nouvelles si le temps le permet)
+    const due = input.fcDue || 0, nw = input.fcNew || 0;
+    if (due + nw > 0) {
+      const budget = Math.max(5, Math.round(minutes * share.flash));
+      const nDue = Math.min(due, Math.floor(budget / 0.5));
+      const nNew = ph.id === 'sprint' ? Math.min(nw, 5) : Math.min(nw, Math.max(0, Math.floor((budget - nDue * 0.5) / 1)));
+      const n = nDue + nNew;
+      if (n > 0) {
+        const m = Math.max(3, Math.round(nDue * 0.5 + nNew));
+        steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: (nDue ? nDue + ' à revoir aujourd’hui (répétition espacée)' : '') + (nDue && nNew ? ', ' : '') + (nNew ? nNew + ' nouvelle' + (nNew > 1 ? 's' : '') : '') + '.', min: m, n, due: nDue, fresh: nNew });
+        used += m;
+      }
+    }
+
+    // 3. Labo guidé (thèmes réseau faibles), hors dernière ligne droite
+    const labBudget = Math.round(minutes * share.lab);
+    if (labBudget >= 15 && (input.labs || []).length) {
+      const weakIds = ranked.slice(0, 5).map((x) => x.t.id);
+      const lab = (input.labs || []).filter((l) => !l.done && weakIds.indexOf(l.theme) >= 0)[0] || (input.labs || []).filter((l) => !l.done)[0];
+      if (lab) { steps.push({ kind: 'lab', title: 'Lab : ' + lab.title, why: 'Mettre en pratique ' + ((byId[lab.theme] || {}).name || 'le réseau') + ' dans le simulateur (vérifié automatiquement).', min: 20, href: lab.href, id: lab.id }); used += 20; }
+    }
+
+    // 4. Quiz éclair en fin de séance (rappel actif)
+    const quizMin = input.quiz === false ? 0 : (share.quiz * minutes >= 6 ? 8 : 0);
+
+    // 5. Exercices sur les thèmes faibles : tout le temps restant
+    const exBudget = Math.max(10, minutes - used - quizMin);
+    const nThemes = ph.id === 'sprint' ? 2 : 3;
+    const focus = ranked.slice(0, nThemes).map((x) => x.t);
+    const errSet = new Set((input.errors || []).map((e) => e.id));
+    const exs = input.exercises || [];
+    const order = LEVELS[ph.id];
+    const picked = {}; let m = 0;
+    const pools = focus.map((t) => {
+      const cand = exs.filter((e) => e.t === t.id && !errSet.has(e.id) && e.last !== 'ok');
+      const lvl = (e) => order.indexOf(e.lvl) < 0 ? 9 : order.indexOf(e.lvl);
+      // pas encore tentés d'abord, puis déjà ratés ; niveaux dans l'ordre de la phase
+      return shuffled(cand, r).sort((a, b) => ((a.last === 'ko') - (b.last === 'ko')) || lvl(a) - lvl(b));
+    });
+    // répartition proportionnelle à la faiblesse, tour à tour
+    let guard = 0, progress = true;
+    while (m < exBudget && progress && guard++ < 200) {
+      progress = false;
+      for (let i = 0; i < pools.length; i++) {
+        const e = pools[i].shift(); if (!e) continue;
+        const c = EX_MIN[e.lvl] || 7;
+        if (m + c > exBudget + 3) { pools[i].unshift(e); continue; }
+        (picked[focus[i].id] = picked[focus[i].id] || []).push(e.id); m += c; progress = true;
+        if (m >= exBudget) break;
+      }
+    }
+    for (const t of focus) {
+      const ids = picked[t.id]; if (!ids || !ids.length) continue;
+      const mm = ids.reduce((s, id) => s + (EX_MIN[(exs.find((e) => e.id === id) || {}).lvl] || 7), 0);
+      const reason = t.rate == null ? 'Aucun exercice tenté dans ce thème.' : 'Réussite actuelle : ' + t.rate + ' %.';
+      steps.push({ kind: 'ex', title: ids.length + ' exercice' + (ids.length > 1 ? 's' : '') + ' : ' + t.name, why: reason, min: mm, ids, theme: t.id });
+    }
+    if (quizMin) steps.push({ kind: 'quiz', title: 'Quiz éclair (10 questions)', why: 'Se tester sans aide en fin de séance fixe ce que tu viens de revoir.', min: quizMin, theme: focus.length ? null : null });
+
+    // ordre de la séance : erreurs, exercices, lab, flashcards, quiz
+    const rank = { err: 0, ex: 1, lab: 2, flash: 3, quiz: 4 };
+    steps.sort((a, b) => rank[a.kind] - rank[b.kind]);
+    const total = steps.reduce((s, x) => s + x.min, 0);
+    return { minutes, total, daysLeft: days, phase: ph, steps, focus: focus.map((t) => t.id) };
+  }
+
+  // Bilan d'une séance : à partir des compteurs enregistrés pendant la séance
+  function summary(sess, now) {
+    const min = Math.max(1, Math.round(((now || Date.now()) - sess.t0) / 60000));
+    const L = sess.log || {};
+    const tried = (L.ok || 0) + (L.ko || 0);
+    const rate = tried ? Math.round(100 * (L.ok || 0) / tried) : null;
+    const done = (sess.plan.steps || []).filter((s, i) => (sess.doneSteps || {})[i]).length;
+    let advice;
+    if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
+    else if (rate >= 80) advice = 'Très bonne séance. Demain, le programme passera à d’autres thèmes faibles.';
+    else if (rate >= 50) advice = 'Séance correcte. Les exercices ratés sont dans « Mes erreurs » : ils reviendront en priorité demain.';
+    else advice = 'Séance difficile : relis la fiche « En mots simples » des thèmes travaillés avant de refaire les erreurs.';
+    return { min, planned: sess.plan.total, steps: done, of: (sess.plan.steps || []).length, ok: L.ok || 0, ko: L.ko || 0, rate, fc: L.fc || 0, quiz: L.quiz || null, errOut: L.errOut || 0, xp: Math.max(0, (sess.xpEnd || 0) - (sess.xp0 || 0)), advice };
+  }
+
+  return { plan, summary, weakness, daysUntil, phaseOf, rng, EX_MIN };
+});

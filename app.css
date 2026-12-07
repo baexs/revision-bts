@@ -456,3 +456,20 @@ pre.mine{white-space:pre-wrap;word-break:break-word;font:14px/1.5 var(--mono);ma
 .updbanner b{display:block;font-size:15.5px}
 .updbanner small{display:block;color:var(--mut);font-size:12.5px}
 @media (max-width:900px){.updbanner{bottom:calc(84px + var(--sab))}}
+
+/* ================= Aujourd'hui / séance ================= */
+ol.plan{list-style:none;margin:14px 0 0;padding:0}
+ol.plan li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--l1)}
+ol.plan li:first-child{border-top:0}
+ol.plan li b{display:block}
+ol.plan li small{display:block;color:var(--tx2);font-size:13px;margin-top:2px}
+ol.plan li .min{font-weight:700;white-space:nowrap}
+ol.plan li.done{opacity:.62}
+ol.plan li.done b{text-decoration:line-through}
+ol.plan li.cur b::after{content:" · en cours";font-weight:600;color:var(--tx2)}
+.sesshead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.sessbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;max-width:min(92vw,560px);padding:10px 16px;border-radius:999px;background:var(--s2);border:1px solid var(--l3);color:inherit;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px}
+.sessbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sessbar:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+@media (max-width:900px){.sessbar{bottom:calc(76px + var(--sab,0px))}}
+body.exam .sessbar{display:none}

@@ -8,7 +8,7 @@ var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){ret
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var EXAM_DATE=new Date(2026,11,9,8,0,0);
+
 var LVL={1:{n:'Échauffement',c:'l1'},2:{n:'Examen',c:'l2'},3:{n:'Hard',c:'l3'}};
 var COV={hors:['hors','Pas dans tes cours'],part:['part','En partie dans tes cours'],cours:['cours','Dans tes cours']};
 var TS={uml:['#a78bfa','#7c3aed'],sql:['#2dd4bf','#0f766e'],ip:['#60a5fa','#2563eb'],proto:['#818cf8','#4338ca'],wifi:['#f472b6','#be185d'],iot:['#34d399','#047857'],secu:['#fb7185','#e11d48'],web:['#fcd34d','#d97706'],prog:['#4ade80','#15803d'],bus:['#fdba74','#ea580c'],phys:['#bef264','#4d7c0f'],sys:['#7dd3fc','#0369a1']};
@@ -25,6 +25,8 @@ function fixState(){
   S.exams=S.exams||[];
   if(S.examCur===undefined)S.examCur=null;
   S.lab=Object.assign({done:{},att:{},fails:{}},S.lab||{});
+  S.plan=Object.assign({dur:90,exam:'blanc',btsDate:''},S.plan||{});
+  S.sessHist=S.sessHist||[];if(S.sess===undefined)S.sess=null;
 }
 var S=blank(),storageOK=true;
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){storageOK=false;}
@@ -134,10 +136,10 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={home:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
-  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('prio','star','Priorités');
+  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span><span class="mini"><i style="--p:'+(thProg(t)/100)+'"></i></span></a>';});
   h+='<h6>Entraînement</h6>'+navA('blancs','paper','Sujets blancs')+navA('cible','dice','Révision ciblée')+navA('quiz','bolt','Quiz éclair')+navA('flash','cards','Flashcards',(function(){var d=fcDueCount();return d?'<span class="cnt hot">'+d+'</span>':''})())+navA('pomo','clock','Pomodoro')+navA('err','retry','Mes erreurs','<span class="cnt'+(errN?' hot':'')+'">'+errN+'</span>')+navA('stats','chart','Statistiques');
@@ -166,12 +168,12 @@ function route(){
     if(p[0]!=='exam')enterExam(false);
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
-      case 'home':vHome();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
+      case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
-    markNav();paintPomo();if(!chapScroll)window.scrollTo(0,0);
+    markNav();paintPomo();paintSess();if(!chapScroll)window.scrollTo(0,0);
   };
   if(!first&&!RM&&document.startViewTransition){
     try{var vt=document.startViewTransition(run),noop=function(){};
@@ -214,8 +216,9 @@ var cdTimer=null;
 function vHome(){
   var g=globalProg(),att=exStats(EXL),errN=Object.keys(S.err).length;
   var weak=TH.map(function(t){var x=exStats(t.exs),st=S.th[t.id]||{};return {t:t,x:x,score:(st.mai?2:0)+(st.revu?1:0)+(x.rate==null?0:x.rate/50)};}).sort(function(a,b){return a.score-b.score}).slice(0,4);
-  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+'Examen blanc E4 · mercredi 9 décembre</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : 4 h 30 de domaine professionnel + 1 h 30 de physique. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
-  h+=S.last?'<a class="btn pri big" href="'+esc(S.last)+'">'+ico('play')+'Reprendre où j’en étais</a>':'<a class="btn pri big" href="#prio">'+ico('play')+'Commencer par mes priorités</a>';
+  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : 4 h 30 de domaine professionnel + 1 h 30 de physique. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
+  h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
+  if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
   var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+goalCard();
   h+='<div class="grid g4 keep2" style="margin-top:16px">';
   h+=statCard('pen','#a78bfa','#7c3aed',att.att+'<small>/ '+EXL.length+'</small>','exercices tentés');
@@ -230,13 +233,79 @@ function vHome(){
   tick();clearInterval(cdTimer);cdTimer=setInterval(function(){if($('#cd'))tick();else clearInterval(cdTimer);},1000);
 }
 function statCard(i,c1,c2,val,lbl){return '<div class="card stat rv">'+gico(i,c1,c2,44)+'<div><div class="kpi">'+val+'</div><div class="muted small">'+lbl+'</div></div></div>';}
-function tick(){var el=$('#cd');if(!el)return;var d=EXAM_DATE-new Date();
+function tick(){var el=$('#cd');if(!el)return;var d=examInfo().date-new Date();
   if(d<=0){el.innerHTML='<div style="text-align:left;min-width:auto"><b style="font-size:20px">C’est passé&nbsp;!</b><span>Cap sur le BTS de juin</span></div>';return;}
   var j=Math.floor(d/864e5),hh=Math.floor(d/36e5)%24,mm=Math.floor(d/6e4)%60,ss=Math.floor(d/1e3)%60;
   el.innerHTML=[[j,'jours'],[hh,'heures'],[mm,'min'],[ss,'sec']].map(function(x){return '<div><b>'+String(x[0]).padStart(2,'0')+'</b><span>'+x[1]+'</span></div>'}).join('');}
 function tCard(t,x,why){var st=S.th[t.id]||{},p=thProg(t);
   var reason=why?(!st.revu?'Pas encore revu':x.rate==null?'Aucun exercice tenté':x.rate<60?'Réussite : '+x.rate+' %':!st.mai?'Pas encore maîtrisé':'À consolider'):x.n+' exercices · '+x.att+' tentés';
   return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,46)+'<span class="sp"></span>'+(st.mai?'<span class="chip ok">'+ico('check','sm')+'Maîtrisé</span>':st.revu?'<span class="chip">Revu</span>':'')+'</div><h3>'+esc(t.name)+'</h3><div class="muted small" style="margin-bottom:12px">'+esc(reason)+'</div>'+bar(p/100)+'</a>';}
+
+/* ================= AUJOURD'HUI : planning automatique et séance enchaînée ================= */
+// Labs du simulateur proposés par le planning (le module du labo n'est chargé qu'à l'ouverture)
+var PLAN_LABS=[['adressage','Adresser deux PC','ip'],['vlan','Créer des VLAN','proto'],['trunk','Relier deux switchs par un trunk','proto'],['inter-vlan','Routage inter-VLAN','proto'],['statique','Routage statique','ip'],['dhcp','Serveur DHCP sur le routeur','proto'],['pat','Accès Internet avec PAT','ip'],['acl-standard','ACL standard','secu'],['acl-etendue','ACL étendue : Wi-Fi invités','secu'],['ssh','Sécuriser l’accès au routeur (SSH)','secu'],['dmz','DMZ derrière un pare-feu','secu'],['ipv6-base','IPv6 : adresser et pinguer','ip'],['ospf-base','OSPF zone 0','ip'],['stp-boucle','Boucle et Spanning Tree','proto'],['wifi-ssid-vlan','Wi-Fi : un SSID par VLAN','wifi'],['sujet-aquarium','VLAN IoT de l’aquarium','iot']];
+var EXAMS={blanc:{label:'Examen blanc E4',date:'2026-12-09'},bts:{label:'BTS (épreuve E4)',date:'2027-06-01'}};
+function examInfo(){var c=S.plan||{},k=c.exam==='bts'?'bts':'blanc',d=(k==='bts'&&c.btsDate)||EXAMS[k].date,p=d.split('-');return {k:k,label:EXAMS[k].label,date:new Date(+p[0],+p[1]-1,+p[2],8,0,0),iso:d};}
+function fmtDay(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
+function planInput(){var prioN={};REV.prio.forEach(function(p){prioN[p.t]=(prioN[p.t]||0)+1;});
+  return {now:Date.now(),exam:examInfo().date,minutes:S.plan.dur,
+    themes:TH.map(function(t){var x=exStats(t.exs),qt=S.qt[t.id]||{ok:0,ko:0},tot=x.ok+x.ko+qt.ok+qt.ko;return {id:t.id,name:t.name,rate:tot?Math.round(100*(x.ok+qt.ok)/tot):null,prog:thProg(t),prio:prioN[t.id]||0};}),
+    exercises:EXL.map(function(e){var s=S.ex[e.id]||{};return {id:e.id,t:e.t,lvl:e.lvl,last:s.last};}),
+    errors:Object.keys(S.err).filter(function(id){return EXI[id];}).map(function(id){return {id:id,t:EXI[id].t,lvl:EXI[id].lvl,d:S.err[id].d};}),
+    fcDue:fcDueCount(),fcNew:Math.min(fcNewLeft(),fcNewList('all').length),
+    labs:PLAN_LABS.map(function(l){return {id:l[0],title:l[1],theme:l[2],href:'#labo/net/'+l[0],done:!!S.lab.done['net:'+l[0]]};})};}
+function todayPlan(){return Planner.plan(planInput());}
+var KIND={err:['retry','#fb7185','#e11d48','Erreurs'],ex:['pen','#60a5fa','#2563eb','Exercices'],flash:['cards','#c4b5fd','#6d28d9','Flashcards'],quiz:['bolt','#fcd34d','#d97706','Quiz'],lab:['flask','#34d399','#047857','Labo']};
+function sessActive(){return S.sess&&!S.sess.over&&S.sess.day===dayKey();}
+function hm(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';}
+function vToday(){var P=todayPlan(),E=examInfo(),run=sessActive();
+  var h='<div class="eyebrow" style="--tc:#60a5fa">'+ico('target','sm')+esc(P.phase.label)+'</div><h1>Aujourd’hui</h1>';
+  h+='<p class="lead">'+esc(fmtDay(new Date()))+'. '+(P.daysLeft>0?esc(E.label)+' dans <b>'+P.daysLeft+' jour'+(P.daysLeft>1?'s':'')+'</b> ('+esc(fmtDay(E.date))+').':P.daysLeft===0?esc(E.label)+' <b>aujourd’hui</b> : bonne chance !':esc(E.label)+' passé.')+' '+esc(P.phase.why)+'</p>';
+  h+='<div class="card row" style="margin:20px 0"><label class="row" style="gap:8px">Durée de la séance <select class="inp" id="pdur">'+[30,45,60,90,120,150,180].map(function(v){return '<option value="'+v+'"'+(v===S.plan.dur?' selected':'')+'>'+hm(v)+'</option>'}).join('')+'</select></label>';
+  h+='<label class="row" style="gap:8px">Objectif <select class="inp" id="pexam"><option value="blanc"'+(E.k==='blanc'?' selected':'')+'>Examen blanc (9 déc.)</option><option value="bts"'+(E.k==='bts'?' selected':'')+'>BTS de juin</option></select></label>';
+  if(E.k==='bts')h+='<label class="row" style="gap:8px">Date <input class="inp" type="date" id="pbts" value="'+esc(E.iso)+'"></label>';
+  h+='</div>';
+  h+='<div class="card rv"><div class="row"><h3 style="margin:0">Programme du jour</h3><span class="sp"></span><span class="chip">'+P.steps.length+' étapes · '+hm(P.total)+'</span></div><ol class="plan">';
+  P.steps.forEach(function(s,i){var k=KIND[s.kind],dn=run&&S.sess.doneSteps[i];h+='<li class="'+(dn?'done':'')+(run&&S.sess.i===i?' cur':'')+'">'+gico(k[0],k[1],k[2],40)+'<div><b>'+esc(s.title)+'</b><small>'+esc(s.why)+'</small></div><span class="min">'+s.min+' min</span></li>';});
+  h+='</ol>';
+  if(!P.steps.length)h+='<p class="muted">Rien à planifier : tout est à jour. Profite d’un sujet blanc complet !</p>';
+  h+='<div class="row" style="margin-top:16px">'+(run?'<a class="btn pri big" href="#seance">'+ico('play')+'Reprendre la séance (étape '+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a><button type="button" class="btn" id="pstop">Abandonner la séance</button>':'<button type="button" class="btn pri big" id="pgo"'+(P.steps.length?'':' disabled')+'>'+ico('play')+'Commencer la séance</button>')+'</div></div>';
+  var hist=(S.sessHist||[]).slice(-6).reverse();
+  if(hist.length){h+='<h2>Dernières séances</h2><div class="card">'+hist.map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit'})+'</span><span>'+x.min+' min · '+x.ok+' réussi'+(x.ok>1?'s':'')+' / '+(x.ok+x.ko)+' · '+x.fc+' carte'+(x.fc>1?'s':'')+'</span><b style="text-align:right">+'+x.xp+' XP</b></div>'}).join('')+'</div>';}
+  setView(h,'Aujourd’hui');
+  $('#pdur').onchange=function(){S.plan.dur=+this.value;save();vToday();};
+  $('#pexam').onchange=function(){S.plan.exam=this.value;save();vToday();};
+  var pb=$('#pbts');if(pb)pb.onchange=function(){if(/^\d{4}-\d{2}-\d{2}$/.test(this.value)){S.plan.btsDate=this.value;save();vToday();}};
+  var g=$('#pgo');if(g)g.onclick=function(){S.sess={day:dayKey(),plan:P,i:0,t0:Date.now(),xp0:S.g.xp,log:{ok:0,ko:0,fc:0,errOut:0},doneSteps:{}};save();location.hash='#seance';};
+  var st=$('#pstop');if(st)st.onclick=function(){if(confirm('Abandonner la séance en cours ? Ce que tu as fait reste enregistré.')){S.sess=null;save();vToday();paintSess();}};}
+function sessNext(){var s=S.sess;if(!s)return;s.doneSteps[s.i]=1;s.i++;if(s.i>=s.plan.steps.length){s.over=true;s.xpEnd=S.g.xp;var r=Planner.summary(s,Date.now());S.sessHist=(S.sessHist||[]).concat([{d:Date.now(),min:r.min,ok:r.ok,ko:r.ko,fc:r.fc,xp:r.xp,steps:r.steps}]).slice(-40);s.result=r;}save();if(curRoute()==='seance')vSeance();else location.hash='#seance';}
+function vSeance(){var s=S.sess;
+  if(!s||s.day!==dayKey()){setView('<div class="empty">'+gico('target','#60a5fa','#2563eb',64)+'<b>Pas de séance en cours</b>Le programme du jour t’attend dans « Aujourd’hui ».<br><a class="btn pri" href="#today" style="margin-top:14px">Voir le programme</a></div>','Séance');return;}
+  if(s.over){var r=s.result||Planner.summary(s,Date.now());
+    var h='<div class="eyebrow" style="--tc:#4ade80">'+ico('trophy','sm')+'Bilan de la séance</div><h1>Séance terminée</h1><p class="lead">'+esc(r.advice)+'</p>';
+    h+='<div class="grid g4 keep2" style="margin-top:20px">'+statCard('clock','#7dd3fc','#0369a1',r.min+'<small> min</small>','prévu : '+r.planned+' min')+statCard('check','#4ade80','#15803d',r.ok+'<small>/ '+(r.ok+r.ko)+'</small>','exercices réussis')+statCard('cards','#c4b5fd','#6d28d9',r.fc,'flashcards révisées')+statCard('sparkle','#fcd34d','#d97706','+'+r.xp,'XP gagnés')+'</div>';
+    h+='<div class="card rv" style="margin-top:16px"><h3 style="margin:0 0 10px">Détail</h3><ol class="plan">'+s.plan.steps.map(function(x,i){var k=KIND[x.kind];return '<li class="'+(s.doneSteps[i]?'done':'')+'">'+gico(k[0],k[1],k[2],36)+'<div><b>'+esc(x.title)+'</b><small>'+(s.doneSteps[i]?'Fait':'Passé')+'</small></div><span class="min">'+x.min+' min</span></li>';}).join('')+'</ol>'+(r.quiz?'<p class="muted small">Quiz : '+r.quiz+'</p>':'')+(r.errOut?'<p class="muted small">'+r.errOut+' exercice(s) sorti(s) de « Mes erreurs ».</p>':'')+'</div>';
+    h+='<div class="row" style="margin-top:18px"><a class="btn pri" href="#today">'+ico('back')+'Retour à Aujourd’hui</a><a class="btn" href="#err">Mes erreurs</a></div>';
+    setView(h,'Bilan de la séance');if(!s.cele&&r.ok>=r.ko){s.cele=1;save();confetti(innerWidth/2,innerHeight/3,80);}paintSess();return;}
+  var st=s.plan.steps[s.i],k=KIND[st.kind],n=s.plan.steps.length,el=Math.round((Date.now()-s.t0)/60000);
+  var h2='<div class="sesshead">'+gico(k[0],k[1],k[2],44)+'<div style="flex:1;min-width:0"><div class="muted small">Étape '+(s.i+1)+' sur '+n+' · '+st.min+' min prévues · '+el+' min écoulées</div><h1 style="margin:2px 0 0">'+esc(st.title)+'</h1></div></div>'+bar(s.i/n)+'<p class="lead" style="margin-top:12px">'+esc(st.why)+'</p>';
+  if(st.kind==='err'||st.kind==='ex'){var L=(st.ids||[]).map(function(id){return EXI[id]}).filter(Boolean);
+    h2+='<p class="muted small">Fais chaque exercice, ouvre la correction, puis indique si tu as réussi : c’est ce qui alimente le bilan et « Mes erreurs ».</p><div style="margin-top:14px">'+L.map(function(e){return exCard(e)}).join('')+'</div>';}
+  else if(st.kind==='flash')h2+='<div class="card" style="margin-top:16px"><p>'+st.n+' carte(s) : retourne chaque carte, puis dis si c’était facile.</p><button type="button" class="btn pri big" id="sgo">'+ico('cards')+'Lancer les flashcards</button></div>';
+  else if(st.kind==='quiz')h2+='<div class="card" style="margin-top:16px"><p>10 questions sur les thèmes travaillés aujourd’hui.</p><button type="button" class="btn pri big" id="sgo">'+ico('bolt')+'Lancer le quiz</button></div>';
+  else if(st.kind==='lab')h2+='<div class="card" style="margin-top:16px"><p>Le lab s’ouvre dans le simulateur ; reviens ici avec la barre « Séance en cours » quand tu as cliqué « Vérifier ».</p><a class="btn pri big" href="'+esc(st.href)+'">'+ico('flask')+'Ouvrir le lab</a></div>';
+  h2+='<div class="row" style="margin-top:20px"><a class="btn ghost" href="#today">'+ico('back','sm')+'Programme</a><span class="sp"></span><button type="button" class="btn" id="sskip">Passer cette étape</button><button type="button" class="btn pri" id="snext">'+(s.i+1<n?'Étape suivante'+ico('arrow'):'Terminer et voir le bilan')+'</button></div>';
+  setView(h2,'Séance');
+  $('#snext').onclick=sessNext;$('#sskip').onclick=function(){S.sess.i++;if(S.sess.i>=n){S.sess.i--;sessNext();return;}save();vSeance();window.scrollTo(0,0);};
+  var g=$('#sgo');if(g)g.onclick=function(){
+    if(st.kind==='flash'){var due=fcDueList('all').slice(0,st.due||st.n).map(function(c){return c.id}),nw=shuffle(fcNewList('all')).slice(0,Math.min(fcNewLeft(),st.fresh||0)).map(function(c){return c.id});FCS={th:'all',queue:due.concat(nw),done:0,sess:true};if(!FCS.queue.length){toast('Plus de carte à revoir : étape validée');sessNext();return;}fcNext();location.hash='#flash';}
+    else{var foc=s.plan.focus||[],pool=REV.quiz.filter(function(q){return foc.indexOf(q[0])>=0});if(pool.length<10)pool=REV.quiz.slice();QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false,sess:true};location.hash='#quiz';}};}
+function sessBackBtn(){return sessActive()?'<button type="button" class="btn pri" data-sessnext>'+ico('play')+'Continuer la séance</button>':'';}
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-sessnext]')){if(FCS)FCS.sess=false;if(QZ)QZ.sess=false;sessNext();}});
+function paintSess(){var b=$('#sessBar'),on=sessActive()&&curRoute()!=='seance'&&curRoute()!=='today'&&!document.body.classList.contains('exam');
+  if(!on){if(b)b.remove();return;}
+  if(!b){b=document.createElement('a');b.id='sessBar';b.className='sessbar';b.href='#seance';document.body.appendChild(b);}
+  var s=S.sess,st=s.plan.steps[s.i];b.innerHTML=ico('play','sm')+'<span><b>Séance en cours</b> · étape '+(s.i+1)+'/'+s.plan.steps.length+(st?' : '+esc(st.title):'')+'</span>';}
 
 function vThemes(){
   setView('<div class="eyebrow">'+ico('grid','sm')+TH.length+' thèmes</div><h1>Thèmes</h1><p class="lead">Chaque thème contient une fiche en mots simples, ce qui est demandé à l’examen, des pièges et une série d’exercices corrigés.</p><div class="grid g3" style="margin-top:22px">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>','Thèmes');}
@@ -391,7 +460,7 @@ var QZ=null;
 function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse();
     var h='<div class="eyebrow">'+ico('bolt','sm')+'Mode rapide</div><h1>Quiz éclair</h1><p class="lead">10 questions tirées au hasard ('+REV.quiz.length+' dans la banque). Réponse immédiate et explication.</p>';
-    if(QZ&&QZ.done){var pc=Math.round(100*QZ.score/QZ.list.length);h+='<div class="card rv" style="margin:22px 0;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+ring(pc)+'<div><div class="kpi">'+QZ.score+'<small>/ '+QZ.list.length+'</small></div><p class="muted" style="margin:6px 0 0">'+(QZ.score>=9?'Excellent, tu es prêt(e) !':QZ.score>=7?'Bien joué, encore un petit effort.':QZ.score>=5?'Moyen : relis les explications.':'Courage : relis les fiches puis recommence.')+'</p></div></div>';}
+    if(QZ&&QZ.done){var pc=Math.round(100*QZ.score/QZ.list.length);h+='<div class="card rv" style="margin:22px 0;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+ring(pc)+'<div><div class="kpi">'+QZ.score+'<small>/ '+QZ.list.length+'</small></div><p class="muted" style="margin:6px 0 0">'+(QZ.score>=9?'Excellent, tu es prêt(e) !':QZ.score>=7?'Bien joué, encore un petit effort.':QZ.score>=5?'Moyen : relis les explications.':'Courage : relis les fiches puis recommence.')+'</p></div>'+(QZ.sess?'<span class="sp"></span>'+sessBackBtn():'')+'</div>';}
     h+='<div class="card row" style="margin:22px 0"><select class="inp" id="qth" aria-label="Thème du quiz"><option value="all">Tout le programme</option>'+TH.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join('')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="qgo">'+ico('bolt')+(QZ?'Nouveau quiz':'Lancer le quiz')+'</button></div>';
     if(hist.length)h+='<h2>Derniers scores</h2><div class="card">'+hist.map(function(q){return '<div class="statrow"><span class="muted small">'+new Date(q.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(q.s/q.n,q.s>=7?'#22c55e':q.s>=5?'#fbbf24':'#f43f5e')+'<b style="text-align:right">'+q.s+'/'+q.n+'</b></div>'}).join('')+'</div>';
     setView(h,'Quiz éclair');
@@ -436,8 +505,9 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   if(act==='hint'&&e){var sl=$('.slot-h',card);if(sl.innerHTML){sl.innerHTML='';return;}sl.innerHTML='<div class="reveal hint"><div class="rh">'+ico('bulb','sm')+'Indice</div><div class="rt">'+md(e.hint,e.docs)+'</div></div>';ex(id).h=1;save();}
   else if(act==='sol'&&e){var ss=$('.slot-s',card);if(ss.innerHTML){ss.innerHTML='';return;}ss.innerHTML=solHTML(e);ex(id).s=1;save();}
   else if((act==='ok'||act==='ko')&&e){var s=ex(id);s[act]=(s[act]||0)+1;s.last=act;
+    if(sessActive()&&curRoute()==='seance'){S.sess.log[act]=(S.sess.log[act]||0)+1;}
     if(act==='ko'){S.err[id]={n:0,d:Date.now()};toast('Ajouté à « Mes erreurs »');addXP(2,b);}
-    else{var c=centerOf(b);confetti(c[0],c[1]);addXP(s.ok===1?[0,10,20,30][e.lvl]:3,b);if(S.err[id]){S.err[id].n=(S.err[id].n||0)+1;if(S.err[id].n>=2){delete S.err[id];S.g.errOut++;toast('Sorti de « Mes erreurs » !');}else toast('Encore 1 réussite pour le sortir de « Mes erreurs »');}else toast('Bien joué !');}
+    else{var c=centerOf(b);confetti(c[0],c[1]);addXP(s.ok===1?[0,10,20,30][e.lvl]:3,b);if(S.err[id]){S.err[id].n=(S.err[id].n||0)+1;if(S.err[id].n>=2){delete S.err[id];S.g.errOut++;if(sessActive())S.sess.log.errOut=(S.sess.log.errOut||0)+1;toast('Sorti de « Mes erreurs » !');}else toast('Encore 1 réussite pour le sortir de « Mes erreurs »');}else toast('Bien joué !');}
     save();card.classList.toggle('done-ok',act==='ok');card.classList.toggle('done-ko',act==='ko');
     var se=$('.selfeval',card);if(se)se.innerHTML='<span class="chip '+(act==='ok'?'ok':'ko')+'">'+(act==='ok'?ico('check','sm')+'Noté comme réussi':ico('retry','sm')+'Noté comme raté — il est dans « Mes erreurs »')+'</span>';renderNav();}
   else if(act==='next'){nextCible();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});}
@@ -462,7 +532,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='eagain'){S.examCur=null;save();route();}
   else if(act==='updcheck'){checkUpdatesNow();}
   else if(act==='whatsnew'){loadChangelog().then(function(l){showWhatsNew(l,'Historique des versions');});}
-  else if(act==='qnext'){QZ.answered=false;QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;S.g.quizDone++;if(QZ.score===QZ.list.length)S.g.quizPerfect++;addXP(10);S.quiz.push({d:Date.now(),s:QZ.score,n:QZ.list.length});if(S.quiz.length>60)S.quiz=S.quiz.slice(-60);save();}vQuiz();}
+  else if(act==='qnext'){QZ.answered=false;QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;S.g.quizDone++;if(QZ.score===QZ.list.length)S.g.quizPerfect++;if(QZ.sess&&sessActive())S.sess.log.quiz=QZ.score+'/'+QZ.list.length;addXP(10);S.quiz.push({d:Date.now(),s:QZ.score,n:QZ.list.length});if(S.quiz.length>60)S.quiz=S.quiz.slice(-60);save();}vQuiz();}
 });
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
@@ -564,7 +634,7 @@ function vFlash(){
   if(FCS&&FCS.queue&&FCS.cur){return fcPaint();}
   var th=(FCS&&FCS.th)||'all',due=fcDueList(th).length,nw=Math.min(fcNewLeft(),fcNewList(th).length);
   var h='<div class="eyebrow" style="--tc:#c4b5fd">'+ico('cards','sm')+'Répétition espacée</div><h1>Flashcards</h1><p class="lead">'+FC.length+' cartes. Une carte ratée revient dans 10 minutes ; une carte réussie revient de plus en plus tard (1 j, 3 j, 1 semaine…). C’est la méthode la plus efficace pour mémoriser.</p>';
-  if(FCS&&FCS.end)h+='<div class="card rv" style="margin-top:20px;display:flex;gap:18px;align-items:center">'+gico('trophy','#fcd34d','#d97706',52)+'<div><b style="font-size:18px">Session terminée : '+FCS.done+' carte(s) révisée(s)</b><div class="muted small">Reviens demain pour les cartes programmées.</div></div></div>';
+  if(FCS&&FCS.end)h+='<div class="card rv" style="margin-top:20px;display:flex;gap:18px;align-items:center">'+gico('trophy','#fcd34d','#d97706',52)+'<div><b style="font-size:18px">Session terminée : '+FCS.done+' carte(s) révisée(s)</b><div class="muted small">Reviens demain pour les cartes programmées.</div></div><span class="sp"></span>'+(FCS.sess?sessBackBtn():'')+'</div>';
   h+='<div class="grid g3 keep2" style="margin-top:20px">'+statCard('retry','#fb7185','#e11d48',due,'à revoir maintenant')+statCard('sparkle','#a78bfa','#7c3aed',nw,'nouvelles aujourd’hui')+statCard('cards','#7dd3fc','#0369a1',Object.keys(S.fc.cards).length+'<small>/ '+FC.length+'</small>','cartes déjà vues')+'</div>';
   h+='<div class="card row" style="margin:20px 0"><select class="inp" id="fth" aria-label="Thème">'+'<option value="all">Tous les thèmes</option>'+TH.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><select class="inp" id="fnew" aria-label="Nouvelles cartes par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+' nouvelles / jour</option>'}).join('')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="fgo"'+(due+nw?'':' disabled')+'>'+ico('play')+'Commencer ('+(due+nw)+')</button></div>';
   if(!(due+nw))h+='<p class="muted">Rien à réviser pour l’instant dans ce thème. Augmente le nombre de nouvelles cartes ou choisis un autre thème.</p>';
@@ -579,7 +649,7 @@ function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},isNew=!S.fc.cards[c.id];
   h+='<div class="fc-rate'+(FCS.flip?' on':'')+'">'+[[1,'Encore','bad'],[2,'Difficile',''],[3,'Bien','ok'],[4,'Facile','pri']].map(function(r){return '<button type="button" class="btn '+r[2]+'" data-act="fcrate" data-v="'+r[0]+'"'+(FCS.flip?'':' tabindex="-1"')+'><span>'+r[1]+'</span><small>'+fcPreview(c.id,r[0])+'</small></button>'}).join('')+'</div>';
   setView(h,'Flashcards');}
 function fcFlip(){if(!FCS||!FCS.cur)return;FCS.flip=!FCS.flip;var el=$('.fc');if(el)el.classList.toggle('flip',FCS.flip);var r=$('.fc-rate');if(r){r.classList.toggle('on',FCS.flip);$$('button',r).forEach(function(b){b.tabIndex=FCS.flip?0:-1});}}
-function fcRate(r,el){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;fcSched(id,r);S.g.fcRev++;FCS.done++;
+function fcRate(r,el){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;fcSched(id,r);S.g.fcRev++;FCS.done++;if(FCS.sess&&sessActive())S.sess.log.fc=(S.sess.log.fc||0)+1;
   if(r===1)FCS.queue.splice(Math.min(3,FCS.queue.length),0,id);
   addXP(r>=3?5:3,el);fcNext();}
 
