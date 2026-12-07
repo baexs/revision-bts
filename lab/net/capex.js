@@ -72,7 +72,7 @@
     },
     {
       id: 'tcp-3way', lvl: 1, tags: ['TCP', 'HTTP'], title: 'Retrouver la poignée de main TCP',
-      brief: 'PC1 ouvre la page web du serveur 192.168.1.20 avec `curl http://192.168.1.20/`. La sonde est sur le câble de PC1.',
+      brief: 'PC1 ouvre la page web du serveur 192.168.1.20 avec [[curl http://192.168.1.20/]]. La sonde est sur le câble de PC1.',
       build() {
         const n = net([['pc', 'PC1', 120, 260], ['switch', 'SW1', 330, 140], ['server', 'WEB', 540, 260]], [['PC1', NIC, 'SW1', FA(1)], ['WEB', NIC, 'SW1', FA(2)]],
           { PC1: host('192.168.1.10'), WEB: host('192.168.1.20', '', '', { services: { http: true } }) });
@@ -88,7 +88,7 @@
     },
     {
       id: 'dhcp-dora', lvl: 2, tags: ['DHCP', 'UDP'], title: 'L’échange DHCP « DORA »',
-      brief: 'PC1 est en DHCP. Le routeur R1 est serveur DHCP pour 192.168.10.0/24 (les 10 premières adresses sont exclues). La sonde est sur le câble de PC1 ; PC1 fait `ipconfig /renew`.',
+      brief: 'PC1 est en DHCP. Le routeur R1 est serveur DHCP pour 192.168.10.0/24 (les 10 premières adresses sont exclues). La sonde est sur le câble de PC1 ; PC1 fait [[ipconfig /renew]].',
       build() {
         const n = net([['pc', 'PC1', 120, 260], ['switch', 'SW1', 330, 260], ['router', 'R1', 330, 90]], [['PC1', NIC, 'SW1', FA(1)], ['R1', G(0), 'SW1', G(1)]],
           { PC1: { dhcp: true },
@@ -135,7 +135,7 @@
     },
     {
       id: 'dns-http', lvl: 2, tags: ['DNS', 'HTTP', 'UDP', 'TCP'], title: 'Du nom de domaine à la page web',
-      brief: 'PC1 tape `curl http://intranet.lab/`. Le serveur 192.168.1.53 est le DNS du réseau ; le site est hébergé par le serveur web. La sonde est sur le câble de PC1.',
+      brief: 'PC1 tape [[curl http://intranet.lab/]]. Le serveur 192.168.1.53 est le DNS du réseau ; le site est hébergé par le serveur web. La sonde est sur le câble de PC1.',
       build() {
         const n = net([['pc', 'PC1', 100, 260], ['switch', 'SW1', 320, 140], ['server', 'DNS', 540, 80], ['server', 'WEB', 540, 300]], [['PC1', NIC, 'SW1', FA(1)], ['DNS', NIC, 'SW1', FA(2)], ['WEB', NIC, 'SW1', FA(3)]],
           { PC1: host('192.168.1.10', '', '', { dns: '192.168.1.53' }), DNS: host('192.168.1.53', '', '', { services: { dns: true }, dnsRecords: [{ name: 'intranet.lab', ip: '192.168.1.80' }] }), WEB: host('192.168.1.80', '', '', { services: { http: true } }) });
@@ -152,7 +152,7 @@
     },
     {
       id: 'modbus', lvl: 2, tags: ['Modbus TCP', 'OT'], title: 'Lire une trame Modbus TCP',
-      brief: 'La supervision (PC SCADA) interroge l’automate 192.168.50.20 avec `mbpoll -a 1 -r 1 -c 3 192.168.50.20` (3 registres de maintien à partir du registre 1). La sonde est sur le câble de la supervision.',
+      brief: 'La supervision (PC SCADA) interroge l’automate 192.168.50.20 avec [[mbpoll -a 1 -r 1 -c 3 192.168.50.20]] (3 registres de maintien à partir du registre 1). La sonde est sur le câble de la supervision.',
       build() {
         const n = net([['pc', 'SCADA', 120, 260], ['switch', 'SW-OT', 330, 140], ['server', 'API', 540, 260]], [['SCADA', NIC, 'SW-OT', FA(1)], ['API', NIC, 'SW-OT', FA(2)]],
           { SCADA: host('192.168.50.10'), API: host('192.168.50.20', '', '', { services: { modbus: true }, modbus: { unit: 1, hr: [230, 1015, 475, 0, 12, 0, 0, 0, 0, 0], ir: [0, 0, 0, 0], coils: [0, 0, 0, 0] } }) });
@@ -204,7 +204,7 @@
     },
     {
       id: 'rst', lvl: 2, tags: ['TCP', 'dépannage'], title: 'Connexion refusée : le segment RST',
-      brief: 'PC1 essaie `curl http://192.168.1.20:8080/`. Le serveur web n’écoute que sur le port 80. La sonde est sur le câble de PC1.',
+      brief: 'PC1 essaie [[curl http://192.168.1.20:8080/]]. Le serveur web n’écoute que sur le port 80. La sonde est sur le câble de PC1.',
       build() {
         const n = net([['pc', 'PC1', 120, 260], ['switch', 'SW1', 330, 140], ['server', 'WEB', 540, 260]], [['PC1', NIC, 'SW1', FA(1)], ['WEB', NIC, 'SW1', FA(2)]],
           { PC1: host('192.168.1.10'), WEB: host('192.168.1.20', '', '', { services: { http: true } }) });

@@ -98,7 +98,7 @@
     b.onclick = (e) => { const t = e.target.closest('[data-n]'); if (t) action(t.getAttribute('data-n')); };
     const imp = document.getElementById('nimp'); if (imp) imp.onchange = importFile;
   }
-  function btn(n, label, i, on, cls) { return '<button type="button" class="lb-btn' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-n="' + n + '">' + ico(i, 'sm') + label + '</button>'; }
+  function btn(n, label, i, on, cls) { if (n === 'cap') setTimeout(probeCount, 0); return '<button type="button" class="lb-btn' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-n="' + n + '">' + ico(i, 'sm') + label + '</button>'; }
   function action(n) {
     if (n === 'mode-select') { S.mode = 'select'; S.linkA = null; S.place = null; tip(''); }
     else if (n === 'mode-link') { S.mode = 'link'; S.linkA = null; tip('Câbler : clique sur le premier équipement'); }
@@ -447,7 +447,7 @@
     if (!S.capOpen) { if (dock) dock.remove(); g.classList.remove('capopen'); S.wire = null; bar(); return; }
     if (!dock) {
       dock = document.createElement('section'); dock.className = 'lb-panel wr-dock'; dock.id = 'ndock';
-      dock.innerHTML = '<header>Capture' + '<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">' + (S.net.topo.probes.length ? S.net.topo.probes.length + ' sonde(s) posée(s)' : 'Aucune sonde : outil « Sonde », puis clique sur un câble') + '</span><button type="button" class="lb-btn" id="ndockx">Fermer</button></header><div class="body" style="padding:0" id="nwire"></div>';
+      dock.innerHTML = '<header>Capture' + '<span class="sp"></span><span id="ndockn" style="text-transform:none;letter-spacing:0;font-weight:500"></span><button type="button" class="lb-btn" id="ndockx">Fermer</button></header><div class="body" style="padding:0" id="nwire"></div>';
       g.appendChild(dock); g.classList.add('capopen');
       document.getElementById('ndockx').onclick = () => { S.capOpen = false; capDock(); };
       const names = (r) => { const a = S.net.dev(r.from), b = S.net.dev(r.to); return (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); };
@@ -455,6 +455,7 @@
     } else if (S.wire) S.wire.refresh();
     bar();
   }
+  function probeCount() { const n = document.getElementById('ndockn'); if (n && S) n.textContent = S.net.topo.probes.length ? S.net.topo.probes.length + ' sonde(s) posée(s)' : 'Aucune sonde : outil « Sonde », puis clique sur un câble'; }
 
   /* ---------------- formulaires des hôtes ---------------- */
   function ipTab(body, d) {
