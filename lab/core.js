@@ -24,12 +24,15 @@
     }));
   }
   function need(list) { return list.reduce((p, s) => p.then(() => load(s)), Promise.resolve()); }
-  const NET = ['lab/net/addr.js', 'lab/net/engine.js', 'lab/net/cli.js', 'lab/net/pc.js', 'lab/net/labs.js'];
+  // serveur Linux simulé (terminal, labs Linux, serveurs Linux du simulateur réseau)
+  const LINUX = ['lab/term.js', 'lab/linux/shell.js', 'lab/linux/admin.js', 'lab/linux/svc.js', 'lab/linux/net.js', 'lab/linux/web.js', 'lab/linux/ssh.js', 'lab/linux/fw.js'];
+  const NET = ['lab/net/addr.js', 'lab/net/engine.js', 'lab/net/cli.js', 'lab/net/pc.js'].concat(LINUX, ['lab/linux/bridge.js', 'lab/net/labs.js']);
   const MODS = {
-    net: NET.concat(['lab/net/pcap.js', 'lab/net/wire.js', 'lab/net/ui.js']),
+    net: NET.concat(['lab/net/pcap.js', 'lab/net/wire.js', 'lab/linux/ui.js', 'lab/net/ui.js']),
     capture: NET.concat(['lab/net/pcap.js', 'lab/net/capex.js', 'lab/net/wire.js']),
     code: ['lab/cm.js', 'lab/runners.js', 'lab/sqldb.js', 'lab/codeex.js', 'lab/code.js'],
-    terminal: ['lab/term.js'],
+    terminal: LINUX.concat(['lab/linux/ui.js']),
+    linux: LINUX.concat(['lab/linux/labs.js', 'lab/linux/ui.js']),
     outil: ['lab/net/addr.js', 'lab/tools.js'],
     uml: ['lab/uml.js'],
     gen: ['lab/net/addr.js', 'lab/gen.js'],
@@ -113,7 +116,7 @@
         e.preventDefault(); print(pr.textContent + inp.value + '?', 'cmd'); print(adapter.help(inp.value));
       }
       else if (e.ctrlKey && (e.key === 'z' || e.key === 'Z') && adapter.ctrlZ) { e.preventDefault(); inp.value = ''; run(adapter.ctrlZ); }
-      else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && !window.getSelection().toString()) { e.preventDefault(); print(pr.textContent + inp.value + '^C', 'dim'); inp.value = ''; }
+      else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && !window.getSelection().toString()) { e.preventDefault(); print(pr.textContent + inp.value + '^C', 'dim'); inp.value = ''; if (adapter.interrupt) { adapter.interrupt(); refresh(); } }
       else if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); out.textContent = ''; }
     });
     // claviers virtuels (téléphone) : « ? » arrive par l'événement input, pas keydown
@@ -158,8 +161,9 @@
     ['Compilateur C/C++ (Clang 22)', ['vendor/clang/bundle.js', 'vendor/clang/llvm.core.wasm', 'vendor/clang/llvm.core2.wasm', 'vendor/clang/llvm.core3.wasm', 'vendor/clang/llvm.core4.wasm', 'vendor/clang/llvm-resources.tar', 'lab/cpp-worker.js', 'vendor/wasi/index.js', 'vendor/wasi/wasi.js', 'vendor/wasi/fd.js', 'vendor/wasi/fs_mem.js', 'vendor/wasi/wasi_defs.js', 'vendor/wasi/debug.js', 'vendor/wasi/strace.js', 'vendor/wasi/fs_opfs.js'], 96],
   ];
   function hub() {
-    need(NET.concat(['lab/codeex.js'])).then(() => {
+    need(NET.concat(['lab/codeex.js', 'lab/linux/labs.js'])).then(() => {
       const labs = window.NetLabs.LABS, ex = (window.CodeEx && window.CodeEx.LIST) || [];
+      const lx = (window.LinuxLabs && window.LinuxLabs.LABS) || []; const lxDone = lx.filter((l) => done('linux:' + l.id)).length;
       const nDone = labs.filter((l) => done('net:' + l.id)).length;
       const cDone = ex.filter((e) => done('code:' + e.id)).length;
       const it = (href, i, t, s, k) => '<a class="lb-item" href="' + href + '">' + ico(i, 'sm') + '<span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' + (k ? '<span class="k">' + k + '</span>' : '') + '</a>';
@@ -174,7 +178,11 @@
         it('#labo/code/python', 'play', 'Python', 'Console avec input() / print()', '') +
         it('#labo/code/sql', 'grid', 'SQL', 'Bases d’exemple tirées des sujets', '') +
         it('#labo/code/cpp', 'play', 'C / C++', 'Clang 22, C++17', '') +
-        it('#labo/terminal', 'keyboard', 'Terminal Linux (simulé)', 'ls, chmod, grep, ip, iptables…', '') + '</section>';
+        '</section>';
+      h += '<section class="lb-sec"><h3>' + ico('keyboard', 'sm') + 'Administration Linux</h3><p>Serveur Debian simulé : comptes, droits, services, journaux, scripts, cron, DHCP, DNS, web, SSH, pare-feu.</p>' +
+        it('#labo/linux', 'target', 'Labs d’administration auto-corrigés', lx.length + ' labs, du compte utilisateur au HTTPS', lxDone + '/' + lx.length) +
+        it('#labo/terminal', 'keyboard', 'Terminal Linux libre', 'Avec éditeur nano, sudo, systemctl, apt…', '') +
+        it('#labo/terminal/ex', 'check', 'Exercices rapides du terminal', 'Fichiers, droits, iptables', '') + '</section>';
       h += '<section class="lb-sec"><h3>' + ico('bolt', 'sm') + 'IoT et bus de terrain</h3><p>Carte ESP32 virtuelle programmée en C++, broker MQTT et bus Modbus.</p>' +
         it('#labo/iot', 'play', 'Carte ESP32 virtuelle', 'LED, bouton, capteurs, LCD, interruptions', '') +
         it('#labo/iot/ex', 'check', 'Exercices IoT auto-corrigés', 'Programmes, MQTT, trames Modbus', iotDone() + '/' + IOT_N) +

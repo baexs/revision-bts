@@ -19,6 +19,15 @@
   }
   const SERVICES_PORTS = { ssh: 22, http: 80, https: 443, domain: 53, ftp: 21, smtp: 25, mqtt: 1883, 'secure-mqtt': 8883, mysql: 3306, ntp: 123 };
 
+  const SSHD_DEFAULT = '# Configuration du serveur SSH (Debian 12). Voir sshd_config(5).\n' +
+    '# Pour chaque option, c\'est la PREMIÈRE valeur trouvée qui s\'applique.\n\n' +
+    'Include /etc/ssh/sshd_config.d/*.conf\n\n' +
+    '#Port 22\n#AddressFamily any\n#ListenAddress 0.0.0.0\n\n' +
+    '# Authentification :\n#LoginGraceTime 2m\n#PermitRootLogin prohibit-password\n#StrictModes yes\n#MaxAuthTries 6\n#MaxSessions 10\n\n' +
+    '#PubkeyAuthentication yes\n#AuthorizedKeysFile\t.ssh/authorized_keys .ssh/authorized_keys2\n\n' +
+    '# Mots de passe autorisés (passer à no une fois les clés installées)\n#PasswordAuthentication yes\n#PermitEmptyPasswords no\n\n' +
+    'KbdInteractiveAuthentication no\nUsePAM yes\nX11Forwarding yes\nPrintMotd no\n\n' +
+    'AcceptEnv LANG LC_*\nSubsystem\tsftp\t/usr/lib/openssh/sftp-server\n';
   function initialFS() {
     const f = (content, mode, owner, group) => ({ t: 'f', mode: mode || 0o644, owner: owner || 'root', group: group || owner || 'root', c: content || '' });
     const d = (children, mode, owner, group) => ({ t: 'd', mode: mode || 0o755, owner: owner || 'root', group: group || owner || 'root', ch: children || {} });
@@ -39,7 +48,7 @@
       etc: d({
         hostname: f('srv-ciel\n'), hosts: f('127.0.0.1\tlocalhost\n192.168.1.20\tsrv-ciel\n192.168.1.1\tpasserelle\n192.168.1.10\tpc-admin\n'),
         passwd: f(''), group: f(''), 'resolv.conf': f('nameserver 192.168.1.1\n'),
-        ssh: d({ sshd_config: f('Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\n#MaxAuthTries 6\n') }),
+        ssh: d({ sshd_config: f(SSHD_DEFAULT), 'sshd_config.d': d({}), ssh_config: f('Host *\n    SendEnv LANG LC_*\n    HashKnownHosts yes\n') }),
         apache2: d({ 'apache2.conf': f('ServerRoot "/etc/apache2"\nListen 80\n') }),
       }),
       var: d({ log: d({ 'auth.log': f(auth.join('\n') + '\n', 0o640, 'root', 'adm'), syslog: f('Dec  2 08:00:01 srv-ciel systemd[1]: Started Daily apt download activities.\nDec  2 08:05:12 srv-ciel kernel: [UFW BLOCK] IN=eth0 SRC=203.0.113.45 DST=192.168.1.20 PROTO=TCP DPT=23\n', 0o640, 'root', 'adm') }),
@@ -471,7 +480,7 @@
       hints: ['ip a (ligne inet de eth0) et ip route (ligne default via …).', 'echo "IP=192.168.1.20" > ~/reseau.txt puis echo "GW=…" >> ~/reseau.txt'], solution: 'echo "IP=192.168.1.20" > ~/reseau.txt\necho "GW=192.168.1.1" >> ~/reseau.txt' },
   ];
   function checkEx(ex, t) { const res = ex.checks.map(([label, fn]) => { let ok = false; try { ok = !!fn(t); } catch (e) { ok = false; } return { label, ok }; }); return { ok: res.every((r) => r.ok), res }; }
-  const CORE = { TermSim, TEX, checkEx, cidrIn };
+  const CORE = { TermSim, TEX, checkEx, cidrIn, parseRule, ruleSpec, tokens: tokenize };
   if (typeof module === 'object' && module.exports) { module.exports = CORE; return; }
   root.TermCore = CORE;
 

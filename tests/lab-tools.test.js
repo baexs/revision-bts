@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 global.NetAddr = require('../lab/net/addr.js');
-const TC = require('../lab/term.js');
+const TC = require('../lab/linux/all.js');
 const Tools = require('../lab/tools.js');
 const Gen = require('../lab/gen.js');
 const Uml = require('../lab/uml.js');
