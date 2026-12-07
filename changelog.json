@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12-07",
+    "notes": [
+      "Nouvel écran « Aujourd’hui » : un programme de révision calculé chaque jour (1 h 30 par défaut, réglable) à partir de tes erreurs, de ta réussite par thème, des flashcards à revoir et de la date d’examen (examen blanc ou BTS de juin). « Commencer la séance » enchaîne les étapes puis affiche un bilan.",
+      "Capture façon Wireshark dans le simulateur réseau : pose une sonde sur un câble, puis lis chaque trame (liste, couches dépliables, octets en hexadécimal, filtres d’affichage). Export .pcap qui s’ouvre dans le vrai Wireshark, et 12 exercices d’analyse de trames (poignée de main TCP, DHCP, pannes de ping…).",
+      "Simulateur réseau : IPv6, Spanning Tree, OSPF zone 0 et point d’accès Wi-Fi à plusieurs SSID reliés à des VLAN, avec les commandes Cisco correspondantes. 8 nouveaux labs auto-corrigés (28 au total).",
+      "Carte ESP32 virtuelle programmée en C++ Arduino (LED, bouton, potentiomètre, LM35, débitmètre, relais, écran LCD), broker MQTT avec client graphique et esclaves Modbus virtuels : 14 exercices auto-corrigés.",
+      "Physique interactive : oscilloscope 2 voies relié à un générateur, filtre RC avec diagramme de Bode en direct, bilans de liaison radio et fibre optique, avec 3 exercices guidés par outil.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.2.1",
     "date": "2026-12-04",
     "notes": [

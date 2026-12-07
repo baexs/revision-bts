@@ -3,9 +3,13 @@
 Application de révision : cours en mots simples avec schémas, 530 exercices corrigés (12 thèmes),
 6 sujets blancs (entraînement libre ou **mode examen** noté sur 20), quiz éclair, flashcards à
 répétition espacée, Pomodoro, XP / niveaux / série de jours / badges, notes par thème, raccourcis clavier,
-et un **Labo d’entraînement** : simulateur réseau façon Packet Tracer (CLI Cisco, 20 labs auto-corrigés),
-code Python / SQL / C / C++ exécuté dans l’appli (37 exercices auto-corrigés), terminal Linux et
-iptables simulés, outils (IP/VLSM, trames, Modbus, UML) — voir la section 6.
+un écran **« Aujourd’hui »** qui calcule chaque jour un programme de révision et enchaîne la séance,
+et un **Labo d’entraînement** : simulateur réseau façon Packet Tracer (CLI Cisco, IPv6, STP, OSPF,
+28 labs auto-corrigés) avec **capture façon Wireshark** (12 exercices d’analyse de trames), code Python /
+SQL / C / C++ exécuté dans l’appli (37 exercices), **carte ESP32 virtuelle** programmée en C++ avec
+broker MQTT et esclaves Modbus (14 exercices), **physique interactive** (oscilloscope, filtre RC et
+Bode, bilans de liaison : 9 exercices), terminal Linux et iptables simulés, outils (IP/VLSM, trames,
+Modbus, UML) — voir la section 6.
 
 Elle existe en **deux versions qui partagent exactement le même code** :
 
@@ -227,18 +231,38 @@ Onglet **Labo** : on pratique comme en TP, et chaque réussite est **vérifiée 
 | **Moteur de simulation** | trames Ethernet, ARP, table MAC, VLAN et 802.1Q, routage (connecté, statique, défaut), NAT/PAT, ACL, DHCP + relais, DNS, TCP simplifié (SYN/SYN-ACK/RST), pare-feu à états. Un ping réussit ou échoue **selon la configuration**, et l’appli dit **pourquoi** (« VLAN 10 non autorisé sur le trunk », « aucune route vers… », « refusé par l’ACL 110 »…) |
 | **PC du simulateur** | configuration IP (statique / DHCP), invite de commandes : `ipconfig`, `ping`, `tracert`, `arp -a`, `nslookup`, `curl`, `ssh`, `telnet` (session distante sur le routeur avec authentification réelle) |
 | **Mode simulation** | les trames voyagent sur les câbles étape par étape, avec le détail de chaque champ (MAC, VLAN, IP, TTL, ports, DHCP…) |
-| **20 labs guidés** | du premier switch aux sujets blancs (Médiathèques, Laiterie, Aquarium), vérifiés par de vrais tests dans le simulateur |
+| **IPv6, STP, OSPF, Wi-Fi** (v1.3) | IPv6 : adresses globales et lien-local (EUI-64), découverte des voisins (NDP), `ipv6 unicast-routing`, routes statiques, ping. **Spanning Tree** (PVST) : élection du pont racine, port racine / désigné / bloqué, priorités et coûts, tempête de diffusion si on le désactive. **OSPF** zone unique : voisinages (avec la cause exacte d’un échec : aire, timers, interface passive, masque), plus courts chemins, coût, route par défaut annoncée. **Point d’accès** à plusieurs SSID, chacun relié à un VLAN (trunk 802.1Q). CLI : `ipv6 address`, `ipv6 route`, `show ipv6 route`, `spanning-tree vlan … priority / root primary`, `show spanning-tree`, `router ospf`, `network … area 0`, `passive-interface`, `default-information originate`, `show ip ospf neighbor`, `show ip protocols`, filtres `\| include` |
+| **28 labs guidés** | du premier switch aux sujets blancs (Médiathèques, Laiterie, Aquarium), plus 8 labs v1.3 : IPv6 (adressage, routes statiques), STP (boucle, choix du pont racine), OSPF (zone 0, dépannage, route par défaut), Wi-Fi un SSID par VLAN. Chaque lab échoue au départ et réussit une fois corrigé |
+| **Capture façon Wireshark** (v1.3) | outil « Sonde » : on pose une sonde sur un câble, toutes ses trames sont capturées. Liste (n°, temps, source, destination, protocole, longueur, info), détail par couches dépliables (Ethernet, 802.1Q, ARP, IPv4, ICMP, TCP, UDP, DHCP, DNS, HTTP, Modbus/TCP, IPv6, ICMPv6), **vue hexadécimale synchronisée**, filtres d’affichage (`ip.addr==`, `arp`, `icmp`, `tcp.port==`, `vlan.id==`, `&&`, `\|\|`, `!`…), export **.pcap** lisible par le vrai Wireshark (sommes de contrôle correctes). Vraie poignée de main TCP, requête HTTP et Modbus TCP (`curl`, `mbpoll` sur les PC) |
+| **12 exercices d’analyse de trames** | ARP, TTL, poignée de main TCP, DHCP DORA, deux pannes de ping à diagnostiquer, DNS puis HTTP, Modbus TCP, étiquettes 802.1Q, NAT vu d’Internet, RST, écriture de filtres ; la correction est calculée à partir de la capture |
 | **Code Lab** | éditeur CodeMirror ; **Python** (Pyodide), **SQL** (SQLite, bases des sujets), **C et C++** (vrai compilateur **Clang 22**). Console avec `input()` / `cin`, erreurs du compilateur cliquables, arrêt, temps limite |
 | **37 exercices de code** | tests cachés, indice ciblé par test raté, solution débloquée après un essai |
 | **Terminal Linux simulé** | fichiers, droits, utilisateurs, `ip`, `ping`, services, journaux, tubes, et **iptables** (INPUT / OUTPUT / FORWARD, politiques, états) + 10 exercices |
 | **Outils** | calculateur IP / VLSM pas à pas, décodeur de trames (Ethernet, 802.1Q, ARP, IP, TCP, UDP, ICMP, Modbus RTU/TCP + CRC), constructeur Modbus, conversions + interrupteurs DIP, éditeur UML vérifié, générateur infini d’exercices |
 | **« Ouvrir dans le labo »** | sur les exercices de l’appli qui contiennent du SQL, du Python, du C/C++ ou des règles iptables |
+| **Carte ESP32 virtuelle** (v1.3) | programmée en C++ Arduino (`pinMode`, `digitalWrite`, `analogRead`, `analogWrite`, `delay`, `millis`, `attachInterrupt`, `Serial`, `WiFi`, `PubSubClient`, `LiquidCrystal_I2C`…), en temps virtuel exact. Composants : LED, bouton, potentiomètre, capteur LM35, débitmètre à impulsions, relais, écran LCD 16×2. Moniteur série, erreurs en français avec le numéro de ligne |
+| **Broker MQTT et bus Modbus** (v1.3) | broker simulé (topics, jokers `+` et `#`, QoS 0/1/2 avec chaque paquet PUBACK / PUBREC / PUBREL / PUBCOMP, retain) et client graphique ; trois esclaves Modbus virtuels (RTU avec CRC, TCP avec MBAP, exceptions) interrogés avec le constructeur de trames |
+| **14 exercices IoT** | clignotant, bouton, PWM, LM35, alarme, débitmètre par interruption, LCD, publication et abonnement MQTT, filtre à jokers, message retenu, lecture / écriture Modbus RTU, Modbus TCP |
+| **Physique interactive** (v1.3) | oscilloscope 2 voies (calibres, base de temps, déclenchement, couplage AC, mesures automatiques : Vpp, Vmax, Vmin, moyenne, efficace, période, fréquence, rapport cyclique, déphasage) relié à un générateur (sinus, carré, triangle, PWM, bruit) ; filtre RC passe-bas / passe-haut avec diagramme de Bode tracé en direct ; bilans de liaison radio (Friis) et fibre optique ; 3 exercices guidés par outil |
+
+### Planning « Aujourd’hui » (v1.3)
+
+L’écran **Aujourd’hui** propose chaque jour un programme (1 h 30 par défaut, réglable de 30 min à 3 h)
+calculé à partir de **tes erreurs**, de ton **taux de réussite par thème**, des **flashcards à revoir**
+et de la **date d’examen** (examen blanc du 9 décembre, ou BTS de juin avec une date réglable). Plus
+l’examen approche, plus le programme se concentre sur les erreurs et les réflexes ; loin de l’examen, il
+ajoute des labs et couvre les thèmes peu vus. **Commencer la séance** enchaîne les étapes (erreurs,
+exercices des thèmes faibles, lab, flashcards, quiz) puis affiche un **bilan** (durée, réussite, XP).
 
 ### Poids et chargement
 
 Rien n’est chargé au démarrage : le Labo et ses moteurs sont téléchargés **à la première
 utilisation**, puis gardés en cache pour le hors-ligne (bouton « Télécharger les moteurs » sur
 l’accueil du Labo pour tout préparer d’avance). Dans l’application Windows, tout est déjà inclus.
+
+La v1.3 ajoute ≈ 400 Ko de JavaScript (capture, IPv6/STP/OSPF, IoT, physique), chargés seulement à
+l’ouverture de l’outil concerné ; au démarrage de l’appli, elle n’ajoute que ≈ 25 Ko (planning
+« Aujourd’hui »).
 
 | Moteur | Licence | Taille (compressée) |
 |---|---|---|
@@ -267,8 +291,17 @@ l’accueil du Labo pour tout préparer d’avance). Dans l’application Window
 - **C++** : vrai Clang (C++17, STL complète) mais **sans exceptions** (`throw`/`try` refusés), sans
   threads ni sockets ; les fichiers sont dans un disque virtuel. Premier usage : téléchargement de
   ≈ 27 Mo, compilation ≈ 1,5 à 3 s.
-- **Réseau** : simulation pédagogique, pas un vrai IOS. Pas de STP, OSPF/RIP, IPv6, VTP,
-  port-security ni QoS ; le Wi-Fi est simplifié (SSID + clé) ; le pare-feu se règle par un tableau.
+- **Réseau** : simulation pédagogique, pas un vrai IOS. STP en PVST simplifié (pas de RSTP réel ni de
+  BPDU dans la capture), OSPF limité à une seule aire, IPv6 sans DHCPv6 ni SLAAC (adresses saisies à la
+  main ou en EUI-64) ; pas de RIP, VTP, port-security ni QoS ; le pare-feu se règle par un tableau.
+- **Capture** : pas de TLS (HTTPS n’échange que la poignée de main TCP), pas de fragmentation IP, une
+  seule requête HTTP par connexion.
+- **Carte ESP32** : un **interpréteur** du C++ Arduino, pas le compilateur Clang. Choix délibéré : le temps
+  virtuel est exact et reproductible (les corrections automatiques en dépendent), le programme démarre
+  instantanément et rien n’est à télécharger. Contreparties : pas de pointeurs (sauf `char*` et `byte*`
+  en paramètre), pas de `struct`, de classes ni de macros à paramètres ; seules les bibliothèques
+  listées plus haut sont simulées.
+- **Physique** : signaux idéaux (pas de bruit de mesure ni de bande passante de l’oscilloscope).
 - **Terminal Linux** : simulé (pas un vrai shell), seulement les commandes listées par `help`.
 - La version « un seul fichier » (`revision-un-fichier.html`) ne contient pas le Labo.
 
@@ -290,15 +323,23 @@ l’appli Windows les servent tels quels.
 npm test
 ```
 
-`npm test` lance les tests Node : moteur réseau et CLI, les 20 labs (échec au départ → réussite
-une fois corrigés → toujours réussis après sauvegarde/rechargement), les 37 exercices de code
-exécutés dans les **vrais** moteurs (Pyodide, Clang + WASI, SQLite), le terminal, les outils, le
-générateur et l’UML (≈ 2 minutes à cause des compilations C++).
+`npm test` lance les tests Node : moteur réseau et CLI, les 28 labs (échec au départ → réussite
+une fois corrigés → toujours réussis après sauvegarde/rechargement), IPv6 / STP / OSPF / Wi-Fi, la
+capture (octets et sommes de contrôle, filtres, export .pcap, 12 exercices), les 37 exercices de code
+exécutés dans les **vrais** moteurs (Pyodide, Clang + WASI, SQLite), le simulateur IoT (interpréteur
+C++, temps virtuel, interruptions, MQTT, Modbus, 14 exercices), la physique (mesures, filtre RC,
+bilans, 9 exercices), le planning « Aujourd’hui », le terminal, les outils, le générateur et l’UML
+(≈ 1 minute).
+
+Les fichiers `.pcap` produits ont été vérifiés avec le vrai `tshark` (Wireshark 4) : aucune somme de
+contrôle fausse, aucune trame mal formée.
 
 | Fichier | Rôle |
 |---|---|
 | `lab/core.js`, `lab/lab.css` | accueil du Labo, chargement à la demande, console, stockage (`btsE4lab.v1`) |
-| `lab/net/` | `engine.js` (simulation), `cli.js` (IOS), `pc.js` (invite des PC), `labs.js` (labs), `ui.js` (interface) |
+| `lab/net/` | `engine.js` (simulation, IPv6, STP, OSPF), `cli.js` (IOS), `pc.js` (invite des PC), `labs.js` (labs), `ui.js` (interface), `pcap.js` (encodage des trames, filtres, .pcap), `capex.js` (exercices de capture), `wire.js` (fenêtre de capture) |
+| `lab/iot/` | `cpp.js` (interpréteur C++ Arduino), `board.js` (carte ESP32), `mqtt.js` (broker), `modbus.js` (esclaves), `iotex.js` (exercices), `ui.js` |
+| `lab/phys/` | `engine.js` (générateur, mesures, filtre RC, bilans), `physex.js` (exercices), `ui.js` |
 | `lab/code.js`, `lab/runners.js`, `lab/*-worker.js` | Code Lab, exécution Python / C / C++ / SQL |
 | `lab/codeex.js`, `lab/sqldb.js` | exercices de code et bases d’exemple |
 | `lab/term.js`, `lab/tools.js`, `lab/gen.js`, `lab/uml.js` | terminal, outils, générateur, UML |
@@ -313,7 +354,8 @@ générateur et l’UML (≈ 2 minutes à cause des compilations C++).
 | Fichier / dossier | Rôle |
 |---|---|
 | `index.html`, `app.css`, `app.js` | l’application (commune au web et à Windows) |
-| `data/*.js` | cours, exercices, sujets blancs, quiz, schémas |
+| `data/*.js` | cours, exercices, sujets blancs, quiz, schémas ; `data/planner.js` calcule le programme « Aujourd’hui » |
+| `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 (non incluse dans l’appli) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |
