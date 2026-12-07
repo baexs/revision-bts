@@ -247,3 +247,51 @@ body.labwide #view{max-width:none;padding:18px 22px 60px}
   .wr-ex{grid-template-columns:1fr;height:auto}
   .wr-cap{min-height:560px}
 }
+
+/* ---------- simulateur IoT ---------- */
+.io-wb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);grid-template-rows:auto auto;gap:12px}
+.io-code{grid-row:span 2;min-height:520px}
+.io-ed{flex:1;min-height:300px;overflow:auto}
+.io-ctl{border-radius:0;border-width:1px 0 0}
+.io-time{font:600 13px var(--mono);color:var(--tx2)}
+.io-board .body{padding:12px}
+.io-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.io-c{background:var(--s1);border:1px solid var(--l2);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}
+.io-c.wide,.io-c.lcdw{grid-column:span 2;align-items:stretch;text-align:left}
+.io-c label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.io-c output{font:600 13px var(--mono);color:var(--tx)}
+.io-c input[type=range]{width:100%}
+.io-pin{font:12px var(--mono);color:var(--mut)}
+.io-led{width:38px;height:38px;border-radius:50%;background:#2a2f3a;border:2px solid #444c58;position:relative}
+.io-led i{position:absolute;inset:5px;border-radius:50%;background:var(--lc);opacity:calc(.15 + .85 * var(--on,0))}
+.io-led.lit{border-color:var(--lc)}
+.io-relay{min-width:76px;padding:8px;border-radius:8px;background:#2a2f3a;border:2px solid #444c58;font:700 12px var(--mono);color:var(--mut)}
+.io-relay.on{background:#14532d;border-color:#22c55e;color:#dcfce7}
+.io-btn{width:46px;height:46px;border-radius:50%;border:3px solid #64748b;background:radial-gradient(circle at 40% 35%,#475569,#1e293b);cursor:pointer;touch-action:none}
+.io-btn.down{transform:scale(.93);border-color:#facc15;background:radial-gradient(circle at 40% 35%,#334155,#0f172a)}
+.io-btn:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.io-lcd{background:#1e3a8a;border-radius:6px;padding:8px 10px;font:600 15px/1.35 var(--mono);color:#dbeafe;letter-spacing:1.5px;white-space:pre;border:3px solid #0f172a;align-self:stretch;overflow:hidden}
+.io-lcd.off{background:#1e293b;color:transparent}
+.io-lcd:not(.light){filter:brightness(.55)}
+.io-lcd div{min-height:1.35em}
+.io-ser{min-height:190px}
+.io-serial{margin:0;flex:1;min-height:150px;max-height:260px;overflow:auto;padding:8px 10px;font:12.5px/1.5 var(--mono);color:#d1fae5;background:#05070d;white-space:pre-wrap}
+.io-brief .body{max-height:none}
+.io-actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.io-mq,.io-mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.io-mqlog{max-height:420px;overflow:auto;font:12.5px/1.5 var(--mono)}
+.io-mqlog>div{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:10px;padding:4px 10px;border-bottom:1px solid var(--l1)}
+.io-mqlog .who{color:var(--tx2);overflow:hidden;text-overflow:ellipsis}
+.io-mqlog .out b{color:#93c5fd}.io-mqlog .in b{color:#fcd34d}
+.io-mqmsg{margin-top:10px}
+.io-live div{font-size:13.5px;padding:2px 0;color:var(--mut)}
+.io-live div.hit{color:#86efac}
+.io-mbx{display:grid;gap:6px;margin:10px 0}
+.io-mbx code{display:block;font:13px var(--mono);padding:6px 8px;background:var(--bg);border-radius:6px;word-break:break-all}
+.io-mb details{border-bottom:1px solid var(--l1);padding:6px 0}
+.io-mb summary{cursor:pointer}
+@media (max-width:900px){
+  .io-wb,.io-mq,.io-mb{grid-template-columns:1fr}
+  .io-code{grid-row:auto;min-height:420px}
+  .io-mqlog>div{grid-template-columns:1fr;gap:0}
+}

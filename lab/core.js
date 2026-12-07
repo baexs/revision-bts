@@ -33,6 +33,7 @@
     outil: ['lab/net/addr.js', 'lab/tools.js'],
     uml: ['lab/uml.js'],
     gen: ['lab/net/addr.js', 'lab/gen.js'],
+    iot: ['lab/net/addr.js', 'lab/tools.js', 'lab/cm.js', 'lab/iot/cpp.js', 'lab/iot/mqtt.js', 'lab/iot/modbus.js', 'lab/iot/board.js', 'lab/iot/iotex.js', 'lab/iot/ui.js'],
   };
 
   /* ---------------- stockage du labo (séparé de la progression) ---------------- */
@@ -143,7 +144,8 @@
     return first;
   }
   const done = (key) => !!API.S.lab.done[key];
-  const CAP_N = 12;
+  const CAP_N = 12, IOT_N = 14;
+  const iotDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('iot:') === 0).length;
   const capDone = () => Object.keys(API.S.lab.done).filter((k) => k.indexOf('cap:') === 0).length;
 
   /* ---------------- accueil du Labo ---------------- */
@@ -171,6 +173,11 @@
         it('#labo/code/sql', 'grid', 'SQL', 'Bases d’exemple tirées des sujets', '') +
         it('#labo/code/cpp', 'play', 'C / C++', 'Clang 22, C++17', '') +
         it('#labo/terminal', 'keyboard', 'Terminal Linux (simulé)', 'ls, chmod, grep, ip, iptables…', '') + '</section>';
+      h += '<section class="lb-sec"><h3>' + ico('bolt', 'sm') + 'IoT et bus de terrain</h3><p>Carte ESP32 virtuelle programmée en C++, broker MQTT et bus Modbus.</p>' +
+        it('#labo/iot', 'play', 'Carte ESP32 virtuelle', 'LED, bouton, capteurs, LCD, interruptions', '') +
+        it('#labo/iot/ex', 'check', 'Exercices IoT auto-corrigés', 'Programmes, MQTT, trames Modbus', iotDone() + '/' + IOT_N) +
+        it('#labo/iot/mqtt', 'sync', 'Broker MQTT', 'Topics, jokers, QoS, retain', '') +
+        it('#labo/iot/modbus', 'grid', 'Bus Modbus', 'Esclaves virtuels RTU et TCP', '') + '</section>';
       h += '<section class="lb-sec"><h3>' + ico('dice', 'sm') + 'Outils</h3><p>Calculer, décoder, vérifier — avec l’explication pas à pas.</p>' +
         it('#labo/outil/ip', 'grid', 'Calculateur IP / sous-réseaux / VLSM', 'Explication en binaire', '') +
         it('#labo/outil/trame', 'search', 'Décodeur de trames', 'Ethernet, IP, TCP, UDP, Modbus', '') +
