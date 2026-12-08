@@ -245,7 +245,7 @@ c) **10.40.0.1 → 10.40.3.253**, masque **255.255.252.0**, passerelle **10.40.3
 | VISITEURS (40) | VISITEURS net | pfSense | 53 TCP/UDP | Pass |
 | VISITEURS (40) | VISITEURS net | réseaux privés (RFC 1918) | any | Block |
 | VISITEURS (40) | VISITEURS net | any | TCP 80, 443 | Pass |
-Blocage par défaut en fin de liste sur chaque interface ; le retour est automatique (**stateful**).`,5],
+Sur chaque interface, la dernière règle (implicite) bloque tout ce qui reste ; le retour est automatique (**stateful**).`,5],
 ['wifi',2,'Wi-Fi des boîtiers','@capt',R`**Q7.** Les ESP32 ne savent faire que du **2,4 GHz** et du **WPA2-Personnel**. a) Quelle bande et quel SSID leur dédier ? b) Comment limiter le risque lié à une clé partagée ?`,R`SSID IoT séparé, VLAN 20.`,R`Phrase de passe longue + isolement.`,R`a) Un SSID **« ATLANTIS-IOT »** en **2,4 GHz** (canaux 1/6/11), **masqué ou non** (peu importe), associé au **VLAN 20**.
 b) **Phrase de passe longue et unique** (≥ 20 caractères), stockée hors du code public ; **isolement** du VLAN (seul MQTT 8883 vers le serveur autorisé) ; **isolation des clients** Wi-Fi ; idéalement réservation DHCP / liste des MAC connues pour **détecter** un appareil inconnu.`,3],
 ['proto',2,'DNS et certificat du broker','@res',R`**Q8.** Les ESP32 se connectent à **mqtt.aquarium.local** en TLS. a) Quel enregistrement DNS créer ? b) Que doit contenir le certificat du serveur pour que la vérification réussisse ? c) Que doit connaître l’ESP32 ?`,R`Enregistrement A ; SAN ; CA.`,R`Le nom demandé doit être dans le certificat.`,R`a) [[mqtt IN A 192.168.30.4]] dans la zone aquarium.local.

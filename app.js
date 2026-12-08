@@ -551,12 +551,15 @@ function vEp(p){
   if(!e){setView('<div class="eyebrow">'+ico('paper','sm')+'BTS CIEL option A</div><h1>Autres épreuves</h1><p class="lead">L’E4 n’est qu’une partie du BTS. Ces espaces suivent le même format : cours en mots simples, fiche mémo, pièges, exercices corrigés pas à pas, flashcards et quiz.</p><div class="grid g3" style="margin-top:22px">'+EPS.map(epCard).join('')+'</div><p class="muted small" style="margin-top:18px">'+ico('alert','sm')+' Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
   if(p[1]==='gen')return vGen(e);
   if(p[1]==='vocab')return vVocab(e,p[2]);
-  if(p[1]==='grille')return vGrille(e);
-  if(p[1]==='chrono')return vChrono(e);
-  var L=epThemes(id);
+  if(p[1]==='grille')return vGrille(e,id==='u3'?'moral':'oral');
+  if(p[1]==='chrono')return vChrono(e,id==='cge'?'cge':'oral');
+  if(p[1]==='simu')return vChrono(e,'moral');
+  if(p[1]==='sujet'&&REV.msujet)return vSujet(e,p[2]);
+  var L=epThemes(id),LO=L.filter(function(t){return t.group}),LC=L.filter(function(t){return !t.group});
   var h='<header class="thead" style="--tc:'+e.color+';--tc2:'+e.color+'">'+gico(e.icon,e.color,e.color,62)+'<div class="eyebrow">'+esc(e.short)+' · '+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="rt lead" style="margin-bottom:12px">'+md(e.intro)+'</div>'+bar(epProg(id)/100)+'</header>';
+  if(e.feature&&LO.length){var F=e.feature;h+='<section class="feat card" style="--tc:'+e.color+'"><div class="eyebrow">'+ico(F.icon||'star','sm')+esc(F.kicker||'')+'</div><h2 style="margin-top:4px">'+esc(F.title)+'</h2><div class="rt">'+md(F.intro||'')+'</div><div class="grid g3 keep2" style="margin:14px 0">'+(F.tools||[]).map(function(t){return modeCard(t[0],t[1],e.color,e.color,t[2],t[3])}).join('')+'</div><div class="grid g3">'+LO.map(function(t){return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,36)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' ex.</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 0">'+esc(t.desc||'')+'</p></a>'}).join('')+'</div></section>';}
   h+='<div class="grid g3 keep2" style="margin:20px 0">'+(e.tools||[]).map(function(t){return modeCard(t[0],t[1],e.color,e.color,t[2],t[3])}).join('')+'</div>';
-  h+='<h2>Chapitres</h2><div class="grid g2">'+L.map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
+  h+='<h2>Chapitres</h2><div class="grid g2">'+(e.feature?LC:L).map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
   if(e.format)h+='<h2>L’épreuve</h2><div class="card rt">'+md(e.format)+'</div>';
   setView(h,e.short+' — '+e.name);}
 /* ---------- U3 : générateur infini d'exercices corrigés ---------- */
@@ -594,36 +597,63 @@ function vVocab(e,th){var L=REV.vocab||[];var ths=epThemes(e.id).filter(function
   setView(h,'Lexique anglais');
   $('#vth').onchange=function(){location.hash='#ep/'+e.id+'/vocab/'+this.value;};
   $('#vq').oninput=function(){var q=this.value.toLowerCase().trim();$$('.vocab tbody tr').forEach(function(r){r.hidden=q&&r.getAttribute('data-v').indexOf(q)<0;});};}
-/* ---------- oraux : grille d'auto-évaluation ---------- */
-function vGrille(e){var G=(REV.oral&&REV.oral.grid)||[];S.oral=Object.assign({evals:[],cur:{}},S.oral||{});var cur=S.oral.cur;
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('check','sm')+'Auto-évaluation</div><h1>Grille d’auto-évaluation de l’oral</h1><p class="lead">Après chaque répétition (idéalement filmée ou devant quelqu’un), note-toi honnêtement sur chaque critère. La note sur 20 est indicative : elle sert à voir tes progrès d’une répétition à l’autre.</p>';
-  var lv=['Insuffisant','Fragile','Satisfaisant','Très bien'];
-  h+='<form id="grform">';G.forEach(function(g,i){h+='<fieldset class="card grc"><legend><b>'+esc(g[0])+'</b> <span class="muted small">('+g[1]+' pts)</span></legend><p class="muted small" style="margin:2px 0 8px">'+esc(g[2])+'</p><div class="seg">'+lv.map(function(l,k){return '<label class="'+(cur[i]===k?'on':'')+'"><input type="radio" name="g'+i+'" value="'+k+'"'+(cur[i]===k?' checked':'')+'> '+l+'</label>'}).join('')+'</div>'+(g[3]?'<details class="muted small" style="margin-top:6px"><summary>Ce que le jury attend</summary><div class="rt">'+md(g[3])+'</div></details>':'')+'</fieldset>';});
-  var tot=grTotal(G,cur);
-  h+='</form><div class="card row" style="margin-top:14px;position:sticky;bottom:calc(70px + var(--sab));z-index:2"><b style="font-size:20px" id="grtot">'+(tot==null?'— / 20':tot.toFixed(1).replace('.',',')+' / 20')+'</b><span class="muted small" id="grn">'+Object.keys(cur).length+'/'+G.length+' critères notés</span><span class="sp"></span><button type="button" class="btn" data-act="grclear">'+ico('reset','sm')+'Effacer</button><button type="button" class="btn pri" data-act="grsave">'+ico('check')+'Enregistrer cette répétition</button></div>';
-  if(S.oral.evals.length)h+='<h2>Mes répétitions</h2><div class="card">'+S.oral.evals.slice(-10).reverse().map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(x.t/20,x.t>=14?'#4cc56f':x.t>=10?'#f0a92c':'#e5534b')+'<b style="text-align:right">'+x.t.toFixed(1).replace('.',',')+'/20</b></div>'}).join('')+'</div>';
+/* ---------- grilles d'auto-évaluation (oraux E5/E6, oral de maths) ---------- */
+var GRX=null;
+function grCtx(key){
+  if(key==='moral'){var M=REV.moral||{};S.moral=Object.assign({evals:[],cur:{},chk:{}},S.moral||{});
+    return {key:'moral',st:S.moral,grid:(M.grid||[]).map(function(g){return [g[0],g[1],g[2],null,g[3]]}),levels:(M.levels||[]).map(function(l){return l[0]+' · '+l[1]}),pts:(M.levels||[]).map(function(l){return l[2]}),
+      title:'Grille d’auto-évaluation de l’oral de maths',lead:'Après chaque sujet travaillé (idéalement présenté à voix haute), place-toi honnêtement sur chacune des 5 compétences. '+(M.note||''),checklist:M.checklist||[]};}
+  S.oral=Object.assign({evals:[],cur:{}},S.oral||{});
+  return {key:'oral',st:S.oral,grid:(REV.oral&&REV.oral.grid)||[],levels:['Insuffisant','Fragile','Satisfaisant','Très bien'],pts:null,
+    title:'Grille d’auto-évaluation de l’oral',lead:'Après chaque répétition (idéalement filmée ou devant quelqu’un), note-toi honnêtement sur chaque critère. La note sur 20 est indicative : elle sert à voir tes progrès d’une répétition à l’autre.',checklist:[]};}
+function grTotal(G,cur,pts){if(!Object.keys(cur).length)return null;var t=0,m=0;
+  G.forEach(function(g,i){if(pts){m+=g[1];if(cur[i]!=null)t+=pts[cur[i]];}else{m+=g[1];if(cur[i]!=null)t+=g[1]*cur[i]/3;}});
+  return Math.round(20*t/m*10)/10;}
+function chkHtml(X){if(!X.checklist.length)return '';var c=X.st.chk||(X.st.chk={}),n=X.checklist.filter(function(_,i){return c[i]}).length;
+  return '<h2 id="chk">Avant de conclure : 10 contrôles</h2><div class="card chklist"><p class="muted small" style="margin:0 0 10px">À passer en revue pendant les 5 dernières minutes de préparation. <b id="chkn">'+n+'/'+X.checklist.length+'</b></p>'+X.checklist.map(function(t,i){return '<label class="chki'+(c[i]?' on':'')+'"><input type="checkbox" data-act="chki" data-k="'+X.key+'" data-i="'+i+'"'+(c[i]?' checked':'')+'><span class="box">'+ico('check')+'</span><span class="rt">'+inl(t)+'</span></label>'}).join('')+'<div class="row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn sm ghost" data-act="chkclear" data-k="'+X.key+'">'+ico('reset','sm')+'Tout décocher</button></div></div>';}
+function vGrille(e,key){var X=GRX=grCtx(key),G=X.grid,cur=X.st.cur;
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('check','sm')+'Auto-évaluation</div><h1>'+esc(X.title)+'</h1><p class="lead">'+esc(X.lead)+'</p>';
+  h+='<form id="grform">';G.forEach(function(g,i){h+='<fieldset class="card grc"><legend><b>'+esc(g[0])+'</b> <span class="muted small">('+g[1]+' pts)</span></legend><p class="muted small" style="margin:2px 0 8px">'+esc(g[2])+'</p><div class="seg">'+X.levels.map(function(l,k){return '<label class="'+(cur[i]===k?'on':'')+'"><input type="radio" name="g'+i+'" value="'+k+'"'+(cur[i]===k?' checked':'')+'> '+esc(l)+(X.pts?' <span class="muted">('+X.pts[k]+' pt'+(X.pts[k]>1?'s':'')+')</span>':'')+'</label>'}).join('')+'</div>'+
+    (g[3]?'<details class="muted small" style="margin-top:6px"><summary>Ce que le jury attend</summary><div class="rt">'+md(g[3])+'</div></details>':'')+
+    (g[4]?'<details class="muted small" style="margin-top:6px"><summary>Ce que veut dire chaque niveau</summary><ul class="lvls">'+g[4].map(function(d,k){return '<li><b>'+esc(X.levels[k])+'</b> : '+esc(d)+'</li>'}).join('')+'</ul></details>':'')+'</fieldset>';});
+  var tot=grTotal(G,cur,X.pts);
+  h+='</form><div class="card row grbar"><b style="font-size:20px" id="grtot">'+(tot==null?'— / 20':tot.toFixed(1).replace('.',',')+' / 20')+'</b><span class="muted small" id="grn">'+Object.keys(cur).length+'/'+G.length+' critères notés</span><span class="sp"></span><button type="button" class="btn" data-act="grclear">'+ico('reset','sm')+'Effacer</button><button type="button" class="btn pri" data-act="grsave">'+ico('check')+'Enregistrer</button></div>';
+  if(X.st.evals.length)h+='<h2>Historique</h2><div class="card">'+X.st.evals.slice(-12).reverse().map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(x.s?' · sujet n° '+x.s:'')+'</span>'+bar(x.t/20,x.t>=14?'#4cc56f':x.t>=10?'#f0a92c':'#e5534b')+'<b style="text-align:right">'+x.t.toFixed(1).replace('.',',')+'/20</b></div>'}).join('')+'</div>';
+  h+=chkHtml(X);
   setView(h,'Grille d’auto-évaluation');
-  $('#grform').onchange=function(ev){var m=ev.target.name.match(/^g(\d+)$/);if(!m)return;cur[+m[1]]=+ev.target.value;save();$$('label',ev.target.closest('.seg')).forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)});var t2=grTotal(G,cur);$('#grtot').textContent=t2==null?'— / 20':t2.toFixed(1).replace('.',',')+' / 20';$('#grn').textContent=Object.keys(cur).length+'/'+G.length+' critères notés';};}
-function grTotal(G,cur){if(!Object.keys(cur).length)return null;var t=0,m=0;G.forEach(function(g,i){m+=g[1];if(cur[i]!=null)t+=g[1]*cur[i]/3;});return Math.round(20*t/m*10)/10;}
-/* ---------- oraux : chrono d'entraînement avec repères ---------- */
-var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null};
-function chPresets(){return (REV.oral&&REV.oral.presets)||[];}
-function chCur(){S.oral=Object.assign({evals:[],cur:{},preset:0,custom:[10,20]},S.oral||{});var P=chPresets();var p=P[S.oral.preset]||P[0];if(p&&p.custom){return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}return p;}
-function vChrono(e){var P=chPresets(),p=chCur();S.oral=S.oral||{};
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+'Répétition chronométrée</div><h1>Chrono d’entraînement oral</h1><p class="lead">Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.</p>';
-  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format de l’oral">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===(S.oral.preset||0)?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+(p&&P[S.oral.preset||0]&&P[S.oral.preset||0].custom?'<label class="muted small">Présentation <input class="inp" id="chc0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" id="chc1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>':'')+'<span class="sp"></span>'+toggle('chsnd','',S.oral.snd!==false,'Signal sonore')+'</div>';
+  $('#grform').onchange=function(ev){var m=ev.target.name.match(/^g(\d+)$/);if(!m)return;cur[+m[1]]=+ev.target.value;save();$$('label',ev.target.closest('.seg')).forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)});var t2=grTotal(G,cur,X.pts);$('#grtot').textContent=t2==null?'— / 20':t2.toFixed(1).replace('.',',')+' / 20';$('#grn').textContent=Object.keys(cur).length+'/'+G.length+' critères notés';};}
+function grSave(b){var X=GRX;if(!X)return;var t=grTotal(X.grid,X.st.cur,X.pts);if(t==null||Object.keys(X.st.cur).length<X.grid.length){toast('Note tous les critères avant d’enregistrer');return;}
+  X.st.evals.push({d:Date.now(),t:t,c:Object.assign({},X.st.cur),s:X.key==='moral'&&MS&&MS.cur?MS.cur.seed:undefined});if(X.st.evals.length>40)X.st.evals=X.st.evals.slice(-40);addXP(15,b);save();toast('Enregistré : '+t.toFixed(1).replace('.',',')+' / 20');route();}
+/* ---------- chronos d'entraînement (oraux, oral de maths, CGE) ---------- */
+var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null,key:null};
+var CHX={oral:{src:function(){return (REV.oral&&REV.oral.presets)||[]},title:'Chrono d’entraînement oral',eye:'Répétition chronométrée',lead:'Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.'},
+  moral:{src:function(){return (REV.moral&&REV.moral.presets)||[]},title:'Simulation de l’oral de maths',eye:'Conditions réelles',lead:'Tire un sujet, lance le chrono et travaille comme le jour J : 1 h de préparation avec des repères, puis l’exposé et l’entretien. Tu peux régler leurs durées, car elles changent d’un centre à l’autre.',link:['#ep/u3/sujet','dice','Tirer un sujet d’oral']},
+  cge:{src:function(){return (REV.cge&&REV.cge.presets)||[]},title:'Chrono de l’épreuve de CGE',eye:'Épreuve écrite',lead:'Le chrono enchaîne les étapes de l’épreuve et sonne à chaque changement d’étape.'}};
+function chState(){var k=CH.key||'oral';S.chr=S.chr||{};var st=S.chr[k]||(S.chr[k]={preset:0,mins:{}});
+  if(k==='oral'&&S.oral&&S.oral.preset!=null&&st.preset===0&&!st.mig){st.preset=S.oral.preset;st.mig=1;}return st;}
+function chPresets(){return CHX[CH.key||'oral'].src();}
+function chMarks(ph){var d=ph.min;if(ph.at)return ph.at.map(function(m){var t=m[0]<0?d+m[0]:m[0];return [t/d,m[1]]}).filter(function(m){return m[0]>0&&m[0]<1});return ph.marks||[];}
+function chCur(){var P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.length-1),p=P[pi];if(!p)return null;
+  if(p.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}
+  return {name:p.name,note:p.note,auto:p.auto,phases:p.phases.map(function(ph,i){var m=ph.adj&&st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;var o=Object.assign({},ph,{min:m,i:i});o.marks=chMarks(o);return o;}).filter(function(x){return x.min>0})};}
+function vChrono(e,key){key=key||'oral';if(CH.key!==key){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};}CH.key=key;var C=CHX[key],P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.length-1),raw=P[pi],p=chCur();
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+esc(C.eye)+'</div><h1>'+esc(C.title)+'</h1><p class="lead">'+esc(C.lead)+'</p>';
+  var adj='';if(raw&&raw.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});adj='<label class="muted small">Présentation <input class="inp" data-chm="c0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" data-chm="c1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>';}
+  else if(raw)raw.phases.forEach(function(ph,i){if(ph.adj){var v=st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;adj+='<label class="muted small">'+esc(ph.name)+' <input class="inp" data-chm="'+pi+':'+i+'" type="number" min="0" max="'+(ph.max||120)+'" value="'+v+'" style="width:70px"> min</label>';}});
+  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===pi?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+adj+'<span class="sp"></span>'+toggle('chsnd','',!(S.oral&&S.oral.snd===false),'Signal sonore')+'</div>';
   h+='<div class="chrono card"><div class="ch-phase" id="chph"></div><div class="ch-time" id="cht" role="timer" aria-live="off">00:00</div><div class="ch-left muted" id="chl"></div><div class="ch-track" id="chtr" aria-hidden="true"></div><div class="ch-mark" id="chm" aria-live="assertive"></div><div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn pri big" data-act="chgo"></button><button type="button" class="btn" data-act="chnext">Phase suivante'+ico('arrow','sm')+'</button><button type="button" class="btn ghost" data-act="chreset">'+ico('reset','sm')+'Remise à zéro</button></div></div>';
+  if(C.link)h+='<div class="row" style="margin-top:12px"><a class="btn" href="'+C.link[0]+'">'+ico(C.link[1])+esc(C.link[2])+'</a></div>';
   h+='<h2>Repères de ce format</h2><div class="card rt">'+(p?p.phases.map(function(ph){return '<h4>'+esc(ph.name)+' — '+ph.min+' min</h4>'+(ph.marks&&ph.marks.length?'<ul>'+ph.marks.map(function(m){return '<li><b>'+chFmt(Math.round(ph.min*60*m[0]))+'</b> · '+esc(m[1])+'</li>'}).join('')+'</ul>':'<p class="muted">Pas de repère : écoute la question, prends 2 secondes, réponds en 3 temps (réponse, justification, exemple).</p>')}).join(''):'')+(p&&p.note?'<p class="muted small">'+esc(p.note)+'</p>':'')+'</div>';
-  setView(h,'Chrono d’oral');
-  $('#chp').onchange=function(){S.oral.preset=+this.value;save();chReset();vChrono(e);};
-  ['chc0','chc1'].forEach(function(id,k){var el=$('#'+id);if(el)el.onchange=function(){S.oral.custom[k]=Math.max(0,Math.min(60,+this.value||0));save();chReset();vChrono(e);};});
-  var snd=$('[data-act=tgl][data-k=chsnd]');
+  setView(h,C.title);
+  $('#chp').onchange=function(){st.preset=+this.value;if(key==='oral'&&S.oral)S.oral.preset=st.preset;save();chReset();vChrono(e,key);};
+  $$('[data-chm]',V).forEach(function(el){el.onchange=function(){var k=el.getAttribute('data-chm'),v=Math.max(0,Math.min(+el.max||120,Math.round(+el.value||0)));if(k==='c0'||k==='c1'){S.oral.custom[k==='c0'?0:1]=k==='c0'?Math.max(1,v):v;}else st.mins[k]=v;save();chReset();vChrono(e,key);};});
   chPaint();}
-function chFmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function chFmt(s){s=Math.max(0,Math.round(s));var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (hh?hh+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');}
 function chElapsed(){return CH.acc+(CH.run?(Date.now()-CH.t0)/1000:0);}
 function chBeep(){if(S.oral&&S.oral.snd===false)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=chBeep.c||(chBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=0.0001;o.connect(g);g.connect(c.destination);var n=c.currentTime;g.gain.exponentialRampToValueAtTime(0.18,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+0.35);o.start(n);o.stop(n+0.4);}catch(e){}}
-function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf);CH.raf=null;return;}if(!p)return;
+function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf);CH.raf=null;return;}if(!p||!p.phases.length)return;
   var ph=p.phases[CH.phase]||p.phases[p.phases.length-1],dur=ph.min*60,el=chElapsed(),left=dur-el;
+  if(p.auto&&CH.run&&left<=0&&CH.phase<p.phases.length-1){CH.fired[CH.phase+':end']=1;CH.phase++;CH.acc=-left;CH.t0=Date.now();$('#chm').textContent='Étape suivante : '+p.phases[CH.phase].name;chBeep();setTimeout(chBeep,300);setTimeout(chBeep,600);return chPaint();}
   tEl.textContent=chFmt(el);tEl.classList.toggle('over',left<0);$('#chph').textContent='Phase '+(CH.phase+1)+'/'+p.phases.length+' · '+ph.name;
   $('#chl').textContent=left>=0?'reste '+chFmt(left)+' sur '+ph.min+' min':'dépassement de '+chFmt(-left)+' — conclus !';
   var tr=$('#chtr');tr.innerHTML='<i style="--p:'+Math.min(1,el/Math.max(1,dur)).toFixed(4)+'"></i>'+(ph.marks||[]).map(function(m){return '<b style="left:'+(m[0]*100).toFixed(2)+'%" title="'+esc(m[1])+'"></b>'}).join('');
@@ -634,6 +664,28 @@ function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf)
 function chToggle(){if(CH.run){CH.acc=chElapsed();CH.run=false;}else{CH.t0=Date.now();CH.run=true;}chPaint();}
 function chReset(){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};var m=$('#chm');if(m)m.textContent='';chPaint();}
 function chNext(){var p=chCur();if(!p)return;if(CH.phase<p.phases.length-1){CH.phase++;CH.acc=0;CH.t0=Date.now();var m=$('#chm');if(m)m.textContent='';}chPaint();}
+/* ---------- U3 : sujets d'oral générés, correction en 7 étapes ---------- */
+var MS=null;
+function vSujet(e,seed){S.msujet=Object.assign({n:0,ok:0},S.msujet||{});
+  var sd=+seed;if(!MS||!MS.cur||(sd&&MS.cur.seed!==sd)){MS={cur:REV.msujet.make(sd||Math.floor(Math.random()*9e8)+1),shown:0,chosen:null,done:false};}
+  var o=MS.cur;
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('dice','sm')+'Oral de maths</div><h1>Sujet d’oral</h1><p class="lead">Un sujet inventé qui mélange deux thèmes et se termine par une décision. Prépare-le comme le jour J (au brouillon, sans regarder la correction), choisis ta décision, puis révèle la correction étape par étape.</p>';
+  h+='<div class="card row" style="margin:18px 0"><span class="chip th">'+esc(o.themes[0])+'</span><span class="chip th">'+esc(o.themes[1])+'</span><span class="sp"></span><span class="muted small">'+S.msujet.ok+' bonne(s) décision(s) sur '+S.msujet.n+'</span><a class="btn" href="#ep/u3/simu">'+ico('clock')+'Chrono 1 h</a><button type="button" class="btn pri" data-act="msnew">'+ico('dice')+'Nouveau sujet</button></div>';
+  h+='<article class="ex" style="--tc:'+e.color+';--tc2:'+e.color+'"><div class="eh"><span class="chip th">Sujet</span><span class="id">n° '+o.seed+'</span></div><div class="q rt"><p>'+inl(o.intro)+'</p>'+o.parts.map(function(p,i){return '<h4>Partie '+'AB'[i]+' — '+esc(p.theme)+'</h4>'+md(p.text)}).join('')+'<h4>Décision</h4><p>'+inl(o.question)+'</p></div>';
+  h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Ce qu’on te demande en mots simples</b>'+md(o.simple)+'</div></div>';
+  h+='<div class="msopts" role="radiogroup" aria-label="Décision">'+o.options.map(function(x,i){var cls=MS.done?(x.ok?' good':(MS.chosen===i?' wrong':'')):(MS.chosen===i?' sel':'');return '<label class="opt'+cls+'"><input type="radio" name="msopt" value="'+i+'"'+(MS.chosen===i?' checked':'')+(MS.done?' disabled':'')+'><span class="k">'+'ABCD'[i]+'</span><span>'+esc(x.label)+'</span></label>'}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:12px"><button type="button" class="btn pri" data-act="mscheck"'+(MS.done?' disabled':'')+'>'+ico('check')+'Valider ma décision</button><span class="sp"></span><button type="button" class="btn" data-act="msstep">'+ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète')+'</button><button type="button" class="btn ghost" data-act="msall">Tout révéler</button></div><div id="msres" aria-live="polite">'+msRes()+'</div>';
+  h+='<div id="mssteps">'+msSteps()+'</div></article>';
+  h+=chkHtml(grCtx('moral'));
+  h+='<div class="row" style="margin-top:14px"><a class="btn" href="#ep/u3/grille">'+ico('check')+'M’auto-évaluer sur ce sujet</a><a class="btn ghost" href="#t/m-oral">'+ico('book')+'Revoir la méthode</a></div>';
+  setView(h,'Sujet d’oral n° '+o.seed);
+  if(!seed||+seed!==o.seed)try{history.replaceState(null,'','#ep/u3/sujet/'+o.seed);}catch(err){}
+  $$('input[name=msopt]',V).forEach(function(r){r.onchange=function(){MS.chosen=+r.value;$$('.msopts .opt',V).forEach(function(l,k){l.classList.toggle('sel',k===MS.chosen)});};});}
+function msRes(){if(!MS.done)return '';var good=MS.cur.options[MS.chosen]&&MS.cur.options[MS.chosen].ok;
+  return '<div class="reveal '+(good?'sol':'hint')+'"><div class="rh">'+(good?ico('check','sm')+'Bonne décision : tous les critères sont respectés':ico('x','sm')+'Ce n’est pas la bonne décision : la bonne est en vert. Révèle la correction pour voir quel critère t’a échappé.')+'</div></div>';}
+function msSteps(){var o=MS.cur,h='';for(var i=0;i<MS.shown;i++)h+='<div class="msstep"><div class="msn">'+(i+1)+'</div><div class="rt" style="flex:1;min-width:0"><b class="h">'+esc(o.stepNames[i])+'</b>'+md(o.steps[i])+'</div></div>';
+  if(MS.shown>=7)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Présentation orale possible</b><p>« '+inl(o.oral)+' »</p></div></div>';return h;}
+function msPaint(){var s=$('#mssteps');if(s)s.innerHTML=msSteps();var b=$('[data-act=msstep]');if(b)b.innerHTML=ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète');}
 
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
@@ -659,11 +711,16 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='gnew'){genNext();}
   else if(act==='gcheck'){genCheck();}
   else if(act==='gsol'){genSol();}
-  else if(act==='grclear'){S.oral.cur={};save();route();}
-  else if(act==='grsave'){var G2=(REV.oral&&REV.oral.grid)||[],t3=grTotal(G2,S.oral.cur);if(t3==null||Object.keys(S.oral.cur).length<G2.length){toast('Note tous les critères avant d’enregistrer');return;}S.oral.evals.push({d:Date.now(),t:t3,c:Object.assign({},S.oral.cur)});if(S.oral.evals.length>40)S.oral.evals=S.oral.evals.slice(-40);addXP(15,b);save();toast('Répétition enregistrée : '+t3.toFixed(1).replace('.',',')+' / 20');route();}
+  else if(act==='grclear'){if(GRX){GRX.st.cur={};save();route();}}
+  else if(act==='grsave'){grSave(b);}
   else if(act==='chgo'){chToggle();}
   else if(act==='chnext'){chNext();}
   else if(act==='chreset'){chReset();}
+  else if(act==='msnew'){MS=null;location.hash='#ep/u3/sujet';}
+  else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
+  else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
+  else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
   else if(act==='fcrate'){fcRate(+b.getAttribute('data-v'),b);}
   else if(act==='fcquit'){FCS.cur=null;FCS.end=true;FCS.queue=null;vFlash();}
@@ -683,6 +740,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
+  else if(act==='chki'){var Xk=grCtx(b.getAttribute('data-k'));Xk.st.chk=Xk.st.chk||{};if(b.checked)Xk.st.chk[b.getAttribute('data-i')]=1;else delete Xk.st.chk[b.getAttribute('data-i')];save();b.closest('.chki').classList.toggle('on',b.checked);var nk=$('#chkn');if(nk)nk.textContent=Object.keys(Xk.st.chk).length+'/'+Xk.checklist.length;}
   else if(act==='chsnd'){S.oral.snd=b.checked;save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(act==='cnf'){S.cible.nf=b.checked;cq=[];save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(b.id==='goalSel'){S.g.goal=+b.value;save();if(curRoute()==='settings')toast('Objectif enregistré');else route();}});

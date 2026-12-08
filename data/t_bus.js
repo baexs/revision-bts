@@ -80,10 +80,10 @@ memo:R`| Code | Action | Registres |
 | 02 | lire des entrées discrètes | 1xxxx (bits, lecture seule) |
 | 03 | lire des holding registers | 4xxxx (16 bits, L/E) |
 | 04 | lire des input registers | 3xxxx (16 bits, lecture seule) |
-| 05 | écrire un coil | |
-| 06 | écrire **un** registre | |
-| 15 (0x0F) | écrire plusieurs coils | |
-| 16 (0x10) | écrire **plusieurs** registres | |
+| 05 | forcer une sortie TOR (coil) | |
+| 06 | modifier **un seul** registre de maintien | |
+| 15 (0x0F) | forcer plusieurs sorties TOR | |
+| 16 (0x10) | modifier **plusieurs** registres d’un coup | |
 | Exception | Sens |
 |---|---|
 | 01 | fonction non supportée |
@@ -112,9 +112,9 @@ memo:R`| | I2C | SPI |
 | Duplex | half | full |
 | Accusé de réception | ACK/NACK | non |
 - Octet d’adresse I2C = (adresse << 1) | R/W : 0x48 en écriture → **0x90**, en lecture → **0x91**.
-- **START** : SDA passe de **1 à 0** pendant que SCL est à 1 ; **STOP** : SDA passe de **0 à 1** pendant que SCL est à 1.
+- **START** : SDA descend (**1 → 0**) alors que SCL reste à 1 ; **STOP** : SDA remonte (**0 → 1**) alors que SCL reste à 1.
 - **ACK** : le récepteur **tire SDA à 0** au 9ᵉ coup d’horloge ; NACK : SDA reste à 1.`,
-pieges:R`!! Coquille dans ton cours I2C : pour le **START**, SDA passe de **1 à 0** (et non de 0 à 1) pendant que SCL est haut ; c’est le **STOP** qui est un front montant de SDA.
+pieges:R`!! Attention à une coquille possible dans ton cours I2C : le **START** est un **front descendant** de SDA (1 → 0) avec SCL haut ; le **front montant** de SDA avec SCL haut, c’est le **STOP**.
 !! Arduino Uno : SDA = **A4**, SCL = **A5**.`},
 {h:'NFC et RFID',cov:'cours',
 simple:R`La RFID, c’est **un badge qui répond quand on l’appelle par radio** : le **lecteur** émet un champ ; une étiquette **passive** (sans pile) **s’alimente avec ce champ** (induction magnétique) et renvoie ses données. Le **NFC** est une RFID à **très courte portée (≤ 10 cm)** à **13,56 MHz**, utilisée par les smartphones, le paiement sans contact, les badges {{cours:Cours sur le NFC-RFID}}.`,

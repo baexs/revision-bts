@@ -145,11 +145,11 @@ memo:R`| Acronyme | Rôle |
 - Contenu : Subject (CN, **SAN**), clé publique, Issuer, validité (NotBefore/NotAfter), usage, **signature de la CA**. Format **X.509**.
 - Cycle de vie : **CSR → émission → vie → révocation → vérification**.
 - Architecture 2 tiers : **Root CA hors ligne**, **Sub CA en ligne** (incident contenu).
-- [[*.labo.local]] couvre pfsense.labo.local mais **ni** labo.local **ni** www.glpi.labo.local.`},
+- [[*.atelier.lan]] couvre fw.atelier.lan mais **ni** atelier.lan **ni** www.wiki.atelier.lan.`},
 {h:'Mots de passe, VPN, bonnes pratiques',cov:'cours',
 simple:R`- **Mots de passe** (ANSSI) : la **longueur** prime sur la complexité ; ≥ 12 caractères (≥ 16 pour les admins), MFA sur les comptes à privilèges, verrouillage après N essais, pas de renouvellement forcé périodique sauf compromission {{cours:CIEL2-U4-4 Chiffrage}}.
 - **VPN** = **un tunnel blindé** à travers Internet. **Nomade** (un PC ↔ le réseau) ou **site-à-site** (réseau ↔ réseau). **IPsec** (souvent site-à-site, phases 1 et 2) ou **OpenVPN** (nomade). Authentification par **clé pré-partagée** ou par **certificat** (mieux : en cas de vol, on révoque un seul certificat).
-- Le VPN sécurise **le transport**, pas les **droits** : les ACL s’appliquent toujours à l’intérieur.
+- Le VPN protège **le trajet** des données, il ne donne **aucun droit** : les ACL s’appliquent toujours à l’intérieur.
 - Triade **DIC** : **D**isponibilité, **I**ntégrité, **C**onfidentialité (+ traçabilité / authenticité).`},
 {h:'RGPD et données personnelles',cov:'cours',
 simple:R`Le **RGPD** (règlement UE 2016/679) protège **les données personnelles** des résidents européens : toute information qui permet d’identifier **directement ou indirectement** une personne (nom, e-mail, IP, plaque, badge, image, empreinte…). La **CNIL** veille à son application en France {{cours:CIEL1-U5-ServInf-02}}.
@@ -183,7 +183,7 @@ Cipher Suites (3 suites)
     Cipher Suite: TLS_AES_128_GCM_SHA256 (0x1301)
     Cipher Suite: TLS_AES_256_GCM_SHA384 (0x1302)
     Cipher Suite: TLS_CHACHA20_POLY1305_SHA256 (0x1303)
-Extension: server_name  (intranet.labo.local)
+Extension: server_name  (intranet.atelier.lan)
 Extension: supported_groups  (x25519, secp256r1)
 Extension: key_share  Key Share Entry: Group: x25519
 Extension: supported_versions  Supported Version: TLS 1.3 (0x0304)  Supported Version: TLS 1.2 (0x0303)
@@ -287,12 +287,12 @@ c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontaireme
 1. Chiffrer la base de données sur le disque d’un serveur.
 2. Une API vérifie que chaque requête vient bien d’un partenaire qui connaît la clé secrète commune.
 3. Prouver qu’une mise à jour logicielle vient bien de l’éditeur.
-4. Détecter qu’un fichier de configuration a été modifié.`,R`Qui doit prouver quoi, avec quelle clé ?`,R`Exercice 1 de ton cours Chiffrage-VPN.`,R`1. **Symétrique** (AES, gros volume)
+4. Détecter qu’un fichier de configuration a été modifié.`,R`Qui doit prouver quoi, avec quelle clé ?`,R`Pour chaque besoin : faut-il cacher, prouver qui envoie, ou détecter une modification ?`,R`1. **Symétrique** (AES, gros volume)
 2. **HMAC** (intégrité + origine avec une clé partagée)
 3. **Asymétrique** : signature avec la **clé privée de l’éditeur**
 4. **Hachage** (comparer l’empreinte)`,2],
-[2,'Certificat wildcard','',R`Le certificat d’un serveur contient le SAN [[*.labo.local]]. Est-il valide pour : a) pfsense.labo.local ; b) labo.local ; c) www.glpi.labo.local ? Proposer une correction pour couvrir a et b.`,R`Le * remplace exactement un label.`,R`Tableau du cours PKI §3.1.`,R`a) **Oui** (un seul label) · b) **Non** (zéro label) · c) **Non** (deux labels : www.glpi).
-Correction : ajouter **les deux noms** dans le champ SAN du certificat : [[*.labo.local]] **et** [[labo.local]] {{cours:CIEL2-U4-2-PKI}}.`,2],
+[2,'Certificat wildcard','',R`Le certificat d’un serveur contient le SAN [[*.atelier.lan]]. Est-il valide pour : a) fw.atelier.lan ; b) atelier.lan ; c) www.wiki.atelier.lan ? Proposer une correction pour couvrir a et b.`,R`Le * remplace exactement un label.`,R`Compte les niveaux de nom que remplace l’étoile.`,R`a) **Oui** (un seul label) · b) **Non** (zéro label) · c) **Non** (deux labels : www.wiki).
+Correction : ajouter **les deux noms** dans le champ SAN du certificat : [[*.atelier.lan]] **et** [[atelier.lan]] {{cours:CIEL2-U4-2-PKI}}.`,2],
 [2,'RGPD et contrôle d’accès','',R`Une entreprise installe un contrôle d’accès par badge avec historique des passages et caméras à l’entrée.
 **Q.** Citer **quatre** obligations RGPD concrètes à respecter.`,R`But, minimum, durée, information, sécurité.`,R`Pense aux principes du tableau mémo.`,R`1. **Finalité** déclarée : sécurité des locaux (pas de surveillance du temps de travail sans information spécifique).
 2. **Durée de conservation limitée** : ex. historique des passages **3 mois**, images vidéo **≤ 1 mois** ; purge automatique ([[DELETE … WHERE date < …]]).
@@ -389,13 +389,13 @@ access-group DMZ_IN in interface dmz
 b) Vérification : 1) l’équipement recalcule **H’ = SHA-256(fichier reçu)** ; 2) il **déchiffre la signature avec la clé publique** de l’éditeur → H ; 3) si **H = H’** → valide.
 c) Prouve l’**intégrité** (pas modifié) et l’**authenticité** (seul le détenteur de la clé privée a pu signer). Ne prouve **pas** que le firmware est sans bug, ni sa **confidentialité** (il n’est pas chiffré).
 d) La clé publique est dans un **certificat** de l’éditeur, **signé par une CA** de confiance (chaîne de confiance jusqu’à la racine connue de l’équipement).`,5],
-[3,'Révocation et « soft fail »','',R`Un administrateur révoque à **10 h 00** le certificat de pfsense.labo.local (clé privée compromise). À **10 h 05**, un client qui a une **CRL en cache datant de la veille** se connecte. Le serveur **CDP** est en plus injoignable depuis ce client.
+[3,'Révocation et « soft fail »','',R`La clé privée du certificat de fw.atelier.lan a fuité : il est révoqué à **14 h 20**. À **14 h 30**, un poste dont la **liste de révocation (CRL) gardée en cache date de la veille** ouvre le site ; en plus, il **n’arrive pas à joindre** le point de distribution (CDP).
 **Q.** a) Le client accepte-t-il le certificat ? Expliquer. b) Qu’est-ce que le « soft fail » ? c) Que faut-il faire en urgence en plus de la révocation ?`,R`La révocation n’agit que si le client consulte une liste à jour.`,R`Cours PKI §8.3.`,R`a) **Oui, très probablement** : sa CRL en cache ne contient pas encore le certificat, et il ne peut pas télécharger la nouvelle (CDP injoignable).
 b) **Soft fail** : quand la CRL ou le serveur OCSP ne répond pas, de nombreux navigateurs **laissent passer** le certificat par défaut → il suffit à un attaquant d’empêcher l’accès au CDP pour que la révocation ne soit jamais vue.
-c) **Couper l’accès** au service (ACL/pare-feu), **régénérer** une paire de clés et un **nouveau certificat**, publier rapidement la nouvelle CRL (CDP/OCSP **hautement disponibles**) {{cours:CIEL2-U4-2-PKI}}.`,4],
+c) **Bloquer** temporairement le service (règle de pare-feu), **créer** une nouvelle paire de clés et un **nouveau certificat**, publier sans attendre la CRL à jour (et rendre CDP/OCSP **toujours joignables**) {{cours:CIEL2-U4-2-PKI}}.`,4],
 [3,'VPN nomade : PSK ou certificats ?','',R`50 commerciaux se connectent au siège par VPN.
 **Q.** a) Choisir entre clé pré-partagée et certificats, en raisonnant sur le **vol d’un portable**. b) Une fois connecté, un commercial accède-t-il automatiquement à tout le LAN ? c) Un tunnel IPsec site-à-site ne monte pas : la **phase 1** échoue. Citer deux causes possibles.`,R`Que faut-il changer après un vol dans chaque cas ?`,R`Phase 1 = authentification des pairs et négociation IKE.`,R`a) **Certificats** : en cas de vol, on **révoque un seul certificat** (CRL). Avec une **PSK commune**, il faudrait **changer le secret chez les 50 utilisateurs** {{cours:CIEL2-U4-2-PKI §12.3}}.
-b) **Non** : le VPN sécurise le **transport** ; les **ACL** / règles de pare-feu sur l’interface VPN limitent ce qu’il peut atteindre.
+b) **Non** : le VPN chiffre seulement le **tunnel** ; les **ACL** / règles de pare-feu sur l’interface VPN limitent ce qu’il peut atteindre.
 c) Phase 1 (IKE) : **PSK ou certificats différents** des deux côtés, **paramètres de chiffrement incompatibles** (algorithme, groupe DH, durée de vie), **identifiant/adresse du pair** erronés, port **UDP 500/4500** bloqué.`,4],
 [3,'Entropie et politique ANSSI','',R`Entropie ≈ longueur × log₂(taille de l’alphabet).
 **Q.** a) Calculer l’entropie de : (1) 8 minuscules ; (2) 12 caractères parmi 94 imprimables ; (3) une phrase de 5 mots tirés au hasard dans 7776 mots. b) Lequel atteint la recommandation « ≈ 80 bits » ? c) Conclusion du cours sur longueur vs complexité.`,R`log₂(26) ≈ 4,70 ; log₂(94) ≈ 6,55 ; log₂(7776) ≈ 12,92.`,R`Multiplie.`,R`a) (1) 8 × 4,70 ≈ **37,6 bits** ; (2) 12 × 6,55 ≈ **78,7 bits** ; (3) 5 × 12,92 ≈ **64,6 bits**.

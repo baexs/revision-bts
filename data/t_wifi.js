@@ -134,7 +134,7 @@ Deux AP sur le même canal (AP1 et AP4) sont séparés par deux autres AP : leur
 | LYCEE-PERSO | 10 | **WPA3/WPA2-Entreprise** (802.1X, comptes AD via RADIUS) |
 | LYCEE-ELEVES | 20 | WPA2/3-Entreprise (comptes élèves) |
 | INVITES | 30 | portail captif + **isolation des clients** |
-pfSense, interface INVITES : **Pass** TCP/UDP vers WAN ports **80, 443** (+ DNS 53) ; **aucune règle vers le LAN** ; **Block** par défaut en fin de liste. L’isolation est garantie par **l’absence de règle** {{cours:CIEL2-U4-3-Pfsense §9}}.`,4],
+pfSense, interface INVITES : **Pass** TCP/UDP vers WAN ports **80, 443** (+ DNS 53) ; **aucune règle vers le LAN** ; tout le reste est bloqué par la règle implicite finale. Les invités sont isolés **parce qu’aucune règle** ne leur ouvre le LAN {{cours:CIEL2-U4-3-Pfsense §9}}.`,4],
 [2,'Pertes en espace libre','',R`Calculer les **pertes en espace libre** à **2,4 GHz** (2400 MHz) pour **50 m**.
 FSPL(dB) = 20·log(d_km) + 20·log(f_MHz) + 32,44`,R`Remplace d = 0,05 km et f = 2400 MHz.`,R`20·log(0,05) ≈ −26,02 ; 20·log(2400) ≈ 67,60.`,R`FSPL = 20·log(0,05) + 20·log(2400) + 32,44
 = −26,02 + 67,60 + 32,44 ≈ **74,0 dB**.`,2],

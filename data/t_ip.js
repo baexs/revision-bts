@@ -201,11 +201,11 @@ On retire 2 : l’adresse **réseau** et l’adresse de **broadcast**.`,1],
 - 8.8.8.8 → **publique** (DNS de Google)
 - 127.0.0.1 → **boucle locale** (localhost)
 - 169.254.10.10 → **APIPA** : le poste n’a pas obtenu d’adresse DHCP`,2],
-[1,'Même réseau ?','',R`PC1 = 192.168.1.10/24 et PC2 = 192.168.2.10/24. Font-ils partie du même réseau ? Justifier.`,R`Calcule l’adresse réseau de chacun.`,R`Avec /24, le réseau = les 3 premiers octets.`,R`- PC1 : 192.168.1.10 ET 255.255.255.0 = **192.168.1.0**
-- PC2 : 192.168.2.10 ET 255.255.255.0 = **192.168.2.0**
+[1,'Même réseau ?','',R`PC1 = 192.168.4.10/24 et PC2 = 192.168.5.10/24. Ces deux postes sont-ils dans le même réseau ? Justifie ta réponse.`,R`Calcule l’adresse réseau de chacun.`,R`Avec /24, le réseau = les 3 premiers octets.`,R`- PC1 : 192.168.4.10 ET 255.255.255.0 = **192.168.4.0**
+- PC2 : 192.168.5.10 ET 255.255.255.0 = **192.168.5.0**
 Adresses réseau **différentes** ⇒ **pas le même réseau** : il faut un **routeur** pour qu’ils communiquent {{cours:3 - Le routage}}.`,1],
-[1,'Classe d’une adresse','',R`À quelle classe appartient **132.32.43.1** ? Quel est son masque par défaut ?`,R`Regarde le premier octet.`,R`Classe B : 128 à 191.`,R`132 est entre 128 et 191 → **classe B**, masque par défaut **255.255.0.0 (/16)**.
-(Exercice tiré de ton cours {{cours:4.2 Adresses IPv4}}.)`,1],
+[1,'Classe d’une adresse','',R`À quelle classe appartient **150.47.12.9** ? Quel est son masque par défaut ?`,R`Regarde le premier octet.`,R`Classe B : 128 à 191.`,R`150 est entre 128 et 191 → **classe B**, masque par défaut **255.255.0.0 (/16)**.
+(Même méthode que dans ton cours {{cours:4.2 Adresses IPv4}}.)`,1],
 [1,'Rôle de la passerelle par défaut','',R`Expliquer en une phrase le rôle de la **passerelle par défaut** configurée sur un PC, et donner sa contrainte d’adressage.`,R`Quand le PC s’en sert-il ?`,R`Le PC compare l’adresse de destination à son propre réseau.`,R`La passerelle par défaut est **l’adresse du routeur** à qui le PC envoie **tous les paquets destinés à un autre réseau** que le sien (sinon il les livre directement).
 Contrainte : elle doit appartenir **au même réseau** que le PC (sinon le PC ne peut pas la joindre en ARP).`,1],
 /* 🟠 16 */
@@ -407,7 +407,7 @@ Donner les paramètres de l’étendue DHCP : plage distribuée, masque, passere
 [3,'Chevauchement de sous-réseaux','',R`Un administrateur a créé : VLAN 10 = **192.168.1.0/25** et VLAN 20 = **192.168.1.64/26**. Les pings entre VLAN sont aléatoires.
 **Q.** Expliquer le problème et proposer une adresse correcte pour le VLAN 20.`,R`Écris la plage de chacun.`,R`/25 va de .0 à .127.`,R`- VLAN 10 : 192.168.1.0/25 → **.0 à .127**
 - VLAN 20 : 192.168.1.64/26 → **.64 à .127** → **entièrement inclus** dans le VLAN 10 !
-Les deux VLAN ont des adresses communes : le routeur ne sait pas où envoyer → routage instable. Ton cours pfSense le dit : « **un sous-réseau doit correspondre à un seul VLAN** » {{cours:CIEL2-U4-3-Pfsense}}.
+Les deux VLAN ont des adresses communes : le routeur ne sait pas où envoyer → routage instable. Règle à retenir (voir ton cours pfSense) : **chaque VLAN a son propre sous-réseau, et un sous-réseau n’appartient qu’à un VLAN** {{cours:CIEL2-U4-3-Pfsense}}.
 **Correction** : VLAN 20 = **192.168.1.128/26** (.129 → .190, broadcast .191).`,3],
 [3,'Masques génériques (wildcard) pour ACL','',R`Les ACL Cisco utilisent le **masque inversé** (wildcard). Donner le wildcard de /24, /20, /27, /30, puis écrire l’ACL standard n°10 qui autorise **10.1.16.0/20**.`,R`Wildcard = 255.255.255.255 − masque.`,R`/20 = 255.255.240.0.`,R`| CIDR | Masque | Wildcard |
 |---|---|---|

@@ -112,9 +112,9 @@ exam:R`- « **Compléter l’étendue DHCP** » (plage, masque, passerelle, DNS,
 - DHCP ne traverse **pas** un routeur (broadcast) → il faut un **relais DHCP** ([[ip helper-address]]).`,
 memo:R`| Enregistrement | Rôle | Exemple |
 |---|---|---|
-| A | nom → IPv4 | [[dc01 IN A 192.168.10.100]] |
-| AAAA | nom → IPv6 | [[dc01 IN AAAA 2001:db8::100]] |
-| CNAME | alias | [[www IN CNAME srv-web]] |
+| A | donne l’adresse IPv4 d’un nom | [[dc01 IN A 192.168.10.100]] |
+| AAAA | donne l’adresse IPv6 d’un nom | [[dc01 IN AAAA 2001:db8::100]] |
+| CNAME | second nom (alias) qui renvoie vers un autre | [[www IN CNAME srv-web]] |
 | MX | serveur de mail | [[@ IN MX 10 mail]] |
 | PTR | IP → nom (zone inverse in-addr.arpa) | [[100 IN PTR dc01.exemple.local.]] |
 | NS | serveur faisant autorité | |
@@ -357,8 +357,8 @@ interface g0/24
 c) **192.168.20.254** (la sous-interface du VLAN 20).`,5],
 [3,'Ordonner tous les échanges d’une page web','',R`Un PC (IP et DNS déjà configurés, cache vide, table ARP vide) ouvre **https://mon_site.fr/index.html**. Le serveur est sur Internet.
 **Q.** Lister dans l’ordre les échanges (protocole, couche, destination) jusqu’à l’affichage de la page.`,R`Avant HTTPS, il faut connaître l’IP du site ; avant d’envoyer quoi que ce soit hors du LAN, il faut la MAC de la passerelle.`,R`ARP → DNS → TCP handshake → TLS → HTTP GET → 200 OK.`,R`1. **ARP** (couche 2) : « Qui a l’IP de ma **passerelle** ? » (broadcast) → réponse avec sa MAC.
-2. **DNS** (UDP 53) vers le serveur DNS : « IP de mon_site.fr ? » → 142.250.178.131 (exemple du cours) {{cours:9 - Client-Serveur Web}}.
-3. **TCP handshake** (SYN, SYN-ACK, ACK) vers 142.250.178.131:**443**.
+2. **DNS** (UDP 53) vers le serveur DNS : « IP de www.exemple-ciel.fr ? » → 203.0.113.40 {{cours:9 - Client-Serveur Web}}.
+3. **TCP handshake** (SYN, SYN-ACK, ACK) vers 203.0.113.40:**443**.
 4. **TLS** : ClientHello, ServerHello + certificat, échange de clés, Finished.
 5. **HTTP GET /index.html** (chiffré dans TLS).
 6. Réponse **200 OK** + HTML ; le navigateur affiche (et demande les images/CSS).
@@ -418,7 +418,7 @@ Pour chaque flux, dire s’il **traverse le pare-feu** et s’il faut une règle
 3. Le serveur GLPI (DMZ) interroge le DNS du LAN (53).
 4. La réponse du GLPI au PC (flux 2).
 5. Deux serveurs ont la même adresse réseau mais sont dans deux VLAN différents.`,R`Même zone = pas de passage par pfSense.`,R`Le retour d’un flux autorisé est automatique (stateful).`,R`1. **Non** (intra-LAN) : pas de règle pfSense ; filtrage par les **pare-feux hôtes**.
-2. **Oui** : règle sur l’**interface LAN** : Pass TCP LAN net → GLPI:443.
+2. **Oui** : sur l’**interface LAN**, il faut une règle « Pass » en TCP, avec pour source le réseau LAN et pour destination GLPI, port 443.
 3. **Oui** : flux **initié par la DMZ** → règle sur l’**interface DMZ** vers DNS_LAN:53 (TCP/UDP).
 4. **Aucune règle** : pfSense est **stateful**, le retour est autorisé automatiquement.
 5. **Erreur d’architecture** : un sous-réseau = un seul VLAN ; redéfinir l’adressage (aucune règle ne corrige ça).

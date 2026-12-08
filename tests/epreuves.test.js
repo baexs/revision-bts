@@ -55,7 +55,7 @@ test('math.js : TeX → MathML hors ligne', () => {
 });
 
 test('scripts : chargés après le planning et avant app.js, en cache hors ligne et dans l’appli Windows', () => {
-  const ep = ['data/ep_meta.js', 'data/ep_math.js', 'data/ep_gen.js', 'data/ep_eng.js', 'data/ep_oral.js'];
+  const ep = ['data/ep_meta.js', 'data/ep_math.js', 'data/ep_gen.js', 'data/ep_eng.js', 'data/ep_oral.js', 'data/ep_moral.js', 'data/ep_msujet.js'];
   const pos = (f) => html.indexOf('src="' + f);
   for (const f of ep) {
     assert.ok(pos(f) > pos('data/planner.js'), f + ' après planner.js (ids des flashcards E4 inchangés)');

@@ -41,7 +41,7 @@ simple:R`Une URL, c’est **une adresse postale complète** : [[https://api.park
 - **/v1/parkings/3/places** = le **chemin** (la ressource demandée, comme « bâtiment 3, porte places »)
 - **?libre=true&niveau=-1** = les **paramètres** (query string), séparés par **&**, après un **?**
 - **#carte** = le **fragment** (une ancre dans la page, jamais envoyée au serveur)
-Toutes les URL sont des URI, mais pas l’inverse (mailto:…) {{cours:9 - Client-Serveur Web}}.`,
+Une URL est une URI particulière, qui dit **où** trouver la ressource ; une URI comme mailto:… identifie sans localiser {{cours:9 - Client-Serveur Web}}.`,
 memo:R`| Partie | Exemple | Envoyé au serveur ? |
 |---|---|---|
 | Protocole | https | (choix du port/TLS) |
@@ -199,7 +199,7 @@ Identifier : la ligne de requête, la méthode, le chemin, les en-têtes, le bod
 - **En-têtes** : Host, Content-Type, Content-Length.
 - **Body** : [[{"email": …, "mdp": …}]] (après la **ligne vide**). Le mot de passe y est en clair → **HTTPS obligatoire**.`,1],
 [1,'HTTP est « sans état »','',R`Que signifie « HTTP est un protocole **sans état** » ? Quelle conséquence pour un site avec un panier d’achat ?`,R`Le serveur se souvient-il de la requête précédente ?`,R`Il faut un mécanisme pour « se souvenir ».`,R`Le serveur **ne garde aucune information** d’une requête à l’autre : chaque requête est traitée **indépendamment** {{cours:9 - Client-Serveur Web}}. Pour un panier, il faut ajouter un mécanisme : **session** (cookie d’identifiant de session) ou **token** envoyé à chaque requête.`,1],
-[1,'URL ou URI ?','',R`Vrai ou faux : « Toutes les URI sont des URL. » Donner un exemple d’URI qui n’est pas une URL.`,R`Relis la phrase en majuscules du cours.`,R`mailto:`,R`**Faux** : toutes les **URL** sont des URI, mais pas l’inverse. Ex : [[mailto:martin@martin.fr]] identifie une ressource sans la **localiser** sur un serveur web {{cours:9 - Client-Serveur Web}}.`,1],
+[1,'URL ou URI ?','',R`Vrai ou faux : « Toutes les URI sont des URL. » Donner un exemple d’URI qui n’est pas une URL.`,R`Relis la phrase en majuscules du cours.`,R`mailto:`,R`**Faux** : une **URL** est une URI particulière (elle localise la ressource), mais la réciproque est fausse. Ex : [[mailto:contact@exemple.fr]] identifie une ressource sans la **localiser** sur un serveur web {{cours:9 - Client-Serveur Web}}.`,1],
 /* 🟠 16 */
 [2,'Lister les places libres','@api',R`**Q1.** Écrire la requête HTTP complète (ligne de requête + en-têtes) qu’une application partenaire envoie pour obtenir **uniquement les places libres** du parking **3**. Sa clé API est [[9f2c41aa]].`,R`Lecture → quelle méthode ? Le filtre va où ?`,R`GET + paramètre ?libre=true + en-tête X-API-Key.`,R`~~~http
 GET /v1/parkings/3/places?libre=true HTTP/1.1

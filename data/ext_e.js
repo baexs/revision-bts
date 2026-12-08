@@ -62,7 +62,7 @@ memo:R`| Caractéristique | Formule / unité | Exemple |
 - Réponse à un saut (1ᵉʳ ordre) : **x(t) = x0 + Δx × (1 − e^(−t/τ))**.
 - Transmetteur 4-20 mA : **I = 4 + 16 × (X − Xmin) / EM** ; inversement **X = Xmin + EM × (I − 4) / 16**.
 - Capteur **actif** (produit lui-même un signal : thermocouple, piézo) / **passif** (doit être alimenté : thermistance, jauge). Sortie **analogique**, **numérique** (I2C, SPI, 1-Wire) ou **TOR** (tout ou rien).`,
-pieges:R`!! Confondre **résolution** et **précision** : afficher 21,37 °C ne veut pas dire que c’est juste à 0,01 °C près.
+pieges:R`!! Confondre **résolution** et **précision** : un affichage de 21,37 °C peut être faux de plusieurs dixièmes : beaucoup de chiffres n’est pas une garantie d’exactitude.
 !! La **sensibilité** a une **unité** (mV/°C, mA/bar) : ne jamais l’oublier.
 !! Le temps de réponse « à 63 % » (τ) n’est **pas** le temps pour atteindre la valeur finale (≈ 5τ).
 !! Dans une datasheet, **typ.** n’est pas une garantie : pour dimensionner, prendre **min.** ou **max.**`},

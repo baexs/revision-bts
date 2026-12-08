@@ -70,7 +70,7 @@ Pour désinstaller : *Paramètres Windows → Applications → Révision E4 → 
 3. Dans un terminal PowerShell, va dans le dossier du projet et installe les outils :
 
 ```powershell
-cd C:\Users\genua\Desktop\revision
+cd "$HOME\Desktop\revision"
 ```
 
 ```powershell
@@ -102,7 +102,7 @@ L’installateur apparaît dans `dist-desktop\Revision-E4-Setup-x.y.z.exe`
 2. Dans PowerShell :
 
 ```powershell
-cd C:\Users\genua\Desktop\revision
+cd "$HOME\Desktop\revision"
 git init
 git add .
 git commit -m "Révision E4 v1.0.0"
@@ -411,6 +411,12 @@ ni le quiz « Tout le programme E4 ».
 | **U2 Anglais** | réseau · cybersécurité · électronique · entreprise · *getting a job* (CV, entretien) · lire une documentation technique · expressions pour l’oral ; 20 exercices | **lexique** de 193 mots et expressions (filtre, 🔊 prononciation), **flashcards** anglais → français et français → anglais avec bouton 🔊 |
 | **E5 / E6 oraux** | construire et présenter son oral · questions du jury (méthode en trois temps, que dire quand on ne sait pas) · E5 exploitation et maintenance · E6 projet, données et cybersécurité | **grille d’auto-évaluation** (6 critères, note sur 20, historique des répétitions) · **chrono** avec repères de temps et signal sonore (formats 10+20, 15+15, 20+25 min, pitch de 3 min, personnalisé) |
 
+**Oral de maths (v1.6)** — dans l’espace U3, une section mise en avant : méthode en 7 étapes, fiches outils,
+questions du prof, **sujets d’oral générés** (deux thèmes, une décision à plusieurs critères, correction en 7 étapes),
+**simulation** (préparation 1 h avec repères à 5/10/35/45/55 min, exposé et entretien réglables) et **grille /20**
+(5 compétences × 4 niveaux) avec une checklist de 10 contrôles. Fichiers : `data/ep_moral.js` (contenus, grille,
+formats du chrono) et `data/ep_msujet.js` (générateur de sujets).
+
 - **Formules** : écrites en TeX dans les données (`\( … \)` en ligne, `\[ … \]` centrées) et converties en **MathML**
   par `math.js` (aucune bibliothèque ni police à télécharger, fonctionne hors connexion et dans l’appli Windows).
 - **Prononciation** : synthèse vocale du navigateur / de Windows (`speechSynthesis`), voix anglaise si elle est
@@ -426,6 +432,7 @@ ni le quiz « Tout le programme E4 ».
 | `data/*.js` | cours, exercices, sujets blancs, quiz, schémas ; `data/planner.js` calcule le programme « Aujourd’hui » |
 | `data/ep_*.js` | autres épreuves : `ep_meta.js` (les 3 espaces), `ep_math.js` (U3), `ep_gen.js` (générateur d’exercices de calcul), `ep_eng.js` (U2 et lexique), `ep_oral.js` (oraux, grille, formats du chrono) |
 | `math.js` | convertisseur TeX → MathML pour les formules (hors connexion) |
+| `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |

@@ -137,7 +137,7 @@ pieges:R`!! Diviser par \(\ln q\) avec \(0 < q < 1\) : \(\ln q\) est **négatif*
 !! Le résultat d’un seuil est un **entier** : on prend l’entier immédiatement supérieur.`}
 ],
 ex:[
-[1,'Abonnements fibre','Un fournisseur compte 2 000 abonnés fibre en janvier (mois 0) et en gagne 150 chaque mois.',R`1. Quelle est la nature de la suite \((u_n)\) des abonnés ? 2. Exprimer \(u_n\). 3. Combien d’abonnés au mois 12 ?`,R`On ajoute toujours le même nombre : quel type de suite ? Puis utilise la formule explicite.`,R`Arithmétique, \(u_0 = 2\,000\), \(r = 150\).`,R`1. On ajoute 150 chaque mois : suite **arithmétique** de raison \(r = 150\) et de premier terme \(u_0 = 2\,000\).
+[1,'Abonnements fibre','Un fournisseur compte 2 000 abonnés fibre en janvier (mois 0) et en gagne 150 chaque mois.',R`1. Quelle est la nature de la suite \((u_n)\) des abonnés ? 2. Exprimer \(u_n\). 3. Combien d’abonnés au mois 12 ?`,R`On ajoute toujours le même nombre : quel type de suite ? Puis utilise la formule explicite.`,R`Arithmétique, \(u_0 = 2\,000\), \(r = 150\).`,R`1. On ajoute 150 chaque mois : c’est une suite **arithmétique** : \(u_0 = 2\,000\) et la raison vaut \(r = 150\).
 2. \(u_n = 2\,000 + 150n\).
 3. \(u_{12} = 2\,000 + 150 \times 12 = \) **3 800 abonnés**.`,2],
 [1,'Atténuation dans une fibre','Un signal optique perd 4 % de sa puissance par kilomètre. Puissance injectée : 2 mW.',R`1. Justifier que la puissance \(P_n\) après \(n\) km forme une suite géométrique ; donner sa raison. 2. Calculer \(P_{10}\) (arrondi au µW).`,R`Perdre 4 %, c’est garder 96 %.`,R`\(q = 1 - 0{,}04 = 0{,}96\).`,R`1. Chaque kilomètre multiplie la puissance par \(1 - 0{,}04 = 0{,}96\) : suite **géométrique** de raison \(q = 0{,}96\), \(P_0 = 2\) mW.

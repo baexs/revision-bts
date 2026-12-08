@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.6.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Oral de maths (espace U3) : la méthode en 7 étapes (ce qu’on écrit au brouillon et la phrase à dire à l’oral), la traduction de « au moins / au plus / strictement », et des fiches outils pour l’oral (suites, fonctions affine et quadratique, complexes, matrices 2×2, statistiques avec σx, probabilités « au moins un »).",
+      "Générateur de sujets d’oral : chaque sujet mélange deux thèmes dans une situation réseau ou électronique et se termine par une décision à plusieurs critères (une seule bonne réponse) ; la correction se révèle étape par étape, avec la phrase de conclusion attendue.",
+      "Simulation d’oral : 1 h de préparation avec des repères sonores (5, 10, 35, 45, 55 min), puis exposé et entretien aux durées réglables selon ton centre.",
+      "Auto-évaluation sur 20 (modéliser, choisir un outil, justifier, calculer, interpréter), historique, checklist « avant de conclure » en 10 contrôles et les questions que le prof peut poser, avec des conseils de réponse.",
+      "Contenus relus pour une appli publique : exercices et exemples reformulés avec des valeurs inventées, et un test qui vérifie qu’aucun texte des supports de cours n’est repris sur plus de 6 mots.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.5.0",
     "date": "2026-12-08",
     "notes": [

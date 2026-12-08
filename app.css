@@ -555,3 +555,25 @@ table.vocab td:last-child{text-align:right;width:1%}
 .ch-track b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--amber)}
 .ch-mark{min-height:1.6em;margin-top:8px;font-weight:600;color:var(--warnt)}
 @media (max-width:560px){.grc .seg label{padding:6px 9px;font-size:13px}table.vocab td:nth-child(3),table.vocab th:nth-child(3){display:none}}
+/* ===================== oral de maths (1.6) ===================== */
+.feat{margin:20px 0 8px;background:color-mix(in srgb,var(--tc) 7%,var(--s1));border-color:color-mix(in srgb,var(--tc) 35%,var(--l2))}
+.feat .eyebrow{color:color-mix(in srgb,var(--tc) var(--tmix),var(--tmixc))}
+.grbar{margin-top:14px;position:sticky;bottom:calc(70px + var(--sab));z-index:2}
+@media (min-width:901px){.grbar{bottom:12px}}
+.lvls{margin:6px 0 0;padding-left:18px}.lvls li{margin:3px 0}
+.chklist .chki{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--r3);cursor:pointer;transition:background .15s}
+.chklist .chki:hover{background:var(--s1)}
+.chklist .chki input{position:absolute;opacity:0;width:1px;height:1px}
+.chklist .chki .box{flex:none;width:20px;height:20px;margin-top:1px;border-radius:3px;border:2px solid var(--mut);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.chklist .chki .box svg{width:13px;height:13px;opacity:0}
+.chklist .chki.on .box{background:var(--ok);border-color:var(--ok)}
+.chklist .chki.on .box svg{opacity:1;color:#07210f}
+.chklist .chki.on .rt{color:var(--mut)}
+.chklist .chki:focus-within{outline:2px solid var(--amber);outline-offset:1px}
+.msopts .opt{cursor:pointer;font-weight:500}
+.msopts .opt input{position:absolute;opacity:0;width:1px;height:1px}
+.msopts .opt.sel{border-color:var(--infot);background:color-mix(in srgb,var(--infot) 12%,var(--s2))}
+.msopts .opt:focus-within{outline:2px solid var(--amber);outline-offset:1px}
+.msstep{display:flex;gap:12px;margin:14px 0 0;padding:14px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--l1)}
+.msstep .msn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--s3);color:var(--hi)}
+@media (prefers-reduced-motion:reduce){.chklist .chki,.chklist .chki .box{transition:none}}

@@ -61,8 +61,8 @@ Le reste tombe dans la politique **DROP** ; les réponses passent grâce à ESTA
 **Q.** a) Reconnaître le format. b) Que signifient « 2b » et « 12 » ? c) Peut-on retrouver le mot de passe à partir de cette chaîne ?`,R`Format algo$coût$sel+empreinte.`,R`bcrypt, coût = 2^12 itérations.`,R`a) Une empreinte **bcrypt** (format [[$algo$coût$sel+empreinte]]).
 b) **2b** = version de bcrypt ; **12** = **coût** → 2¹² = 4096 itérations (volontairement lent).
 c) **Non** (hachage irréversible). On ne peut que **tester** des mots de passe un par un, ce qui est très lent avec bcrypt ; un mot de passe court ou courant reste vulnérable {{cours:CIEL2-U4-4 Chiffrage}}.`,2],
-[2,'Chaîne de certificats','',R`Le navigateur affiche pour intranet.labo.local : **LABO-ROOT-CA** → **LABO-SUB-CA** → **intranet.labo.local**.
-**Q.** a) Qui a signé chaque certificat ? b) Lequel doit être dans le magasin de confiance des postes ? c) Que se passe-t-il si le serveur n’envoie pas le certificat intermédiaire ?`,R`On remonte la chaîne jusqu’à la racine connue.`,R`AIA.`,R`a) intranet.labo.local est signé par **LABO-SUB-CA** ; LABO-SUB-CA par **LABO-ROOT-CA** ; la racine est **auto-signée**.
+[2,'Chaîne de certificats','',R`Le navigateur affiche pour intranet.atelier.lan : **LABO-ROOT-CA** → **LABO-SUB-CA** → **intranet.atelier.lan**.
+**Q.** a) Qui a signé chaque certificat ? b) Lequel doit être dans le magasin de confiance des postes ? c) Que se passe-t-il si le serveur n’envoie pas le certificat intermédiaire ?`,R`On remonte la chaîne jusqu’à la racine connue.`,R`AIA.`,R`a) intranet.atelier.lan est signé par **LABO-SUB-CA** ; LABO-SUB-CA par **LABO-ROOT-CA** ; la racine est **auto-signée**.
 b) **LABO-ROOT-CA** (déployée par GPO).
 c) Le client doit retrouver l’intermédiaire via l’**AIA** inscrit dans le certificat ; si l’URL AIA est injoignable → **erreur de chaîne** (« émetteur inconnu ») {{cours:CIEL2-U4-2-PKI}}.`,3],
 [2,'Matrice de flux → règles pfSense','',R`Matrice :
@@ -138,7 +138,7 @@ c) Authentification **par clé SSH** uniquement ([[PasswordAuthentication no]]),
 REV.more('web',[
 [2,'Lire une réponse HTTP','',R`~~~http
 HTTP/1.1 302 Found
-Location: https://intranet.labo.local/login?retour=%2Ftableau
+Location: https://intranet.atelier.lan/login?retour=%2Ftableau
 Set-Cookie: PHPSESSID=9f1c2a; Path=/; Secure; HttpOnly
 Content-Length: 0
 ~~~

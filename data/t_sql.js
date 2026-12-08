@@ -131,14 +131,14 @@ pieges:R`!! INSERT avec une clé étrangère qui **n’existe pas** dans la tabl
 !! [[UPDATE ... SET a = 1, b = 2]] : virgule entre les affectations, pas AND.`},
 {h:'Sécurité : injection SQL',cov:'cours',
 simple:R`Une injection SQL, c’est **glisser une phrase piégée dans un formulaire** pour que le serveur l’exécute comme un ordre. Ton cours montre : [[SELECT * FROM users WHERE name = ' + saisie]] — si l’utilisateur tape [[' OR '1'='1]], la condition est toujours vraie et **toutes les lignes sont retournées** {{cours:CIEL2-U4-2-PKI §10.9}}.
-Parade : **requêtes préparées** (paramètres) + compte SQL à **moindre privilège** (ex : glpiuser n’a de droits que sur sa base, [[glpiuser@localhost]] plutôt que [[glpiuser@%]]).`,
+Parade : **requêtes préparées** (paramètres) + compte SQL à **moindre privilège** (ex : le compte glpiuser n’agit que sur la base de GLPI, [[glpiuser@localhost]] plutôt que [[glpiuser@%]]).`,
 memo:R`~~~python
 # vulnérable
 cur.execute("SELECT * FROM users WHERE name = '" + saisie + "'")
 # sécurisé : requête préparée
 cur.execute("SELECT * FROM users WHERE name = %s", (saisie,))
 ~~~`,
-exemples:R`Ton cours {{cours:CIEL2-U4-2-PKI}} : « Pas de compte root/sa utilisé par l’application », « Restreindre l’hôte source », « Connexion chiffrée (TLS) si l’application et le SGBD ne sont pas sur la même machine ».`}
+exemples:R`Bonnes pratiques (voir ton cours {{cours:CIEL2-U4-2-PKI}}) : l’application ne se connecte **jamais** avec un compte administrateur (root, sa) ; seul l’hôte de l’application est autorisé à se connecter ; si la base est sur une autre machine, la liaison est **chiffrée** (TLS).`}
 ],
 docs:{
 serre:['Schéma de la base « supervision_serre »',R`~~~text
@@ -481,7 +481,7 @@ Src 192.168.20.7:51544  Dst 192.168.10.5:3306  MySQL Request Query  "SELECT * FR
 **Q24.** a) Quel service est contacté et quelle machine est le client ? b) La requête circule-t-elle chiffrée ? c) D’après ton cours, quelles deux mesures de sécurité proposer pour l’accès à la base ?`,R`Le port destination dit le service ; le contenu est lisible ou pas ?`,R`3306 = MySQL/MariaDB. Wireshark affiche la requête en clair.`,R`a) Port **3306** = **MySQL/MariaDB** sur 192.168.10.5 ; le **client** est **192.168.20.7** (port éphémère 51544, c’est lui qui envoie le SYN).
 b) **Non** : Wireshark lit la requête **en clair**.
 c) Cours {{cours:CIEL2-U4-2-PKI §10.8}} :
-1. **Chiffrer la connexion (TLS)** si l’application et le SGBD ne sont pas sur la même machine.
+1. **Chiffrer la liaison (TLS)** dès que la base de données tourne sur une autre machine que l’application.
 2. **Moindre privilège** : compte dédié limité à sa base et à l’hôte source ([[user@192.168.20.7]] plutôt que [[user@%]]), jamais root ; + filtrer le port 3306 au pare-feu.`,4],
 [3,'Requête imbriquée : au-dessus de la moyenne','@serre',R`**Q25.** Afficher les mesures (idMesure, valeur) du capteur 1 **supérieures à la moyenne** de ce capteur.`,R`Calcule d’abord la moyenne dans une sous-requête.`,R`WHERE valeur > (SELECT AVG(valeur) …)`,R`~~~sql
 SELECT idMesure, valeur
