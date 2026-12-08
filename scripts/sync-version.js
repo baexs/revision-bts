@@ -27,7 +27,7 @@ fs.writeFileSync(swPath, swNew);
 const idxPath = path.join(root, 'index.html');
 const idx = fs.readFileSync(idxPath, 'utf8');
 let n = 0;
-const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|app|version)\.(?:js|css))(?:\?v=[^"]*)?"/g,
+const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|app|version|math)\.(?:js|css))(?:\?v=[^"]*)?"/g,
   (m, pre, file) => { n++; return pre + file + '?v=' + version + '"'; });
 if (!n) { console.error('sync-version : aucun script à versionner dans index.html'); process.exit(1); }
 fs.writeFileSync(idxPath, idxNew);

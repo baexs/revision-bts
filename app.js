@@ -47,6 +47,9 @@ var TH=REV.order.map(function(id){var t=REV.themes[id];var c=TS[id]||[t.color||'
 var EXI={},EXL=[];
 function mkEx(a,id,t,extra){var o={id:id,t:t,lvl:+a[0],title:a[1],ctx:a[2],q:a[3],simple:a[4],hint:a[5],sol:a[6],pts:a[7]||2};for(var k in extra)o[k]=extra[k];EXI[o.id]=o;return o;}
 TH.forEach(function(t){t.exs=(t.ex||[]).map(function(a,i){var o=mkEx(a,t.id+'-'+String(i+1).padStart(2,'0'),t.id,{src:'t',docs:t.docs||{}});EXL.push(o);return o;});});
+/* thèmes des autres épreuves (U3, U2, oraux) : mêmes vues, mais hors progression / planning / sujets de l'E4 */
+var EPT=(REV.epOrder||[]).map(function(id){var t=REV.themes[id];t.c2=t.c2||t.color;return t;}),EPX=[];
+EPT.forEach(function(t){t.exs=(t.ex||[]).map(function(a,i){var o=mkEx(a,t.id+'-'+String(i+1).padStart(2,'0'),t.id,{src:'ep',docs:t.docs||{}});EPX.push(o);return o;});});
 REV.blancs.forEach(function(b){b.qs=b.q.map(function(a,i){return mkEx(a.slice(1),'b'+b.id+'-'+String(i+1).padStart(2,'0'),a[0],{src:'b',blanc:b.id,docs:b.docs||{}});});});
 function theme(id){return REV.themes[id]}
 var DIAG={};(REV.diagrams||[]).forEach(function(d){var k=d.t+':'+d.chap;(DIAG[k]=DIAG[k]||[]).push(d);});
@@ -54,7 +57,7 @@ var DIAG={};(REV.diagrams||[]).forEach(function(d){var k=d.t+':'+d.chap;(DIAG[k]
 /* ================= petits composants ================= */
 function ico(n,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
 function tc(t){return '--tc:'+((t&&t.color)||'#3d8be0')+';--tc2:'+((t&&t.c2)||'#3d8be0');}
-function tico(t,size){return '<span class="tico" style="'+tc(t)+(size?';--s:'+size+'px':'')+'"><svg class="i" aria-hidden="true"><use href="#t-'+t.id+'"/></svg></span>';}
+function tico(t,size){return '<span class="tico" style="'+tc(t)+(size?';--s:'+size+'px':'')+'"><svg class="i" aria-hidden="true"><use href="#'+(t.ep?'i-'+(t.icon||'book'):'t-'+t.id)+'"/></svg></span>';}
 function gico(n,c1,c2,size){c1=cable(c1);return '<span class="tico" style="--tc:'+c1+';--tc2:'+c1+(size?';--s:'+size+'px':'')+'">'+ico(n)+'</span>';}
 function covChip(t){var c=COV[t.cov||'cours'];return '<span class="chip '+c[0]+'">'+c[1]+'</span>';}
 function lvlChip(l){var L=LVL[l]||LVL[2];return '<span class="chip '+L.c+'"><span class="dot"></span>'+L.n+'</span>';}
@@ -91,12 +94,14 @@ function hl(code,lang){var L=LANGS[lang];if(!L)return esc(code);
 /* ================= mini-markdown ================= */
 function inl(s){var parts=String(s).split(/\[\[([\s\S]+?)\]\]/),o='';
   for(var i=0;i<parts.length;i++){if(i%2){o+='<code>'+esc(parts[i])+'</code>';continue;}
+    var mp=window.TeX&&/\\[([]/.test(parts[i])?parts[i].split(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/):null;
+    if(mp&&mp.length>1){for(var k=0;k<mp.length;k+=3){o+=inl(mp[k]);if(mp[k+1]!=null)o+=TeX.mml(mp[k+1],false);else if(mp[k+2]!=null)o+='<span class="mblock">'+TeX.mml(mp[k+2],true)+'</span>';}continue;}
     o+=esc(parts[i]).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
       .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>');}
   return o;}
 function dedent(lines){var min=99;lines.forEach(function(l){if(l.trim()){var m=l.match(/^[ \t]*/)[0].length;if(m<min)min=m;}});return lines.map(function(l){return l.slice(min===99?0:min)});}
 function codeBlock(code,lang){return '<pre class="code">'+(lang?'<span class="lang">'+esc(lang)+'</span>':'')+'<code>'+hl(code,lang)+'</code></pre>';}
-function table(rows){var cells=function(r){r=r.trim();if(r[0]==='|')r=r.slice(1);if(r[r.length-1]==='|')r=r.slice(0,-1);return r.split(/(?<!\\)\|/).map(function(c){return c.trim().replace(/\\\|/g,'|')})};
+function table(rows){var cells=function(r){r=r.trim();if(r[0]==='|')r=r.slice(1);if(r[r.length-1]==='|')r=r.slice(0,-1);var keep=[];r=r.replace(/\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/g,function(f){keep.push(f);return '\u0000'+(keep.length-1)+'\u0000'});return r.split(/(?<!\\)\|/).map(function(c){return c.trim().replace(/\\\|/g,'|').replace(/\u0000(\d+)\u0000/g,function(_,k){return keep[+k]})})};
   var h='<div class="tw"><table>',st=0;
   if(rows.length>1&&/^\|?\s*:?-{2,}/.test(rows[1].trim())){h+='<thead><tr>'+cells(rows[0]).map(function(c){return '<th>'+inl(c)+'</th>'}).join('')+'</tr></thead>';st=2;}
   h+='<tbody>';for(var i=st;i<rows.length;i++)h+='<tr>'+cells(rows[i]).map(function(c){return '<td>'+inl(c)+'</td>'}).join('')+'</tr>';
@@ -141,12 +146,13 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={ep:'themes',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
+  if(EPS.length){h+='<h6>Autres épreuves</h6>';EPS.forEach(function(e){h+='<a href="#ep/'+e.id+'" data-r="ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><span class="tico" style="--tc:'+e.color+';--tc2:'+e.color+';--s:28px">'+ico(e.icon)+'</span><span class="lbl">'+esc(e.short+' · '+e.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(epProg(e.id))+'</a>';});}
   h+='<h6>Entraînement</h6>'+navA('blancs','paper','Sujets blancs')+navA('cible','dice','Révision ciblée')+navA('quiz','bolt','Quiz éclair')+navA('flash','cards','Flashcards',(function(){var d=fcDueCount();return d?'<span class="cnt hot">'+d+'</span>':''})())+navA('pomo','clock','Pomodoro')+navA('err','retry','Mes erreurs','<span class="cnt'+(errN?' hot':'')+'">'+errN+'</span>')+navA('stats','chart','Statistiques');
   h+='<h6>Labo</h6>'+navA('labo','flask','Labo d’entraînement','<span class="cnt">'+labDoneN()+'</span>');
   h+='<h6>Toi</h6>'+navA('badges','trophy','Badges & niveau')+navA('notes','book','Mes notes')+navA('save','sync','Sauvegarde')+navA('settings','gear','Paramètres');
@@ -176,7 +182,7 @@ function route(){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
     markNav();paintPomo();paintSess();if(!chapScroll)window.scrollTo(0,0);
   };
@@ -323,7 +329,7 @@ function paintSess(){var b=$('#sessBar'),on=sessActive()&&curRoute()!=='seance'&
   var s=S.sess,st=s.plan.steps[s.i];b.innerHTML=ico('play','sm')+'<span><b>Séance en cours</b> · étape '+(s.i+1)+'/'+s.plan.steps.length+(st?' : '+esc(st.title):'')+'</span>';}
 
 function vThemes(){
-  setView('<div class="eyebrow">'+ico('grid','sm')+TH.length+' thèmes</div><h1>Thèmes</h1><p class="lead">Chaque thème contient une fiche en mots simples, ce qui est demandé à l’examen, des pièges et une série d’exercices corrigés.</p><div class="grid g3" style="margin-top:22px">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>','Thèmes');}
+  setView('<div class="eyebrow">'+ico('grid','sm')+TH.length+' thèmes</div><h1>Thèmes</h1><p class="lead">Chaque thème contient une fiche en mots simples, ce qui est demandé à l’examen, des pièges et une série d’exercices corrigés.</p><div class="grid g3" style="margin-top:22px">'+TH.map(function(t){return tCard(t,exStats(t.exs))}).join('')+'</div>'+(EPS.length?'<h2 style="margin-top:34px">Autres épreuves du BTS</h2><div class="grid g3">'+EPS.map(epCard).join('')+'</div>':''),'Thèmes');}
 function modeCard(href,i,c1,c2,title,desc,extra){return '<a class="mode rv" href="'+href+'">'+gico(i,c1,c2,52)+'<div style="flex:1;min-width:0"><h3>'+title+'</h3><p>'+desc+'</p></div>'+(extra||ico('arrow'))+'</a>';}
 function vTrain(){var errN=Object.keys(S.err).length;
   setView('<div class="eyebrow">'+ico('target','sm')+'Entraînement</div><h1>S’entraîner</h1><p class="lead">Choisis ton mode : sujet complet chronométré, exercices au hasard, quiz express ou rattrapage de tes erreurs.</p><div class="grid g2" style="margin-top:22px">'+
@@ -359,7 +365,8 @@ var filt={lvl:0,st:'all'};
 function toggle(act,id,on,label){return '<label class="toggle'+(on?' on':'')+'"><input type="checkbox" data-act="'+act+'" data-t="'+id+'"'+(on?' checked':'')+'><span class="box">'+ico('check')+'</span>'+label+'</label>';}
 function vTheme(id,tab,page,chap){
   var t=theme(id);if(!t)return vHome();var st=S.th[id]||{},x=exStats(t.exs);
-  var h='<header class="thead" style="'+tc(t)+'">'+tico(t,62)+'<div class="eyebrow">'+esc(t.abbr)+' · thème '+(REV.order.indexOf(id)+1)+'/'+TH.length+' '+covChip(t)+'</div><h1>'+esc(t.name)+'</h1><p class="lead" style="margin-bottom:18px">'+esc(t.desc||'')+'</p>';
+  var EPi=t.ep&&epOf(t.ep),EPl=EPi?epThemes(t.ep):null;
+  var h=(EPi?'<a class="btn sm ghost" href="#ep/'+EPi.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(EPi.short+' — '+EPi.name)+'</a>':'')+'<header class="thead" style="'+tc(t)+'">'+tico(t,62)+'<div class="eyebrow">'+esc(t.abbr)+(EPi?' · '+esc(EPi.short)+' · chapitre '+(EPl.indexOf(t)+1)+'/'+EPl.length:' · thème '+(REV.order.indexOf(id)+1)+'/'+TH.length)+' '+covChip(t)+'</div><h1>'+esc(t.name)+'</h1><p class="lead" style="margin-bottom:18px">'+esc(t.desc||'')+'</p>';
   h+='<div class="row">'+toggle('revu',id,st.revu,'Revu')+toggle('mai',id,st.mai,'Maîtrisé')+'<span class="sp"></span><span class="muted small">'+x.att+'/'+x.n+' tentés · réussite '+(x.rate==null?'—':x.rate+' %')+'</span></div><div style="margin-top:14px">'+bar(thProg(t)/100)+'</div></header>';
   h+='<div class="seg" style="'+tc(t)+';margin-bottom:22px"><a href="#t/'+id+'" class="'+(tab==='cours'?'on':'')+'">'+'Cours</a><a href="#t/'+id+'/ex" class="'+(tab==='ex'?'on':'')+'">Exercices ('+t.exs.length+')</a><a href="#t/'+id+'/notes" class="'+(tab==='notes'?'on':'')+'">Mes notes'+((S.notes[id]||'').trim()?' •':'')+'</a></div>';
   if(tab==='notes')h+=notesPane(id);
@@ -400,8 +407,8 @@ function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{};setVie
 /* ================= RECHERCHE ================= */
 var IDX=null;
 function buildIdx(){IDX=[];
-  TH.forEach(function(t){(t.fiche||[]).forEach(function(c,i){var txt=c.h+' '+SECS.map(function(s){return plain(c[s[0]])}).join(' ');IDX.push({k:'f',t:t,i:i,title:c.h,raw:txt,n:norm(txt),nt:norm(c.h)});});});
-  EXL.concat([].concat.apply([],REV.blancs.map(function(b){return b.qs}))).forEach(function(e){var docTxt='',d=e.docs||{};String(e.ctx||'').replace(/@(\w+)/g,function(_,n){var x=d[n];if(x)docTxt+=' '+(Array.isArray(x)?x.join(' '):x);});
+  TH.concat(EPT).forEach(function(t){(t.fiche||[]).forEach(function(c,i){var txt=c.h+' '+SECS.map(function(s){return plain(c[s[0]])}).join(' ');IDX.push({k:'f',t:t,i:i,title:c.h,raw:txt,n:norm(txt),nt:norm(c.h)});});});
+  EXL.concat(EPX,[].concat.apply([],REV.blancs.map(function(b){return b.qs}))).forEach(function(e){var docTxt='',d=e.docs||{};String(e.ctx||'').replace(/@(\w+)/g,function(_,n){var x=d[n];if(x)docTxt+=' '+(Array.isArray(x)?x.join(' '):x);});
     var txt=e.title+' '+plain(e.q)+' '+plain(e.ctx)+' '+plain(docTxt)+' '+plain(e.simple),extra=' '+plain(e.hint)+' '+plain(e.sol);
     IDX.push({k:'e',e:e,t:theme(e.t)||{},title:e.title,raw:txt+extra,n:norm(txt+extra),nt:norm(e.title),nq:norm(txt)});});}
 function terms(q){return norm(q).split(/\s+/).filter(function(w){return w.length>1||/\d/.test(w)});}
@@ -460,27 +467,27 @@ function vBlanc(id){var b=REV.blancs.filter(function(x){return x.id===id})[0];if
 var cq=[];
 function vCible(){var c=S.cible;
   var h='<div class="eyebrow">'+ico('dice','sm')+'Entraînement</div><h1>Révision ciblée</h1><p class="lead">Choisis un thème et un niveau : les exercices sont tirés au hasard, un par un.</p>';
-  h+='<div class="card row" style="margin:22px 0"><select class="inp" id="ct" aria-label="Thème"><option value="all">Tous les thèmes</option>'+TH.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join('')+'<option value="blancs">Questions des sujets blancs</option></select><select class="inp" id="cl" aria-label="Niveau"><option value="0">Tous niveaux</option><option value="1">Échauffement</option><option value="2">Examen</option><option value="3">Hard</option></select>'+toggle('cnf','',c.nf,'Pas encore faits')+'<span class="sp"></span><button type="button" class="btn pri" id="cgo">'+ico('dice')+'Tirer un exercice</button></div><div id="cbox"></div>';
+  h+='<div class="card row" style="margin:22px 0"><select class="inp" id="ct" aria-label="Thème">'+thOptions(c.t,'Tous les thèmes de l’E4')+'<option value="blancs">Questions des sujets blancs</option></select><select class="inp" id="cl" aria-label="Niveau"><option value="0">Tous niveaux</option><option value="1">Échauffement</option><option value="2">Examen</option><option value="3">Hard</option></select>'+toggle('cnf','',c.nf,'Pas encore faits')+'<span class="sp"></span><button type="button" class="btn pri" id="cgo">'+ico('dice')+'Tirer un exercice</button></div><div id="cbox"></div>';
   setView(h,'Révision ciblée');$('#ct').value=c.t;$('#cl').value=c.l;
   ['ct','cl'].forEach(function(i){$('#'+i).onchange=function(){c.t=$('#ct').value;c.l=$('#cl').value;cq=[];save();}});
   $('#cgo').onclick=nextCible;}
-function poolCible(){var c=S.cible,src=c.t==='all'?EXL:c.t==='blancs'?[].concat.apply([],REV.blancs.map(function(b){return b.qs})):(theme(c.t)||{exs:[]}).exs;
+function poolCible(){var c=S.cible,src=c.t==='all'?EXL:c.t.indexOf('ep:')===0?[].concat.apply([],epThemes(c.t.slice(3)).map(function(t){return t.exs})):c.t==='blancs'?[].concat.apply([],REV.blancs.map(function(b){return b.qs})):(theme(c.t)||{exs:[]}).exs;
   return src.filter(function(e){if(+c.l&&e.lvl!==+c.l)return false;if(c.nf){var s=S.ex[e.id];if(s&&(s.ok||s.ko))return false;}return true;});}
 function nextCible(){if(!cq.length)cq=shuffle(poolCible());var box=$('#cbox');if(!box)return;
   if(!cq.length){box.innerHTML='<div class="empty">'+gico('trophy','#fcd34d','#d97706',64)+'<b>Bravo !</b>Plus aucun exercice ne correspond à ces critères.</div>';return;}
   var cur=cq.shift();box.innerHTML='<p class="muted small">Encore '+cq.length+' exercice(s) dans ce tirage.</p>'+exCard(cur,{next:true});}
 
 /* ================= QUIZ ÉCLAIR ================= */
-var QZ=null;
+var QZ=null,QTH='all';
 function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse();
     var h='<div class="eyebrow">'+ico('bolt','sm')+'Mode rapide</div><h1>Quiz éclair</h1><p class="lead">10 questions tirées au hasard ('+REV.quiz.length+' dans la banque). Réponse immédiate et explication.</p>';
     if(QZ&&QZ.done){var pc=Math.round(100*QZ.score/QZ.list.length);h+='<div class="card rv" style="margin:22px 0;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+ring(pc)+'<div><div class="kpi">'+QZ.score+'<small>/ '+QZ.list.length+'</small></div><p class="muted" style="margin:6px 0 0">'+(QZ.score>=9?'Excellent, tu es prêt(e) !':QZ.score>=7?'Bien joué, encore un petit effort.':QZ.score>=5?'Moyen : relis les explications.':'Courage : relis les fiches puis recommence.')+'</p></div>'+(QZ.sess?'<span class="sp"></span>'+sessBackBtn():'')+'</div>';}
-    h+='<div class="card row" style="margin:22px 0"><select class="inp" id="qth" aria-label="Thème du quiz"><option value="all">Tout le programme</option>'+TH.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join('')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="qgo">'+ico('bolt')+(QZ?'Nouveau quiz':'Lancer le quiz')+'</button></div>';
+    h+='<div class="card row" style="margin:22px 0"><select class="inp" id="qth" aria-label="Thème du quiz">'+thOptions(QTH||'all','Tout le programme E4')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="qgo">'+ico('bolt')+(QZ?'Nouveau quiz':'Lancer le quiz')+'</button></div>';
     if(hist.length)h+='<h2>Derniers scores</h2><div class="card">'+hist.map(function(q){return '<div class="statrow"><span class="muted small">'+new Date(q.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(q.s/q.n,q.s>=7?'#22c55e':q.s>=5?'#fbbf24':'#f43f5e')+'<b style="text-align:right">'+q.s+'/'+q.n+'</b></div>'}).join('')+'</div>';
     setView(h,'Quiz éclair');
     if(QZ&&QZ.done&&QZ.score>=7&&!QZ.celebrated){QZ.celebrated=true;setTimeout(function(){confetti(innerWidth/2,innerHeight/3,80)},250);}
-    $('#qgo').onclick=function(){var th=$('#qth').value,pool=REV.quiz.filter(function(q){return th==='all'||q[0]===th});if(!pool.length){toast('Pas de questions pour ce thème');return;}QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false};vQuiz();};
+    $('#qgo').onclick=function(){var th=$('#qth').value,pool=REV.quiz.filter(function(q){return thSel(th,q[0])});QTH=th;if(!pool.length){toast('Pas de questions pour ce thème');return;}QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false};vQuiz();};
     return;}
   var q=QZ.list[QZ.i],t=theme(q[0])||{},order=shuffle(q[2].map(function(o,i){return i}));
   var h='<div class="eyebrow">'+ico('bolt','sm')+'Question '+(QZ.i+1)+' / '+QZ.list.length+'</div><div class="qprog">'+QZ.list.map(function(x,i){return '<i class="'+(i<QZ.i?(QZ.res[i]?'ok':'ko'):i===QZ.i?'cur':'')+'"></i>'}).join('')+'</div>';
@@ -514,6 +521,120 @@ function vSave(){
   $('#imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data||o;if(typeof d!=='object'||!d.ex)throw new Error('format');S=Object.assign(blank(),d);fixState();save();renderNav();toast('Progression importée');}catch(e){toast('Fichier invalide');}};r.readAsText(f);};
   $('#rst').onclick=function(){if(confirm('Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
 
+/* ================= AUTRES ÉPREUVES : U3 maths, U2 anglais, oraux E5/E6 ================= */
+var EPS=REV.epreuves||[];
+function epOf(id){return EPS.filter(function(x){return x.id===id})[0];}
+function epThemes(e){return EPT.filter(function(t){return t.ep===e});}
+function isE4(tid){var t=REV.themes[tid];return !!t&&!t.ep;}
+// sélecteur de thème : 'all' = programme E4, 'ep:u3' = toute une épreuve, sinon un thème
+function thSel(sel,tid){if(!sel||sel==='all')return isE4(tid);if(sel.indexOf('ep:')===0){var t=REV.themes[tid];return !!t&&t.ep===sel.slice(3);}return tid===sel;}
+function epProg(e){var L=epThemes(e);if(!L.length)return 0;var s=0;L.forEach(function(t){s+=thProg(t)});return Math.round(s/L.length);}
+function thOptions(sel,allLabel){
+  var o='<option value="all"'+(sel==='all'?' selected':'')+'>'+esc(allLabel)+'</option><optgroup label="E4 · Étude et conception de réseaux">'+TH.map(function(t){return '<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</optgroup>';
+  EPS.forEach(function(e){o+='<optgroup label="'+esc(e.short+' · '+e.name)+'"><option value="ep:'+e.id+'"'+(sel==='ep:'+e.id?' selected':'')+'>'+esc(e.short)+' : toute l’épreuve</option>'+epThemes(e.id).map(function(t){return '<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</optgroup>';});
+  return o;}
+/* ---------- synthèse vocale (prononciation anglaise, hors ligne si le système a des voix) ---------- */
+var VOICES=[];
+function canSpeak(){return ('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);}
+function loadVoices(){try{VOICES=window.speechSynthesis.getVoices()||[];}catch(e){VOICES=[];}}
+if(canSpeak()){loadVoices();try{window.speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){}}
+function enVoice(){var pref=(S.tts&&S.tts.voice)||'';var en=VOICES.filter(function(v){return /^en[-_]/i.test(v.lang||'')});
+  return en.filter(function(v){return v.name===pref})[0]||en.filter(function(v){return /en[-_]GB/i.test(v.lang)})[0]||en[0]||null;}
+function speak(text){if(!canSpeak()){toast('Synthèse vocale indisponible sur ce navigateur');return;}
+  try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(text).replace(/\*\*|==|\[\[|\]\]/g,''));var v=enVoice();u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=(S.tts&&S.tts.rate)||0.9;window.speechSynthesis.speak(u);}catch(e){toast('Lecture impossible');}}
+function sayBtn(text,label){if(!canSpeak())return '';return '<button type="button" class="btn sm say" data-act="say" data-say="'+esc(text)+'" aria-label="Écouter la prononciation de « '+esc(text)+' »">🔊 '+(label||'Écouter')+'</button>';}
+/* ---------- accueil des épreuves ---------- */
+function epCard(e){var p=epProg(e.id),n=epThemes(e.id).length;
+  return '<a class="tcard rv" href="#ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><div class="row">'+gico(e.icon,e.color,e.color,46)+'<span class="sp"></span><span class="chip th">'+esc(e.short)+'</span></div><h3 style="margin-top:6px">'+esc(e.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(e.pitch)+'</p>'+bar(p/100)+'<div class="muted small" style="margin-top:8px">'+n+' chapitre'+(n>1?'s':'')+' · progression '+p+' %</div></a>';}
+function vEp(p){
+  var id=p[0],e=epOf(id);
+  if(!e){setView('<div class="eyebrow">'+ico('paper','sm')+'BTS CIEL option A</div><h1>Autres épreuves</h1><p class="lead">L’E4 n’est qu’une partie du BTS. Ces espaces suivent le même format : cours en mots simples, fiche mémo, pièges, exercices corrigés pas à pas, flashcards et quiz.</p><div class="grid g3" style="margin-top:22px">'+EPS.map(epCard).join('')+'</div><p class="muted small" style="margin-top:18px">'+ico('alert','sm')+' Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
+  if(p[1]==='gen')return vGen(e);
+  if(p[1]==='vocab')return vVocab(e,p[2]);
+  if(p[1]==='grille')return vGrille(e);
+  if(p[1]==='chrono')return vChrono(e);
+  var L=epThemes(id);
+  var h='<header class="thead" style="--tc:'+e.color+';--tc2:'+e.color+'">'+gico(e.icon,e.color,e.color,62)+'<div class="eyebrow">'+esc(e.short)+' · '+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="rt lead" style="margin-bottom:12px">'+md(e.intro)+'</div>'+bar(epProg(id)/100)+'</header>';
+  h+='<div class="grid g3 keep2" style="margin:20px 0">'+(e.tools||[]).map(function(t){return modeCard(t[0],t[1],e.color,e.color,t[2],t[3])}).join('')+'</div>';
+  h+='<h2>Chapitres</h2><div class="grid g2">'+L.map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
+  if(e.format)h+='<h2>L’épreuve</h2><div class="card rt">'+md(e.format)+'</div>';
+  setView(h,e.short+' — '+e.name);}
+/* ---------- U3 : générateur infini d'exercices corrigés ---------- */
+var rng=REV.gen?REV.gen.tools.rng:function(){return Math.random};
+var GENS=(REV.gen&&REV.gen.types)||[],GS=null;
+function genMake(type,seed){var g=GENS.filter(function(x){return x.id===type})[0]||GENS[0];var r=rng(seed);var o=g.make(r,REV.gen.tools);o.g=g;o.seed=seed;return o;}
+function vGen(e){
+  S.gen=Object.assign({n:0,ok:0,by:{},type:'random'},S.gen||{});
+  if(!GS)GS={type:S.gen.type};
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('dice','sm')+'Exercices à volonté</div><h1>Générateur d’exercices de calcul</h1><p class="lead">Un exercice nouveau à chaque clic, avec la correction pas à pas. Tape ta réponse : elle est vérifiée automatiquement.</p>';
+  h+='<div class="card row" style="margin:20px 0"><select class="inp" id="gtype" aria-label="Type d’exercice"><option value="random">Au hasard (tout le programme)</option>'+(REV.gen.chapters||[]).map(function(c){return '<optgroup label="'+esc(c[1])+'">'+GENS.filter(function(g){return g.ch===c[0]}).map(function(g){return '<option value="'+g.id+'"'+(GS.type===g.id?' selected':'')+'>'+esc(g.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select><span class="sp"></span><span class="muted small">'+S.gen.ok+' réussi(s) sur '+S.gen.n+'</span><button type="button" class="btn pri" data-act="gnew">'+ico('dice')+'Nouvel exercice</button></div><div id="gbox"></div>';
+  setView(h,'Générateur d’exercices');
+  $('#gtype').value=GS.type;$('#gtype').onchange=function(){GS.type=S.gen.type=this.value;save();genNext();};
+  if(GS.cur)genPaint();else genNext();}
+function genNext(){var t=GS.type==='random'?GENS[Math.floor(Math.random()*GENS.length)].id:GS.type;GS.cur=genMake(t,Math.floor(Math.random()*1e9));GS.state=null;genPaint();}
+function genPaint(){var box=$('#gbox');if(!box)return;var o=GS.cur,g=o.g;
+  var h='<article class="ex" style="--tc:#3d8be0;--tc2:#3d8be0"><div class="eh">'+lvlChip(g.lvl||2)+'<span class="chip th">'+esc(((REV.gen.chapters||[]).filter(function(c){return c[0]===g.ch})[0]||['',''])[1])+'</span><span class="id">n° '+o.seed+'</span></div><h3>'+esc(g.name)+'</h3><div class="q rt">'+md(o.q)+'</div>';
+  if(o.simple)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Ce qu’on te demande en mots simples</b>'+md(o.simple)+'</div></div>';
+  h+='<div class="row" style="margin-top:12px"><label class="muted small" for="gans">Ta réponse'+(o.unit?' ('+esc(o.unit)+')':'')+'</label><input class="inp" id="gans" autocomplete="off" spellcheck="false" style="flex:1;min-width:140px" placeholder="'+esc(o.ph||'ex : 12,5')+'"><button type="button" class="btn pri" data-act="gcheck">'+ico('check')+'Vérifier</button><button type="button" class="btn" data-act="gsol">'+ico('eye')+'Correction</button></div><div id="gres" aria-live="polite"></div></article>';
+  box.innerHTML=h;var inp=$('#gans');if(inp){inp.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();genCheck();}};}}
+function genOk(o,ans){return REV.gen.tools.check(o,ans);}
+function genCheck(){var o=GS.cur,ans=$('#gans').value;if(!ans.trim()){toast('Écris d’abord ta réponse');return;}var good=genOk(o,ans);
+  if(!GS.state){S.gen.n++;if(good)S.gen.ok++;var b=S.gen.by[o.g.id]||(S.gen.by[o.g.id]={n:0,ok:0});b.n++;if(good)b.ok++;save();GS.state=good?'ok':'ko';if(good){var el=$('[data-act=gcheck]');var c=centerOf(el);confetti(c[0],c[1],30);addXP(4,el);}}
+  $('#gres').innerHTML='<div class="reveal '+(good?'sol':'hint')+'"><div class="rh">'+(good?ico('check','sm')+'Exact !':ico('x','sm')+'Pas encore : vérifie ton calcul ou ouvre la correction')+'</div>'+(good?'<div class="rt">'+md(o.sol)+'</div>':'')+'</div>';}
+function genSol(){var o=GS.cur;if(!GS.state){S.gen.n++;var b=S.gen.by[o.g.id]||(S.gen.by[o.g.id]={n:0,ok:0});b.n++;save();GS.state='vu';}
+  $('#gres').innerHTML='<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction pas à pas</div><div class="rt">'+md(o.sol)+'</div></div>';}
+/* ---------- U2 : vocabulaire avec prononciation ---------- */
+function vVocab(e,th){var L=REV.vocab||[];var ths=epThemes(e.id).filter(function(t){return L.some(function(v){return v[0]===t.id})});th=th||'all';
+  var list=L.filter(function(v){return th==='all'||v[0]===th});
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">🔊 Prononciation</div><h1>Lexique anglais ↔ français</h1><p class="lead">'+L.length+' mots et expressions techniques. Clique sur 🔊 pour entendre la prononciation (voix anglaise de ton système, hors connexion).</p>';
+  if(!canSpeak())h+='<div class="call warn"><p>La synthèse vocale n’est pas disponible sur ce navigateur : le lexique reste consultable.</p></div>';
+  else if(!enVoice())h+='<div class="call warn"><p>Aucune voix anglaise trouvée : la lecture utilisera la voix par défaut. Sous Windows : Paramètres → Heure et langue → Voix → ajouter une voix anglaise.</p></div>';
+  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="vth" aria-label="Thème du lexique"><option value="all">Tous les thèmes ('+L.length+')</option>'+ths.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><input class="inp" id="vq" placeholder="Filtrer…" aria-label="Filtrer le lexique" style="flex:1;min-width:120px"><a class="btn pri" href="#flash" data-act="vflash" data-th="'+(th==='all'?'ep:'+e.id:th)+'">'+ico('cards')+'Réviser en flashcards</a></div>';
+  h+='<div class="tw"><table class="vocab"><thead><tr><th>Anglais</th><th>Français</th><th>Exemple</th><th><span class="sr-only">Écouter</span></th></tr></thead><tbody>'+list.map(function(v){return '<tr data-v="'+esc((v[1]+' '+v[2]).toLowerCase())+'"><td><b lang="en">'+esc(v[1])+'</b></td><td>'+esc(v[2])+'</td><td class="muted small" lang="en">'+esc(v[3]||'')+'</td><td>'+sayBtn(v[1]+(v[3]?'. '+v[3]:''),'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  setView(h,'Lexique anglais');
+  $('#vth').onchange=function(){location.hash='#ep/'+e.id+'/vocab/'+this.value;};
+  $('#vq').oninput=function(){var q=this.value.toLowerCase().trim();$$('.vocab tbody tr').forEach(function(r){r.hidden=q&&r.getAttribute('data-v').indexOf(q)<0;});};}
+/* ---------- oraux : grille d'auto-évaluation ---------- */
+function vGrille(e){var G=(REV.oral&&REV.oral.grid)||[];S.oral=Object.assign({evals:[],cur:{}},S.oral||{});var cur=S.oral.cur;
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('check','sm')+'Auto-évaluation</div><h1>Grille d’auto-évaluation de l’oral</h1><p class="lead">Après chaque répétition (idéalement filmée ou devant quelqu’un), note-toi honnêtement sur chaque critère. La note sur 20 est indicative : elle sert à voir tes progrès d’une répétition à l’autre.</p>';
+  var lv=['Insuffisant','Fragile','Satisfaisant','Très bien'];
+  h+='<form id="grform">';G.forEach(function(g,i){h+='<fieldset class="card grc"><legend><b>'+esc(g[0])+'</b> <span class="muted small">('+g[1]+' pts)</span></legend><p class="muted small" style="margin:2px 0 8px">'+esc(g[2])+'</p><div class="seg">'+lv.map(function(l,k){return '<label class="'+(cur[i]===k?'on':'')+'"><input type="radio" name="g'+i+'" value="'+k+'"'+(cur[i]===k?' checked':'')+'> '+l+'</label>'}).join('')+'</div>'+(g[3]?'<details class="muted small" style="margin-top:6px"><summary>Ce que le jury attend</summary><div class="rt">'+md(g[3])+'</div></details>':'')+'</fieldset>';});
+  var tot=grTotal(G,cur);
+  h+='</form><div class="card row" style="margin-top:14px;position:sticky;bottom:calc(70px + var(--sab));z-index:2"><b style="font-size:20px" id="grtot">'+(tot==null?'— / 20':tot.toFixed(1).replace('.',',')+' / 20')+'</b><span class="muted small" id="grn">'+Object.keys(cur).length+'/'+G.length+' critères notés</span><span class="sp"></span><button type="button" class="btn" data-act="grclear">'+ico('reset','sm')+'Effacer</button><button type="button" class="btn pri" data-act="grsave">'+ico('check')+'Enregistrer cette répétition</button></div>';
+  if(S.oral.evals.length)h+='<h2>Mes répétitions</h2><div class="card">'+S.oral.evals.slice(-10).reverse().map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(x.t/20,x.t>=14?'#4cc56f':x.t>=10?'#f0a92c':'#e5534b')+'<b style="text-align:right">'+x.t.toFixed(1).replace('.',',')+'/20</b></div>'}).join('')+'</div>';
+  setView(h,'Grille d’auto-évaluation');
+  $('#grform').onchange=function(ev){var m=ev.target.name.match(/^g(\d+)$/);if(!m)return;cur[+m[1]]=+ev.target.value;save();$$('label',ev.target.closest('.seg')).forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)});var t2=grTotal(G,cur);$('#grtot').textContent=t2==null?'— / 20':t2.toFixed(1).replace('.',',')+' / 20';$('#grn').textContent=Object.keys(cur).length+'/'+G.length+' critères notés';};}
+function grTotal(G,cur){if(!Object.keys(cur).length)return null;var t=0,m=0;G.forEach(function(g,i){m+=g[1];if(cur[i]!=null)t+=g[1]*cur[i]/3;});return Math.round(20*t/m*10)/10;}
+/* ---------- oraux : chrono d'entraînement avec repères ---------- */
+var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null};
+function chPresets(){return (REV.oral&&REV.oral.presets)||[];}
+function chCur(){S.oral=Object.assign({evals:[],cur:{},preset:0,custom:[10,20]},S.oral||{});var P=chPresets();var p=P[S.oral.preset]||P[0];if(p&&p.custom){return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}return p;}
+function vChrono(e){var P=chPresets(),p=chCur();S.oral=S.oral||{};
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+'Répétition chronométrée</div><h1>Chrono d’entraînement oral</h1><p class="lead">Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.</p>';
+  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format de l’oral">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===(S.oral.preset||0)?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+(p&&P[S.oral.preset||0]&&P[S.oral.preset||0].custom?'<label class="muted small">Présentation <input class="inp" id="chc0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" id="chc1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>':'')+'<span class="sp"></span>'+toggle('chsnd','',S.oral.snd!==false,'Signal sonore')+'</div>';
+  h+='<div class="chrono card"><div class="ch-phase" id="chph"></div><div class="ch-time" id="cht" role="timer" aria-live="off">00:00</div><div class="ch-left muted" id="chl"></div><div class="ch-track" id="chtr" aria-hidden="true"></div><div class="ch-mark" id="chm" aria-live="assertive"></div><div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn pri big" data-act="chgo"></button><button type="button" class="btn" data-act="chnext">Phase suivante'+ico('arrow','sm')+'</button><button type="button" class="btn ghost" data-act="chreset">'+ico('reset','sm')+'Remise à zéro</button></div></div>';
+  h+='<h2>Repères de ce format</h2><div class="card rt">'+(p?p.phases.map(function(ph){return '<h4>'+esc(ph.name)+' — '+ph.min+' min</h4>'+(ph.marks&&ph.marks.length?'<ul>'+ph.marks.map(function(m){return '<li><b>'+chFmt(Math.round(ph.min*60*m[0]))+'</b> · '+esc(m[1])+'</li>'}).join('')+'</ul>':'<p class="muted">Pas de repère : écoute la question, prends 2 secondes, réponds en 3 temps (réponse, justification, exemple).</p>')}).join(''):'')+(p&&p.note?'<p class="muted small">'+esc(p.note)+'</p>':'')+'</div>';
+  setView(h,'Chrono d’oral');
+  $('#chp').onchange=function(){S.oral.preset=+this.value;save();chReset();vChrono(e);};
+  ['chc0','chc1'].forEach(function(id,k){var el=$('#'+id);if(el)el.onchange=function(){S.oral.custom[k]=Math.max(0,Math.min(60,+this.value||0));save();chReset();vChrono(e);};});
+  var snd=$('[data-act=tgl][data-k=chsnd]');
+  chPaint();}
+function chFmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function chElapsed(){return CH.acc+(CH.run?(Date.now()-CH.t0)/1000:0);}
+function chBeep(){if(S.oral&&S.oral.snd===false)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=chBeep.c||(chBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=0.0001;o.connect(g);g.connect(c.destination);var n=c.currentTime;g.gain.exponentialRampToValueAtTime(0.18,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+0.35);o.start(n);o.stop(n+0.4);}catch(e){}}
+function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf);CH.raf=null;return;}if(!p)return;
+  var ph=p.phases[CH.phase]||p.phases[p.phases.length-1],dur=ph.min*60,el=chElapsed(),left=dur-el;
+  tEl.textContent=chFmt(el);tEl.classList.toggle('over',left<0);$('#chph').textContent='Phase '+(CH.phase+1)+'/'+p.phases.length+' · '+ph.name;
+  $('#chl').textContent=left>=0?'reste '+chFmt(left)+' sur '+ph.min+' min':'dépassement de '+chFmt(-left)+' — conclus !';
+  var tr=$('#chtr');tr.innerHTML='<i style="--p:'+Math.min(1,el/Math.max(1,dur)).toFixed(4)+'"></i>'+(ph.marks||[]).map(function(m){return '<b style="left:'+(m[0]*100).toFixed(2)+'%" title="'+esc(m[1])+'"></b>'}).join('');
+  (ph.marks||[]).forEach(function(m,k){var key=CH.phase+':'+k;if(!CH.fired[key]&&el>=dur*m[0]&&CH.run){CH.fired[key]=1;$('#chm').textContent=chFmt(dur*m[0])+' · '+m[1];chBeep();}});
+  var endKey=CH.phase+':end';if(!CH.fired[endKey]&&left<=0&&CH.run){CH.fired[endKey]=1;$('#chm').textContent='Temps écoulé pour « '+ph.name+' »';chBeep();setTimeout(chBeep,450);}
+  var go=$('[data-act=chgo]');if(go)go.innerHTML=CH.run?ico('pause')+'Pause':ico('play')+(el>0?'Reprendre':'Démarrer');
+  if(CH.run){clearTimeout(CH.raf);CH.raf=setTimeout(chPaint,250);}}
+function chToggle(){if(CH.run){CH.acc=chElapsed();CH.run=false;}else{CH.t0=Date.now();CH.run=true;}chPaint();}
+function chReset(){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};var m=$('#chm');if(m)m.textContent='';chPaint();}
+function chNext(){var p=chCur();if(!p)return;if(CH.phase<p.phases.length-1){CH.phase++;CH.acc=0;CH.t0=Date.now();var m=$('#chm');if(m)m.textContent='';}chPaint();}
+
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
@@ -533,7 +654,17 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
     QZ.res[QZ.i]=good;if(good){QZ.score++;var cc=centerOf(b);confetti(cc[0],cc[1],24);addXP(5,b);}var qt=S.qt[q[0]]||(S.qt[q[0]]={ok:0,ko:0});qt[good?'ok':'ko']++;save();
     $$('.opt',V).forEach(function(o){var k=+o.getAttribute('data-i');if(k===q[3])o.classList.add('good');else if(k===i)o.classList.add('wrong');});
     $('#qex').innerHTML='<div class="reveal '+(good?'sol':'hint')+'"><div class="rh">'+(good?ico('check','sm')+'Bonne réponse':ico('x','sm')+'Raté — la bonne réponse est en vert')+'</div><div class="rt">'+md(q[4]||'')+'</div></div><div class="row" style="margin-top:14px"><span class="sp"></span><button type="button" class="btn pri" data-act="qnext">'+(QZ.i+1<QZ.list.length?'Question suivante':'Voir mon score')+ico('arrow')+'</button></div>';}
+  else if(act==='say'){ev.stopPropagation();speak(b.getAttribute('data-say'));}
   else if(act==='fcflip'){fcFlip();}
+  else if(act==='gnew'){genNext();}
+  else if(act==='gcheck'){genCheck();}
+  else if(act==='gsol'){genSol();}
+  else if(act==='grclear'){S.oral.cur={};save();route();}
+  else if(act==='grsave'){var G2=(REV.oral&&REV.oral.grid)||[],t3=grTotal(G2,S.oral.cur);if(t3==null||Object.keys(S.oral.cur).length<G2.length){toast('Note tous les critères avant d’enregistrer');return;}S.oral.evals.push({d:Date.now(),t:t3,c:Object.assign({},S.oral.cur)});if(S.oral.evals.length>40)S.oral.evals=S.oral.evals.slice(-40);addXP(15,b);save();toast('Répétition enregistrée : '+t3.toFixed(1).replace('.',',')+' / 20');route();}
+  else if(act==='chgo'){chToggle();}
+  else if(act==='chnext'){chNext();}
+  else if(act==='chreset'){chReset();}
+  else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
   else if(act==='fcrate'){fcRate(+b.getAttribute('data-v'),b);}
   else if(act==='fcquit'){FCS.cur=null;FCS.end=true;FCS.queue=null;vFlash();}
   else if(act==='pmode'){pomoMode(b.getAttribute('data-pm'));}
@@ -552,6 +683,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
+  else if(act==='chsnd'){S.oral.snd=b.checked;save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(act==='cnf'){S.cible.nf=b.checked;cq=[];save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(b.id==='goalSel'){S.g.goal=+b.value;save();if(curRoute()==='settings')toast('Objectif enregistré');else route();}});
 var nT=null;V.addEventListener('input',function(ev){var b=ev.target,a=b.getAttribute('data-act');
@@ -631,9 +763,10 @@ var FC=[];
 REV.quiz.forEach(function(q,i){FC.push({id:'q'+i,t:q[0],f:q[1],b:'**'+q[2][q[3]]+'**\n'+(q[4]||'')});});
 REV.prio.forEach(function(p,i){FC.push({id:'p'+i,t:p.t,f:'**'+p.title+'** — explique-le avec tes mots, puis retourne la carte.',b:p.body});});
 (REV.flash||[]).forEach(function(c,i){FC.push({id:'f'+i,t:c[0],f:c[1],b:c[2]});});
+(REV.vocab||[]).forEach(function(v){var en=v[1],fr=v[2],x=v[3]?'\n« '+v[3]+' »':'';FC.push({id:'v:'+en,t:v[0],f:'**'+en+'**'+x,b:fr,sf:en});FC.push({id:'w:'+en,t:v[0],f:'**'+fr+'**\n(en anglais ?)',b:'**'+en+'**'+x,sb:en});});
 var FCI={};FC.forEach(function(c){FCI[c.id]=c;});
-function fcDueList(th){var now=Date.now();return FC.filter(function(c){var s=S.fc.cards[c.id];return s&&s.due<=now&&(th==='all'||c.t===th);}).sort(function(a,b){return S.fc.cards[a.id].due-S.fc.cards[b.id].due});}
-function fcNewList(th){return FC.filter(function(c){return !S.fc.cards[c.id]&&(th==='all'||c.t===th);});}
+function fcDueList(th){var now=Date.now();return FC.filter(function(c){var s=S.fc.cards[c.id];return s&&s.due<=now&&thSel(th,c.t);}).sort(function(a,b){return S.fc.cards[a.id].due-S.fc.cards[b.id].due});}
+function fcNewList(th){return FC.filter(function(c){return !S.fc.cards[c.id]&&thSel(th,c.t);});}
 function fcNewLeft(){return Math.max(0,S.fc.newPerDay-(S.fc.newDay[dayKey()]||0));}
 function fcDueCount(){return fcDueList('all').length;}
 function fcSched(id,r){var s=S.fc.cards[id],isNew=!s;s=s||{r:0,i:0,e:2.5,lapses:0};var now=Date.now(),days;
@@ -651,7 +784,7 @@ function vFlash(){
   var h='<div class="eyebrow" style="--tc:#c4b5fd">'+ico('cards','sm')+'Répétition espacée</div><h1>Flashcards</h1><p class="lead">'+FC.length+' cartes. Une carte ratée revient dans 10 minutes ; une carte réussie revient de plus en plus tard (1 j, 3 j, 1 semaine…). C’est la méthode la plus efficace pour mémoriser.</p>';
   if(FCS&&FCS.end)h+='<div class="card rv" style="margin-top:20px;display:flex;gap:18px;align-items:center">'+gico('trophy','#fcd34d','#d97706',52)+'<div><b style="font-size:18px">Session terminée : '+FCS.done+' carte(s) révisée(s)</b><div class="muted small">Reviens demain pour les cartes programmées.</div></div><span class="sp"></span>'+(FCS.sess?sessBackBtn():'')+'</div>';
   h+='<div class="grid g3 keep2" style="margin-top:20px">'+statCard('retry','#fb7185','#e11d48',due,'à revoir maintenant')+statCard('sparkle','#a78bfa','#7c3aed',nw,'nouvelles aujourd’hui')+statCard('cards','#7dd3fc','#0369a1',Object.keys(S.fc.cards).length+'<small>/ '+FC.length+'</small>','cartes déjà vues')+'</div>';
-  h+='<div class="card row" style="margin:20px 0"><select class="inp" id="fth" aria-label="Thème">'+'<option value="all">Tous les thèmes</option>'+TH.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><select class="inp" id="fnew" aria-label="Nouvelles cartes par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+' nouvelles / jour</option>'}).join('')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="fgo"'+(due+nw?'':' disabled')+'>'+ico('play')+'Commencer ('+(due+nw)+')</button></div>';
+  h+='<div class="card row" style="margin:20px 0"><select class="inp" id="fth" aria-label="Thème">'+thOptions(th,'Tous les thèmes de l’E4')+'</select><select class="inp" id="fnew" aria-label="Nouvelles cartes par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+' nouvelles / jour</option>'}).join('')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="fgo"'+(due+nw?'':' disabled')+'>'+ico('play')+'Commencer ('+(due+nw)+')</button></div>';
   if(!(due+nw))h+='<p class="muted">Rien à réviser pour l’instant dans ce thème. Augmente le nombre de nouvelles cartes ou choisis un autre thème.</p>';
   setView(h,'Flashcards');
   $('#fth').onchange=function(){FCS={th:this.value};vFlash();};
@@ -660,7 +793,7 @@ function vFlash(){
 function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;vFlash();return;}FCS.cur=FCS.queue.shift();FCS.flip=false;fcPaint();}
 function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},isNew=!S.fc.cards[c.id];
   var h='<div class="row" style="margin-bottom:10px"><button type="button" class="btn sm ghost" data-act="fcquit">'+ico('back','sm')+'Terminer</button><span class="sp"></span><span class="muted small">'+FCS.done+' révisée(s) · '+(FCS.queue.length+1)+' restante(s)</span></div>'+bar(FCS.done/Math.max(1,FCS.done+FCS.queue.length+1));
-  h+='<div class="fc'+(FCS.flip?' flip':'')+'" style="'+tc(t)+'" data-act="fcflip" tabindex="0" role="button" aria-label="Retourner la carte"><div class="fc-in"><div class="fc-face front"><div class="row">'+tico(t,30)+'<span class="chip th">'+esc(t.name||'')+'</span>'+(isNew?'<span class="chip l1">nouvelle</span>':'')+'</div><div class="rt fc-q">'+md(c.f)+'</div><div class="muted small fc-tip">'+ico('retry','sm')+' Touche la carte ou appuie sur Espace pour la retourner</div></div><div class="fc-face back"><div class="eyebrow">Réponse</div><div class="rt">'+md(c.b)+'</div></div></div></div>';
+  h+='<div class="fc'+(FCS.flip?' flip':'')+'" style="'+tc(t)+'" data-act="fcflip" tabindex="0" role="button" aria-label="Retourner la carte"><div class="fc-in"><div class="fc-face front"><div class="row">'+tico(t,30)+'<span class="chip th">'+esc(t.name||'')+'</span>'+(isNew?'<span class="chip l1">nouvelle</span>':'')+(c.sf?'<span class="sp"></span>'+sayBtn(c.sf):'')+'</div><div class="rt fc-q"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="muted small fc-tip">'+ico('retry','sm')+' Touche la carte ou appuie sur Espace pour la retourner</div></div><div class="fc-face back"><div class="row"><div class="eyebrow">Réponse</div>'+(c.sb?'<span class="sp"></span>'+sayBtn(c.sb):'')+'</div><div class="rt"'+(c.sb?' lang="en"':'')+'>'+md(c.b)+'</div></div></div></div>';
   h+='<div class="fc-rate'+(FCS.flip?' on':'')+'">'+[[1,'Encore','bad'],[2,'Difficile',''],[3,'Bien','ok'],[4,'Facile','pri']].map(function(r){return '<button type="button" class="btn '+r[2]+'" data-act="fcrate" data-v="'+r[0]+'"'+(FCS.flip?'':' tabindex="-1"')+'><span>'+r[1]+'</span><small>'+fcPreview(c.id,r[0])+'</small></button>'}).join('')+'</div>';
   setView(h,'Flashcards');}
 function fcFlip(){if(!FCS||!FCS.cur)return;FCS.flip=!FCS.flip;var el=$('.fc');if(el)el.classList.toggle('flip',FCS.flip);var r=$('.fc-rate');if(r){r.classList.toggle('on',FCS.flip);$$('button',r).forEach(function(b){b.tabIndex=FCS.flip?0:-1});}}
@@ -876,5 +1009,5 @@ setInterval(pomoTick,1000);
 document.addEventListener('fullscreenchange',function(){var b=$('[data-act=efs]');if(b)b.innerHTML=ico('expand','sm')+(document.fullscreenElement?'Quitter le plein écran':'Plein écran');});
 renderNav();route();checkBadges();checkWhatsNew();
 var sp=$('#splash');if(sp){requestAnimationFrame(function(){setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},450);},RM?0:350);});}
-window.__REV_CHECK=function(){return {themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
+window.__REV_CHECK=function(){return {epreuves:EPS.length,epThemes:EPT.length,epEx:EPX.length,vocab:(REV.vocab||[]).length,gens:GENS.length,themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
 })();

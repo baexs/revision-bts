@@ -35,7 +35,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json))$/;
 
 function serveApp(request) {
   const url = new URL(request.url);

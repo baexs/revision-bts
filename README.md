@@ -13,6 +13,11 @@ systemctl, cron, isc-dhcp-server, bind9, Apache/Nginx, HTTPS, SSH, iptables/nfta
 d’administration, + un serveur Debian intégrable au simulateur réseau), outils (IP/VLSM, trames,
 Modbus, UML) — voir la section 6.
 
+**Autres épreuves du BTS** (v1.5) : des espaces au même format pour l’**U3 Mathématiques** (8 chapitres,
+formules en MathML hors connexion, générateur infini d’exercices de calcul corrigés), l’**U2 Anglais**
+(vocabulaire technique, documentations, oral, lexique de 193 mots avec prononciation) et la **préparation des
+oraux E5 / E6** (méthode, questions du jury, grille d’auto-évaluation, chrono d’entraînement) — voir la section 7.
+
 Elle existe en **deux versions qui partagent exactement le même code** :
 
 | Version | Pour qui | Mises à jour |
@@ -386,12 +391,35 @@ contrôle fausse, aucune trame mal formée.
 
 ---
 
+## 7. Les autres épreuves (v1.5)
+
+Menu **Autres épreuves** (barre latérale, ou page *Thèmes*) : chaque espace reprend le format de l’E4 — cours
+**en mots simples**, « Comment c’est demandé », **fiche mémo**, **pièges**, exercices 🟢🟠🔴 corrigés pas à pas
+avec « Ce qu’on te demande en mots simples », **flashcards** et **quiz** (sélecteur « U3 : toute l’épreuve »,
+« U2 : toute l’épreuve »…). Ces contenus **ne comptent pas** dans la progression E4, le planning « Aujourd’hui »,
+ni le quiz « Tout le programme E4 ».
+
+| Espace | Contenu | Outils |
+|---|---|---|
+| **U3 Mathématiques** | numération et logique (bases, puissances, Boole, De Morgan, Karnaugh) · suites · fonctions exp et ln, sinusoïdales · dérivation · primitives et intégrales (valeur moyenne, efficace) · nombres complexes (impédances) · probabilités et statistiques · calcul matriciel ; 48 exercices, chacun relié à l’informatique ou aux réseaux, d’après les cours du dossier `cours/` | **générateur infini** : 22 types d’exercices (binaire, hôtes d’un réseau, suites, charge d’un condensateur, dérivées, intégrales, module, impédance, loi binomiale, déterminant…), réponse vérifiée (virgule, fraction acceptées), correction pas à pas, statistiques par type |
+| **U2 Anglais** | réseau · cybersécurité · électronique · entreprise · *getting a job* (CV, entretien) · lire une documentation technique · expressions pour l’oral ; 20 exercices | **lexique** de 193 mots et expressions (filtre, 🔊 prononciation), **flashcards** anglais → français et français → anglais avec bouton 🔊 |
+| **E5 / E6 oraux** | construire et présenter son oral · questions du jury (méthode en trois temps, que dire quand on ne sait pas) · E5 exploitation et maintenance · E6 projet, données et cybersécurité | **grille d’auto-évaluation** (6 critères, note sur 20, historique des répétitions) · **chrono** avec repères de temps et signal sonore (formats 10+20, 15+15, 20+25 min, pitch de 3 min, personnalisé) |
+
+- **Formules** : écrites en TeX dans les données (`\( … \)` en ligne, `\[ … \]` centrées) et converties en **MathML**
+  par `math.js` (aucune bibliothèque ni police à télécharger, fonctionne hors connexion et dans l’appli Windows).
+- **Prononciation** : synthèse vocale du navigateur / de Windows (`speechSynthesis`), voix anglaise si elle est
+  installée (Windows : *Paramètres › Heure et langue › Voix*), sinon voix par défaut.
+- **Modalités** (durées, coefficients, CCF ou ponctuel) : les durées proposées par le chrono sont **indicatives** ;
+  celles de ta convocation font foi.
+
 ## Contenu du dossier
 
 | Fichier / dossier | Rôle |
 |---|---|
 | `index.html`, `app.css`, `app.js` | l’application (commune au web et à Windows) |
 | `data/*.js` | cours, exercices, sujets blancs, quiz, schémas ; `data/planner.js` calcule le programme « Aujourd’hui » |
+| `data/ep_*.js` | autres épreuves : `ep_meta.js` (les 3 espaces), `ep_math.js` (U3), `ep_gen.js` (générateur d’exercices de calcul), `ep_eng.js` (U2 et lexique), `ep_oral.js` (oraux, grille, formats du chrono) |
+| `math.js` | convertisseur TeX → MathML pour les formules (hors connexion) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |

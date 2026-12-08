@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Nouveau : des espaces pour les autres épreuves du BTS CIEL option A, au même format que l’E4 (en mots simples, fiche mémo, pièges, exercices 🟢🟠🔴 corrigés pas à pas, flashcards, quiz).",
+      "U3 Mathématiques : 8 chapitres (numération et logique, suites, fonctions exp et ln, dérivation, intégrales, nombres complexes, probabilités et statistiques, matrices) reliés à l’informatique et aux réseaux, formules écrites proprement (MathML, hors connexion), et un générateur infini d’exercices de calcul corrigés (22 types).",
+      "U2 Anglais : 7 chapitres (réseau, cybersécurité, électronique, entreprise, « getting a job », lire une documentation, expressions pour l’oral), un lexique de 193 mots et expressions, des flashcards anglais ↔ français avec prononciation par la synthèse vocale du navigateur.",
+      "Oraux E5 / E6 : méthode de présentation, questions types du jury avec conseils de réponse, grille d’auto-évaluation notée sur 20 avec historique, et un chrono d’entraînement avec repères de temps et signal sonore.",
+      "Les épreuves ne modifient pas la progression E4, le planning ni le quiz « tout le programme ». Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-12-08",
     "notes": [
