@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-12-08",
+    "notes": [
+      "Nouvel espace CGE (culture générale et expression) : méthode des questions sur corpus (15/15/15/45 min) et de l’essai (15/30/45 min), plan pour/contre ou thématique selon le type de sujet, grille de lecture d’une image en 5 points, modèles d’introduction, de paragraphe et de conclusion rédigés, connecteurs logiques, exercices, flashcards et quiz.",
+      "Chrono de l’épreuve de CGE (3 h ou 4 h) : les étapes s’enchaînent toutes seules, avec un signal sonore à chaque changement.",
+      "Nouvelle page « Mon examen blanc » : saisis tes épreuves (date, heure, salle), suis le compte à rebours jusqu’à la prochaine et ouvre directement la bonne partie de l’appli. Ces informations restent uniquement sur ton appareil.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.6.0",
     "date": "2026-12-08",
     "notes": [

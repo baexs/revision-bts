@@ -146,10 +146,10 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={ep:'themes',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
-  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités');
+  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
   if(EPS.length){h+='<h6>Autres épreuves</h6>';EPS.forEach(function(e){h+='<a href="#ep/'+e.id+'" data-r="ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><span class="tico" style="--tc:'+e.color+';--tc2:'+e.color+';--s:28px">'+ico(e.icon)+'</span><span class="lbl">'+esc(e.short+' · '+e.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(epProg(e.id))+'</a>';});}
@@ -180,7 +180,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -230,7 +230,7 @@ function vHome(){
   var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : 4 h 30 de domaine professionnel + 1 h 30 de physique. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
-  var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+goalCard();
+  var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
   h+='<div class="grid g4 keep2" style="margin-top:16px">';
   h+=statCard('pen','#a78bfa','#7c3aed',att.att+'<small>/ '+EXL.length+'</small>','exercices tentés');
   h+=statCard('target','#4ade80','#15803d',(att.rate==null?'—':att.rate+'%'),'taux de réussite');
@@ -344,6 +344,7 @@ function vTrain(){var errN=Object.keys(S.err).length;
     modeCard('#prio','star','#f472b6','#be185d','Priorités','Tes 16 points faibles expliqués en 30 secondes')+
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
+    modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mon examen blanc','Dates, heures et salles de tes épreuves, compte à rebours')+
     modeCard('#settings','gear','#94a3b8','#475569','Paramètres','Version '+VERSION+', mises à jour, réglages')+
     modeCard('#badges','trophy','#fcd34d','#d97706','Badges & niveau','XP, série de jours, objectif du jour')+
     modeCard('#notes','book','#a78bfa','#7c3aed','Mes notes','Tes notes personnelles par thème')+
@@ -687,6 +688,28 @@ function msSteps(){var o=MS.cur,h='';for(var i=0;i<MS.shown;i++)h+='<div class="
   if(MS.shown>=7)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Présentation orale possible</b><p>« '+inl(o.oral)+' »</p></div></div>';return h;}
 function msPaint(){var s=$('#mssteps');if(s)s.innerHTML=msSteps();var b=$('[data-act=msstep]');if(b)b.innerHTML=ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète');}
 
+/* ---------- Mon examen blanc : planning personnel (stocké sur l'appareil uniquement) ---------- */
+var MEP=[['e4','E4 — Domaine professionnel (écrit)','#blancs','paper'],['phys','E4 — Physique appliquée','#t/phys','flask'],['u3','U3 — Mathématiques (écrit)','#ep/u3','chart'],['u3o','U3 — Oral de maths','#ep/u3/sujet','chat'],['u2','U2 — Anglais','#ep/u2','chat'],['cge','CGE — Culture générale et expression','#ep/cge','pen'],['e5','E5 — Oral (exploitation et maintenance)','#ep/oral','trophy'],['e6','E6 — Projet','#ep/oral','trophy'],['autre','Autre épreuve','#home','clip']];
+var meTimer=null;
+function mepKind(k){return MEP.filter(function(x){return x[0]===k})[0]||MEP[MEP.length-1];}
+function mepList(){S.mesep=Array.isArray(S.mesep)?S.mesep:[];return S.mesep.slice().sort(function(a,b){return mepTime(a)-mepTime(b)});}
+function mepTime(x){var d=String(x.d||'').split('-'),h=String(x.h||'08:00').split(':');return new Date(+d[0],(+d[1]||1)-1,+d[2]||1,+h[0]||0,+h[1]||0,0).getTime();}
+function mepNext(){var now=Date.now();return mepList().filter(function(x){return mepTime(x)>now})[0]||null;}
+function mepLeft(ms){if(ms<=0)return 'maintenant';var m=Math.floor(ms/60000),j=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return 'dans '+(j?j+' j ':'')+(j||h?h+' h ':'')+(j?'':mi+' min');}
+function mepWhen(x){var t=new Date(mepTime(x));return fmtDay(t)+' à '+String(t.getHours()).padStart(2,'0')+' h '+String(t.getMinutes()).padStart(2,'0');}
+function mepBanner(){var n=mepNext();if(!n)return (S.mesep&&S.mesep.length)?'':'<a class="card row mepban rv" href="#mesepreuves">'+gico('clock','#f0a92c','#d97706',40)+'<div style="flex:1;min-width:0"><b>Mon examen blanc</b><div class="muted small">Note la date, l’heure et la salle de tes épreuves : compte à rebours et révision ciblée.</div></div>'+ico('arrow')+'</a>';var K=mepKind(n.k);return '<a class="card row mepban rv" href="#mesepreuves">'+gico(K[3],'#f0a92c','#d97706',40)+'<div style="flex:1;min-width:0"><div class="muted small">Prochaine épreuve de ton examen blanc</div><b>'+esc(n.l||K[1])+'</b><div class="muted small">'+esc(mepWhen(n))+(n.s?' · salle '+esc(n.s):'')+' · '+esc(mepLeft(mepTime(n)-Date.now()))+'</div></div>'+ico('arrow')+'</a>';}
+function vMesEp(){var L=mepList(),n=mepNext(),now=Date.now();
+  var h='<div class="eyebrow">'+ico('clock','sm')+'Mon planning</div><h1>Mon examen blanc</h1><p class="lead">Saisis tes épreuves avec la date, l’heure et la salle. Le compte à rebours te montre la prochaine, et un lien t’emmène directement à la bonne partie de l’appli pour réviser.</p><p class="muted small">'+ico('alert','sm')+' Ces informations restent <b>uniquement sur cet appareil</b> (stockage du navigateur ou de l’appli) : elles ne sont envoyées nulle part et ne sont pas partagées avec la classe.</p>';
+  if(n){var K=mepKind(n.k);h+='<section class="hero rv mephero"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+'Prochaine épreuve</div><h2 style="margin:4px 0">'+esc(n.l||K[1])+'</h2><p class="lead" style="margin:0 0 6px">'+esc(mepWhen(n))+(n.s?' · salle <b>'+esc(n.s)+'</b>':'')+'</p><div class="cd" id="mecd"></div><div class="row"><a class="btn pri big" href="'+K[2]+'">'+ico(K[3])+'Réviser cette épreuve</a></div></div></section>';}
+  h+='<h2>Ajouter une épreuve</h2><form class="card mepform" id="mepform"><label>Épreuve<select class="inp" id="mek">'+MEP.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join('')+'</select></label><label>Date<input class="inp" id="med" type="date" required></label><label>Heure<input class="inp" id="meh" type="time" value="08:00" required></label><label>Salle<input class="inp" id="mes" maxlength="30" placeholder="ex : B12" autocomplete="off"></label><label class="mewide">Intitulé (facultatif)<input class="inp" id="mel" maxlength="60" placeholder="ex : Maths — sujet 2" autocomplete="off"></label><button class="btn pri" type="submit">'+ico('check')+'Ajouter</button></form>';
+  h+='<h2>Mes épreuves</h2>'+(L.length?'<div class="card meplist">'+L.map(function(x){var K=mepKind(x.k),t=mepTime(x),past=t<now;return '<div class="meprow'+(past?' past':'')+(n&&x.id===n.id?' next':'')+'">'+gico(K[3],'#3d8be0','#2563eb',34)+'<div style="flex:1;min-width:0"><b>'+esc(x.l||K[1])+'</b><div class="muted small">'+esc(mepWhen(x))+(x.s?' · salle '+esc(x.s):'')+' · '+(past?'passée':esc(mepLeft(t-now)))+'</div></div><a class="btn sm" href="'+K[2]+'">'+ico(K[3],'sm')+'Réviser</a><button type="button" class="btn sm ghost" data-act="medel" data-id="'+esc(String(x.id))+'" aria-label="Supprimer '+esc(x.l||K[1])+'">'+ico('x','sm')+'</button></div>'}).join('')+'</div>':'<div class="card muted">Aucune épreuve pour l’instant : ajoute la première ci-dessus.</div>');
+  setView(h,'Mon examen blanc');
+  $('#mepform').onsubmit=function(ev){ev.preventDefault();var d=$('#med').value,hh=$('#meh').value;if(!d||!hh){toast('Indique la date et l’heure');return;}
+    S.mesep=Array.isArray(S.mesep)?S.mesep:[];S.mesep.push({id:Date.now(),k:$('#mek').value,d:d,h:hh,s:$('#mes').value.trim().slice(0,30),l:$('#mel').value.trim().slice(0,60)});save();toast('Épreuve ajoutée');vMesEp();};
+  function tk(){var el=$('#mecd'),nx=mepNext();if(!el||!nx)return;var ms=Math.max(0,mepTime(nx)-Date.now()),s=Math.floor(ms/1000);
+    el.innerHTML=[[Math.floor(s/86400),'jours'],[Math.floor(s%86400/3600),'heures'],[Math.floor(s%3600/60),'min'],[s%60,'sec']].map(function(p){return '<div><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join('');}
+  tk();clearInterval(meTimer);meTimer=setInterval(function(){if($('#mecd'))tk();else clearInterval(meTimer);},1000);}
+
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
@@ -720,6 +743,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
   else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
   else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='medel'){var mid=b.getAttribute('data-id');S.mesep=(S.mesep||[]).filter(function(x){return String(x.id)!==mid});save();toast('Épreuve supprimée');vMesEp();}
   else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
   else if(act==='fcrate'){fcRate(+b.getAttribute('data-v'),b);}

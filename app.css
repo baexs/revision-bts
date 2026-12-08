@@ -577,3 +577,17 @@ table.vocab td:last-child{text-align:right;width:1%}
 .msstep{display:flex;gap:12px;margin:14px 0 0;padding:14px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--l1)}
 .msstep .msn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--s3);color:var(--hi)}
 @media (prefers-reduced-motion:reduce){.chklist .chki,.chklist .chki .box{transition:none}}
+/* ===================== mon examen blanc (1.6.1) ===================== */
+.mepban{margin-top:16px;gap:14px;text-decoration:none;color:inherit}
+.mepban:hover{border-color:var(--l3)}
+.mephero{margin:18px 0}
+.mepform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.mepform label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mut);font-weight:600}
+.mepform .mewide{grid-column:span 3}
+.meplist{padding:6px}
+.meprow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:var(--r3)}
+.meprow+.meprow{border-top:1px solid var(--l1)}
+.meprow.next{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.meprow.past{opacity:.6}
+@media (max-width:900px){.mepform{grid-template-columns:1fr 1fr}.mepform .mewide{grid-column:1/-1}}
+@media (max-width:560px){.mepform{grid-template-columns:1fr}.meprow{flex-wrap:wrap}}

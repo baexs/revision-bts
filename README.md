@@ -417,6 +417,13 @@ questions du prof, **sujets d’oral générés** (deux thèmes, une décision �
 (5 compétences × 4 niveaux) avec une checklist de 10 contrôles. Fichiers : `data/ep_moral.js` (contenus, grille,
 formats du chrono) et `data/ep_msujet.js` (générateur de sujets).
 
+**CGE (v1.6.1)** — espace « Culture générale et expression » (`data/ep_cge.js`) : questions sur corpus, essai,
+lecture d’image, modèles rédigés, connecteurs, et un **chrono d’épreuve** (3 h ou 4 h) qui enchaîne les étapes.
+
+**Mon examen blanc (v1.6.1)** — menu *Tableau de bord* : chaque élève saisit ses épreuves (date, heure, salle).
+C’est stocké **uniquement sur son appareil** (localStorage), rien n’est dans le dépôt ni envoyé ; compte à rebours
+jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direct vers la partie de l’appli à réviser.
+
 - **Formules** : écrites en TeX dans les données (`\( … \)` en ligne, `\[ … \]` centrées) et converties en **MathML**
   par `math.js` (aucune bibliothèque ni police à télécharger, fonctionne hors connexion et dans l’appli Windows).
 - **Prononciation** : synthèse vocale du navigateur / de Windows (`speechSynthesis`), voix anglaise si elle est

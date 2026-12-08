@@ -55,7 +55,7 @@ test('math.js : TeX → MathML hors ligne', () => {
 });
 
 test('scripts : chargés après le planning et avant app.js, en cache hors ligne et dans l’appli Windows', () => {
-  const ep = ['data/ep_meta.js', 'data/ep_math.js', 'data/ep_gen.js', 'data/ep_eng.js', 'data/ep_oral.js', 'data/ep_moral.js', 'data/ep_msujet.js'];
+  const ep = ['data/ep_meta.js', 'data/ep_math.js', 'data/ep_gen.js', 'data/ep_eng.js', 'data/ep_oral.js', 'data/ep_moral.js', 'data/ep_msujet.js', 'data/ep_cge.js'];
   const pos = (f) => html.indexOf('src="' + f);
   for (const f of ep) {
     assert.ok(pos(f) > pos('data/planner.js'), f + ' après planner.js (ids des flashcards E4 inchangés)');
@@ -69,7 +69,7 @@ test('scripts : chargés après le planning et avant app.js, en cache hors ligne
 });
 
 test('trois espaces d’épreuve complets et séparés de l’E4', () => {
-  assert.deepEqual(Array.from(EP), ['u3', 'u2', 'oral']);
+  assert.deepEqual(Array.from(EP), ['u3', 'u2', 'oral', 'cge']);
   for (const e of REV.epreuves) {
     for (const k of ['id', 'short', 'name', 'color', 'icon', 'pitch', 'intro', 'format']) assert.ok(e[k], e.id + '.' + k);
     assert.ok(Array.isArray(e.tools) && e.tools.length >= 2, e.id + ' : outils');
