@@ -200,3 +200,11 @@ test('application : routes, isolation de l’E4 et outils présents', () => {
 });
 
 function R(s, ...v) { return String.raw(s, ...v); }
+
+test('supports de cours personnels : jamais publiés (git, installateur, cache hors ligne)', () => {
+  assert.match(read('.gitignore'), /^cours\/\s*$/m, 'cours/ ignoré par git');
+  const files = require('../package.json').build.files;
+  assert.ok(!files.some((f) => /^cours|\*\*\/\*$|^\*\*$/.test(f)), 'cours/ absent de l’installateur Windows');
+  assert.doesNotMatch(read('sw.js'), /cours\//, 'cours/ absent du cache hors ligne');
+  assert.doesNotMatch(read('scripts/build-single.js'), /cours\//, 'cours/ absent de la version un fichier');
+});

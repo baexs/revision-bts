@@ -269,11 +269,11 @@ c) Le client **n’a pas d’IP** et **ne connaît pas** l’adresse du serveur 
 [2,'Lire une zone DNS','@zone',R`**Q5.** a) Quelle adresse IP obtient un client qui demande **www.delta.local** ? Expliquer le chemin. b) Quel serveur reçoit le courrier de @delta.local ? c) À quoi sert la dernière ligne ?`,R`Suis le CNAME jusqu’à un enregistrement A.`,R`CNAME = alias.`,R`a) www est un **CNAME** (alias) de srv-web.delta.local, dont l’enregistrement **A** donne **192.168.30.20**.
 b) Enregistrement **MX** (priorité 10) → **mail.delta.local** = 192.168.30.25.
 c) Enregistrement **SRV** : il permet aux clients de **localiser le service LDAP** (port **389**) du domaine Active Directory sur **dc01** {{cours:CIEL1-U6-03-DNS-DHCP}}.`,3],
-[2,'Compléter une table NAT','',R`Pool NAT dynamique : 203.0.113.10 à 203.0.113.20. Puis un routeur en **PAT** avec l’IP publique 203.0.113.5.
-a) Compléter : 192.168.1.10 → ? ; 192.168.1.11 → ?
-b) En PAT, compléter : 192.168.1.10:1025 → 203.0.113.5:? ; 192.168.1.11:1025 → 203.0.113.5:?`,R`NAT dynamique : une IP publique par machine. PAT : une IP, des ports différents.`,R`Exercices III et IV de ton cours NAT.`,R`a) 192.168.1.10 → **203.0.113.10** ; 192.168.1.11 → **203.0.113.11** (premières adresses libres du pool).
-b) 192.168.1.10:1025 → **203.0.113.5:30001** ; 192.168.1.11:1025 → **203.0.113.5:30002**.
-En PAT, les deux PC utilisent le **même port local 1025** : le routeur leur donne des **ports publics différents** pour savoir à qui renvoyer les réponses.`,3],
+[2,'Compléter une table NAT','',R`Un routeur dispose d’un pool NAT dynamique de 198.51.100.40 à 198.51.100.50. Plus tard, il passe en **PAT** avec une seule IP publique : 198.51.100.9.
+a) Quelle adresse publique reçoivent 192.168.10.21 puis 192.168.10.22 ?
+b) En PAT, les deux PC ouvrent une connexion depuis le même port 49200 : 192.168.10.21:49200 → 198.51.100.9:? ; 192.168.10.22:49200 → 198.51.100.9:?`,R`NAT dynamique : une IP publique par machine. PAT : une IP, des ports différents.`,R`Même principe que dans ton cours NAT : pool d’adresses, puis une adresse et des ports.`,R`a) 192.168.10.21 → **198.51.100.40** ; 192.168.10.22 → **198.51.100.41** (premières adresses libres du pool).
+b) Par exemple 192.168.10.21:49200 → **198.51.100.9:62001** ; 192.168.10.22:49200 → **198.51.100.9:62002** (le numéro exact est choisi par le routeur : l’important est qu’ils soient **différents**).
+En PAT, les deux PC utilisent le **même port local 49200** : le routeur leur donne des **ports publics différents** pour savoir à qui renvoyer les réponses.`,3],
 [2,'Quel type de NAT ?','',R`Associer : a) un serveur web interne doit être accessible depuis Internet ; b) 10 PC accèdent à Internet avec 1 IP publique ; c) on dispose de plusieurs IP publiques à prêter.`,R`Statique, PAT, dynamique.`,R`Tableau de synthèse du cours NAT.`,R`a) **NAT statique** (ou DNAT/redirection de port) · b) **PAT** · c) **NAT dynamique**.`,1],
 [2,'Configurer des ports access','',R`Sur un switch Cisco, créer le VLAN 10 « ADMIN » et le VLAN 20 « ATELIER », puis affecter **fa0/1-12** au VLAN 10 et **fa0/13-24** au VLAN 20.`,R`vlan, name, interface range, switchport mode access, switchport access vlan.`,R`[[interface range fa0/1 - 12]].`,R`~~~cisco
 vlan 10
@@ -365,12 +365,12 @@ c) **192.168.20.254** (la sous-interface du VLAN 20).`,5],
 (Si le DNS est sur un autre réseau, l’ARP vise la passerelle ; s’il est dans le LAN, l’ARP vise le DNS.)`,5],
 [3,'PAT : suivre la réponse','',R`~~~text
 | IP locale     | Port local | IP publique NAT | Port NAT | IP destination | Port dest |
-| 192.168.1.10  | 1025       | 203.0.10.120    | 30001    | 80.65.254.239  | 80        |
-| 192.168.1.10  | 1026       | 203.0.10.120    | 30002    | 80.65.254.239  | 80        |
-| 192.168.1.11  | 1025       | 203.0.10.120    | 30003    | 80.65.254.239  | 443       |
+| 192.168.10.21 | 50312      | 198.51.100.7    | 41001    | 203.0.113.80   | 80        |
+| 192.168.10.21 | 50313      | 198.51.100.7    | 41002    | 203.0.113.80   | 80        |
+| 192.168.10.34 | 50312      | 198.51.100.7    | 41003    | 203.0.113.80   | 443       |
 ~~~
-Un paquet arrive d’Internet : **80.65.254.239:443 → 203.0.10.120:30003**.
-**Q.** a) Vers qui le routeur le renvoie-t-il (IP:port) ? b) Pourquoi le PAT ne pourrait-il pas fonctionner avec UDP/TCP sans ports ? c) Un paquet arrive sur 203.0.10.120:**30010** : que se passe-t-il ?`,R`Cherche la ligne dont le port NAT correspond.`,R`Une entrée PAT n’existe que si une machine interne a initié la connexion.`,R`a) Port NAT 30003 → **192.168.1.11:1025**.
+Un paquet arrive d’Internet : **203.0.113.80:443 → 198.51.100.7:41003**.
+**Q.** a) Vers qui le routeur le renvoie-t-il (IP:port) ? b) Pourquoi le PAT ne pourrait-il pas fonctionner avec UDP/TCP sans ports ? c) Un paquet arrive sur 198.51.100.7:**41010** : que se passe-t-il ?`,R`Cherche la ligne dont le port NAT correspond.`,R`Une entrée PAT n’existe que si une machine interne a initié la connexion.`,R`a) Port NAT 41003 → **192.168.10.34:50312**.
 b) Avec une seule IP publique, seul le **port** permet de distinguer les connexions de plusieurs machines (et de plusieurs applications d’une même machine).
 c) **Aucune entrée** dans la table → le paquet est **rejeté** (aucune machine interne n’a ouvert cette connexion). C’est pour cela que le NAT « masque » les machines internes.`,4],
 [3,'Redirection de port : config et risque','',R`Un particulier veut accéder à son NAS (192.168.1.11, HTTPS port 5001) depuis l’extérieur via sa box (IP publique 50.50.50.50).

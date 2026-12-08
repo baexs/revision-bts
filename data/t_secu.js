@@ -29,8 +29,8 @@ memo:R`| | Hachage | Chiffrement symétrique | Chiffrement asymétrique |
 | Chiffré **au repos** | BitLocker, LUKS, TDE |
 | Chiffré **en transit** | TLS/HTTPS, IPsec, SSH |`,
 pieges:R`!! « Crypter » est un anglicisme : on dit **chiffrer**. **Déchiffrer** = avec la clé ; **décrypter** = sans la clé (attaque).
-!! Un mot de passe stocké **ne se chiffre jamais, il se hache** (avec un **sel** unique par compte).
-!! Un hash simple ne prouve **pas** l’émetteur (n’importe qui peut recalculer) → HMAC ou signature.`},
+!! On ne **chiffre** pas un mot de passe pour le stocker : on en garde une **empreinte (hachage)** (avec un **sel** unique par compte).
+!! Une empreinte seule ne dit **pas qui** a envoyé le message : n’importe qui peut la recalculer → il faut un HMAC (clé partagée) ou une signature.`},
 {h:'Pare-feu Linux : iptables',cov:'part',
 simple:R`iptables, c’est **le vigile** d’une machine Linux. Il a trois **files d’attente** (les **chaînes**) selon **où va le paquet** :
 - **INPUT** : le paquet est **pour moi** (la machine elle-même : son serveur web, son SSH). Comme du courrier adressé **au vigile**.
@@ -102,9 +102,9 @@ pieges:R`!! Une ACL a un **deny any implicite** : une ACL qui ne contient que de
 !! Wildcard ≠ masque : /24 → [[0.0.0.255]].
 !! Ne jamais laisser de règle « any/any » sans justification (cours pfSense).`},
 {h:'TLS 1.3 : handshake, PSK, suites',cov:'part',
-simple:R`TLS, c’est **la poignée de main secrète** avant une conversation privée : les deux machines se **reconnaissent** (certificat), puis **fabriquent ensemble une clé** que personne d’autre ne connaît, et ensuite parlent **en chiffré symétrique** (rapide). Ton cours le résume : « **l’asymétrique distribue la clé, le symétrique fait le travail** » {{cours:CIEL2-U4-4 Chiffrage}}.
+simple:R`TLS, c’est **la poignée de main secrète** avant une conversation privée : les deux machines se **reconnaissent** (certificat), puis **fabriquent ensemble une clé** que personne d’autre ne connaît, et ensuite parlent **en chiffré symétrique** (rapide). À retenir : l’**asymétrique** sert à **échanger la clé**, puis le **symétrique** chiffre **toutes les données** {{cours:CIEL2-U4-4 Chiffrage}}.
 **TLS 1.3** {{hors}} va plus vite que TLS 1.2 : **un seul aller-retour** (1-RTT).
-1. **ClientHello** : versions et suites proposées + **sa part de clé** (key_share, Diffie-Hellman éphémère).
+1. **ClientHello** : le client annonce les versions de TLS et les suites qu’il sait gérer, et envoie **sa part de clé** (key_share, Diffie-Hellman éphémère).
 2. **ServerHello** : suite choisie + **sa part de clé**. Dès ici, **tout le reste est chiffré** (EncryptedExtensions, **Certificate**, CertificateVerify, Finished).
 3. **Finished** du client → données applicatives.
 **PSK** (Pre-Shared Key) en TLS 1.3 = **un ticket de retour** : lors d’une première visite, le serveur donne un **ticket** (NewSessionTicket). À la visite suivante, le client le présente dans l’extension **pre_shared_key** ; si le serveur l’accepte, il **n’a pas besoin de renvoyer son certificat** → reprise de session plus rapide (et même **0-RTT** possible).`,
@@ -128,7 +128,7 @@ Lecture d’une suite TLS 1.2 : [[TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256]] = éch
 | Reprise | session ID / ticket | **PSK** (pre_shared_key) |`,
 pieges:R`!! Conclure « TLS 1.2 » parce que Wireshark affiche « Version: TLS 1.2 (0x0303) » dans l’en-tête : il faut lire **supported_versions**.
 !! Il ne suffit pas que le **client** propose une PSK : il faut que le **serveur l’accepte** (pre_shared_key dans le ServerHello).
-!! Le schéma « premaster secret chiffré avec la clé publique du serveur » de ton cours HTTP correspond à **TLS 1.2 avec échange RSA**, qui **n’existe plus** en TLS 1.3.`},
+!! Le schéma de ton cours HTTP où le client chiffre un secret avec la clé publique du serveur correspond à **TLS 1.2 avec échange RSA**, qui **n’existe plus** en TLS 1.3.`},
 {h:'Certificats et PKI',cov:'cours',
 simple:R`Un **certificat** est **une carte d’identité numérique** : il lie un **nom** (www.banque.fr) à une **clé publique**, et il est **tamponné** (signé) par une **autorité de certification (CA)**, comme une carte d’identité signée par la préfecture {{cours:CIEL2-U4-2-PKI}}.
 Un certificat **auto-signé** = une carte que tu as **imprimée toi-même** : le navigateur affiche une alerte.
@@ -140,7 +140,7 @@ memo:R`| Acronyme | Rôle |
 | CSR | demande de certificat (identité + clé publique, **jamais** la clé privée) |
 | CRL | liste des certificats **révoqués** |
 | CDP | **où** trouver la CRL |
-| OCSP | statut de révocation en temps réel |
+| OCSP | interroger un serveur pour savoir, au moment de la connexion, si le certificat est révoqué |
 | AIA | où trouver le certificat de l’émetteur |
 - Contenu : Subject (CN, **SAN**), clé publique, Issuer, validité (NotBefore/NotAfter), usage, **signature de la CA**. Format **X.509**.
 - Cycle de vie : **CSR → émission → vie → révocation → vérification**.
@@ -281,7 +281,7 @@ b) 256 / 4 = **64 caractères** hexadécimaux.
 c) **MD5** (et SHA-1) est **cassé** : on sait fabriquer deux fichiers différents ayant la même empreinte (**collision**) ; utiliser SHA-256 ou plus récent.`,2],
 [2,'Stocker des mots de passe','',R`Un développeur stocke : [[hash = SHA256(mot_de_passe)]].
 **Q.** a) Deux utilisateurs ont le même mot de passe : que voit-on dans la base ? b) Qu’apporte un **sel** ? c) Pourquoi le cours recommande-t-il **bcrypt** plutôt que SHA-256 ?`,R`Même entrée → même sortie.`,R`Un GPU calcule ~10 milliards de SHA-256/s.`,R`a) **Deux empreintes identiques** → l’attaquant sait qu’ils ont le même mot de passe (et peut utiliser des tables précalculées).
-b) Le **sel** (aléatoire, unique par compte, stocké en clair) rend les empreintes **différentes** même pour des mots de passe identiques et inutilise les tables précalculées.
+b) Le **sel** (aléatoire, différent pour chaque compte, conservé à côté de l’empreinte sans être secret) rend les empreintes **différentes** même pour des mots de passe identiques et inutilise les tables précalculées.
 c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontairement lent** (2^coût itérations, beaucoup de RAM) → ~2 500 essais/s : facteur de ralentissement ≈ **4 millions** {{cours:CIEL2-U4-2-PKI §10.11}}.`,3],
 [2,'Choisir le bon mécanisme','',R`Associer **symétrique / asymétrique / hachage / HMAC** :
 1. Chiffrer la base de données sur le disque d’un serveur.
@@ -292,7 +292,7 @@ c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontaireme
 3. **Asymétrique** : signature avec la **clé privée de l’éditeur**
 4. **Hachage** (comparer l’empreinte)`,2],
 [2,'Certificat wildcard','',R`Le certificat d’un serveur contient le SAN [[*.labo.local]]. Est-il valide pour : a) pfsense.labo.local ; b) labo.local ; c) www.glpi.labo.local ? Proposer une correction pour couvrir a et b.`,R`Le * remplace exactement un label.`,R`Tableau du cours PKI §3.1.`,R`a) **Oui** (un seul label) · b) **Non** (zéro label) · c) **Non** (deux labels : www.glpi).
-Correction : émettre le certificat avec **deux SAN** : [[*.labo.local]] **et** [[labo.local]] {{cours:CIEL2-U4-2-PKI}}.`,2],
+Correction : ajouter **les deux noms** dans le champ SAN du certificat : [[*.labo.local]] **et** [[labo.local]] {{cours:CIEL2-U4-2-PKI}}.`,2],
 [2,'RGPD et contrôle d’accès','',R`Une entreprise installe un contrôle d’accès par badge avec historique des passages et caméras à l’entrée.
 **Q.** Citer **quatre** obligations RGPD concrètes à respecter.`,R`But, minimum, durée, information, sécurité.`,R`Pense aux principes du tableau mémo.`,R`1. **Finalité** déclarée : sécurité des locaux (pas de surveillance du temps de travail sans information spécifique).
 2. **Durée de conservation limitée** : ex. historique des passages **3 mois**, images vidéo **≤ 1 mois** ; purge automatique ([[DELETE … WHERE date < …]]).
@@ -391,7 +391,7 @@ c) Prouve l’**intégrité** (pas modifié) et l’**authenticité** (seul le d
 d) La clé publique est dans un **certificat** de l’éditeur, **signé par une CA** de confiance (chaîne de confiance jusqu’à la racine connue de l’équipement).`,5],
 [3,'Révocation et « soft fail »','',R`Un administrateur révoque à **10 h 00** le certificat de pfsense.labo.local (clé privée compromise). À **10 h 05**, un client qui a une **CRL en cache datant de la veille** se connecte. Le serveur **CDP** est en plus injoignable depuis ce client.
 **Q.** a) Le client accepte-t-il le certificat ? Expliquer. b) Qu’est-ce que le « soft fail » ? c) Que faut-il faire en urgence en plus de la révocation ?`,R`La révocation n’agit que si le client consulte une liste à jour.`,R`Cours PKI §8.3.`,R`a) **Oui, très probablement** : sa CRL en cache ne contient pas encore le certificat, et il ne peut pas télécharger la nouvelle (CDP injoignable).
-b) **Soft fail** : si la CRL/OCSP est injoignable, beaucoup de clients **acceptent quand même** le certificat → un attaquant qui bloque le CDP « fait taire » la liste noire.
+b) **Soft fail** : quand la CRL ou le serveur OCSP ne répond pas, de nombreux navigateurs **laissent passer** le certificat par défaut → il suffit à un attaquant d’empêcher l’accès au CDP pour que la révocation ne soit jamais vue.
 c) **Couper l’accès** au service (ACL/pare-feu), **régénérer** une paire de clés et un **nouveau certificat**, publier rapidement la nouvelle CRL (CDP/OCSP **hautement disponibles**) {{cours:CIEL2-U4-2-PKI}}.`,4],
 [3,'VPN nomade : PSK ou certificats ?','',R`50 commerciaux se connectent au siège par VPN.
 **Q.** a) Choisir entre clé pré-partagée et certificats, en raisonnant sur le **vol d’un portable**. b) Une fois connecté, un commercial accède-t-il automatiquement à tout le LAN ? c) Un tunnel IPsec site-à-site ne monte pas : la **phase 1** échoue. Citer deux causes possibles.`,R`Que faut-il changer après un vol dans chaque cas ?`,R`Phase 1 = authentification des pairs et négociation IKE.`,R`a) **Certificats** : en cas de vol, on **révoque un seul certificat** (CRL). Avec une **PSK commune**, il faudrait **changer le secret chez les 50 utilisateurs** {{cours:CIEL2-U4-2-PKI §12.3}}.
@@ -410,5 +410,5 @@ c) Coût 14 = 2¹⁴ itérations au lieu de 2¹² → **4 fois plus lent** : ≈
 **Q.** a) Obligations RGPD (délais, à qui) ? b) Pourquoi la règle 3-2-1 n’a pas suffi ? c) Proposer la stratégie recommandée par l’ANSSI et expliquer chaque chiffre. d) Définir RPO et RTO.`,R`72 h ; copie hors ligne ; tests de restauration.`,R`3-2-1-1-0.`,R`a) Violation de données personnelles : **notifier la CNIL sous 72 h**, **informer les clients** (risque élevé : IBAN), documenter l’incident dans le **registre des violations**.
 b) Le NAS était **connecté** : le rançongiciel l’a chiffré comme le reste.
 c) **3-2-1-1-0** : **3** copies, **2** supports différents, **1** hors site, **1** copie **hors ligne/immuable** (bouclier anti-rançongiciel), **0** erreur aux **tests de restauration** {{cours:CIEL1-U5-ServInf-03}}.
-d) **RPO** = quantité maximale de données qu’on accepte de **perdre** (ex : 4 h) ; **RTO** = **durée maximale** acceptable pour **remettre le service** en ligne (ex : 2 h).`,5]
+d) **RPO** = combien de données (en temps de travail) on peut se permettre de **perdre** au pire (ex : 4 h) ; **RTO** = **durée maximale** acceptable pour **remettre le service** en ligne (ex : 2 h).`,5]
 ]});

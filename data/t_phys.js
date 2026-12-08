@@ -124,10 +124,10 @@ c) **−3 dB** (|T| = 0,707).`,2],
 [2,'Débitmètre à impulsions','',R`Un débitmètre délivre **450 impulsions par litre**.
 a) On compte **9000** impulsions : volume ? b) La fréquence des impulsions est **60 Hz** : débit en L/s puis L/min ?`,R`Volume = impulsions / K ; débit = f / K.`,R`60/450 L/s.`,R`a) V = 9000 / 450 = **20 L**.
 b) Q = 60 / 450 ≈ **0,133 L/s** = 0,133 × 60 = **8 L/min**.`,2],
-[2,'Harmoniques et valeur efficace','',R`u(t) = 2·sin(2π·100·t) + 3·sin(2π·300·t) (en volts).
-a) Fréquence du fondamental ? Rang de la 2ᵉ composante ? b) Encombrement spectral ? c) Valeur efficace de u ?`,R`Rang = fₙ / f₀.`,R`Ueff = √( Σ (Aₙ/√2)² ).`,R`a) f₀ = **100 Hz** ; 300 / 100 = rang **3** (l’harmonique 2 est nulle) {{cours:Représentation fréquentielle}}.
-b) Δf = 300 − 100 = **200 Hz**.
-c) Ueff = √( (2/√2)² + (3/√2)² ) = √(2 + 4,5) = √6,5 ≈ **2,55 V**.`,3],
+[2,'Harmoniques et valeur efficace','',R`u(t) = 4·sin(2π·50·t) + 1,5·sin(2π·250·t) (en volts).
+a) Fréquence du fondamental ? Rang de la 2ᵉ composante ? b) Encombrement spectral ? c) Valeur efficace de u ?`,R`Rang = fₙ / f₀.`,R`Ueff = √( Σ (Aₙ/√2)² ).`,R`a) f₀ = **50 Hz** ; 250 / 50 = rang **5** (les harmoniques 2 à 4 sont nulles) {{cours:Représentation fréquentielle}}.
+b) Δf = 250 − 50 = **200 Hz**.
+c) Ueff = √( (4/√2)² + (1,5/√2)² ) = √(8 + 1,125) = √9,125 ≈ **3,02 V**.`,3],
 [2,'Résolution et précision','',R`Humidité réelle : **55 %**. Le capteur A affiche **50,3 %** (pas de 0,1 %) ; le capteur B affiche **54 %** (pas de 1 %).
 a) Résolution de chaque capteur ? b) Erreur absolue et relative de chacun ? c) Lequel est le plus précis ? Pourquoi A est-il « dangereux » ?`,R`Résolution = plus petit pas ; précision = proximité avec le réel.`,R`Fiche savoir n°7.`,R`a) A : **0,1 %** ; B : **1 %**.
 b) A : 55 − 50,3 = **4,7 %** → 4,7/55 ≈ **8,5 %** relatif ; B : **1 %** → 1/55 ≈ **1,8 %**.

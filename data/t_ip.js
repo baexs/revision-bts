@@ -98,7 +98,7 @@ exemples:R`Cours {{cours:6 - Le Subnetting}}, schéma 2 (172.16.0.0/16) :
 | 60 | /26 | 172.16.1.0 | .1.1 → .1.62 | 172.16.1.63 |
 | 16 | /27 | 172.16.1.64 | .1.65 → .1.94 | 172.16.1.95 |
 | 8 | /28 | 172.16.1.96 | .1.97 → .1.110 | 172.16.1.111 |
-Plage → réseau (méthode du cours) : 172.16.80.1 à 172.16.87.254 → 80 = 01010000 et 87 = 01010111 ont **5 bits communs** → 16 + 5 = **/21** = 255.255.248.0 → réseau **172.16.80.0**.`},
+Plage → réseau (méthode du cours) : 172.16.48.1 à 172.16.55.254 → 48 = 00110000 et 55 = 00110111 ont **5 bits communs** → 16 + 5 = **/21** = 255.255.248.0 → réseau **172.16.48.0**.`},
 {h:'Tables de routage',cov:'cours',
 simple:R`Un routeur, c’est **un aiguilleur** à un carrefour {{cours:3 - Le routage}}. Sa **table de routage** est le **panneau indicateur** : « pour aller vers tel réseau, passe par telle porte ».
 Chaque ligne contient : **réseau de destination**, **masque**, **passerelle** (le prochain routeur = *next hop*), **interface** de sortie.
@@ -121,16 +121,16 @@ pieges:R`!! Mettre une passerelle sur un réseau **directement connecté**.
 !! Mettre comme passerelle **sa propre adresse** ou l’adresse d’un routeur **non voisin**.
 !! Oublier que le routeur d’en face doit connaître **le chemin du retour**.
 !! Sur un PC, la passerelle par défaut doit être **dans le même réseau** que le PC.`,
-exemples:R`Table complète de R3 dans ton cours {{cours:3 - Le routage}} :
+exemples:R`Exemple : table complète de R3 (même méthode que ton cours {{cours:3 - Le routage}}, autre plan d’adressage) :
 | Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
-| 10.15.3.0 | /24 | Connected | 10.15.3.102 |
-| 10.15.7.0 | /24 | Connected | 10.15.7.100 |
-| 10.15.5.0 | /24 | Connected | 10.15.5.100 |
-| 10.15.2.0 | /24 | 10.15.3.100 (R1) | 10.15.3.102 |
-| 10.15.6.0 | /24 | 10.15.3.101 (R2) | 10.15.3.102 |
-| 10.15.4.0 | /24 | 10.15.5.101 (R4) | 10.15.5.100 |
-| 0.0.0.0 | /0 | 10.15.5.101 (R4) | 10.15.5.100 |
+| 172.20.13.0 | /24 | Connected | 172.20.13.3 |
+| 172.20.17.0 | /24 | Connected | 172.20.17.1 |
+| 172.20.15.0 | /24 | Connected | 172.20.15.1 |
+| 172.20.12.0 | /24 | 172.20.13.1 (R1) | 172.20.13.3 |
+| 172.20.16.0 | /24 | 172.20.13.2 (R2) | 172.20.13.3 |
+| 172.20.14.0 | /24 | 172.20.15.2 (R4) | 172.20.15.1 |
+| 0.0.0.0 | /0 | 172.20.15.2 (R4) | 172.20.15.1 |
 Routage dynamique (fiche n°11) : **RIP v1** classful, broadcast, 15 sauts max ; **RIP v2** classless (transmet les masques), multicast 224.0.0.9, authentification ; **OSPF** à état de liens, aire 0 = backbone.`},
 {h:'Classes, adresses privées et spéciales',cov:'cours',
 simple:R`Les **adresses privées** sont comme des **numéros de poste internes** d’une entreprise : utilisables à l’intérieur, mais **pas joignables depuis Internet** (il faut le NAT de la box). Les **publiques** sont comme le numéro de téléphone officiel.`,
@@ -225,9 +225,9 @@ Contrainte : elle doit appartenir **au même réseau** que le PC (sinon le PC ne
 | Plage | 192.150.20.65 → 192.150.20.126 |
 | Hôtes | 2⁶ − 2 = **62** |
 Vérification binaire : 98 = 0110 0010 ; ET 1100 0000 = 0100 0000 = **64**.`,3],
-[2,'Masque /17 en décimal','',R`Soit **54.26.132.210/17**. Donner le masque en décimal, puis l’adresse réseau et le broadcast.`,R`/17 = 16 bits + 1 bit dans le 3ᵉ octet.`,R`Pas = 128 dans le 3ᵉ octet.`,R`- Masque : **255.255.128.0**
-- 3ᵉ octet : 132 est dans le bloc **128 → 255** ⇒ réseau **54.26.128.0**
-- Broadcast : **54.26.255.255**
+[2,'Masque /17 en décimal','',R`Soit **83.47.201.36/17**. Donner le masque en décimal, puis l’adresse réseau et le broadcast.`,R`/17 = 16 bits + 1 bit dans le 3ᵉ octet.`,R`Pas = 128 dans le 3ᵉ octet.`,R`- Masque : **255.255.128.0**
+- 3ᵉ octet : 201 est dans le bloc **128 → 255** ⇒ réseau **83.47.128.0**
+- Broadcast : **83.47.255.255**
 - Hôtes : 2¹⁵ − 2 = **32 766**`,3],
 [2,'Calcul complet en /29','',R`Soit **192.16.8.133/29**. Donner l’adresse réseau, le broadcast, la plage d’adresses et le nombre d’hôtes, en justifiant par le calcul binaire.`,R`Fais le ET logique sur le dernier octet.`,R`/29 → 255.255.255.248 ; pas = 8.`,R`133 = [[10000101]] ; masque = [[11111000]] ; ET = [[10000000]] = **128**.
 | Élément | Valeur |
@@ -300,9 +300,9 @@ Par où partent les paquets vers **8.8.8.8**, **10.10.5.5** et **192.168.1.77** 
 [2,'Deux /25 voisins','',R`PC1 = **10.0.4.20/25**, PC2 = **10.0.4.130/25**. PC1 peut-il joindre PC2 sans routeur ? Justifier.`,R`Calcule le réseau des deux avec un pas de 128.`,R`/25 → blocs 0-127 et 128-255.`,R`- PC1 : 20 dans le bloc 0 → réseau **10.0.4.0/25**
 - PC2 : 130 dans le bloc 128 → réseau **10.0.4.128/25**
 Réseaux **différents** ⇒ PC1 envoie le paquet à **sa passerelle** : sans routeur, pas de communication.`,2],
-[2,'Masque /21 et réseau','',R`Donner le masque décimal de **/21**, puis l’adresse réseau, le broadcast et le nombre d’hôtes de **172.16.85.7/21**.`,R`L’octet intéressant est le 3ᵉ.`,R`/21 → 3ᵉ octet = 248, pas = 8.`,R`- Masque : **255.255.248.0**
-- 3ᵉ octet : pas de 8 → blocs …, 80, 88… ; 85 est dans **80 → 87**
-- Réseau : **172.16.80.0** ; broadcast : **172.16.87.255**
+[2,'Masque /21 et réseau','',R`Donner le masque décimal de **/21**, puis l’adresse réseau, le broadcast et le nombre d’hôtes de **172.16.53.7/21**.`,R`L’octet intéressant est le 3ᵉ.`,R`/21 → 3ᵉ octet = 248, pas = 8.`,R`- Masque : **255.255.248.0**
+- 3ᵉ octet : pas de 8 → blocs …, 48, 56… ; 53 est dans **48 → 55**
+- Réseau : **172.16.48.0** ; broadcast : **172.16.55.255**
 - Hôtes : 2¹¹ − 2 = **2046**`,3],
 [2,'Agréger des routes','',R`Un routeur a 4 routes : 192.168.20.0/24, 192.168.21.0/24, 192.168.22.0/24, 192.168.23.0/24, toutes via **10.0.0.2**. Les remplacer par **une seule** route.`,R`Trouve le plus grand réseau qui contient exactement ces 4 réseaux.`,R`20 = 000101 00 ; 23 = 000101 11 → 6 bits communs.`,R`20 = [[00010100]], 23 = [[00010111]] : **6 bits communs** dans le 3ᵉ octet → 16 + 6 = **/22**.
 Route unique : **192.168.20.0/22 (255.255.252.0) via 10.0.0.2**, qui couvre 192.168.20.0 → 192.168.23.255.
@@ -372,18 +372,18 @@ b) Bits d’hôte = 32 − 12 = 20 → 2²⁰ − 2 = **1 048 574 hôtes**.
 c) Pas de 16 dans le 2ᵉ octet : 10.0.0.0, 10.16.0.0, **10.32.0.0/12** → broadcast **10.47.255.255**.`,3],
 [3,'Table du cours simplifiée (R1)','',R`Topologie de ton cours :
 ~~~text
-R1 : 10.15.2.100 (LAN 10.15.2.0/24) et 10.15.3.100 (10.15.3.0/24)
-R2 : 10.15.3.101 et 10.15.6.100 (LAN 10.15.6.0/24)
-R3 : 10.15.3.102, 10.15.7.100 (LAN 10.15.7.0/24), 10.15.5.100 (10.15.5.0/24)
-R4 : 10.15.5.101, 10.15.4.100 (LAN 10.15.4.0/24), lien vers Internet
+R1 : 172.20.12.1 (LAN 172.20.12.0/24) et 172.20.13.1 (172.20.13.0/24)
+R2 : 172.20.13.2 et 172.20.16.1 (LAN 172.20.16.0/24)
+R3 : 172.20.13.3, 172.20.17.1 (LAN 172.20.17.0/24), 172.20.15.1 (172.20.15.0/24)
+R4 : 172.20.15.2, 172.20.14.1 (LAN 172.20.14.0/24), lien vers Internet
 ~~~
-Écrire la table de R1 **la plus courte possible** permettant de joindre tous les réseaux et Internet.`,R`Seul R2 est « à part » : tout le reste passe par R3.`,R`2 connectés + 1 route vers 10.15.6.0 + 1 route par défaut.`,R`| Destination | Masque | Passerelle | Interface |
+Écrire la table de R1 **la plus courte possible** permettant de joindre tous les réseaux et Internet.`,R`Seul R2 est « à part » : tout le reste passe par R3.`,R`2 connectés + 1 route vers 172.20.16.0 + 1 route par défaut.`,R`| Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
-| 10.15.2.0 | /24 | Connected | 10.15.2.100 |
-| 10.15.3.0 | /24 | Connected | 10.15.3.100 |
-| 10.15.6.0 | /24 | 10.15.3.101 (R2) | 10.15.3.100 |
-| 0.0.0.0 | /0 | 10.15.3.102 (R3) | 10.15.3.100 |
-La route par défaut via R3 couvre **10.15.7.0, 10.15.5.0, 10.15.4.0 et Internet** (R3 sait les atteindre).`,4],
+| 172.20.12.0 | /24 | Connected | 172.20.12.1 |
+| 172.20.13.0 | /24 | Connected | 172.20.13.1 |
+| 172.20.16.0 | /24 | 172.20.13.2 (R2) | 172.20.13.1 |
+| 0.0.0.0 | /0 | 172.20.13.3 (R3) | 172.20.13.1 |
+La route par défaut via R3 couvre **172.20.17.0, 172.20.15.0, 172.20.14.0 et Internet** (R3 sait les atteindre).`,4],
 [3,'Plan DHCP d’un VLAN','',R`VLAN 20 = **192.168.20.0/25**. La passerelle est la **première** adresse ; les adresses **.2 à .10** sont réservées aux serveurs et imprimantes (IP fixes).
 Donner les paramètres de l’étendue DHCP : plage distribuée, masque, passerelle, broadcast, nombre d’adresses distribuables.`,R`Calcule la plage du /25 puis retire ce qui est fixe.`,R`/25 → .0 à .127.`,R`- Réseau 192.168.20.0/25 → utilisables **.1 → .126**, broadcast **.127**.
 - Passerelle : **192.168.20.1** ; fixes : .2 → .10.
