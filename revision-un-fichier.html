@@ -594,6 +594,20 @@ table.vocab td:last-child{text-align:right;width:1%}
 .msstep{display:flex;gap:12px;margin:14px 0 0;padding:14px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--l1)}
 .msstep .msn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--s3);color:var(--hi)}
 @media (prefers-reduced-motion:reduce){.chklist .chki,.chklist .chki .box{transition:none}}
+/* ===================== mon examen blanc (1.6.1) ===================== */
+.mepban{margin-top:16px;gap:14px;text-decoration:none;color:inherit}
+.mepban:hover{border-color:var(--l3)}
+.mephero{margin:18px 0}
+.mepform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.mepform label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mut);font-weight:600}
+.mepform .mewide{grid-column:span 3}
+.meplist{padding:6px}
+.meprow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:var(--r3)}
+.meprow+.meprow{border-top:1px solid var(--l1)}
+.meprow.next{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.meprow.past{opacity:.6}
+@media (max-width:900px){.mepform{grid-template-columns:1fr 1fr}.mepform .mewide{grid-column:1/-1}}
+@media (max-width:560px){.mepform{grid-template-columns:1fr}.meprow{flex-wrap:wrap}}
 
 </style>
 </head>
@@ -710,7 +724,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '1.6.0';
+window.APP_VERSION = '1.6.1';
 
 </script>
 <script>
@@ -11777,6 +11791,195 @@ REV.quiz.push(
 
 </script>
 <script>
+/* ===================== CGE : CULTURE GÉNÉRALE ET EXPRESSION =====================
+   Épreuve écrite : questions sur un corpus, puis essai. Méthodes, modèles rédigés,
+   lecture d'image, connecteurs, chrono de l'épreuve. Textes et exemples rédigés pour l'appli. */
+REV.epreuves.push({ id: 'cge', short: 'CGE', name: 'Culture générale et expression', kind: 'épreuve écrite', color: '#d9822b', icon: 'pen',
+  pitch: 'Questions sur un corpus, essai argumenté, lecture d’image : la méthode, des modèles rédigés et un chrono de l’épreuve.',
+  intro: R`L’épreuve de CGE se passe **à l’écrit**. Tu reçois un **corpus** (plusieurs documents : textes, image, parfois un graphique) sur un des thèmes de l’année. Tu réponds d’abord à des **questions** sur ces documents, puis tu rédiges un **essai** : ton point de vue argumenté, appuyé sur le corpus **et** sur ta culture personnelle.
+Ici : la méthode pas à pas, des **modèles d’introduction, de paragraphe et de conclusion** déjà rédigés, la **lecture d’image**, les **connecteurs** à connaître et un **chrono** qui enchaîne les étapes.`,
+  format: R`| Partie | Ce qu’on attend |
+|---|---|
+| **Questions sur le corpus** | Réponses rédigées, précises, qui **citent les documents** (auteur, titre, ligne ou élément de l’image) |
+| **Essai** | Un texte argumenté avec introduction, deux ou trois parties, conclusion, des **exemples** variés |
+!! Durée, barème et répartition des points : **vérifie-les** sur ta convocation et auprès de ton professeur (certains candidats ont un temps majoré).`,
+  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées, 3 h ou 4 h, signal sonore'], ['#flash', 'cards', 'Flashcards CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
+REV.ep('c-corpus', { ep: 'cge', name: 'Répondre aux questions sur le corpus', abbr: 'CORPUS', color: '#d9822b', icon: 'paper', cov: 'hors',
+  desc: 'Lire le corpus avec méthode, comprendre ce que demande chaque question et rédiger une réponse qui s’appuie sur les documents.',
+  fiche: [
+    { h: 'La méthode en 4 temps',
+      simple: R`Les questions vérifient que tu as **compris les documents** et que tu sais **les relier entre eux**. La réponse se trouve dans le corpus : pas besoin d’inventer, mais il faut **prouver** chaque idée par une référence précise.`,
+      memo: R`| Temps (épreuve en 3 h) | Ce que tu fais | Trace au brouillon |
+|---|---|---|
+| **15 min** — Découvrir le corpus | Lire le **paratexte** (auteur, date, source, genre), puis chaque document en entier | Une ligne par document : qui, quand, quoi, quelle position |
+| **15 min** — Décortiquer les questions | Entourer le **verbe** de chaque question (comparer, montrer, expliquer…) et les mots-clés | Ce qu’on attend précisément, document par document |
+| **15 min** — Chercher les preuves | Relire en surlignant ce qui répond ; relever citations et éléments de l’image | Tableau : question × document → preuve |
+| **45 min** — Rédiger | Une réponse par question, rédigée, avec références | Recopie propre, relecture des accords |
+++ Une bonne réponse : **une phrase qui répond** directement, puis **les preuves** tirées des documents (avec « selon… », « comme le montre… »), puis **une phrase de bilan**.`,
+      pieges: R`!! Raconter le texte au lieu de répondre à la question.
+!! Donner ton avis dans une question qui ne le demande pas : garde-le pour l’essai.
+!! Oublier de nommer les documents : écris « dans le document 2, l’auteur… » ou le nom de l’auteur.` },
+    { h: 'Le verbe de la question',
+      simple: R`Le verbe dit **quel travail** faire. Deux questions sur le même texte ne demandent pas la même chose si leurs verbes diffèrent.`,
+      memo: R`| Verbe | Ce qu’on attend |
+|---|---|
+| **Identifier, relever** | Repérer et citer des éléments précis, sans long commentaire |
+| **Présenter, résumer** | Dire l’essentiel avec tes mots, sans citer longuement |
+| **Expliquer** | Dire **pourquoi** ou **comment**, avec des liens logiques |
+| **Montrer, justifier** | Prouver une idée donnée par la question, avec des exemples du texte |
+| **Comparer, confronter** | Points **communs** et **différences** entre documents |
+| **Analyser** | Étudier comment le document produit son effet (procédés, composition) |` }
+  ],
+  ex: [
+    [1, 'Trouver le verbe', 'Question : « Montrez que les documents 1 et 3 présentent le travail à distance comme une source de liberté, mais aussi d’isolement. »', R`Quel est le verbe ? Quel travail est attendu ? Faut-il donner ton avis ?`, R`Que veut dire « montrer » ?`, R`L’idée à prouver est déjà dans la question.`, R`- Verbe : **montrer** → la thèse est **donnée** (liberté **et** isolement) ; il faut la **prouver** avec des éléments des documents 1 et 3.
+- Plan de réponse : une phrase qui reprend l’idée, puis la liberté (preuves dans les deux documents), puis l’isolement (preuves), puis un bilan.
+- **Pas d’avis personnel** : il est réservé à l’essai.`, 2],
+    [2, 'Comparer deux documents', 'Doc. 1 : article d’un sociologue qui juge que les réseaux sociaux isolent les adolescents. Doc. 2 : témoignage d’une infirmière pour qui les groupes en ligne ont aidé des patients à rompre leur solitude.', R`Rédige la réponse à : « Comparez la manière dont les deux documents envisagent le lien entre réseaux sociaux et solitude. »`, R`Un point commun, puis la différence principale.`, R`Commence par ce qui les rapproche (le même sujet, la même inquiétude ?).`, R`Les deux documents s’intéressent au **même lien** entre réseaux sociaux et solitude, mais ils en tirent des **conclusions opposées**. **D’un côté**, le sociologue du document 1 estime que ces réseaux **coupent** les adolescents des relations réelles. **En revanche**, l’infirmière du document 2 montre, à partir de cas concrets, qu’ils peuvent **briser** l’isolement de personnes malades. **Ainsi**, le premier document généralise à partir d’une analyse, tandis que le second s’appuie sur une expérience vécue.`, 3]
+  ] });
+REV.ep('c-essai', { ep: 'cge', name: 'Écrire l’essai', abbr: 'ESSAI', color: '#d9822b', icon: 'pen', cov: 'hors',
+  desc: 'Analyser le sujet, choisir le bon plan selon le type de question, trouver des exemples et gérer son temps.',
+  fiche: [
+    { h: 'Les étapes de l’essai',
+      simple: R`L’essai répond à **une question** en donnant ton point de vue, organisé et prouvé. Il s’appuie sur le corpus **et** sur ta culture (films, livres, actualité, expérience de stage…).`,
+      memo: R`| Temps (épreuve en 3 h) | Étape |
+|---|---|
+| **15 min** | Analyser le sujet : mots-clés, type de question, problématique |
+| **30 min** | Chercher idées et exemples, choisir le plan, écrire l’introduction et la conclusion au brouillon |
+| **45 min** | Rédiger au propre, puis relire (accords, ponctuation, connecteurs) |` },
+    { h: 'Quel plan pour quel sujet ?',
+      simple: R`Regarde **comment la question est posée** : elle te dit quel plan choisir.`,
+      memo: R`| Type de sujet | Repère | Plan conseillé |
+|---|---|---|
+| **Donner son avis** | « Pensez-vous que… ? », « Faut-il… ? », « Selon vous… » (réponse oui/non possible) | **Pour / contre** : 1) arguments pour ; 2) limites, arguments contre ; 3) (facultatif) ta position nuancée |
+| **Expliquer** | « Pourquoi… ? », « Comment… ? », « En quoi… ? » | **Thématique** (2 ou 3 aspects du problème) ou **causes / conséquences** |
+!! Ne réponds pas « oui » partout : un essai réussi **nuance**.`,
+      pieges: R`!! Recopier les documents au lieu de les utiliser comme exemples.
+!! Partie sans exemple : chaque idée doit être illustrée.
+!! Hors-sujet : relis la question avant chaque partie.` }
+  ],
+  ex: [
+    [1, 'Reconnaître le type de sujet', 'a) « Faut-il interdire le téléphone portable au lycée ? » b) « Pourquoi les jeunes s’informent-ils surtout par les réseaux sociaux ? » c) « Selon vous, le travail peut-il être une source d’épanouissement ? »', R`Pour chaque sujet, donne le type et le plan conseillé.`, R`Peut-on répondre par oui ou par non ?`, R`« Pourquoi » appelle une explication.`, R`a) **Donner son avis** (on peut répondre oui ou non) → plan **pour / contre**.
+b) **Expliquer** → plan **causes / conséquences** ou **thématique**.
+c) **Donner son avis** (« selon vous ») → plan **pour / contre** avec une position nuancée.`, 1],
+    [2, 'Construire un plan', 'Sujet : « Les écrans nous rapprochent-ils vraiment des autres ? »', R`Propose un plan détaillé en deux parties, avec un argument et un exemple par sous-partie.`, R`Sujet « avis » : oui… mais…`, R`Pense aux appels vidéo, aux jeux en ligne, mais aussi aux repas silencieux.`, R`**I. Oui, les écrans créent et entretiennent des liens**
+- a) Ils abolissent la distance : appels vidéo avec la famille à l’étranger.
+- b) Ils réunissent des passionnés : communautés de joueurs ou de fans.
+**II. Mais ils peuvent aussi éloigner ceux qui sont proches**
+- a) L’attention est captée : repas où chacun regarde son téléphone.
+- b) Le lien en ligne reste parfois superficiel : « amis » qu’on ne connaît pas.
+**Conclusion** : les écrans rapprochent **si** on les utilise pour prolonger les relations, pas pour les remplacer.`, 3]
+  ] });
+REV.ep('c-image', { ep: 'cge', name: 'Lire une image', abbr: 'IMAGE', color: '#d9822b', icon: 'eye', cov: 'hors',
+  desc: 'Une grille en 5 points pour analyser une affiche, une photo ou un dessin de presse, et l’exploiter dans les réponses.',
+  fiche: [
+    { h: 'La grille en 5 points',
+      simple: R`Une image se **lit** comme un texte : elle a un auteur, une date, une organisation et un message. Suis toujours les 5 points dans l’ordre.`,
+      memo: R`| Point | Questions à te poser |
+|---|---|
+| **1. Paratexte** | Qui l’a faite ? Quand ? Pour quel support (affiche, presse, campagne) ? Quel titre ou slogan ? |
+| **2. Couleurs** | Couleurs dominantes ? Contrastes ? Que suggèrent-elles (chaud / froid, joie / danger) ? |
+| **3. Composition** | Où l’œil va-t-il d’abord ? Premier plan / arrière-plan, lignes, cadrage, angle de vue |
+| **4. Éléments** | Personnages, objets, décor, texte écrit dans l’image |
+| **5. Message** | Que veut faire penser ou ressentir l’auteur ? Lien avec le thème du corpus |
+++ Dans une réponse, cite l’image comme un texte : « au premier plan… », « le contraste entre… montre que… ».` }
+  ],
+  ex: [
+    [2, 'Analyser une image décrite', 'Affiche de prévention routière, 2024 : sur un fond noir, un téléphone posé sur le volant affiche « J’arrive dans 2 min ». Le reflet du pare-brise montre un passage piéton. En bas, en lettres blanches : « Un message peut attendre. Pas eux. »', R`Analyse l’affiche avec la grille en 5 points.`, R`Commence par le paratexte, finis par le message.`, R`Que représente le passage piéton ?`, R`1. **Paratexte** : affiche de **prévention routière** de 2024, avec un slogan.
+2. **Couleurs** : fond **noir** (danger, gravité), texte **blanc** très lisible.
+3. **Composition** : l’œil va d’abord au **téléphone**, puis au **reflet** du passage piéton, presque caché : le danger n’est pas vu par le conducteur.
+4. **Éléments** : le volant (on conduit), le message banal, le passage piéton (des vies).
+5. **Message** : comparer un SMS sans importance à la vie des piétons, pour convaincre de **ne pas regarder son téléphone en conduisant**. Le slogan joue sur l’opposition « message / eux ».`, 3],
+    [2, 'Dessin de presse', 'Dessin de presse en noir et blanc, publié dans un quotidien régional : une famille de quatre personnes est assise sur un canapé, chacun penché sur son propre écran. Au mur, un cadre affiche « Soirée en famille ». Une bulle sort de la télévision éteinte : « Il y a quelqu’un ? »', R`a) Quel procédé rend ce dessin humoristique ? b) Quel est son message ? c) À quel document d’un corpus sur le lien social pourrait-il répondre ?`, R`Cherche le décalage entre ce qui est écrit et ce qui est montré.`, R`La télévision « parle », alors que les humains se taisent.`, R`a) Le **décalage** : le cadre annonce une « soirée en famille » alors que personne ne se parle ; et c’est la **télévision éteinte**, un objet, qui cherche le contact.
+b) **Message** : les écrans individuels isolent les membres d’une même famille, même assis côte à côte ; l’auteur critique avec **ironie**.
+c) Il peut servir d’**exemple** ou de **contre-exemple** face à un texte qui présente les écrans comme un moyen de rapprocher les gens.`, 2]
+  ] });
+REV.ep('c-rediger', { ep: 'cge', name: 'Rédiger : introduction, paragraphe, conclusion', abbr: 'RÉDIGER', color: '#d9822b', icon: 'book', cov: 'hors',
+  desc: 'Des modèles déjà rédigés et les connecteurs logiques indispensables pour un texte clair.',
+  fiche: [
+    { h: 'L’introduction en 3 temps',
+      simple: R`L’introduction **accroche** le lecteur, **pose la question** et **annonce le plan**.`,
+      memo: R`| Étape | Rôle |
+|---|---|
+| **Accroche** | Un fait, une donnée, une citation courte ou une situation concrète liée au sujet |
+| **Problématique** | La question du sujet, reformulée avec tes mots |
+| **Annonce du plan** | « Nous verrons d’abord…, puis… » |
+**Exemple rédigé** (sujet : « Les écrans nous rapprochent-ils vraiment des autres ? ») :
+« Dans les transports, presque chaque voyageur garde les yeux sur un écran, tout en échangeant des messages avec des personnes absentes. [**accroche**] On peut donc se demander si ces outils créent de vrais liens ou s’ils nous éloignent de ceux qui nous entourent. [**problématique**] Nous verrons d’abord qu’ils permettent de garder le contact malgré la distance, puis qu’ils peuvent aussi appauvrir les relations les plus proches. [**plan**] »` },
+    { h: 'Le paragraphe argumenté',
+      simple: R`Un paragraphe = **une idée**. On l’énonce, on la prouve par un exemple, on en tire un bilan, et on fait le lien avec la suite.`,
+      memo: R`| Élément | Exemple rédigé |
+|---|---|
+| **Idée** | « Tout d’abord, les écrans permettent de maintenir des liens que la distance aurait rompus. » |
+| **Exemple** | « Ainsi, un étudiant parti en stage à l’étranger peut voir sa famille chaque soir grâce aux appels vidéo, comme le souligne le document 2. » |
+| **Bilan** | « Les écrans prolongent donc des relations existantes. » |
+| **Transition** | « Pourtant, ils peuvent aussi détourner notre attention de ceux qui sont là. » |` },
+    { h: 'La conclusion et les connecteurs',
+      simple: R`La conclusion **répond** à la question (bilan) puis **ouvre** sur une question voisine. Les connecteurs rendent ton raisonnement visible.`,
+      memo: R`**Exemple de conclusion** : « Les écrans rapprochent quand ils prolongent une relation, mais isolent quand ils la remplacent. [**bilan**] Reste à savoir si l’école doit apprendre à les utiliser, comme on apprend à lire. [**ouverture**] »
+
+| Pour… | Connecteurs |
+|---|---|
+| **Ajouter** | de plus, en outre, par ailleurs, également |
+| **Opposer** | mais, pourtant, cependant, en revanche, toutefois |
+| **Expliquer (cause)** | car, en effet, puisque, parce que |
+| **Conséquence** | donc, ainsi, c’est pourquoi, par conséquent |
+| **Illustrer** | par exemple, ainsi, notamment, comme le montre… |
+| **Concéder** | certes… mais, bien que, même si |
+| **Conclure** | en définitive, finalement, en somme |` }
+  ],
+  ex: [
+    [1, 'Écrire une accroche', 'Sujet : « Le sport est-il seulement un loisir ? »', R`Propose deux accroches différentes (un fait concret, une situation).`, R`Une accroche est courte et liée au sujet.`, R`Pense aux grands événements sportifs, ou au sport en entreprise.`, R`- **Fait** : « Lors des grandes compétitions internationales, des millions de spectateurs vibrent pour des équipes qu’ils ne verront jamais en vrai. »
+- **Situation** : « Le mercredi soir, au gymnase du quartier, des collègues de travail se retrouvent pour jouer au basket avant de rentrer chez eux. »
+Les deux mènent à la question : le sport est-il un simple divertissement, ou aussi un lien social, un enjeu de santé, un spectacle économique ?`, 2],
+    [1, 'Choisir le bon connecteur', 'Complète : « Le télétravail fait gagner du temps de trajet. ____ , il peut isoler les salariés. ____ , certaines entreprises imposent deux jours sur place. »', R`Choisis un connecteur pour chaque blanc et justifie.`, R`Première relation : opposition. Seconde : conséquence.`, R`« En revanche », « C’est pourquoi ».`, R`« … trajet. **Cependant** (opposition), il peut isoler les salariés. **C’est pourquoi** (conséquence), certaines entreprises… »`, 1]
+  ] });
+/* chrono de l'épreuve : étapes enchaînées (corpus 15/15/15/45 puis essai 15/30/45 en 3 h ; ×4/3 en 4 h) */
+REV.cge = { presets: [
+  { name: 'Épreuve en 3 h', auto: true, phases: [
+    { name: 'Corpus — découvrir les documents', min: 15, at: [[-3, 'Termine ta fiche par document']] },
+    { name: 'Corpus — décortiquer les questions', min: 15, at: [] },
+    { name: 'Corpus — chercher les preuves', min: 15, at: [] },
+    { name: 'Corpus — rédiger les réponses', min: 45, at: [[-10, 'Dernière réponse, puis relecture']] },
+    { name: 'Essai — analyser le sujet', min: 15, at: [] },
+    { name: 'Essai — idées, plan, introduction et conclusion', min: 30, at: [[-10, 'Plan arrêté : écris l’introduction']] },
+    { name: 'Essai — rédiger et relire', min: 45, at: [[-10, 'Conclusion, puis relecture']] }],
+    note: 'Repères indicatifs : adapte-les si ton professeur conseille une autre répartition. Vérifie la durée sur ta convocation.' },
+  { name: 'Épreuve en 4 h (temps majoré)', auto: true, phases: [
+    { name: 'Corpus — découvrir les documents', min: 20, at: [[-4, 'Termine ta fiche par document']] },
+    { name: 'Corpus — décortiquer les questions', min: 20, at: [] },
+    { name: 'Corpus — chercher les preuves', min: 20, at: [] },
+    { name: 'Corpus — rédiger les réponses', min: 60, at: [[-12, 'Dernière réponse, puis relecture']] },
+    { name: 'Essai — analyser le sujet', min: 20, at: [] },
+    { name: 'Essai — idées, plan, introduction et conclusion', min: 40, at: [[-12, 'Plan arrêté : écris l’introduction']] },
+    { name: 'Essai — rédiger et relire', min: 60, at: [[-12, 'Conclusion, puis relecture']] }],
+    note: 'Mêmes étapes, durées multipliées par 4/3.' }
+] };
+REV.flash.push(
+  ['c-corpus', 'Les 4 temps des questions sur corpus (3 h)', 'Découvrir le corpus 15 min → décortiquer les questions 15 → chercher les preuves 15 → rédiger 45.'],
+  ['c-corpus', '« Comparer » deux documents', 'Points **communs** puis **différences**, avec une référence précise pour chacun.'],
+  ['c-corpus', '« Montrer que… »', 'L’idée est donnée : il faut la **prouver** avec des éléments des documents.'],
+  ['c-essai', 'Sujet « Pensez-vous que… ? »', 'Type **donner son avis** → plan **pour / contre**, avec une position nuancée.'],
+  ['c-essai', 'Sujet « Pourquoi… ? »', 'Type **expliquer** → plan **thématique** ou **causes / conséquences**.'],
+  ['c-essai', 'Les 3 temps de l’essai (3 h)', 'Analyser 15 min → idées, plan, intro et conclusion 30 → rédiger et relire 45.'],
+  ['c-image', 'Grille de lecture d’une image', 'Paratexte → couleurs → composition → éléments → message.'],
+  ['c-rediger', 'Les 3 temps de l’introduction', 'Accroche → problématique → annonce du plan.'],
+  ['c-rediger', 'Un paragraphe argumenté', 'Idée → exemple → bilan → transition.'],
+  ['c-rediger', 'La conclusion', 'Bilan (réponse à la question) → ouverture.'],
+  ['c-rediger', 'Connecteurs d’opposition', 'mais, pourtant, cependant, en revanche, toutefois'],
+  ['c-rediger', 'Connecteurs de conséquence', 'donc, ainsi, c’est pourquoi, par conséquent'],
+  ['c-rediger', 'Connecteurs de concession', 'certes… mais, bien que, même si']
+);
+REV.quiz.push(
+  ['c-essai', '« Faut-il limiter le temps d’écran des enfants ? » est un sujet…', ['d’explication', 'où l’on donne son avis', 'de comparaison', 'de résumé'], 1, 'On peut répondre oui ou non : plan pour / contre.'],
+  ['c-essai', '« Pourquoi le jeu vidéo séduit-il autant ? » appelle plutôt un plan…', ['pour / contre', 'causes / conséquences ou thématique', 'chronologique', 'sans plan'], 1, 'On explique, on ne juge pas.'],
+  ['c-corpus', 'Dans une question « Relevez… », on attend surtout…', ['un avis', 'des éléments précis cités', 'un résumé de tout le corpus', 'une conclusion ouverte'], 1, 'Relever = repérer et citer.'],
+  ['c-rediger', 'Quel connecteur exprime une conséquence ?', ['cependant', 'c’est pourquoi', 'certes', 'en outre'], 1, 'C’est pourquoi = donc.'],
+  ['c-image', 'Le « paratexte » d’une image, c’est…', ['ses couleurs', 'ce qui l’entoure : auteur, date, source, titre', 'le premier plan', 'son message'], 1, 'On commence toujours par le paratexte.'],
+  ['c-rediger', 'L’ouverture se place…', ['dans l’introduction', 'à la fin de la conclusion', 'dans chaque paragraphe', 'dans le titre'], 1, 'Bilan d’abord, puis ouverture.']
+);
+
+</script>
+<script>
 /* =====================================================================
    Formules mathématiques hors ligne : mini-convertisseur TeX → MathML.
    Les navigateurs récents (et l'appli Windows) affichent le MathML
@@ -12081,10 +12284,10 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={ep:'themes',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
-  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités');
+  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
   if(EPS.length){h+='<h6>Autres épreuves</h6>';EPS.forEach(function(e){h+='<a href="#ep/'+e.id+'" data-r="ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><span class="tico" style="--tc:'+e.color+';--tc2:'+e.color+';--s:28px">'+ico(e.icon)+'</span><span class="lbl">'+esc(e.short+' · '+e.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(epProg(e.id))+'</a>';});}
@@ -12115,7 +12318,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -12165,7 +12368,7 @@ function vHome(){
   var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : 4 h 30 de domaine professionnel + 1 h 30 de physique. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
-  var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+goalCard();
+  var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
   h+='<div class="grid g4 keep2" style="margin-top:16px">';
   h+=statCard('pen','#a78bfa','#7c3aed',att.att+'<small>/ '+EXL.length+'</small>','exercices tentés');
   h+=statCard('target','#4ade80','#15803d',(att.rate==null?'—':att.rate+'%'),'taux de réussite');
@@ -12279,6 +12482,7 @@ function vTrain(){var errN=Object.keys(S.err).length;
     modeCard('#prio','star','#f472b6','#be185d','Priorités','Tes 16 points faibles expliqués en 30 secondes')+
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
+    modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mon examen blanc','Dates, heures et salles de tes épreuves, compte à rebours')+
     modeCard('#settings','gear','#94a3b8','#475569','Paramètres','Version '+VERSION+', mises à jour, réglages')+
     modeCard('#badges','trophy','#fcd34d','#d97706','Badges & niveau','XP, série de jours, objectif du jour')+
     modeCard('#notes','book','#a78bfa','#7c3aed','Mes notes','Tes notes personnelles par thème')+
@@ -12622,6 +12826,28 @@ function msSteps(){var o=MS.cur,h='';for(var i=0;i<MS.shown;i++)h+='<div class="
   if(MS.shown>=7)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Présentation orale possible</b><p>« '+inl(o.oral)+' »</p></div></div>';return h;}
 function msPaint(){var s=$('#mssteps');if(s)s.innerHTML=msSteps();var b=$('[data-act=msstep]');if(b)b.innerHTML=ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète');}
 
+/* ---------- Mon examen blanc : planning personnel (stocké sur l'appareil uniquement) ---------- */
+var MEP=[['e4','E4 — Domaine professionnel (écrit)','#blancs','paper'],['phys','E4 — Physique appliquée','#t/phys','flask'],['u3','U3 — Mathématiques (écrit)','#ep/u3','chart'],['u3o','U3 — Oral de maths','#ep/u3/sujet','chat'],['u2','U2 — Anglais','#ep/u2','chat'],['cge','CGE — Culture générale et expression','#ep/cge','pen'],['e5','E5 — Oral (exploitation et maintenance)','#ep/oral','trophy'],['e6','E6 — Projet','#ep/oral','trophy'],['autre','Autre épreuve','#home','clip']];
+var meTimer=null;
+function mepKind(k){return MEP.filter(function(x){return x[0]===k})[0]||MEP[MEP.length-1];}
+function mepList(){S.mesep=Array.isArray(S.mesep)?S.mesep:[];return S.mesep.slice().sort(function(a,b){return mepTime(a)-mepTime(b)});}
+function mepTime(x){var d=String(x.d||'').split('-'),h=String(x.h||'08:00').split(':');return new Date(+d[0],(+d[1]||1)-1,+d[2]||1,+h[0]||0,+h[1]||0,0).getTime();}
+function mepNext(){var now=Date.now();return mepList().filter(function(x){return mepTime(x)>now})[0]||null;}
+function mepLeft(ms){if(ms<=0)return 'maintenant';var m=Math.floor(ms/60000),j=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return 'dans '+(j?j+' j ':'')+(j||h?h+' h ':'')+(j?'':mi+' min');}
+function mepWhen(x){var t=new Date(mepTime(x));return fmtDay(t)+' à '+String(t.getHours()).padStart(2,'0')+' h '+String(t.getMinutes()).padStart(2,'0');}
+function mepBanner(){var n=mepNext();if(!n)return (S.mesep&&S.mesep.length)?'':'<a class="card row mepban rv" href="#mesepreuves">'+gico('clock','#f0a92c','#d97706',40)+'<div style="flex:1;min-width:0"><b>Mon examen blanc</b><div class="muted small">Note la date, l’heure et la salle de tes épreuves : compte à rebours et révision ciblée.</div></div>'+ico('arrow')+'</a>';var K=mepKind(n.k);return '<a class="card row mepban rv" href="#mesepreuves">'+gico(K[3],'#f0a92c','#d97706',40)+'<div style="flex:1;min-width:0"><div class="muted small">Prochaine épreuve de ton examen blanc</div><b>'+esc(n.l||K[1])+'</b><div class="muted small">'+esc(mepWhen(n))+(n.s?' · salle '+esc(n.s):'')+' · '+esc(mepLeft(mepTime(n)-Date.now()))+'</div></div>'+ico('arrow')+'</a>';}
+function vMesEp(){var L=mepList(),n=mepNext(),now=Date.now();
+  var h='<div class="eyebrow">'+ico('clock','sm')+'Mon planning</div><h1>Mon examen blanc</h1><p class="lead">Saisis tes épreuves avec la date, l’heure et la salle. Le compte à rebours te montre la prochaine, et un lien t’emmène directement à la bonne partie de l’appli pour réviser.</p><p class="muted small">'+ico('alert','sm')+' Ces informations restent <b>uniquement sur cet appareil</b> (stockage du navigateur ou de l’appli) : elles ne sont envoyées nulle part et ne sont pas partagées avec la classe.</p>';
+  if(n){var K=mepKind(n.k);h+='<section class="hero rv mephero"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+'Prochaine épreuve</div><h2 style="margin:4px 0">'+esc(n.l||K[1])+'</h2><p class="lead" style="margin:0 0 6px">'+esc(mepWhen(n))+(n.s?' · salle <b>'+esc(n.s)+'</b>':'')+'</p><div class="cd" id="mecd"></div><div class="row"><a class="btn pri big" href="'+K[2]+'">'+ico(K[3])+'Réviser cette épreuve</a></div></div></section>';}
+  h+='<h2>Ajouter une épreuve</h2><form class="card mepform" id="mepform"><label>Épreuve<select class="inp" id="mek">'+MEP.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join('')+'</select></label><label>Date<input class="inp" id="med" type="date" required></label><label>Heure<input class="inp" id="meh" type="time" value="08:00" required></label><label>Salle<input class="inp" id="mes" maxlength="30" placeholder="ex : B12" autocomplete="off"></label><label class="mewide">Intitulé (facultatif)<input class="inp" id="mel" maxlength="60" placeholder="ex : Maths — sujet 2" autocomplete="off"></label><button class="btn pri" type="submit">'+ico('check')+'Ajouter</button></form>';
+  h+='<h2>Mes épreuves</h2>'+(L.length?'<div class="card meplist">'+L.map(function(x){var K=mepKind(x.k),t=mepTime(x),past=t<now;return '<div class="meprow'+(past?' past':'')+(n&&x.id===n.id?' next':'')+'">'+gico(K[3],'#3d8be0','#2563eb',34)+'<div style="flex:1;min-width:0"><b>'+esc(x.l||K[1])+'</b><div class="muted small">'+esc(mepWhen(x))+(x.s?' · salle '+esc(x.s):'')+' · '+(past?'passée':esc(mepLeft(t-now)))+'</div></div><a class="btn sm" href="'+K[2]+'">'+ico(K[3],'sm')+'Réviser</a><button type="button" class="btn sm ghost" data-act="medel" data-id="'+esc(String(x.id))+'" aria-label="Supprimer '+esc(x.l||K[1])+'">'+ico('x','sm')+'</button></div>'}).join('')+'</div>':'<div class="card muted">Aucune épreuve pour l’instant : ajoute la première ci-dessus.</div>');
+  setView(h,'Mon examen blanc');
+  $('#mepform').onsubmit=function(ev){ev.preventDefault();var d=$('#med').value,hh=$('#meh').value;if(!d||!hh){toast('Indique la date et l’heure');return;}
+    S.mesep=Array.isArray(S.mesep)?S.mesep:[];S.mesep.push({id:Date.now(),k:$('#mek').value,d:d,h:hh,s:$('#mes').value.trim().slice(0,30),l:$('#mel').value.trim().slice(0,60)});save();toast('Épreuve ajoutée');vMesEp();};
+  function tk(){var el=$('#mecd'),nx=mepNext();if(!el||!nx)return;var ms=Math.max(0,mepTime(nx)-Date.now()),s=Math.floor(ms/1000);
+    el.innerHTML=[[Math.floor(s/86400),'jours'],[Math.floor(s%86400/3600),'heures'],[Math.floor(s%3600/60),'min'],[s%60,'sec']].map(function(p){return '<div><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join('');}
+  tk();clearInterval(meTimer);meTimer=setInterval(function(){if($('#mecd'))tk();else clearInterval(meTimer);},1000);}
+
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
@@ -12655,6 +12881,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
   else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
   else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='medel'){var mid=b.getAttribute('data-id');S.mesep=(S.mesep||[]).filter(function(x){return String(x.id)!==mid});save();toast('Épreuve supprimée');vMesEp();}
   else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
   else if(act==='fcrate'){fcRate(+b.getAttribute('data-v'),b);}
