@@ -365,6 +365,7 @@
     const tabs = [];
     if (TYPES[d.type].cli) tabs.push(['cli', 'CLI']);
     if (k === 'host') tabs.push(['desk', 'Invite de commandes'], ['ip', 'Configuration IP']);
+    if (d.type === 'server' && d.cfg.linux && window.LinuxBridge && window.TermCore && window.TermCore.mount) tabs.unshift(['lnx', 'Terminal Linux']);
     if (d.type === 'server') tabs.push(['srv', 'Services']);
     if (d.type === 'laptop') tabs.push(['wifi', 'Wi-Fi']);
     if (d.type === 'firewall') tabs.push(['fw', 'Pare-feu']);
@@ -376,7 +377,7 @@
     s.innerHTML = '<header>' + esc(TYPES[d.type].label) + ' · ' + esc(d.name) + '<span class="sp"></span></header><div class="lb-tabs">' + tabs.map((t) => '<button type="button" data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div><div class="body" id="nsb" style="padding:0;display:flex;flex-direction:column"></div>';
     s.querySelector('.lb-tabs').onclick = (e) => { const t = e.target.closest('[data-tab]'); if (t) { S.tab[d.id] = t.getAttribute('data-tab'); side(); } };
     const body = document.getElementById('nsb');
-    ({ cli: cliTab, desk: deskTab, ip: ipTab, srv: srvTab, wifi: wifiTab, fw: fwTab, ap: apTab, cloud: cloudTab, ports: portsTab, sim: (b) => simPanel(b, true) })[tab](body, d);
+    ({ lnx: lnxTab, cli: cliTab, desk: deskTab, ip: ipTab, srv: srvTab, wifi: wifiTab, fw: fwTab, ap: apTab, cloud: cloudTab, ports: portsTab, sim: (b) => simPanel(b, true) })[tab](body, d);
   }
   function helpPanel(s) {
     s.innerHTML = '<header>Mode d’emploi</header><div class="body" style="font-size:13.5px;line-height:1.6">' +
@@ -498,7 +499,27 @@
     const rn = body.querySelector('#frenew');
     if (rn) rn.onclick = () => { const r = S.net.dhcp(d.name); afterCmd({ lastSim: r.sim }); changed(); side(); API.toast(r.ok ? 'Adresse obtenue : ' + r.lease.ip : 'Échec DHCP : ' + r.reason); };
   }
+  // serveur Debian complet (lab/linux) : terminal avec nano, sudo, systemctl, isc-dhcp-server, bind9, apache2…
+  function lnxTab(body, d) {
+    const LB = window.LinuxBridge;
+    body.style.padding = '0'; body.style.display = 'flex'; body.style.flexDirection = 'column'; body.style.minHeight = '320px';
+    const t = () => LB.sys(S.net, d);
+    S.lnxHist = S.lnxHist || {};
+    window.TermCore.mount(body, t, {
+      welcome: 'Serveur Debian SIMULÉ « ' + d.name + ' » (' + (d.cfg.ip || 'sans adresse IP') + '). L’adresse IP se règle dans l’onglet Configuration IP.\nhelp : commandes · nano FICHIER : éditer · sudo apt install isc-dhcp-server bind9 … · les PC du schéma utilisent ses services.\n',
+      history: S.lnxHist[d.id] || [], onHistory: (h) => { S.lnxHist[d.id] = h; },
+      onExec: () => { LB.persist(d, t()); S.net.invalidate(); changed(); },
+    });
+  }
   function srvTab(body, d) {
+    if (d.cfg.linux && window.LinuxBridge) {
+      const sv = window.LinuxBridge.adapter.services(S.net, d);
+      body.innerHTML = '<div style="padding:12px;overflow:auto"><h4 style="margin:0 0 6px">Serveur Debian (Linux)</h4><p class="lb-note" style="margin-top:0">Les services sont pilotés depuis l’onglet <b>Terminal Linux</b> (systemctl, fichiers de configuration, pare-feu). État actuel :</p><ul style="font-size:13.5px;margin:6px 0">' +
+        [['dhcp', 'DHCP (isc-dhcp-server)'], ['dns', 'DNS (bind9)'], ['http', 'Web HTTP (apache2 / nginx)'], ['https', 'Web HTTPS'], ['ssh', 'SSH']].map(([k, l]) => '<li>' + (sv[k] ? '✅ ' : '⬜ ') + l + '</li>').join('') + '</ul>' +
+        '<p><button type="button" class="lb-btn warn" id="lnxoff">Revenir au serveur simplifié</button></p></div>';
+      body.querySelector('#lnxoff').onclick = () => { if (!confirm('Supprimer le système Debian de ce serveur ? Sa configuration Linux sera perdue.')) return; delete d.cfg.linux; delete d.cfg.os; S.tab[d.id] = 'srv'; S.net.invalidate(); changed(); side(); };
+      return;
+    }
     const c = d.cfg; const SV = [['http', 'Web HTTP (80)'], ['https', 'Web HTTPS (443)'], ['dns', 'DNS (53)'], ['dhcp', 'DHCP (67)'], ['ssh', 'SSH (22)'], ['ftp', 'FTP (21)'], ['smtp', 'SMTP (25)'], ['mqtt', 'MQTT (1883)'], ['mqtts', 'MQTT TLS (8883)'], ['mysql', 'MariaDB (3306)'], ['modbus', 'Modbus TCP (502)']];
     let h = '<div style="padding:12px;overflow:auto"><h4 style="margin:0 0 6px">Services actifs</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13.5px">' +
       SV.map(([k, l]) => '<label><input type="checkbox" data-sv="' + k + '"' + (c.services[k] ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>';
@@ -507,7 +528,9 @@
     h += '<h4 style="margin:14px 0 6px">Pools DHCP <small class="muted">(service DHCP)</small></h4><table class="lb-fw" style="width:100%"><tr><th>Nom</th><th>Passerelle</th><th>DNS</th><th>Début</th><th>Masque</th><th>Max</th><th></th></tr>' +
       (c.dhcpPools || []).map((p, i) => '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.gw) + '</td><td>' + esc(p.dns) + '</td><td>' + esc(p.start) + '</td><td>' + esc(p.mask) + '</td><td>' + esc(p.max) + '</td><td><button type="button" class="lb-btn" data-plrm="' + i + '">×</button></td></tr>').join('') +
       '<tr>' + ['pn', 'pg', 'pd', 'ps', 'pm', 'px'].map((k, i) => '<td><input id="' + k + '" placeholder="' + ['LAN', '192.168.1.1', '192.168.1.5', '192.168.1.100', '255.255.255.0', '50'][i] + '"></td>').join('') + '<td><button type="button" class="lb-btn" id="pladd">+</button></td></tr></table></div>';
+    if (window.LinuxBridge && window.TermCore && window.TermCore.mount) h = '<div style="padding:12px 12px 0"><p class="lb-note" style="margin:0">Serveur simplifié (cases à cocher). Pour un vrai serveur Debian (dhcpd.conf, zones bind9, Apache, pare-feu…) : <button type="button" class="lb-btn pri" id="lnxon">Installer Debian sur ce serveur</button></p></div>' + h;
     body.innerHTML = h;
+    const on = body.querySelector('#lnxon'); if (on) on.onclick = () => { window.LinuxBridge.create(d); S.tab[d.id] = 'lnx'; S.net.invalidate(); changed(); side(); API.toast('Debian installé : onglet Terminal Linux'); };
     body.onchange = (e) => { const k = e.target.getAttribute('data-sv'); if (k) { c.services[k] = e.target.checked; S.net.invalidate(); changed(); } };
     body.onclick = (e) => {
       const t = e.target;

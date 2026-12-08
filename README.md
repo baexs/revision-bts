@@ -8,7 +8,9 @@ et un **Labo d’entraînement** : simulateur réseau façon Packet Tracer (CLI 
 28 labs auto-corrigés) avec **capture façon Wireshark** (12 exercices d’analyse de trames), code Python /
 SQL / C / C++ exécuté dans l’appli (37 exercices), **carte ESP32 virtuelle** programmée en C++ avec
 broker MQTT et esclaves Modbus (14 exercices), **physique interactive** (oscilloscope, filtre RC et
-Bode, bilans de liaison : 9 exercices), terminal Linux et iptables simulés, outils (IP/VLSM, trames,
+Bode, bilans de liaison : 9 exercices), **serveur Linux Debian simulé** (shell Bash, éditeur nano, sudo,
+systemctl, cron, isc-dhcp-server, bind9, Apache/Nginx, HTTPS, SSH, iptables/nftables/ufw : 19 labs
+d’administration, + un serveur Debian intégrable au simulateur réseau), outils (IP/VLSM, trames,
 Modbus, UML) — voir la section 6.
 
 Elle existe en **deux versions qui partagent exactement le même code** :
@@ -242,7 +244,8 @@ Onglet **Labo** : on pratique comme en TP, et chaque réussite est **vérifiée 
 | **12 exercices d’analyse de trames** | ARP, TTL, poignée de main TCP, DHCP DORA, deux pannes de ping à diagnostiquer, DNS puis HTTP, Modbus TCP, étiquettes 802.1Q, NAT vu d’Internet, RST, écriture de filtres ; la correction est calculée à partir de la capture |
 | **Code Lab** | éditeur CodeMirror ; **Python** (Pyodide), **SQL** (SQLite, bases des sujets), **C et C++** (vrai compilateur **Clang 22**). Console avec `input()` / `cin`, erreurs du compilateur cliquables, arrêt, temps limite |
 | **37 exercices de code** | tests cachés, indice ciblé par test raté, solution débloquée après un essai |
-| **Terminal Linux simulé** | fichiers, droits, utilisateurs, `ip`, `ping`, services, journaux, tubes, et **iptables** (INPUT / OUTPUT / FORWARD, politiques, états) + 10 exercices |
+| **Terminal Linux simulé** | fichiers, droits, utilisateurs, `ip`, `ping`, services, journaux, tubes, et **iptables** (INPUT / OUTPUT / FORWARD, politiques, états) + 10 exercices rapides |
+| **Administration Linux (v1.4)** | 19 labs auto-corrigés sur un serveur Debian simulé (voir ci-dessous) |
 | **Outils** | calculateur IP / VLSM pas à pas, décodeur de trames (Ethernet, 802.1Q, ARP, IP, TCP, UDP, ICMP, Modbus RTU/TCP + CRC), constructeur Modbus, conversions + interrupteurs DIP, éditeur UML vérifié, générateur infini d’exercices |
 | **« Ouvrir dans le labo »** | sur les exercices de l’appli qui contiennent du SQL, du Python, du C/C++ ou des règles iptables |
 | **Carte ESP32 virtuelle** (v1.3) | programmée en C++ Arduino (`pinMode`, `digitalWrite`, `analogRead`, `analogWrite`, `delay`, `millis`, `attachInterrupt`, `Serial`, `WiFi`, `PubSubClient`, `LiquidCrystal_I2C`…), en temps virtuel exact. Composants : LED, bouton, potentiomètre, capteur LM35, débitmètre à impulsions, relais, écran LCD 16×2. Moniteur série, erreurs en français avec le numéro de ligne |
@@ -307,8 +310,36 @@ l’ouverture de l’outil concerné ; au démarrage de l’appli, elle n’ajou
   en paramètre), pas de `struct`, de classes ni de macros à paramètres ; seules les bibliothèques
   listées plus haut sont simulées.
 - **Physique** : signaux idéaux (pas de bruit de mesure ni de bande passante de l’oscilloscope).
-- **Terminal Linux** : simulé (pas un vrai shell), seulement les commandes listées par `help`.
+- **Serveur Linux** : simulé (pas une vraie machine). Le shell Bash, les services et leurs fichiers de configuration sont
+  réellement analysés, mais seules les commandes listées par `help` existent ; vi/vim ouvrent nano, `-f` (suivi en
+  direct) n’est pas simulé, `avance` remplace l’attente réelle pour cron.
 - La version « un seul fichier » (`revision-un-fichier.html`) ne contient pas le Labo.
+
+### Administration Linux (v1.4)
+
+**Labo → Administration Linux** : un serveur **Debian 12 simulé** (srv-ciel, 192.168.1.20) et **19 labs
+progressifs**. Chaque lab part d’une machine préparée (paquet installé mais en panne, fichier erroné…) ; la
+vérification travaille sur une **copie** de la machine : elle peut la redémarrer, lancer un script, faire
+passer une semaine (cron) ou simuler un PC du réseau, sans toucher à ton travail.
+
+| Domaine | Labs |
+|---|---|
+| Comptes et droits | comptes et groupes (useradd, passwd, verrouillage) · dossier partagé setgid + sticky · umask · délégation sudo (visudo, NOPASSWD) |
+| Services et journaux | service en panne (systemctl status, journalctl -xeu) · enquête dans auth.log · survivre au redémarrage (enable, iptables-persistent) |
+| Scripts et cron | script Bash de sauvegarde (uid, tar, code de retour) · planification cron (avance 7j pour vérifier) |
+| Serveurs réseau | isc-dhcp-server (dhcpd.conf) · réservations par MAC · bind9 zone directe (A, CNAME, MX) · zone inverse (PTR, point final, série) |
+| Serveurs web | Apache : deux hôtes virtuels (+ droits www-data) · HTTPS auto-signé + redirection 301 · Nginx à côté d’Apache (conflit de port) |
+| Sécurité | durcir SSH (port, root, clés, StrictModes) · ufw · nftables persistant |
+
+Dans le terminal : `nano FICHIER` ouvre un **éditeur nano** coloré selon le type de fichier (^O enregistrer,
+^X quitter, ^W chercher, ^K/^U couper/coller) ; `poste dhcp`, `poste nslookup`, `poste curl`, `poste ssh`
+simulent un PC du LAN (`--ip 203.0.113.9` : depuis Internet, pour tester le pare-feu) ; `avance 1j` fait passer
+le temps ; `quand "30 2 * * 1-5"` explique une planification cron.
+
+**Dans le simulateur réseau**, un serveur peut devenir un vrai Debian (onglet Services → *Installer Debian sur ce
+serveur*, puis onglet **Terminal Linux**) : les PC du schéma obtiennent leur bail de son `dhcpd.conf`, résolvent
+les noms de sa zone bind9, ouvrent les pages d’Apache/Nginx, et son pare-feu (iptables, nftables, ufw) s’applique.
+Le lab réseau « Serveur Linux : DHCP, DNS et web pour le LAN » le met en pratique.
 
 ### Pour le développeur
 
@@ -348,6 +379,7 @@ contrôle fausse, aucune trame mal formée.
 | `lab/code.js`, `lab/runners.js`, `lab/*-worker.js` | Code Lab, exécution Python / C / C++ / SQL |
 | `lab/codeex.js`, `lab/sqldb.js` | exercices de code et bases d’exemple |
 | `lab/term.js`, `lab/tools.js`, `lab/gen.js`, `lab/uml.js` | terminal, outils, générateur, UML |
+| `lab/linux/` | serveur Debian simulé : `shell.js` (Bash, nano, fichiers), `admin.js` (comptes, sudo), `svc.js` (apt, systemctl, journalctl, cron), `net.js` (DHCP, bind9, dig, poste), `web.js` (Apache, Nginx, openssl, curl), `ssh.js`, `fw.js` (nftables, ufw), `labs.js` (19 labs), `ui.js` (terminal, éditeur nano), `bridge.js` (lien avec le simulateur réseau), `all.js` (chargement sous Node) |
 | `scripts/build-lab.js`, `scripts/lab/` | construction de l’éditeur et des moteurs |
 | `tests/` | tests automatiques (`npm test`) |
 

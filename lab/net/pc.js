@@ -130,6 +130,9 @@
       if (!u) return 'Utilisation : curl [-i] http://<adresse>[:port][/chemin]';
       const port = u[3] ? +u[3] : (u[1] || '').toLowerCase() === 'https' ? 443 : 80;
       const https = (u[1] || '').toLowerCase() === 'https' || port === 443;
+      // serveur Linux : la requête HTTPS est réellement traitée (Apache/Nginx, certificat)
+      const tgt = this._target(u[2]);
+      if (tgt && tgt.cfg.linux) return this.curlLinux(args, u, port, https);
       // HTTPS : le contenu est chiffré (TLS), le labo ne simule que la connexion TCP
       const r = this.net.session(this.d.name, u[2], port, https ? null : { http: { method: 'GET', path: u[4] || '/', host: u[2] } });
       this.lastSim = r.sims && r.sims.length ? r.sims[0] : r.sim;
@@ -141,6 +144,21 @@
       if (r.ok) return 'Connexion TCP établie avec ' + u[2] + ':' + port + ', mais aucun service web ne répond sur ce port.';
       if (r.state === 'refused') return 'curl: (7) Failed to connect to ' + u[2] + ' port ' + port + ': Connection refused\n↳ Labo : ' + r.reason;
       return 'curl: (28) Connection timed out after 5000 milliseconds\n↳ Labo : ' + r.reason;
+    }
+    curlLinux(args, u, port, https) {
+      const insecure = args.indexOf('-k') >= 0 || args.indexOf('--insecure') >= 0; const head = args.indexOf('-i') >= 0 || args.indexOf('-I') >= 0 || args.indexOf('-v') >= 0;
+      const hi = args.indexOf('-H'); const hostHdr = hi >= 0 && /^host:/i.test(args[hi + 1] || '') ? args[hi + 1].replace(/^host:\s*/i, '') : u[2];
+      const r = this.net.session(this.d.name, u[2], port, { http: { method: 'GET', path: u[4] || '/', host: hostHdr, tls: https } });
+      this.lastSim = r.sims && r.sims.length ? r.sims[0] : r.sim;
+      if (!r.ok) return r.state === 'refused' ? 'curl: (7) Failed to connect to ' + u[2] + ' port ' + port + ': Connection refused\n↳ Labo : ' + r.reason : 'curl: (28) Connection timed out after 5000 milliseconds\n↳ Labo : ' + r.reason;
+      const h = r.resp && r.resp.http; if (!h) return 'Connexion TCP établie avec ' + u[2] + ':' + port + ', mais aucun service web ne répond.';
+      if (h.err) return h.err + (h.why ? '\n↳ Labo : ' + h.why : '');
+      if (https && h.cert && !insecure) {
+        if (h.cert.self) return 'curl: (60) SSL certificate problem: self-signed certificate\nMore details here: https://curl.se/docs/sslcerts.html\n↳ Labo : certificat auto-signé ; pour tester quand même : curl -k ' + (u[1] ? u[1] + '://' : '') + u[2] + (u[3] ? ':' + u[3] : '') + (u[4] || '');
+        const names = [h.cert.cn].concat(h.cert.san ? h.cert.san.split(',').map((x) => x.trim().replace(/^DNS:/, '')) : []);
+        if (names.indexOf(hostHdr) < 0) return 'curl: (60) SSL: no alternative certificate subject name matches target host name \'' + hostHdr + '\'';
+      }
+      return (head || h.status >= 300 ? 'HTTP/1.1 ' + h.status + ' ' + h.reason + '\nServer: ' + h.server + (h.location ? '\nLocation: ' + h.location : '') + '\nContent-Type: ' + h.ctype + '\n\n' : '') + (head && args.indexOf('-I') >= 0 ? '' : h.body);
     }
     // mbpoll : client Modbus TCP en ligne de commande (vrai outil, syntaxe simplifiée)
     mbpoll(args) {

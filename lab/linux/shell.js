@@ -1019,7 +1019,7 @@
       const e = this.writeFile(ed.path, text, false);
       if (e) return { ok: false, msg: '[ Erreur d’écriture de ' + ed.path + ' : Permission non accordée ]' + (ed.user !== 'root' ? ' — ouvre le fichier avec sudo nano' : '') };
       ed.text = text; ed.isNew = false;
-      return { ok: true, msg: '[ ' + text.split('\n').length - (text.endsWith('\n') ? 1 : 0) + ' lignes écrites ]' };
+      return { ok: true, msg: '[ ' + (text.split('\n').length - (text.endsWith('\n') ? 1 : 0)) + ' lignes écrites ]' };
     } finally { this.user = prev; }
   };
   // aide pour les solutions et les tests : édite un fichier comme le ferait l'élève

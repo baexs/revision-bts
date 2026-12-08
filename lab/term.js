@@ -517,10 +517,14 @@
     h += '<section class="lb-panel" style="grid-column:span ' + (ex || app ? 2 : 2) + '"><header>srv-ciel — Debian (simulation)<span class="sp"></span><span class="lb-status">tapez « help »</span></header><div class="body" id="tterm" style="padding:0;display:flex;flex-direction:column"></div></section>';
     h += '</div>';
     API.setView(h, title);
-    const term = L.term(document.getElementById('tterm'), {
-      prompt: () => S.t.prompt(), exec: (l) => { const r = S.t.exec(l); save(); return r; },
-      complete: (l) => completeT(l),
-    }, { welcome: 'Terminal Linux SIMULÉ du labo — aucune commande n’agit sur ton ordinateur.\nUtilisateur « etudiant » (membre de sudo). Tape « help » pour la liste des commandes.\n', history: S.t.history });
+    const welcome = 'Terminal Linux SIMULÉ du labo — aucune commande n’agit sur ton ordinateur.\nUtilisateur « etudiant » (membre de sudo). Tape « help » pour la liste des commandes, « nano FICHIER » pour éditer.\n';
+    // avec les extensions Linux (lab/linux/ui.js) : éditeur nano, mots de passe masqués, Ctrl+C
+    const term = root.TermCore && root.TermCore.mount
+      ? root.TermCore.mount(document.getElementById('tterm'), () => S.t, { welcome, history: S.t.history, onExec: save })
+      : L.term(document.getElementById('tterm'), {
+        prompt: () => S.t.prompt(), exec: (l) => { const r = S.t.exec(l); save(); return r; },
+        complete: (l) => completeT(l),
+      }, { welcome, history: S.t.history });
     setTimeout(() => term.focus(), 50);
     document.getElementById('treset').onclick = () => { if (confirm('Repartir d’une machine neuve ? Fichiers, comptes et règles iptables seront réinitialisés.')) { L.store.set(key, undefined); L.mods.terminal.leave(); open(o); } };
     if (ex || app) panel();

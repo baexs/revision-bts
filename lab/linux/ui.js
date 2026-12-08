@@ -54,28 +54,28 @@
         if (mode === 'zone' && c === ';') { cut = i; break; }
         if (mode === 'bind' && c === '/' && line[i + 1] === '/') { cut = i; break; }
       }
-      if (cut === -2) return '<span class="hc">' + esc(line) + '</span>';
+      if (cut === -2) return '<span class="nx-c">' + esc(line) + '</span>';
       const code = cut >= 0 ? line.slice(0, cut) : line; const com = cut >= 0 ? line.slice(cut) : '';
       let first = true;
       const out = code.replace(/("(?:[^"\\]|\\.)*"?|'[^']*'?)|(<\/?[A-Za-z][^>]*>)|(\$\{[^}]*\}|\$\(|\$\w+|\$[?#@*0-9])|(\b\d{1,3}(?:\.\d{1,3}){3}(?:\/\d{1,2})?\b|\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b)|(\b\d+[smhdw]?\b)|([A-Za-z_@%][\w.-]*)|([{}();=|&<>\\]+)|(\s+)|([^\s])/gi, (m, str, tag, v, ip, num, word, punct, sp) => {
         if (sp) return m;
         const isFirst = first; first = false;
-        if (str) return '<span class="hs">' + esc(m) + '</span>';
-        if (tag) return '<span class="ht">' + esc(m) + '</span>';
-        if (v) return '<span class="hv">' + esc(m) + '</span>';
-        if (ip) return '<span class="hn">' + esc(m) + '</span>';
-        if (num) return '<span class="hn">' + esc(m) + '</span>';
+        if (str) return '<span class="nx-s">' + esc(m) + '</span>';
+        if (tag) return '<span class="nx-t">' + esc(m) + '</span>';
+        if (v) return '<span class="nx-v">' + esc(m) + '</span>';
+        if (ip) return '<span class="nx-n">' + esc(m) + '</span>';
+        if (num) return '<span class="nx-n">' + esc(m) + '</span>';
         if (word) {
           const w = ci ? m.toLowerCase() : m;
-          if (set.has(w) || (mode === 'zone' && set.has(m.toUpperCase()) && /^[A-Za-z$]+$/.test(m) && m === m.toUpperCase())) return '<span class="hk">' + esc(m) + '</span>';
-          if (lineDirective && isFirst) return '<span class="hd">' + esc(m) + '</span>';
+          if (set.has(w) || (mode === 'zone' && set.has(m.toUpperCase()) && /^[A-Za-z$]+$/.test(m) && m === m.toUpperCase())) return '<span class="nx-k">' + esc(m) + '</span>';
+          if (lineDirective && isFirst) return '<span class="nx-d">' + esc(m) + '</span>';
           if (mode === 'cron' && isFirst) return esc(m);
           return esc(m);
         }
-        if (punct) return '<span class="hp">' + esc(m) + '</span>';
+        if (punct) return '<span class="nx-p">' + esc(m) + '</span>';
         return esc(m);
       });
-      return out + (com ? '<span class="hc">' + esc(com) + '</span>' : '');
+      return out + (com ? '<span class="nx-c">' + esc(com) + '</span>' : '');
     }).join('\n');
   };
 

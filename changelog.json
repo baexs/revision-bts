@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2026-12-08",
+    "notes": [
+      "Administration Linux : un serveur Debian simulé et 19 labs auto-corrigés — comptes et groupes, setgid et sticky bit, umask, délégation sudo, service en panne, analyse de journaux, script Bash, cron, persistance au redémarrage, DHCP isc-dhcp-server (étendue, réservations), DNS bind9 (zones directe et inverse), Apache (hôtes virtuels, HTTPS auto-signé), Nginx, SSH durci, ufw et nftables.",
+      "Un vrai shell Bash dans le terminal (variables, $( ), tubes, redirections, scripts avec if/for/while) et un éditeur nano avec coloration des fichiers de configuration.",
+      "Les services lisent leurs vrais fichiers de configuration : une faute de frappe fait échouer le service, avec le message exact dans journalctl. L’outil « poste » simule un PC du réseau (bail DHCP, nslookup, curl, ssh) à travers le pare-feu.",
+      "Simulateur réseau : un serveur peut devenir un Debian complet ; les PC du schéma obtiennent leur adresse de son serveur DHCP, résolvent les noms de son DNS et ouvrent ses pages web. Nouveau lab « Serveur Linux : DHCP, DNS et web pour le LAN ».",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-07",
     "notes": [

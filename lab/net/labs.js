@@ -41,6 +41,21 @@
     };
   }
   const ok = (b, why) => ({ ok: !!b, why: b ? '' : why });
+  // serveur Debian simulé (lab/linux) : chargé à la demande sous Node, déjà présent dans le navigateur
+  function LX() { if (typeof window !== 'undefined' && window.LinuxBridge) return window.LinuxBridge; require('../linux/all.js'); return require('../linux/bridge.js'); }
+  // exécute des étapes Linux (commandes, ou { edit: fichier, text }) en tant qu'etudiant sur le serveur d
+  function linuxRun(net, d, steps) {
+    const B = LX(); const t = B.sys(net, d);
+    for (const st of steps) { if (typeof st === 'string') t.exec(st); else { const e = t.edit(st.edit, st.text != null ? st.text : st.fn, true); if (e) throw new Error('Linux ' + st.edit + ' : ' + e); } }
+    B.persist(d, t); net.invalidate();
+  }
+  const LINUX_SOL = [
+    { edit: '/etc/dhcp/dhcpd.conf', text: 'option domain-name "ciel.lan";\noption domain-name-servers 192.168.1.20;\ndefault-lease-time 3600;\nauthoritative;\n\nsubnet 192.168.1.0 netmask 255.255.255.0 {\n  range 192.168.1.100 192.168.1.199;\n  option routers 192.168.1.1;\n}\n' },
+    { edit: '/etc/default/isc-dhcp-server', fn: (x) => x.replace('INTERFACESv4=""', 'INTERFACESv4="eth0"') },
+    { edit: '/etc/bind/named.conf.local', fn: (x) => x + 'zone "ciel.lan" {\n\ttype master;\n\tfile "/etc/bind/db.ciel.lan";\n};\n' },
+    { edit: '/etc/bind/db.ciel.lan', text: '$TTL 3600\n@\tIN\tSOA\tns1.ciel.lan. admin.ciel.lan. ( 2026120801 3600 600 86400 3600 )\n@\tIN\tNS\tns1.ciel.lan.\nns1\tIN\tA\t192.168.1.20\nsrv\tIN\tA\t192.168.1.20\nwww\tIN\tCNAME\tsrv\n' },
+    'sudo systemctl restart isc-dhcp-server', 'sudo systemctl reload named',
+  ];
 
   /* ---------------- construction d'une topologie de lab ---------------- */
   function build(lab) {
@@ -751,6 +766,69 @@ switchport mode trunk
 end
 ~~~`),
       explain: 'Un point d’accès d’entreprise diffuse plusieurs SSID et place chacun dans un VLAN : les invités se retrouvent isolés dans leur propre réseau (filtré ensuite par une ACL ou un pare-feu). Le lien AP–switch transporte les deux VLAN, c’est donc un trunk 802.1Q.',
+    },
+    {
+      id: 'linux-serveur', lvl: 3, tags: ['Linux', 'DHCP', 'DNS', 'Web'], title: 'Serveur Linux : DHCP, DNS et web pour le LAN',
+      goal: 'Configurer un vrai Debian du schéma : isc-dhcp-server, bind9, Apache.',
+      brief: R(`**SRV-LINUX** (192.168.1.20) est un serveur **Debian** : ouvre-le et utilise l’onglet **Terminal Linux** (nano, sudo, systemctl…). isc-dhcp-server, bind9 et Apache sont installés mais pas configurés.
+1. **DHCP** : plage **192.168.1.100 → 192.168.1.199**, passerelle **192.168.1.1**, DNS **192.168.1.20**, domaine **ciel.lan**, interface **eth0**.
+2. **DNS** : zone **ciel.lan** avec **srv** (A 192.168.1.20) et **www** (alias de srv).
+3. **Web** : la page d’accueil d’Apache est déjà prête.
+Puis, sur **PC1** et **PC2** (en DHCP) : « ipconfig /renew », « nslookup www.ciel.lan », « curl http://www.ciel.lan ».`),
+      devices: [['pc', 'PC1', 120, 330, { dhcp: true }], ['pc', 'PC2', 120, 110, { dhcp: true }], ['switch', 'SW1', 340, 220], ['server', 'SRV-LINUX', 570, 220, PCIP('192.168.1.20', '255.255.255.0', '192.168.1.1')]],
+      links: [['PC1', NIC, 'SW1', FA(1)], ['PC2', NIC, 'SW1', FA(2)], ['SRV-LINUX', NIC, 'SW1', FA(3)]],
+      setup(net) {
+        const d = net.dev('SRV-LINUX'); const B = LX(); B.create(d); const t = B.sys(net, d);
+        const prev = t.user; t.user = 'root'; t.c_apt(['install', '-y', 'isc-dhcp-server', 'bind9']);
+        t.put('/var/www/html/index.html', '<h1>Intranet ciel.lan</h1>\n'); t.svc.apache2.enabled = true; t.unitStart('apache2'); t.user = prev; t.history = [];
+        B.persist(d, t);
+      },
+      checks: [
+        ['PC1 reçoit une adresse du serveur Linux (plage .100 à .199)', (h) => { const r = h.dhcpIn('PC1', '192.168.1.0/24'); if (!r.ok) return r; const ip = h.cfg('PC1').lease.ip; return ok(+ip.split('.')[3] >= 100 && +ip.split('.')[3] <= 199, 'PC1 a reçu ' + ip); }],
+        ['Le bail donne la passerelle .1 et le DNS .20', (h) => { h.dhcpIn('PC1', '192.168.1.0/24'); const l = h.cfg('PC1').lease || {}; return ok(l.gw === '192.168.1.1' && l.dns === '192.168.1.20', 'passerelle « ' + (l.gw || '') + ' », DNS « ' + (l.dns || '') + ' »'); }],
+        ['PC1 résout www.ciel.lan en 192.168.1.20', (h) => { h.dhcpIn('PC1', '192.168.1.0/24'); const r = h.net.resolve('PC1', 'www.ciel.lan'); return ok(r.ip != null && A.n2ip(r.ip) === '192.168.1.20', r.reason || 'mauvaise adresse'); }],
+        ['PC1 affiche la page de http://www.ciel.lan', (h) => { h.dhcpIn('PC1', '192.168.1.0/24'); const r = h.net.session('PC1', 'www.ciel.lan', 80, { http: { method: 'GET', path: '/', host: 'www.ciel.lan' } }); const b = r.resp && r.resp.http && r.resp.http.body || ''; return ok(r.ok && /Intranet ciel\.lan/.test(b), r.reason || 'réponse : ' + b.slice(0, 60)); }],
+        ['PC2 obtient aussi une adresse et la page', (h) => { const r = h.dhcpIn('PC2', '192.168.1.0/24'); if (!r.ok) return r; const s = h.net.session('PC2', 'www.ciel.lan', 80, { http: { method: 'GET', path: '/', host: 'www.ciel.lan' } }); return ok(s.ok && s.resp && s.resp.http && s.resp.http.status === 200, s.reason || 'pas de page'); }],
+      ],
+      hints: ['Onglet Terminal Linux du serveur : sudo nano /etc/dhcp/dhcpd.conf (bloc subnet … { range … ; option routers … ; }).', 'INTERFACESv4="eth0" dans /etc/default/isc-dhcp-server puis sudo systemctl restart isc-dhcp-server (systemctl status pour voir les erreurs).', 'Zone : déclaration dans /etc/bind/named.conf.local + fichier /etc/bind/db.ciel.lan (SOA, NS, A, CNAME), puis sudo systemctl reload named.', 'Sur les PC : ipconfig /renew après chaque correction du serveur.'],
+      sol: { 'SRV-LINUX': (net, d) => linuxRun(net, d, LINUX_SOL) },
+      solution: R(`Dans le **Terminal Linux** de SRV-LINUX :
+~~~sh
+sudo nano /etc/dhcp/dhcpd.conf
+~~~
+~~~
+option domain-name "ciel.lan";
+option domain-name-servers 192.168.1.20;
+default-lease-time 3600;
+authoritative;
+
+subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.100 192.168.1.199;
+  option routers 192.168.1.1;
+}
+~~~
+Dans **/etc/default/isc-dhcp-server** : \`INTERFACESv4="eth0"\`. À la fin de **/etc/bind/named.conf.local** :
+~~~
+zone "ciel.lan" {
+	type master;
+	file "/etc/bind/db.ciel.lan";
+};
+~~~
+Fichier **/etc/bind/db.ciel.lan** :
+~~~
+$TTL 3600
+@	IN	SOA	ns1.ciel.lan. admin.ciel.lan. ( 2026120801 3600 600 86400 3600 )
+@	IN	NS	ns1.ciel.lan.
+ns1	IN	A	192.168.1.20
+srv	IN	A	192.168.1.20
+www	IN	CNAME	srv
+~~~
+~~~sh
+sudo systemctl restart isc-dhcp-server
+sudo systemctl reload named
+~~~
+Puis sur les PC : ipconfig /renew, nslookup www.ciel.lan, curl http://www.ciel.lan.`),
+      explain: 'Les PC du schéma dialoguent avec les vrais services du Debian : le bail vient de dhcpd.conf, la résolution de la zone bind9, la page d’Apache. Un pare-feu ufw/nftables sur le serveur bloquerait aussi ces échanges.',
     },
   ];
   function R(s) { return s; }

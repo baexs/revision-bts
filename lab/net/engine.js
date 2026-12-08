@@ -65,6 +65,9 @@
     throw new Error('Type inconnu : ' + type);
   }
 
+  // serveur Linux simulé (lab/linux/bridge.js) : services, pare-feu, DNS, DHCP et web d'un serveur Debian
+  let LINUX = null;
+  const isLinux = (d) => !!(LINUX && d.type === 'server' && d.cfg.linux);
   function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function macOf(devId, idx) {
     const h = hash(devId);
@@ -487,6 +490,7 @@
       this._l3Input(s, d, iface, fr);
     }
     _services(d) {
+      if (isLinux(d)) return LINUX.services(this, d);
       if (d.type === 'server') return d.cfg.services || {};
       return {};
     }
@@ -495,6 +499,7 @@
       const k = TYPES[d.type].kind;
       const app = s.app[d.id];
       if (ip.icmp) {
+        if (ip.icmp.type === 'echo-request' && isLinux(d)) { const fw = LINUX.icmp(this, d, A.n2ip(ip.src)); if (!fw.accept) return this._drop(s, d, d.name + ' (Linux) : ping bloqué — ' + fw.why); }
         if (ip.icmp.type === 'echo-request') {
           const ttl = k === 'host' ? 128 : 255;
           const rep = { src: ip.dst === 0xffffffff ? iface.ip : ip.dst, dst: ip.src, ttl, proto: 'icmp', icmp: { type: 'echo-reply', id: ip.icmp.id, seq: ip.icmp.seq } };
@@ -508,6 +513,7 @@
         const t = ip.tcp;
         if (t.flags === 'SYN') {
           const open = this._tcpOpen(d, ip.dst, ip.tcp.dport, ip.src);
+          if (open.drop) return this._drop(s, d, d.name + ' : SYN ignoré — ' + open.why);
           const isn = hash(A.n2ip(ip.dst) + ':' + t.dport + '>' + A.n2ip(ip.src) + ':' + t.sport) >>> 0;
           if (open.ok) (this.rt[d.id].tcpc || (this.rt[d.id].tcpc = {}))[A.n2ip(ip.src) + ':' + t.sport + '>' + t.dport] = { seq: (isn + 1) >>> 0 };
           const rep = { src: ip.dst, dst: ip.src, ttl: k === 'host' ? 128 : 255, proto: 'tcp', tcp: { sport: ip.tcp.dport, dport: ip.tcp.sport, flags: open.ok ? 'SYN-ACK' : 'RST', why: open.why, seq: open.ok ? isn : 0, ack: ((t.seq || 0) + 1) >>> 0, len: 0, mss: open.ok ? 1460 : undefined } };
@@ -541,6 +547,7 @@
         if (h) return { ok: Object.keys(h.services || {}).some((k) => h.services[k] && SERVICE_PORTS[k] === port) };
         return { ok: false };
       }
+      if (isLinux(d)) return LINUX.tcpOpen(this, d, port, A.n2ip(srcIp));
       if (TYPES[d.type].kind === 'host') {
         const sv = this._services(d);
         return { ok: Object.keys(sv).some((k) => sv[k] && SERVICE_PORTS[k] === port) };
@@ -563,7 +570,11 @@
     }
     _dnsServer(s, d, ip) {
       let recs = [];
-      if (d.type === 'server' && d.cfg.services.dns) recs = d.cfg.dnsRecords || [];
+      if (isLinux(d)) {
+        const r = LINUX.dns(this, d, ip.udp.dns.q, A.n2ip(ip.src));
+        if (r.drop) return this._drop(s, d, d.name + ' (Linux) : ' + r.why);
+        recs = r.ip ? [{ name: ip.udp.dns.q, ip: r.ip }] : [];
+      } else if (d.type === 'server' && d.cfg.services.dns) recs = d.cfg.dnsRecords || [];
       if (d.type === 'cloud') recs = (d.cfg.hosts || []).map((h) => ({ name: h.name, ip: h.ip }));
       const q = ip.udp.dns.q.toLowerCase();
       const hit = recs.find((r) => r.name.toLowerCase() === q);
@@ -607,7 +618,8 @@
         }
       }
       const giaddr = x.giaddr != null ? x.giaddr : iface.ip;
-      const pool = this._dhcpPool(d, giaddr);
+      const pool = isLinux(d) ? LINUX.dhcpPool(this, d, x.chaddr, x.giaddr != null ? x.giaddr : null, x.op) : this._dhcpPool(d, giaddr);
+      if (!pool && isLinux(d)) { this._drop(s, d, d.name + ' (Linux) : ' + LINUX.lastWhy()); return; }
       if (!pool) {
         if (k === 'host' && !(d.cfg.services && d.cfg.services.dhcp)) return;
         if (k === 'router' && !Object.keys(d.cfg.dhcp.pools || {}).length) return;
@@ -658,6 +670,7 @@
       return used;
     }
     _dhcpAlloc(d, pool, chaddr) {
+      if (pool.fixed != null) return pool.fixed;          // adresse décidée par dhcpd (serveur Linux)
       const r = this.rt[d.id];
       if (r.leases[chaddr] != null) return r.leases[chaddr];
       // le client a peut-être déjà un bail enregistré (rechargement de la topologie)
@@ -946,6 +959,7 @@
     // réponse d'un service applicatif simulé
     _appReply(d, ip, data) {
       const port = ip.tcp.dport;
+      if (isLinux(d) && data.http) return LINUX.http(this, d, ip.dst, { http: Object.assign({ port }, data.http) }, A.n2ip(ip.src));
       if (data.http) {
         const h = data.http, path = h.path || '/';
         const name = d.type === 'cloud' ? ((d.cfg.hosts || []).find((x) => A.ip2n(x.ip) === ip.dst) || {}).name || A.n2ip(ip.dst) : d.name;
@@ -1379,5 +1393,5 @@
     return s.drops.length ? s.drops[0].reason : '';
   }
 
-  return { httpText, modbusADU, payloadLen, defModbus, Net, TYPES, defCfg, ifName, shortIf, macDot, macDash, macOf, aclRuleText, specText, ipSummary, explain, PORTS, SERVICE_PORTS, secDef, clone };
+  return { setLinux: (x) => { LINUX = x; }, httpText, modbusADU, payloadLen, defModbus, Net, TYPES, defCfg, ifName, shortIf, macDot, macDash, macOf, aclRuleText, specText, ipSummary, explain, PORTS, SERVICE_PORTS, secDef, clone };
 });
