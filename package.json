@@ -1,7 +1,7 @@
 {
   "name": "revision-e4",
   "productName": "Révision E4",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Révision de l'épreuve E4 du BTS CIEL option A : cours, exercices corrigés, sujets blancs, quiz et flashcards.",
   "author": "baexs",
   "license": "UNLICENSED",
@@ -57,7 +57,7 @@
       "index.html",
       "app.css",
       "app.js",
-    "math.js",
+      "math.js",
       "version.js",
       "manifest.webmanifest",
       "changelog.json",

@@ -8,10 +8,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#1d2125">
 <script>/* thème choisi (sombre, clair ou automatique) appliqué avant le premier affichage */(function(){try{var m=localStorage.getItem('btsE4theme')||'auto',d=m==='light'||m==='dark'?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',d);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
-
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4NCiAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0iIzFkMjEyNSIvPg0KICA8cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iIzJhMmYzNSIvPg0KICA8ZyBmaWxsPSIjZTdlYWVkIj4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIzOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI1NCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSI2Mi41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSI0OC41IiB5PSI0NyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIHJ4PSIzIi8+DQogICAgPHBvbHlnb24gcG9pbnRzPSI2My4yLDI0IDcxLDI0IDU3LjUsNTEuNSA0OS4zLDUxLjUiLz4NCiAgPC9nPg0KICA8Y2lyY2xlIGN4PSI3Ny41IiBjeT0iMTkiIHI9IjQuMiIgZmlsbD0iIzRjYzU2ZiIvPg0KICA8ZyBmaWxsPSIjMTIxNDE3Ij4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iMjUiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICAgIDxyZWN0IHg9IjM2LjUiIHk9IjcwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTAiIHJ4PSIxLjIiLz48cmVjdCB4PSI0MCIgeT0iNjcuOCIgd2lkdGg9IjUiIGhlaWdodD0iMy4yIiByeD0iMC42Ii8+DQogICAgPHJlY3QgeD0iNTEuNSIgeT0iNzAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMCIgcng9IjEuMiIvPjxyZWN0IHg9IjU1IiB5PSI2Ny44IiB3aWR0aD0iNSIgaGVpZ2h0PSIzLjIiIHJ4PSIwLjYiLz4NCiAgICA8cmVjdCB4PSI2Ni41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iNzAiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICA8L2c+DQo8L3N2Zz4NCg==" type="image/svg+xml">
-
-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -575,6 +572,28 @@ table.vocab td:last-child{text-align:right;width:1%}
 .ch-track b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--amber)}
 .ch-mark{min-height:1.6em;margin-top:8px;font-weight:600;color:var(--warnt)}
 @media (max-width:560px){.grc .seg label{padding:6px 9px;font-size:13px}table.vocab td:nth-child(3),table.vocab th:nth-child(3){display:none}}
+/* ===================== oral de maths (1.6) ===================== */
+.feat{margin:20px 0 8px;background:color-mix(in srgb,var(--tc) 7%,var(--s1));border-color:color-mix(in srgb,var(--tc) 35%,var(--l2))}
+.feat .eyebrow{color:color-mix(in srgb,var(--tc) var(--tmix),var(--tmixc))}
+.grbar{margin-top:14px;position:sticky;bottom:calc(70px + var(--sab));z-index:2}
+@media (min-width:901px){.grbar{bottom:12px}}
+.lvls{margin:6px 0 0;padding-left:18px}.lvls li{margin:3px 0}
+.chklist .chki{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--r3);cursor:pointer;transition:background .15s}
+.chklist .chki:hover{background:var(--s1)}
+.chklist .chki input{position:absolute;opacity:0;width:1px;height:1px}
+.chklist .chki .box{flex:none;width:20px;height:20px;margin-top:1px;border-radius:3px;border:2px solid var(--mut);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.chklist .chki .box svg{width:13px;height:13px;opacity:0}
+.chklist .chki.on .box{background:var(--ok);border-color:var(--ok)}
+.chklist .chki.on .box svg{opacity:1;color:#07210f}
+.chklist .chki.on .rt{color:var(--mut)}
+.chklist .chki:focus-within{outline:2px solid var(--amber);outline-offset:1px}
+.msopts .opt{cursor:pointer;font-weight:500}
+.msopts .opt input{position:absolute;opacity:0;width:1px;height:1px}
+.msopts .opt.sel{border-color:var(--infot);background:color-mix(in srgb,var(--infot) 12%,var(--s2))}
+.msopts .opt:focus-within{outline:2px solid var(--amber);outline-offset:1px}
+.msstep{display:flex;gap:12px;margin:14px 0 0;padding:14px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--l1)}
+.msstep .msn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--mono);background:var(--s3);color:var(--hi)}
+@media (prefers-reduced-motion:reduce){.chklist .chki,.chklist .chki .box{transition:none}}
 
 </style>
 </head>
@@ -691,7 +710,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '1.5.0';
+window.APP_VERSION = '1.6.0';
 
 </script>
 <script>
@@ -1497,14 +1516,14 @@ pieges:R`!! INSERT avec une clé étrangère qui **n’existe pas** dans la tabl
 !! [[UPDATE ... SET a = 1, b = 2]] : virgule entre les affectations, pas AND.`},
 {h:'Sécurité : injection SQL',cov:'cours',
 simple:R`Une injection SQL, c’est **glisser une phrase piégée dans un formulaire** pour que le serveur l’exécute comme un ordre. Ton cours montre : [[SELECT * FROM users WHERE name = ' + saisie]] — si l’utilisateur tape [[' OR '1'='1]], la condition est toujours vraie et **toutes les lignes sont retournées** {{cours:CIEL2-U4-2-PKI §10.9}}.
-Parade : **requêtes préparées** (paramètres) + compte SQL à **moindre privilège** (ex : glpiuser n’a de droits que sur sa base, [[glpiuser@localhost]] plutôt que [[glpiuser@%]]).`,
+Parade : **requêtes préparées** (paramètres) + compte SQL à **moindre privilège** (ex : le compte glpiuser n’agit que sur la base de GLPI, [[glpiuser@localhost]] plutôt que [[glpiuser@%]]).`,
 memo:R`~~~python
 # vulnérable
 cur.execute("SELECT * FROM users WHERE name = '" + saisie + "'")
 # sécurisé : requête préparée
 cur.execute("SELECT * FROM users WHERE name = %s", (saisie,))
 ~~~`,
-exemples:R`Ton cours {{cours:CIEL2-U4-2-PKI}} : « Pas de compte root/sa utilisé par l’application », « Restreindre l’hôte source », « Connexion chiffrée (TLS) si l’application et le SGBD ne sont pas sur la même machine ».`}
+exemples:R`Bonnes pratiques (voir ton cours {{cours:CIEL2-U4-2-PKI}}) : l’application ne se connecte **jamais** avec un compte administrateur (root, sa) ; seul l’hôte de l’application est autorisé à se connecter ; si la base est sur une autre machine, la liaison est **chiffrée** (TLS).`}
 ],
 docs:{
 serre:['Schéma de la base « supervision_serre »',R`~~~text
@@ -1847,7 +1866,7 @@ Src 192.168.20.7:51544  Dst 192.168.10.5:3306  MySQL Request Query  "SELECT * FR
 **Q24.** a) Quel service est contacté et quelle machine est le client ? b) La requête circule-t-elle chiffrée ? c) D’après ton cours, quelles deux mesures de sécurité proposer pour l’accès à la base ?`,R`Le port destination dit le service ; le contenu est lisible ou pas ?`,R`3306 = MySQL/MariaDB. Wireshark affiche la requête en clair.`,R`a) Port **3306** = **MySQL/MariaDB** sur 192.168.10.5 ; le **client** est **192.168.20.7** (port éphémère 51544, c’est lui qui envoie le SYN).
 b) **Non** : Wireshark lit la requête **en clair**.
 c) Cours {{cours:CIEL2-U4-2-PKI §10.8}} :
-1. **Chiffrer la connexion (TLS)** si l’application et le SGBD ne sont pas sur la même machine.
+1. **Chiffrer la liaison (TLS)** dès que la base de données tourne sur une autre machine que l’application.
 2. **Moindre privilège** : compte dédié limité à sa base et à l’hôte source ([[user@192.168.20.7]] plutôt que [[user@%]]), jamais root ; + filtrer le port 3306 au pare-feu.`,4],
 [3,'Requête imbriquée : au-dessus de la moyenne','@serre',R`**Q25.** Afficher les mesures (idMesure, valeur) du capteur 1 **supérieures à la moyenne** de ce capteur.`,R`Calcule d’abord la moyenne dans une sous-requête.`,R`WHERE valeur > (SELECT AVG(valeur) …)`,R`~~~sql
 SELECT idMesure, valeur
@@ -2142,11 +2161,11 @@ On retire 2 : l’adresse **réseau** et l’adresse de **broadcast**.`,1],
 - 8.8.8.8 → **publique** (DNS de Google)
 - 127.0.0.1 → **boucle locale** (localhost)
 - 169.254.10.10 → **APIPA** : le poste n’a pas obtenu d’adresse DHCP`,2],
-[1,'Même réseau ?','',R`PC1 = 192.168.1.10/24 et PC2 = 192.168.2.10/24. Font-ils partie du même réseau ? Justifier.`,R`Calcule l’adresse réseau de chacun.`,R`Avec /24, le réseau = les 3 premiers octets.`,R`- PC1 : 192.168.1.10 ET 255.255.255.0 = **192.168.1.0**
-- PC2 : 192.168.2.10 ET 255.255.255.0 = **192.168.2.0**
+[1,'Même réseau ?','',R`PC1 = 192.168.4.10/24 et PC2 = 192.168.5.10/24. Ces deux postes sont-ils dans le même réseau ? Justifie ta réponse.`,R`Calcule l’adresse réseau de chacun.`,R`Avec /24, le réseau = les 3 premiers octets.`,R`- PC1 : 192.168.4.10 ET 255.255.255.0 = **192.168.4.0**
+- PC2 : 192.168.5.10 ET 255.255.255.0 = **192.168.5.0**
 Adresses réseau **différentes** ⇒ **pas le même réseau** : il faut un **routeur** pour qu’ils communiquent {{cours:3 - Le routage}}.`,1],
-[1,'Classe d’une adresse','',R`À quelle classe appartient **132.32.43.1** ? Quel est son masque par défaut ?`,R`Regarde le premier octet.`,R`Classe B : 128 à 191.`,R`132 est entre 128 et 191 → **classe B**, masque par défaut **255.255.0.0 (/16)**.
-(Exercice tiré de ton cours {{cours:4.2 Adresses IPv4}}.)`,1],
+[1,'Classe d’une adresse','',R`À quelle classe appartient **150.47.12.9** ? Quel est son masque par défaut ?`,R`Regarde le premier octet.`,R`Classe B : 128 à 191.`,R`150 est entre 128 et 191 → **classe B**, masque par défaut **255.255.0.0 (/16)**.
+(Même méthode que dans ton cours {{cours:4.2 Adresses IPv4}}.)`,1],
 [1,'Rôle de la passerelle par défaut','',R`Expliquer en une phrase le rôle de la **passerelle par défaut** configurée sur un PC, et donner sa contrainte d’adressage.`,R`Quand le PC s’en sert-il ?`,R`Le PC compare l’adresse de destination à son propre réseau.`,R`La passerelle par défaut est **l’adresse du routeur** à qui le PC envoie **tous les paquets destinés à un autre réseau** que le sien (sinon il les livre directement).
 Contrainte : elle doit appartenir **au même réseau** que le PC (sinon le PC ne peut pas la joindre en ARP).`,1],
 /* 🟠 16 */
@@ -2348,7 +2367,7 @@ Donner les paramètres de l’étendue DHCP : plage distribuée, masque, passere
 [3,'Chevauchement de sous-réseaux','',R`Un administrateur a créé : VLAN 10 = **192.168.1.0/25** et VLAN 20 = **192.168.1.64/26**. Les pings entre VLAN sont aléatoires.
 **Q.** Expliquer le problème et proposer une adresse correcte pour le VLAN 20.`,R`Écris la plage de chacun.`,R`/25 va de .0 à .127.`,R`- VLAN 10 : 192.168.1.0/25 → **.0 à .127**
 - VLAN 20 : 192.168.1.64/26 → **.64 à .127** → **entièrement inclus** dans le VLAN 10 !
-Les deux VLAN ont des adresses communes : le routeur ne sait pas où envoyer → routage instable. Ton cours pfSense le dit : « **un sous-réseau doit correspondre à un seul VLAN** » {{cours:CIEL2-U4-3-Pfsense}}.
+Les deux VLAN ont des adresses communes : le routeur ne sait pas où envoyer → routage instable. Règle à retenir (voir ton cours pfSense) : **chaque VLAN a son propre sous-réseau, et un sous-réseau n’appartient qu’à un VLAN** {{cours:CIEL2-U4-3-Pfsense}}.
 **Correction** : VLAN 20 = **192.168.1.128/26** (.129 → .190, broadcast .191).`,3],
 [3,'Masques génériques (wildcard) pour ACL','',R`Les ACL Cisco utilisent le **masque inversé** (wildcard). Donner le wildcard de /24, /20, /27, /30, puis écrire l’ACL standard n°10 qui autorise **10.1.16.0/20**.`,R`Wildcard = 255.255.255.255 − masque.`,R`/20 = 255.255.240.0.`,R`| CIDR | Masque | Wildcard |
 |---|---|---|
@@ -2498,9 +2517,9 @@ exam:R`- « **Compléter l’étendue DHCP** » (plage, masque, passerelle, DNS,
 - DHCP ne traverse **pas** un routeur (broadcast) → il faut un **relais DHCP** ([[ip helper-address]]).`,
 memo:R`| Enregistrement | Rôle | Exemple |
 |---|---|---|
-| A | nom → IPv4 | [[dc01 IN A 192.168.10.100]] |
-| AAAA | nom → IPv6 | [[dc01 IN AAAA 2001:db8::100]] |
-| CNAME | alias | [[www IN CNAME srv-web]] |
+| A | donne l’adresse IPv4 d’un nom | [[dc01 IN A 192.168.10.100]] |
+| AAAA | donne l’adresse IPv6 d’un nom | [[dc01 IN AAAA 2001:db8::100]] |
+| CNAME | second nom (alias) qui renvoie vers un autre | [[www IN CNAME srv-web]] |
 | MX | serveur de mail | [[@ IN MX 10 mail]] |
 | PTR | IP → nom (zone inverse in-addr.arpa) | [[100 IN PTR dc01.exemple.local.]] |
 | NS | serveur faisant autorité | |
@@ -2743,8 +2762,8 @@ interface g0/24
 c) **192.168.20.254** (la sous-interface du VLAN 20).`,5],
 [3,'Ordonner tous les échanges d’une page web','',R`Un PC (IP et DNS déjà configurés, cache vide, table ARP vide) ouvre **https://mon_site.fr/index.html**. Le serveur est sur Internet.
 **Q.** Lister dans l’ordre les échanges (protocole, couche, destination) jusqu’à l’affichage de la page.`,R`Avant HTTPS, il faut connaître l’IP du site ; avant d’envoyer quoi que ce soit hors du LAN, il faut la MAC de la passerelle.`,R`ARP → DNS → TCP handshake → TLS → HTTP GET → 200 OK.`,R`1. **ARP** (couche 2) : « Qui a l’IP de ma **passerelle** ? » (broadcast) → réponse avec sa MAC.
-2. **DNS** (UDP 53) vers le serveur DNS : « IP de mon_site.fr ? » → 142.250.178.131 (exemple du cours) {{cours:9 - Client-Serveur Web}}.
-3. **TCP handshake** (SYN, SYN-ACK, ACK) vers 142.250.178.131:**443**.
+2. **DNS** (UDP 53) vers le serveur DNS : « IP de www.exemple-ciel.fr ? » → 203.0.113.40 {{cours:9 - Client-Serveur Web}}.
+3. **TCP handshake** (SYN, SYN-ACK, ACK) vers 203.0.113.40:**443**.
 4. **TLS** : ClientHello, ServerHello + certificat, échange de clés, Finished.
 5. **HTTP GET /index.html** (chiffré dans TLS).
 6. Réponse **200 OK** + HTML ; le navigateur affiche (et demande les images/CSS).
@@ -2804,7 +2823,7 @@ Pour chaque flux, dire s’il **traverse le pare-feu** et s’il faut une règle
 3. Le serveur GLPI (DMZ) interroge le DNS du LAN (53).
 4. La réponse du GLPI au PC (flux 2).
 5. Deux serveurs ont la même adresse réseau mais sont dans deux VLAN différents.`,R`Même zone = pas de passage par pfSense.`,R`Le retour d’un flux autorisé est automatique (stateful).`,R`1. **Non** (intra-LAN) : pas de règle pfSense ; filtrage par les **pare-feux hôtes**.
-2. **Oui** : règle sur l’**interface LAN** : Pass TCP LAN net → GLPI:443.
+2. **Oui** : sur l’**interface LAN**, il faut une règle « Pass » en TCP, avec pour source le réseau LAN et pour destination GLPI, port 443.
 3. **Oui** : flux **initié par la DMZ** → règle sur l’**interface DMZ** vers DNS_LAN:53 (TCP/UDP).
 4. **Aucune règle** : pfSense est **stateful**, le retour est autorisé automatiquement.
 5. **Erreur d’architecture** : un sous-réseau = un seul VLAN ; redéfinir l’adressage (aucune règle ne corrige ça).
@@ -2949,7 +2968,7 @@ Deux AP sur le même canal (AP1 et AP4) sont séparés par deux autres AP : leur
 | LYCEE-PERSO | 10 | **WPA3/WPA2-Entreprise** (802.1X, comptes AD via RADIUS) |
 | LYCEE-ELEVES | 20 | WPA2/3-Entreprise (comptes élèves) |
 | INVITES | 30 | portail captif + **isolation des clients** |
-pfSense, interface INVITES : **Pass** TCP/UDP vers WAN ports **80, 443** (+ DNS 53) ; **aucune règle vers le LAN** ; **Block** par défaut en fin de liste. L’isolation est garantie par **l’absence de règle** {{cours:CIEL2-U4-3-Pfsense §9}}.`,4],
+pfSense, interface INVITES : **Pass** TCP/UDP vers WAN ports **80, 443** (+ DNS 53) ; **aucune règle vers le LAN** ; tout le reste est bloqué par la règle implicite finale. Les invités sont isolés **parce qu’aucune règle** ne leur ouvre le LAN {{cours:CIEL2-U4-3-Pfsense §9}}.`,4],
 [2,'Pertes en espace libre','',R`Calculer les **pertes en espace libre** à **2,4 GHz** (2400 MHz) pour **50 m**.
 FSPL(dB) = 20·log(d_km) + 20·log(f_MHz) + 32,44`,R`Remplace d = 0,05 km et f = 2400 MHz.`,R`20·log(0,05) ≈ −26,02 ; 20·log(2400) ≈ 67,60.`,R`FSPL = 20·log(0,05) + 20·log(2400) + 32,44
 = −26,02 + 67,60 + 32,44 ≈ **74,0 dB**.`,2],
@@ -3646,11 +3665,11 @@ memo:R`| Acronyme | Rôle |
 - Contenu : Subject (CN, **SAN**), clé publique, Issuer, validité (NotBefore/NotAfter), usage, **signature de la CA**. Format **X.509**.
 - Cycle de vie : **CSR → émission → vie → révocation → vérification**.
 - Architecture 2 tiers : **Root CA hors ligne**, **Sub CA en ligne** (incident contenu).
-- [[*.labo.local]] couvre pfsense.labo.local mais **ni** labo.local **ni** www.glpi.labo.local.`},
+- [[*.atelier.lan]] couvre fw.atelier.lan mais **ni** atelier.lan **ni** www.wiki.atelier.lan.`},
 {h:'Mots de passe, VPN, bonnes pratiques',cov:'cours',
 simple:R`- **Mots de passe** (ANSSI) : la **longueur** prime sur la complexité ; ≥ 12 caractères (≥ 16 pour les admins), MFA sur les comptes à privilèges, verrouillage après N essais, pas de renouvellement forcé périodique sauf compromission {{cours:CIEL2-U4-4 Chiffrage}}.
 - **VPN** = **un tunnel blindé** à travers Internet. **Nomade** (un PC ↔ le réseau) ou **site-à-site** (réseau ↔ réseau). **IPsec** (souvent site-à-site, phases 1 et 2) ou **OpenVPN** (nomade). Authentification par **clé pré-partagée** ou par **certificat** (mieux : en cas de vol, on révoque un seul certificat).
-- Le VPN sécurise **le transport**, pas les **droits** : les ACL s’appliquent toujours à l’intérieur.
+- Le VPN protège **le trajet** des données, il ne donne **aucun droit** : les ACL s’appliquent toujours à l’intérieur.
 - Triade **DIC** : **D**isponibilité, **I**ntégrité, **C**onfidentialité (+ traçabilité / authenticité).`},
 {h:'RGPD et données personnelles',cov:'cours',
 simple:R`Le **RGPD** (règlement UE 2016/679) protège **les données personnelles** des résidents européens : toute information qui permet d’identifier **directement ou indirectement** une personne (nom, e-mail, IP, plaque, badge, image, empreinte…). La **CNIL** veille à son application en France {{cours:CIEL1-U5-ServInf-02}}.
@@ -3684,7 +3703,7 @@ Cipher Suites (3 suites)
     Cipher Suite: TLS_AES_128_GCM_SHA256 (0x1301)
     Cipher Suite: TLS_AES_256_GCM_SHA384 (0x1302)
     Cipher Suite: TLS_CHACHA20_POLY1305_SHA256 (0x1303)
-Extension: server_name  (intranet.labo.local)
+Extension: server_name  (intranet.atelier.lan)
 Extension: supported_groups  (x25519, secp256r1)
 Extension: key_share  Key Share Entry: Group: x25519
 Extension: supported_versions  Supported Version: TLS 1.3 (0x0304)  Supported Version: TLS 1.2 (0x0303)
@@ -3788,12 +3807,12 @@ c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontaireme
 1. Chiffrer la base de données sur le disque d’un serveur.
 2. Une API vérifie que chaque requête vient bien d’un partenaire qui connaît la clé secrète commune.
 3. Prouver qu’une mise à jour logicielle vient bien de l’éditeur.
-4. Détecter qu’un fichier de configuration a été modifié.`,R`Qui doit prouver quoi, avec quelle clé ?`,R`Exercice 1 de ton cours Chiffrage-VPN.`,R`1. **Symétrique** (AES, gros volume)
+4. Détecter qu’un fichier de configuration a été modifié.`,R`Qui doit prouver quoi, avec quelle clé ?`,R`Pour chaque besoin : faut-il cacher, prouver qui envoie, ou détecter une modification ?`,R`1. **Symétrique** (AES, gros volume)
 2. **HMAC** (intégrité + origine avec une clé partagée)
 3. **Asymétrique** : signature avec la **clé privée de l’éditeur**
 4. **Hachage** (comparer l’empreinte)`,2],
-[2,'Certificat wildcard','',R`Le certificat d’un serveur contient le SAN [[*.labo.local]]. Est-il valide pour : a) pfsense.labo.local ; b) labo.local ; c) www.glpi.labo.local ? Proposer une correction pour couvrir a et b.`,R`Le * remplace exactement un label.`,R`Tableau du cours PKI §3.1.`,R`a) **Oui** (un seul label) · b) **Non** (zéro label) · c) **Non** (deux labels : www.glpi).
-Correction : ajouter **les deux noms** dans le champ SAN du certificat : [[*.labo.local]] **et** [[labo.local]] {{cours:CIEL2-U4-2-PKI}}.`,2],
+[2,'Certificat wildcard','',R`Le certificat d’un serveur contient le SAN [[*.atelier.lan]]. Est-il valide pour : a) fw.atelier.lan ; b) atelier.lan ; c) www.wiki.atelier.lan ? Proposer une correction pour couvrir a et b.`,R`Le * remplace exactement un label.`,R`Compte les niveaux de nom que remplace l’étoile.`,R`a) **Oui** (un seul label) · b) **Non** (zéro label) · c) **Non** (deux labels : www.wiki).
+Correction : ajouter **les deux noms** dans le champ SAN du certificat : [[*.atelier.lan]] **et** [[atelier.lan]] {{cours:CIEL2-U4-2-PKI}}.`,2],
 [2,'RGPD et contrôle d’accès','',R`Une entreprise installe un contrôle d’accès par badge avec historique des passages et caméras à l’entrée.
 **Q.** Citer **quatre** obligations RGPD concrètes à respecter.`,R`But, minimum, durée, information, sécurité.`,R`Pense aux principes du tableau mémo.`,R`1. **Finalité** déclarée : sécurité des locaux (pas de surveillance du temps de travail sans information spécifique).
 2. **Durée de conservation limitée** : ex. historique des passages **3 mois**, images vidéo **≤ 1 mois** ; purge automatique ([[DELETE … WHERE date < …]]).
@@ -3890,13 +3909,13 @@ access-group DMZ_IN in interface dmz
 b) Vérification : 1) l’équipement recalcule **H’ = SHA-256(fichier reçu)** ; 2) il **déchiffre la signature avec la clé publique** de l’éditeur → H ; 3) si **H = H’** → valide.
 c) Prouve l’**intégrité** (pas modifié) et l’**authenticité** (seul le détenteur de la clé privée a pu signer). Ne prouve **pas** que le firmware est sans bug, ni sa **confidentialité** (il n’est pas chiffré).
 d) La clé publique est dans un **certificat** de l’éditeur, **signé par une CA** de confiance (chaîne de confiance jusqu’à la racine connue de l’équipement).`,5],
-[3,'Révocation et « soft fail »','',R`Un administrateur révoque à **10 h 00** le certificat de pfsense.labo.local (clé privée compromise). À **10 h 05**, un client qui a une **CRL en cache datant de la veille** se connecte. Le serveur **CDP** est en plus injoignable depuis ce client.
+[3,'Révocation et « soft fail »','',R`La clé privée du certificat de fw.atelier.lan a fuité : il est révoqué à **14 h 20**. À **14 h 30**, un poste dont la **liste de révocation (CRL) gardée en cache date de la veille** ouvre le site ; en plus, il **n’arrive pas à joindre** le point de distribution (CDP).
 **Q.** a) Le client accepte-t-il le certificat ? Expliquer. b) Qu’est-ce que le « soft fail » ? c) Que faut-il faire en urgence en plus de la révocation ?`,R`La révocation n’agit que si le client consulte une liste à jour.`,R`Cours PKI §8.3.`,R`a) **Oui, très probablement** : sa CRL en cache ne contient pas encore le certificat, et il ne peut pas télécharger la nouvelle (CDP injoignable).
 b) **Soft fail** : quand la CRL ou le serveur OCSP ne répond pas, de nombreux navigateurs **laissent passer** le certificat par défaut → il suffit à un attaquant d’empêcher l’accès au CDP pour que la révocation ne soit jamais vue.
-c) **Couper l’accès** au service (ACL/pare-feu), **régénérer** une paire de clés et un **nouveau certificat**, publier rapidement la nouvelle CRL (CDP/OCSP **hautement disponibles**) {{cours:CIEL2-U4-2-PKI}}.`,4],
+c) **Bloquer** temporairement le service (règle de pare-feu), **créer** une nouvelle paire de clés et un **nouveau certificat**, publier sans attendre la CRL à jour (et rendre CDP/OCSP **toujours joignables**) {{cours:CIEL2-U4-2-PKI}}.`,4],
 [3,'VPN nomade : PSK ou certificats ?','',R`50 commerciaux se connectent au siège par VPN.
 **Q.** a) Choisir entre clé pré-partagée et certificats, en raisonnant sur le **vol d’un portable**. b) Une fois connecté, un commercial accède-t-il automatiquement à tout le LAN ? c) Un tunnel IPsec site-à-site ne monte pas : la **phase 1** échoue. Citer deux causes possibles.`,R`Que faut-il changer après un vol dans chaque cas ?`,R`Phase 1 = authentification des pairs et négociation IKE.`,R`a) **Certificats** : en cas de vol, on **révoque un seul certificat** (CRL). Avec une **PSK commune**, il faudrait **changer le secret chez les 50 utilisateurs** {{cours:CIEL2-U4-2-PKI §12.3}}.
-b) **Non** : le VPN sécurise le **transport** ; les **ACL** / règles de pare-feu sur l’interface VPN limitent ce qu’il peut atteindre.
+b) **Non** : le VPN chiffre seulement le **tunnel** ; les **ACL** / règles de pare-feu sur l’interface VPN limitent ce qu’il peut atteindre.
 c) Phase 1 (IKE) : **PSK ou certificats différents** des deux côtés, **paramètres de chiffrement incompatibles** (algorithme, groupe DH, durée de vie), **identifiant/adresse du pair** erronés, port **UDP 500/4500** bloqué.`,4],
 [3,'Entropie et politique ANSSI','',R`Entropie ≈ longueur × log₂(taille de l’alphabet).
 **Q.** a) Calculer l’entropie de : (1) 8 minuscules ; (2) 12 caractères parmi 94 imprimables ; (3) une phrase de 5 mots tirés au hasard dans 7776 mots. b) Lequel atteint la recommandation « ≈ 80 bits » ? c) Conclusion du cours sur longueur vs complexité.`,R`log₂(26) ≈ 4,70 ; log₂(94) ≈ 6,55 ; log₂(7776) ≈ 12,92.`,R`Multiplie.`,R`a) (1) 8 × 4,70 ≈ **37,6 bits** ; (2) 12 × 6,55 ≈ **78,7 bits** ; (3) 5 × 12,92 ≈ **64,6 bits**.
@@ -3959,7 +3978,7 @@ simple:R`Une URL, c’est **une adresse postale complète** : [[https://api.park
 - **/v1/parkings/3/places** = le **chemin** (la ressource demandée, comme « bâtiment 3, porte places »)
 - **?libre=true&niveau=-1** = les **paramètres** (query string), séparés par **&**, après un **?**
 - **#carte** = le **fragment** (une ancre dans la page, jamais envoyée au serveur)
-Toutes les URL sont des URI, mais pas l’inverse (mailto:…) {{cours:9 - Client-Serveur Web}}.`,
+Une URL est une URI particulière, qui dit **où** trouver la ressource ; une URI comme mailto:… identifie sans localiser {{cours:9 - Client-Serveur Web}}.`,
 memo:R`| Partie | Exemple | Envoyé au serveur ? |
 |---|---|---|
 | Protocole | https | (choix du port/TLS) |
@@ -4117,7 +4136,7 @@ Identifier : la ligne de requête, la méthode, le chemin, les en-têtes, le bod
 - **En-têtes** : Host, Content-Type, Content-Length.
 - **Body** : [[{"email": …, "mdp": …}]] (après la **ligne vide**). Le mot de passe y est en clair → **HTTPS obligatoire**.`,1],
 [1,'HTTP est « sans état »','',R`Que signifie « HTTP est un protocole **sans état** » ? Quelle conséquence pour un site avec un panier d’achat ?`,R`Le serveur se souvient-il de la requête précédente ?`,R`Il faut un mécanisme pour « se souvenir ».`,R`Le serveur **ne garde aucune information** d’une requête à l’autre : chaque requête est traitée **indépendamment** {{cours:9 - Client-Serveur Web}}. Pour un panier, il faut ajouter un mécanisme : **session** (cookie d’identifiant de session) ou **token** envoyé à chaque requête.`,1],
-[1,'URL ou URI ?','',R`Vrai ou faux : « Toutes les URI sont des URL. » Donner un exemple d’URI qui n’est pas une URL.`,R`Relis la phrase en majuscules du cours.`,R`mailto:`,R`**Faux** : toutes les **URL** sont des URI, mais pas l’inverse. Ex : [[mailto:martin@martin.fr]] identifie une ressource sans la **localiser** sur un serveur web {{cours:9 - Client-Serveur Web}}.`,1],
+[1,'URL ou URI ?','',R`Vrai ou faux : « Toutes les URI sont des URL. » Donner un exemple d’URI qui n’est pas une URL.`,R`Relis la phrase en majuscules du cours.`,R`mailto:`,R`**Faux** : une **URL** est une URI particulière (elle localise la ressource), mais la réciproque est fausse. Ex : [[mailto:contact@exemple.fr]] identifie une ressource sans la **localiser** sur un serveur web {{cours:9 - Client-Serveur Web}}.`,1],
 /* 🟠 16 */
 [2,'Lister les places libres','@api',R`**Q1.** Écrire la requête HTTP complète (ligne de requête + en-têtes) qu’une application partenaire envoie pour obtenir **uniquement les places libres** du parking **3**. Sa clé API est [[9f2c41aa]].`,R`Lecture → quelle méthode ? Le filtre va où ?`,R`GET + paramètre ?libre=true + en-tête X-API-Key.`,R`~~~http
 GET /v1/parkings/3/places?libre=true HTTP/1.1
@@ -5136,10 +5155,10 @@ memo:R`| Code | Action | Registres |
 | 02 | lire des entrées discrètes | 1xxxx (bits, lecture seule) |
 | 03 | lire des holding registers | 4xxxx (16 bits, L/E) |
 | 04 | lire des input registers | 3xxxx (16 bits, lecture seule) |
-| 05 | écrire un coil | |
-| 06 | écrire **un** registre | |
-| 15 (0x0F) | écrire plusieurs coils | |
-| 16 (0x10) | écrire **plusieurs** registres | |
+| 05 | forcer une sortie TOR (coil) | |
+| 06 | modifier **un seul** registre de maintien | |
+| 15 (0x0F) | forcer plusieurs sorties TOR | |
+| 16 (0x10) | modifier **plusieurs** registres d’un coup | |
 | Exception | Sens |
 |---|---|
 | 01 | fonction non supportée |
@@ -5168,9 +5187,9 @@ memo:R`| | I2C | SPI |
 | Duplex | half | full |
 | Accusé de réception | ACK/NACK | non |
 - Octet d’adresse I2C = (adresse << 1) | R/W : 0x48 en écriture → **0x90**, en lecture → **0x91**.
-- **START** : SDA passe de **1 à 0** pendant que SCL est à 1 ; **STOP** : SDA passe de **0 à 1** pendant que SCL est à 1.
+- **START** : SDA descend (**1 → 0**) alors que SCL reste à 1 ; **STOP** : SDA remonte (**0 → 1**) alors que SCL reste à 1.
 - **ACK** : le récepteur **tire SDA à 0** au 9ᵉ coup d’horloge ; NACK : SDA reste à 1.`,
-pieges:R`!! Coquille dans ton cours I2C : pour le **START**, SDA passe de **1 à 0** (et non de 0 à 1) pendant que SCL est haut ; c’est le **STOP** qui est un front montant de SDA.
+pieges:R`!! Attention à une coquille possible dans ton cours I2C : le **START** est un **front descendant** de SDA (1 → 0) avec SCL haut ; le **front montant** de SDA avec SCL haut, c’est le **STOP**.
 !! Arduino Uno : SDA = **A4**, SCL = **A5**.`},
 {h:'NFC et RFID',cov:'cours',
 simple:R`La RFID, c’est **un badge qui répond quand on l’appelle par radio** : le **lecteur** émet un champ ; une étiquette **passive** (sans pile) **s’alimente avec ce champ** (induction magnétique) et renvoie ses données. Le **NFC** est une RFID à **très courte portée (≤ 10 cm)** à **13,56 MHz**, utilisée par les smartphones, le paiement sans contact, les badges {{cours:Cours sur le NFC-RFID}}.`,
@@ -6190,8 +6209,8 @@ Le reste tombe dans la politique **DROP** ; les réponses passent grâce à ESTA
 **Q.** a) Reconnaître le format. b) Que signifient « 2b » et « 12 » ? c) Peut-on retrouver le mot de passe à partir de cette chaîne ?`,R`Format algo$coût$sel+empreinte.`,R`bcrypt, coût = 2^12 itérations.`,R`a) Une empreinte **bcrypt** (format [[$algo$coût$sel+empreinte]]).
 b) **2b** = version de bcrypt ; **12** = **coût** → 2¹² = 4096 itérations (volontairement lent).
 c) **Non** (hachage irréversible). On ne peut que **tester** des mots de passe un par un, ce qui est très lent avec bcrypt ; un mot de passe court ou courant reste vulnérable {{cours:CIEL2-U4-4 Chiffrage}}.`,2],
-[2,'Chaîne de certificats','',R`Le navigateur affiche pour intranet.labo.local : **LABO-ROOT-CA** → **LABO-SUB-CA** → **intranet.labo.local**.
-**Q.** a) Qui a signé chaque certificat ? b) Lequel doit être dans le magasin de confiance des postes ? c) Que se passe-t-il si le serveur n’envoie pas le certificat intermédiaire ?`,R`On remonte la chaîne jusqu’à la racine connue.`,R`AIA.`,R`a) intranet.labo.local est signé par **LABO-SUB-CA** ; LABO-SUB-CA par **LABO-ROOT-CA** ; la racine est **auto-signée**.
+[2,'Chaîne de certificats','',R`Le navigateur affiche pour intranet.atelier.lan : **LABO-ROOT-CA** → **LABO-SUB-CA** → **intranet.atelier.lan**.
+**Q.** a) Qui a signé chaque certificat ? b) Lequel doit être dans le magasin de confiance des postes ? c) Que se passe-t-il si le serveur n’envoie pas le certificat intermédiaire ?`,R`On remonte la chaîne jusqu’à la racine connue.`,R`AIA.`,R`a) intranet.atelier.lan est signé par **LABO-SUB-CA** ; LABO-SUB-CA par **LABO-ROOT-CA** ; la racine est **auto-signée**.
 b) **LABO-ROOT-CA** (déployée par GPO).
 c) Le client doit retrouver l’intermédiaire via l’**AIA** inscrit dans le certificat ; si l’URL AIA est injoignable → **erreur de chaîne** (« émetteur inconnu ») {{cours:CIEL2-U4-2-PKI}}.`,3],
 [2,'Matrice de flux → règles pfSense','',R`Matrice :
@@ -6267,7 +6286,7 @@ c) Authentification **par clé SSH** uniquement ([[PasswordAuthentication no]]),
 REV.more('web',[
 [2,'Lire une réponse HTTP','',R`~~~http
 HTTP/1.1 302 Found
-Location: https://intranet.labo.local/login?retour=%2Ftableau
+Location: https://intranet.atelier.lan/login?retour=%2Ftableau
 Set-Cookie: PHPSESSID=9f1c2a; Path=/; Secure; HttpOnly
 Content-Length: 0
 ~~~
@@ -7583,7 +7602,7 @@ memo:R`| Caractéristique | Formule / unité | Exemple |
 - Réponse à un saut (1ᵉʳ ordre) : **x(t) = x0 + Δx × (1 − e^(−t/τ))**.
 - Transmetteur 4-20 mA : **I = 4 + 16 × (X − Xmin) / EM** ; inversement **X = Xmin + EM × (I − 4) / 16**.
 - Capteur **actif** (produit lui-même un signal : thermocouple, piézo) / **passif** (doit être alimenté : thermistance, jauge). Sortie **analogique**, **numérique** (I2C, SPI, 1-Wire) ou **TOR** (tout ou rien).`,
-pieges:R`!! Confondre **résolution** et **précision** : afficher 21,37 °C ne veut pas dire que c’est juste à 0,01 °C près.
+pieges:R`!! Confondre **résolution** et **précision** : un affichage de 21,37 °C peut être faux de plusieurs dixièmes : beaucoup de chiffres n’est pas une garantie d’exactitude.
 !! La **sensibilité** a une **unité** (mV/°C, mA/bar) : ne jamais l’oublier.
 !! Le temps de réponse « à 63 % » (τ) n’est **pas** le temps pour atteindre la valeur finale (≈ 5τ).
 !! Dans une datasheet, **typ.** n’est pas une garantie : pour dimensionner, prendre **min.** ou **max.**`},
@@ -9184,7 +9203,7 @@ c) **10.40.0.1 → 10.40.3.253**, masque **255.255.252.0**, passerelle **10.40.3
 | VISITEURS (40) | VISITEURS net | pfSense | 53 TCP/UDP | Pass |
 | VISITEURS (40) | VISITEURS net | réseaux privés (RFC 1918) | any | Block |
 | VISITEURS (40) | VISITEURS net | any | TCP 80, 443 | Pass |
-Blocage par défaut en fin de liste sur chaque interface ; le retour est automatique (**stateful**).`,5],
+Sur chaque interface, la dernière règle (implicite) bloque tout ce qui reste ; le retour est automatique (**stateful**).`,5],
 ['wifi',2,'Wi-Fi des boîtiers','@capt',R`**Q7.** Les ESP32 ne savent faire que du **2,4 GHz** et du **WPA2-Personnel**. a) Quelle bande et quel SSID leur dédier ? b) Comment limiter le risque lié à une clé partagée ?`,R`SSID IoT séparé, VLAN 20.`,R`Phrase de passe longue + isolement.`,R`a) Un SSID **« ATLANTIS-IOT »** en **2,4 GHz** (canaux 1/6/11), **masqué ou non** (peu importe), associé au **VLAN 20**.
 b) **Phrase de passe longue et unique** (≥ 20 caractères), stockée hors du code public ; **isolement** du VLAN (seul MQTT 8883 vers le serveur autorisé) ; **isolation des clients** Wi-Fi ; idéalement réservation DHCP / liste des MAC connues pour **détecter** un appareil inconnu.`,3],
 ['proto',2,'DNS et certificat du broker','@res',R`**Q8.** Les ESP32 se connectent à **mqtt.aquarium.local** en TLS. a) Quel enregistrement DNS créer ? b) Que doit contenir le certificat du serveur pour que la vérification réussisse ? c) Que doit connaître l’ESP32 ?`,R`Enregistrement A ; SAN ; CA.`,R`Le nom demandé doit être dans le certificat.`,R`a) [[mqtt IN A 192.168.30.4]] dans la zone aquarium.local.
@@ -9974,7 +9993,7 @@ pieges:R`!! Diviser par \(\ln q\) avec \(0 < q < 1\) : \(\ln q\) est **négatif*
 !! Le résultat d’un seuil est un **entier** : on prend l’entier immédiatement supérieur.`}
 ],
 ex:[
-[1,'Abonnements fibre','Un fournisseur compte 2 000 abonnés fibre en janvier (mois 0) et en gagne 150 chaque mois.',R`1. Quelle est la nature de la suite \((u_n)\) des abonnés ? 2. Exprimer \(u_n\). 3. Combien d’abonnés au mois 12 ?`,R`On ajoute toujours le même nombre : quel type de suite ? Puis utilise la formule explicite.`,R`Arithmétique, \(u_0 = 2\,000\), \(r = 150\).`,R`1. On ajoute 150 chaque mois : suite **arithmétique** de raison \(r = 150\) et de premier terme \(u_0 = 2\,000\).
+[1,'Abonnements fibre','Un fournisseur compte 2 000 abonnés fibre en janvier (mois 0) et en gagne 150 chaque mois.',R`1. Quelle est la nature de la suite \((u_n)\) des abonnés ? 2. Exprimer \(u_n\). 3. Combien d’abonnés au mois 12 ?`,R`On ajoute toujours le même nombre : quel type de suite ? Puis utilise la formule explicite.`,R`Arithmétique, \(u_0 = 2\,000\), \(r = 150\).`,R`1. On ajoute 150 chaque mois : c’est une suite **arithmétique** : \(u_0 = 2\,000\) et la raison vaut \(r = 150\).
 2. \(u_n = 2\,000 + 150n\).
 3. \(u_{12} = 2\,000 + 150 \times 12 = \) **3 800 abonnés**.`,2],
 [1,'Atténuation dans une fibre','Un signal optique perd 4 % de sa puissance par kilomètre. Puissance injectée : 2 mW.',R`1. Justifier que la puissance \(P_n\) après \(n\) km forme une suite géométrique ; donner sa raison. 2. Calculer \(P_{10}\) (arrondi au µW).`,R`Perdre 4 %, c’est garder 96 %.`,R`\(q = 1 - 0{,}04 = 0{,}96\).`,R`1. Chaque kilomètre multiplie la puissance par \(1 - 0{,}04 = 0{,}96\) : suite **géométrique** de raison \(q = 0{,}96\), \(P_0 = 2\) mW.
@@ -11190,6 +11209,574 @@ REV.quiz.push(
 
 </script>
 <script>
+/* ===================== U3 : ORAL DE MATHÉMATIQUES =====================
+   Méthode, fiches outils, questions du professeur, grille, checklist et formats
+   de simulation. Textes rédigés pour l'appli ; exemples et valeurs inventés. */
+REV.ep('m-oral',{ep:'u3',group:'oral',name:'Oral de maths : la méthode en 7 étapes',abbr:'ORAL',color:'#3d8be0',icon:'target',cov:'hors',
+desc:'Une heure pour préparer un sujet qui mélange deux thèmes, puis un exposé et un entretien : la marche à suivre, étape par étape.',
+fiche:[
+{h:'Comment se passe l’oral',
+simple:R`Tu tires un **sujet** : une situation technique (réseau, capteur, signal…) qui fait appel à **deux thèmes de maths** et qui se termine par une **décision** à prendre (choisir une étape, accepter ou refuser, choisir une configuration).
+1. **Préparation** (1 h) : tu cherches au brouillon, sans document.
+2. **Exposé** : tu expliques ton raisonnement et ta décision.
+3. **Entretien** : le prof te fait préciser, vérifier ou reprendre un point.
+Ce qui compte : **traduire** la situation en maths, **choisir** un outil et dire pourquoi, **calculer proprement**, **contrôler**, puis **conclure dans le contexte**. Les connaissances en réseau ou en électronique ne remplacent jamais le calcul : les règles techniques utiles sont toujours données dans le sujet.`,
+exam:R`- L’exposé et l’entretien ont chacun une durée **maximale**, fixée par le centre : vérifie ta convocation. Un exposé complet en 10 minutes, c’est très bien.
+- La calculatrice suit les consignes du centre (mode examen activé **uniquement** quand on te le demande).
+- Une **autre démarche correcte et justifiée** est acceptée : il n’y a pas « une seule bonne méthode ».`,
+memo:R`| Compétence évaluée | Ce que tu dois montrer |
+|---|---|
+| **Modéliser** | Les données deviennent des objets mathématiques (suite, fonction, matrice, série, événement) avec des lettres définies |
+| **Choisir un outil** | Tu choisis une méthode et tu dis **pourquoi** elle convient |
+| **Justifier** | Tu cites la propriété utilisée **et** tu vérifies qu’elle s’applique |
+| **Calculer** | Calcul lisible, bons réglages de calculatrice, arrondis au bon moment |
+| **Interpréter** | Tous les critères sont comparés et la décision est dite avec ses unités |`,
+pieges:R`!! Donner un nombre sans **décision** : le sujet demande toujours de trancher.
+!! Raconter de l’électronique au lieu de calculer : la technique est dans l’énoncé, ton travail est mathématique.
+!! S’arrêter au premier critère favorable : **chaque** condition doit être vérifiée.`},
+{h:'Les 7 étapes : brouillon et phrase à dire',
+simple:R`Garde ces 7 étapes sous les yeux pendant l’heure de préparation. À chaque étape, écris **une trace courte** au brouillon. Tu peux revenir en arrière : si un contrôle échoue, retourne au modèle ou au calcul, c’est normal.`,
+memo:R`| Étape | Au brouillon | Une phrase à dire à l’oral |
+|---|---|---|
+| **1. Lire la décision** | Recopier la question finale ; souligner le verbe (choisir, valider, déterminer) et lister **chaque critère** chiffré | « On me demande de choisir… à condition que… et que… » |
+| **2. Nommer les données** | Une lettre par grandeur, avec sa **nature** (entier, réel) et son **unité** | « J’appelle n le nombre d’étapes, c’est un entier entre 0 et 8 ; t est un temps réel en ms. » |
+| **3. Traduire** | Le modèle écrit avec ces lettres : formule de suite, fonction, matrice ou événement | « Comme on ajoute toujours la même quantité, j’ai une suite arithmétique. » |
+| **4. Choisir l’outil** | L’outil retenu et une raison en 3 mots (« petit nombre de cas », « raison positive ») | « Je résous l’inéquation, et je contrôlerai avec une table de valeurs. » |
+| **5. Calculer** | Une égalité par ligne ; la valeur exacte avant l’arrondi | « Je trouve n supérieur ou égal à 4,2, donc le premier entier possible est 5. » |
+| **6. Contrôler** | Rang précédent, appartenance au domaine, unité, probabilité entre 0 et 1, produit MX = Y | « Je vérifie : au rang 4 le seuil n’est pas atteint, au rang 5 il l’est. » |
+| **7. Décider** | Tableau des critères : ✔ ou ✘ pour chacun, puis la décision | « Les deux critères sont respectés, je valide donc l’étape 5. » |
+++ Bloqué ? Dis **à quelle étape** tu es bloqué : « J’ai le modèle, mais je n’arrive pas à résoudre cette inéquation. » C’est une information précieuse pour le prof.`},
+{h:'Traduire les mots des critères',
+simple:R`La moitié des erreurs vient d’une **mauvaise traduction** d’un mot. Traduis chaque critère en symbole **avant** de calculer.`,
+memo:R`| Dans le sujet | En maths | Attention |
+|---|---|---|
+| « au moins 50 » | \(x \geq 50\) | 50 est **accepté** |
+| « au plus 50 » | \(x \leq 50\) | 50 est **accepté** |
+| « strictement inférieur à 50 » | \(x < 50\) | 50 est **refusé** |
+| « plus de 50 », « dépasse 50 » | \(x > 50\) | 50 est refusé |
+| « entre 2 et 5 » | \(2 \leq x \leq 5\) | bornes comprises, sauf mention contraire |
+| « toutes les conditions » | chaque critère doit être vrai | **un seul** échec suffit pour refuser |
+| « au moins un essai réussit » | contraire de « aucun ne réussit » | \(P = 1 - P(\text{aucun})\) |
+!! Un **entier** et un **réel** ne se traitent pas pareil : si le calcul donne \(n \geq 3{,}2\) et que n est entier, la réponse est **4**, pas 3.`},
+{h:'Organiser deux thèmes en une heure',
+simple:R`Le sujet contient **deux groupes de données**, souvent indépendants. Commence par le plus facile pour toi, termine-le, puis attaque l’autre. Les deux résultats se rejoignent à la fin, dans la décision.`,
+memo:R`| Minutes | Travail | Trace |
+|---|---|---|
+| 0 → 5 | Repérer la question finale et chaque critère chiffré | Liste des critères à vérifier |
+| 5 → 10 | Repérer les deux thèmes, nommer les données | Deux petits blocs de données |
+| 10 → 35 | Résoudre la première partie, puis la seconde | Modèles, calculs, propriétés |
+| 35 → 45 | Reprendre un blocage ou tenter une autre méthode | Démarche, même partielle |
+| 45 → 55 | Contrôler : bornes, unités, entiers, domaine | Un contrôle visible par résultat |
+| 55 → 60 | Préparer l’exposé | Plan en 4 points |
+**Plan d’exposé en 4 points** : 1) ce qu’on cherche et les deux thèmes ; 2) première partie : modèle, outil, résultat, contrôle ; 3) seconde partie, même logique ; 4) les critères réunis et la décision.
+++ Une partie inachevée n’est pas perdue : écris le **modèle** et la **piste** de calcul, et dis clairement ce que tu as prouvé et ce qu’il te reste à faire.`}
+],
+ex:[
+[1,'Traduire des critères','Un routeur doit traiter un débit d’au moins 400 Mbit/s, avec une latence strictement inférieure à 12 ms et un taux de perte au plus égal à 0,5 %.',R`Traduire chaque critère par une inégalité, en nommant les grandeurs.`,R`Trois critères, trois inégalités : attention aux bornes comprises ou non.`,R`« au moins » → ≥ ; « strictement inférieur » → < ; « au plus » → ≤.`,R`On note D le débit (Mbit/s), L la latence (ms) et p le taux de perte (%).
+- \(D \geq 400\) (400 est accepté) ;
+- \(L < 12\) (12 ms est **refusé**) ;
+- \(p \leq 0{,}5\) (0,5 % est accepté).
+Les trois conditions doivent être vraies **en même temps** pour valider le routeur.`,2],
+[1,'Repérer la décision','« Un capteur envoie une mesure toutes les 3 minutes ; sa batterie perd 4 % par jour. Les mesures de la semaine sont données. Le technicien remplace le capteur si la batterie descend sous 30 % avant la fin du mois **ou** si l’écart type des mesures dépasse 1,5 °C. Que doit-il faire ? »',R`Quelle est la décision à prendre et quels sont les critères ? Quels sont les deux thèmes mathématiques ?`,R`Cherche la question finale, puis les conditions chiffrées.`,R`Le mot « ou » change tout : un seul critère suffit pour remplacer.`,R`- **Décision** : remplacer ou garder le capteur.
+- **Critères** : batterie sous 30 % avant la fin du mois **ou** écart type au-delà de 1,5 °C. Avec « ou », **un seul** critère vrai suffit pour remplacer.
+- **Thèmes** : une **suite arithmétique** (on enlève 4 points de pourcentage par jour) et des **statistiques** (écart type de population de la série).`,2],
+[2,'Premier rang et contrôle','Un tampon contient 18 paquets à l’instant n = 0 et en reçoit 7 de plus à chaque cycle (n entier de 0 à 10). On cherche le premier cycle où il contient au moins 60 paquets.',R`Résoudre, puis contrôler le résultat comme à l’oral.`,R`Suite arithmétique, inéquation, puis test du rang précédent.`,R`\(u_n = 18 + 7n\) ; résous \(18 + 7n \geq 60\).`,R`- Modèle : \(u_0 = 18\), \(u_{n+1} = u_n + 7\), donc \(u_n = 18 + 7n\).
+- \(18 + 7n \geq 60 \iff 7n \geq 42 \iff n \geq 6\).
+- **Contrôle** : \(u_5 = 53 < 60\) et \(u_6 = 60 \geq 60\). La suite est croissante (on ajoute 7 > 0), donc aucun rang avant 6 ne convient.
+- **Décision** : le premier cycle est **n = 6** (6 appartient bien à 0…10).
+À l’oral : « Le rang 5 échoue avec 53 paquets, le rang 6 atteint exactement 60 ; comme la suite augmente, 6 est le premier. »`,3],
+[2,'Seuil réel, réponse entière','Le calcul d’un nombre minimal de répéteurs donne \(k \geq 2{,}35\).',R`Quelle réponse donner ? Et si la question portait sur une durée réelle ?`,R`Un nombre de répéteurs est un entier.`,R`On ne peut pas installer 2,35 répéteurs.`,R`- k est un **entier** : le plus petit entier \(\geq 2{,}35\) est **3** (2 ne suffit pas, car 2 < 2,35).
+- Si k était une **durée réelle** en secondes, la réponse serait l’intervalle \([2{,}35 \,;\, \ldots]\) limité au domaine du sujet.`,2],
+[3,'Présenter une partie inachevée','Ta partie « matrice » est construite (matrice et équations écrites) mais tu n’as pas fini de résoudre le système. L’autre partie est terminée.',R`Que dis-tu pendant l’exposé ?`,R`Dire ce qui est sûr, ce qui manque, et comment tu le finirais.`,R`Établi / à faire / comment vérifier.`,R`« J’ai **terminé** la partie statistique : la moyenne et l’écart type respectent les deux limites. Pour la partie codage, j’ai **construit** la matrice et écrit les deux équations, mais je n’ai **pas fini** la résolution. Je peux quand même **vérifier** n’importe quel couple candidat en l’injectant dans les deux équations. La décision finale dépend de ce résultat : si le couple est valide, je valide ; sinon je refuse. »
+Le prof voit que tu sais modéliser, choisir l’outil et contrôler, même sans le calcul final.`,3]
+],
+});
+REV.ep('m-outils',{ep:'u3',group:'oral',name:'Oral de maths : fiches outils',abbr:'OUTILS',color:'#3d8be0',icon:'gear',cov:'hors',
+desc:'Suites, fonctions, complexes, matrices 2×2, statistiques, probabilités : l’essentiel pour l’oral, avec le contrôle à faire à chaque fois.',
+fiche:[
+{h:'Suites arithmétique et géométrique',
+simple:R`- On **ajoute** toujours la même quantité r → **arithmétique** : \(u_{n+1} = u_n + r\), donc \(u_n = u_0 + nr\).
+- On **multiplie** toujours par le même nombre q → **géométrique** : \(u_{n+1} = q\,u_n\), donc \(u_n = u_0\,q^n\).
+Regarde bien **le premier rang** : la suite commence-t-elle à \(u_0\) ou à \(u_1\) ? Si elle commence à \(u_1\), alors \(u_n = u_1 + (n-1)r\).`,
+memo:R`| Je cherche | Méthode | Contrôle obligatoire |
+|---|---|---|
+| Le premier rang où \(u_n \geq S\) | Inéquation, ou table de valeurs des rangs autorisés | Calculer le **rang précédent** : il doit échouer |
+| Le sens de variation | Arithmétique : signe de r ; géométrique à termes positifs : q > 1 croît, 0 < q < 1 décroît | Dire la raison **à l’oral** (« on ajoute 7 > 0 ») |
+Exemple inventé : \(u_0 = 120\), on garde 80 % à chaque saut (\(q = 0{,}8\)). Premier n tel que \(u_n \leq 50\) ? \(u_3 = 61{,}44\), \(u_4 \approx 49{,}15\) → **n = 4** (et \(u_3 > 50\) le confirme).`,
+pieges:R`!! Compter \(u_0\) comme une première étape : au rang 0, **rien** n’a encore été fait.
+!! Confondre « ajouter la moitié de la valeur de départ » (arithmétique) et « garder la moitié à chaque fois » (géométrique).`},
+{h:'Fonctions affine et quadratique',
+simple:R`- **Affine** \(f(t) = at + b\) : croissante si a > 0, décroissante si a < 0. Pour un **seuil**, résous l’inéquation puis **garde seulement** les valeurs du domaine.
+- **Quadratique** \(g(t) = a(t - h)^2 + k\) avec a > 0 : un carré n’est jamais négatif, donc \(g(t) \geq k\), avec égalité en t = h. Le **minimum** vaut k, atteint en h **si h est dans le domaine**.`,
+memo:R`| Méthode pour le minimum | Ce qu’on écrit |
+|---|---|
+| **Forme avec un carré** | \(t^2 - 8t + 21 = (t-4)^2 + 5 \geq 5\), égalité en t = 4 |
+| **Dérivée** | \(g'(t) = 2t - 8\) : négative avant 4, positive après → minimum en 4 |
+Exemple inventé de seuil : \(f(t) = 3t - 5\) sur [0 ; 10], on veut \(f(t) \geq 13\) → \(t \geq 6\) → solutions **[6 ; 10]** ; en temps entiers : 6, 7, 8, 9, 10.`,
+pieges:R`!! Lire un minimum sur un graphique sans le **justifier** (carré ou signe de la dérivée).
+!! Oublier de vérifier que la valeur trouvée est **dans le domaine**.
+!! Si on demande un entier : comparer les entiers voisins.`},
+{h:'Nombres complexes : module et puissances de j',
+simple:R`Un complexe s’écrit \(z = a + jb\) avec \(j^2 = -1\) : a est la partie réelle, b la partie imaginaire. Son **module** est \(|z| = \sqrt{a^2 + b^2}\) (un réel ≥ 0). Si le sujet dit « amplitude de sortie = amplitude d’entrée × |z| », écris d’abord cette relation, puis calcule.`,
+memo:R`| À savoir | Valeur |
+|---|---|
+| \(j^1, j^2, j^3, j^4\) | \(j,\; -1,\; -j,\; 1\) (puis ça recommence : \(j^5 = j\)) |
+| Module de \(6 - 8j\) | \(\sqrt{36 + 64} = \sqrt{100} = 10\) |
+| Multiplier par j | (a ; b) devient (−b ; a) : le module ne change pas, car \(|j| = 1\) |
+Exemple inventé : entrée 2 V, gain complexe \(z = 0{,}6 + 0{,}8j\) → \(|z| = 1\) → sortie **2 V**.`,
+pieges:R`!! Écrire \(|a + jb| = a + b\) : c’est faux, il faut la racine de la somme des **carrés**.
+!! Oublier le carré de la partie imaginaire, ou traiter j comme 1.`},
+{h:'Matrices 2×2 : produit, déterminant, inverse',
+simple:R`Une matrice range des **règles de mélange** : chaque ligne fabrique une sortie à partir des entrées. Pour **retrouver les entrées**, on utilise l’inverse (si le déterminant n’est pas nul) ou on résout le système. On **contrôle toujours** en remultipliant : \(MX = Y\).`,
+memo:R`| Opération | Formule pour \(M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}\) |
+|---|---|
+| Produit | \(M\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}\) |
+| Déterminant | \(\det M = ad - bc\) |
+| Inverse (si det ≠ 0) | \(M^{-1} = \dfrac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\) |
+Exemple inventé : \(M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}\), sorties \(Y = \begin{pmatrix} 17 \\ 11 \end{pmatrix}\). det = 1 ≠ 0, \(M^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}\), \(X = \begin{pmatrix} 6 \\ 5 \end{pmatrix}\). **Contrôle** : 2×6 + 5 = 17 ✔ et 6 + 5 = 11 ✔.`,
+pieges:R`!! Inverser chaque coefficient séparément (\(1/a\), \(1/b\)…) : c’est faux.
+!! Multiplier dans le mauvais ordre : \(MX\) et non \(XM\).
+!! Ne contrôler qu’**une** des deux sorties.`},
+{h:'Statistiques : moyenne, médiane, écart type, fréquence',
+simple:R`- **Moyenne** : somme des valeurs ÷ nombre de valeurs (même unité que les mesures).
+- **Médiane** : valeurs rangées ; au milieu si l’effectif est impair, moyenne des deux du milieu s’il est pair.
+- **Écart type de population** \(\sigma\) : dispersion autour de la moyenne, avec une division par **N**. Sur la calculatrice, prends **σx** (et **pas sx**, qui divise par N − 1).
+- **Fréquence** d’une catégorie : nombre de valeurs dans la catégorie ÷ effectif total (entre 0 et 1).`,
+memo:R`| Formule | |
+|---|---|
+| Moyenne | \(\bar{x} = \dfrac{x_1 + x_2 + \cdots + x_N}{N}\) |
+| Variance de population | \(V = \dfrac{(x_1 - \bar{x})^2 + \cdots + (x_N - \bar{x})^2}{N}\) |
+| Écart type | \(\sigma = \sqrt{V}\) |
+Exemple inventé : délais 10 ; 12 ; 14 ; 12 ; 12 ms → moyenne 12 ms, médiane 12 ms, écarts −2 ; 0 ; 2 ; 0 ; 0 → \(V = 8/5 = 1{,}6\), \(\sigma \approx 1{,}265\) ms. Fréquence « au plus 12 ms » : 4/5 = 0,8.`,
+pieges:R`!! Prendre **sx** au lieu de **σx** : la valeur est un peu plus grande et peut changer la décision.
+!! Oublier que « au plus 12 » **inclut** 12.
+!! Arrondir l’écart type avant de le comparer au seuil.`},
+{h:'Probabilités : essais indépendants et « au moins un »',
+simple:R`Des essais **indépendants** : on **multiplie** leurs probabilités. Pour « au moins un succès », passe par le **contraire** : « aucun succès ».
+- Tous réussissent : \(p^n\).
+- Aucun ne réussit : \((1 - p)^n\).
+- Au moins un réussit : \(1 - (1 - p)^n\).`,
+memo:R`| Événement (n essais, succès p) | Probabilité |
+|---|---|
+| Tous les essais réussissent | \(p^n\) |
+| Aucun essai ne réussit | \((1-p)^n\) |
+| Au moins un essai réussit | \(1 - (1-p)^n\) |
+Exemple inventé : une trame passe avec p = 0,8 ; on l’envoie 3 fois. Au moins une arrivée : \(1 - 0{,}2^3 = 1 - 0{,}008 = 0{,}992\).`,
+pieges:R`!! **Additionner** les probabilités des essais (0,8 + 0,8 = 1,6 > 1 : impossible).
+!! Oublier de dire **où** l’indépendance sert : « comme les envois sont indépendants, je fais le produit ».
+!! Une probabilité est toujours entre 0 et 1 : sinon, il y a une erreur.`}
+],
+ex:[
+[1,'Arithmétique ou géométrique ?','a) Un disque se remplit de 25 Go par semaine. b) Le débit utile perd 15 % à chaque traversée de mur. c) Une pile de 9 V perd 0,3 V par mois.',R`Pour chaque cas, donner le type de suite et la relation de récurrence.`,R`Ajout constant ou multiplication constante ?`,R`Perdre 15 %, c’est garder 85 %.`,R`a) Arithmétique : \(u_{n+1} = u_n + 25\).
+b) Géométrique : \(u_{n+1} = 0{,}85\,u_n\).
+c) Arithmétique : \(u_{n+1} = u_n - 0{,}3\) (raison négative).`,2],
+[2,'Minimum par un carré','Le temps de réponse d’un service, en ms, vaut \(g(t) = t^2 - 10t + 32\) pour une charge t dans [0 ; 8].',R`Déterminer le minimum et la charge correspondante, en justifiant.`,R`Écris g sous la forme (t − h)² + k.`,R`\(t^2 - 10t = (t-5)^2 - 25\).`,R`\(g(t) = (t-5)^2 - 25 + 32 = (t-5)^2 + 7\).
+Un carré n’est jamais négatif, donc \(g(t) \geq 7\), avec égalité pour t = 5, qui appartient à [0 ; 8].
+**Minimum : 7 ms, atteint pour une charge de 5.**
+Contrôle par la dérivée : \(g'(t) = 2t - 10\), négative avant 5 et positive après.`,3],
+[2,'Retrouver les entrées','Deux capteurs envoient x et y ; on transmet \(Y = MX\) avec \(M = \begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}\). On reçoit \(Y = \begin{pmatrix} 26 \\ 12 \end{pmatrix}\).',R`Retrouver x et y, puis contrôler.`,R`Déterminant, inverse, produit, puis remultiplication.`,R`det = 3 × 1 − 1 × 1.`,R`det M = 3 − 1 = 2 ≠ 0, donc M est inversible.
+\(M^{-1} = \dfrac{1}{2}\begin{pmatrix} 1 & -1 \\ -1 & 3 \end{pmatrix}\), d’où \(X = \dfrac{1}{2}\begin{pmatrix} 26 - 12 \\ -26 + 36 \end{pmatrix} = \begin{pmatrix} 7 \\ 5 \end{pmatrix}\).
+**Contrôle** : 3×7 + 5 = 26 ✔ ; 7 + 5 = 12 ✔. Donc x = 7 et y = 5.`,3],
+[2,'σx ou sx ?','Série de 4 mesures : 20 ; 22 ; 22 ; 24 (en °C). Critère : écart type au plus 1,5 °C.',R`Calculer l’écart type de population et conclure. Que se passerait-il avec sx ?`,R`Moyenne, écarts, carrés, division par N.`,R`Les écarts valent −2 ; 0 ; 0 ; 2.`,R`Moyenne 22 °C. Variance de population \(\dfrac{4 + 0 + 0 + 4}{4} = 2\), \(\sigma = \sqrt{2} \approx 1{,}414\) °C ≤ 1,5 → **critère respecté**.
+Avec sx (division par 3) : \(\sqrt{8/3} \approx 1{,}633\) > 1,5 → on refuserait **à tort**. D’où l’importance de σx.`,2],
+[2,'Combien d’envois ?','Une trame arrive avec une probabilité 0,6 ; les envois sont indépendants. On veut une probabilité d’au moins une arrivée d’au moins 0,95.',R`Trouver le nombre minimal d’envois n.`,R`\(1 - 0{,}4^n \geq 0{,}95\).`,R`Calcule \(0{,}4^n\) pour n = 2, 3, 4.`,R`On veut \(0{,}4^n \leq 0{,}05\).
+- n = 3 : \(0{,}4^3 = 0{,}064\) > 0,05 → 1 − 0,064 = 0,936 < 0,95 ✘
+- n = 4 : \(0{,}4^4 = 0{,}0256\) ≤ 0,05 → 0,9744 ≥ 0,95 ✔
+La probabilité augmente avec n, donc **n = 4** envois minimum (et le rang 3 échoue, ce qui le confirme).`,3],
+[1,'Puissances de j','Calculer \(j^6\), \(j^{11}\) et le module de \(z = 5 - 12j\).',R`Utiliser le cycle des puissances de j.`,R`Le cycle est de longueur 4.`,R`6 = 4 + 2 ; 11 = 8 + 3.`,R`\(j^6 = j^2 = -1\) ; \(j^{11} = j^3 = -j\) ; \(|5 - 12j| = \sqrt{25 + 144} = \sqrt{169} = 13\).`,2]
+],
+});
+REV.ep('m-prof',{ep:'u3',group:'oral',name:'Oral de maths : les questions du prof',abbr:'ENTRETIEN',color:'#3d8be0',icon:'bulb',cov:'hors',
+desc:'Ce que le prof peut te demander pendant l’entretien, et comment répondre, même quand tu t’es trompé ou que tu n’as pas fini.',
+fiche:[
+{h:'Les questions fréquentes',
+simple:R`L’entretien n’est pas un piège : le prof cherche à voir **ce que tu as compris**. Écoute la question jusqu’au bout, reformule si besoin, puis reviens aux **données** ou à la **propriété** sans tout recalculer.`,
+memo:R`| Question possible | Comment répondre |
+|---|---|
+| « Pourquoi une suite géométrique ? » | Montre le mot de l’énoncé : « on garde 80 % à chaque saut, donc on multiplie par 0,8 à chaque fois. » |
+| « Comment savez-vous que c’est le **premier** rang ? » | « La suite est croissante et le rang précédent échoue : j’ai calculé \(u_4\) et \(u_5\). » |
+| « Pourquoi ce minimum est-il le plus petit sur tout l’intervalle ? » | « Le carré n’est jamais négatif, donc g(t) ≥ k sur tout l’intervalle ; on a l’égalité en h, qui appartient au domaine. » |
+| « Pourquoi avoir multiplié les probabilités ? » | « Parce que les essais sont indépendants, c’est écrit dans l’énoncé. » |
+| « Quel écart type avez-vous pris ? » | « L’écart type de population, σx, avec une division par N. » |
+| « Pourquoi la matrice est-elle inversible ? » | « Son déterminant vaut … , il n’est pas nul. » |
+| « Pouvez-vous vérifier ce résultat autrement ? » | Remultiplier (MX = Y), tester le rang voisin, faire une table de valeurs, calculer par la dérivée au lieu du carré |
+| « Que se passe-t-il si le seuil devient … ? » | Reprendre **seulement** l’étape concernée et dire si la décision change |`},
+{h:'Présenter une recherche incomplète',
+simple:R`Tu n’as pas tout fini ? C’est fréquent, et ce n’est pas grave si tu le présentes bien. Le prof évalue des **compétences** : un modèle juste et une méthode expliquée rapportent des points, même sans le résultat final.`,
+memo:R`| Dis… | Exemple |
+|---|---|
+| Ce qui est **établi** | « La partie probabilité est terminée : il faut 3 envois. » |
+| Ce qui **manque** | « Pour la fonction, j’ai la forme avec le carré mais je n’ai pas fini de conclure. » |
+| Comment tu **finirais** | « Il me resterait à vérifier que h appartient au domaine, puis à comparer le minimum au seuil. » |
+| Ce que la décision **devient** | « Si ce minimum est sous 9 ms, je valide ; sinon je refuse. » |`,
+pieges:R`!! Cacher une partie inachevée ou inventer un résultat : le prof le verra à la première question.`},
+{h:'Réagir à une erreur trouvée pendant l’entretien',
+memo:R`| Étape | Exemple de phrase |
+|---|---|
+| Reconnaître | « Oui, ici j’ai divisé par N − 1 au lieu de N. » |
+| Corriger l’étape | « Avec σx, l’écart type devient 0,92 V. » |
+| Propager | « Le seuil est 1 V : la série est donc acceptée, la décision change. » |`,
+simple:R`Le prof te montre une erreur, ou tu la repères toi-même ? Bonne nouvelle : **corriger** une erreur est une compétence évaluée.
+1. Reconnais-la calmement : « Oui, j’ai pris sx au lieu de σx. »
+2. Corrige **seulement** l’étape fausse.
+3. Dis **ce que ça change** pour la décision : « Avec σx, l’écart type passe sous le seuil, donc la décision devient : j’accepte. »`,
+pieges:R`!! Défendre un calcul faux par principe.
+!! Tout recommencer depuis le début : corrige la ligne concernée et propage.`}
+],
+ex:[
+[2,'Répondre à « Pourquoi ce rang ? »','Tu as annoncé que le premier rang est 7 pour \(u_n = 40 + 9n \geq 100\).',R`Préparer la réponse à « Comment être sûr que 7 est le premier ? ».`,R`Variation de la suite + rang précédent.`,R`Calcule \(u_6\) et \(u_7\).`,R`« La suite est croissante, car on ajoute 9, qui est positif. \(u_6 = 94 < 100\) : le rang 6 ne suffit pas ; \(u_7 = 103 \geq 100\). Donc 7 est bien le **premier** rang qui convient. »`,2],
+[3,'Une erreur repérée','Pendant l’entretien, le prof te fait remarquer que tu as calculé « au moins un succès sur 2 essais (p = 0,7) » par 0,7 + 0,7.',R`Que réponds-tu ?`,R`Reconnaître, corriger, propager à la décision.`,R`Passe par l’événement contraire.`,R`« Vous avez raison : additionner donne 1,4, ce qui est impossible pour une probabilité. Les essais sont indépendants, donc la probabilité qu’aucun ne réussisse est \(0{,}3^2 = 0{,}09\), et celle d’au moins un succès est \(1 - 0{,}09 = 0{,}91\). Le seuil demandé était 0,9 : **la décision reste : je valide**, mais maintenant elle est justifiée. »`,3]
+],
+});
+/* ---------------- grille, checklist et simulation ---------------- */
+REV.moral = {
+  levels: [['N1', 'Non acquis', 1], ['N2', 'Fragile', 2], ['N3', 'Attendu', 3], ['N4', 'Approfondi', 4]],
+  grid: [
+    ['Modéliser', 4, 'Transformer les données en objets mathématiques avec des lettres, des unités et des hypothèses claires.',
+      ['Les données restent du texte, aucun objet mathématique exploitable.', 'Un modèle existe mais une variable ou une hypothèse est floue.', 'Les bons modèles sont construits, variables et hypothèses précisées.', 'Les modèles sont reliés entre eux et leur domaine de validité est discuté.']],
+    ['Choisir un outil', 4, 'Choisir une méthode adaptée et expliquer pourquoi elle convient.',
+      ['Pas de démarche, ou un outil qui ne répond pas à la question.', 'L’outil marche, mais le choix n’est pas expliqué ou vient d’une aide.', 'Outil pertinent, avec son intérêt expliqué.', 'Plusieurs démarches comparées, la plus efficace est retenue.']],
+    ['Justifier', 4, 'Citer la propriété utilisée et vérifier qu’elle s’applique.',
+      ['Une affirmation sans argument.', 'Argument incomplet : une condition d’application est oubliée.', 'Propriété énoncée et conditions vérifiées.', 'Propriété prouvée, cas limite ou généralisation discutés.']],
+    ['Calculer', 4, 'Mener un calcul juste et lisible, avec les bons réglages et les bons arrondis.',
+      ['Calcul inexploitable ou paramètres incohérents.', 'Calcul en partie juste, contrôles insuffisants.', 'Calcul rigoureux, paramètres et arrondis maîtrisés.', 'Résultat contrôlé par une autre méthode, précision utile conservée.']],
+    ['Interpréter', 4, 'Comparer tous les critères et conclure dans le contexte, avec les unités.',
+      ['Conclusion sans lien avec les calculs.', 'Une partie des critères seulement, ou conclusion vague.', 'Tous les critères comparés, décision claire avec unités.', 'Portée de la décision et limites du modèle discutées.']],
+  ],
+  note: 'Barème d’entraînement : 1 à 4 points par compétence selon le niveau, total sur 20. Le jour de l’oral, le prof applique le barème propre au sujet.',
+  checklist: [
+    'J’ai répondu à la **question finale** (une décision), pas seulement calculé un nombre.',
+    'Chaque lettre est définie, avec sa **nature** (entier ou réel) et son **unité**.',
+    'La **propriété** utilisée est citée et ses conditions sont vérifiées.',
+    'Chaque résultat est **dans le domaine** autorisé.',
+    '« Au moins », « au plus », « strictement » : les **bornes** sont bien traitées.',
+    'Pour un premier rang, j’ai **testé le rang précédent**.',
+    'Matrice : le produit MX redonne **chacune des deux** sorties.',
+    'Probabilité : l’événement calculé est le bon, et le résultat est **entre 0 et 1**.',
+    'Chaque critère est vérifié avec des valeurs **non arrondies** jusqu’à la comparaison finale.',
+    'Je sais dire la décision en **deux phrases**, dans le contexte.',
+  ],
+  presets: [
+    { name: 'Simulation complète : préparation 1 h + exposé + entretien', phases: [
+      { name: 'Préparation', min: 60, at: [[5, 'Décision et critères relevés'], [10, 'Deux thèmes et données nommés'], [35, 'Les deux parties doivent être résolues'], [45, 'Fin des reprises : passe aux contrôles'], [55, 'Contrôles faits : prépare ton exposé en 4 points']] },
+      { name: 'Exposé', min: 15, adj: true, at: [[1, 'Question et deux thèmes annoncés'], [-2, 'Il faut conclure : critères et décision']] },
+      { name: 'Entretien', min: 20, adj: true, at: [] }],
+      note: 'Exposé et entretien : règle leur durée maximale selon ta convocation, elle dépend du centre.' },
+    { name: 'Préparation seule (1 h)', phases: [
+      { name: 'Préparation', min: 60, at: [[5, 'Décision et critères relevés'], [10, 'Deux thèmes et données nommés'], [35, 'Les deux parties doivent être résolues'], [45, 'Fin des reprises : passe aux contrôles'], [55, 'Contrôles faits : prépare ton exposé en 4 points']] }] },
+    { name: 'Exposé + entretien', phases: [
+      { name: 'Exposé', min: 15, adj: true, at: [[1, 'Question et deux thèmes annoncés'], [-2, 'Il faut conclure : critères et décision']] },
+      { name: 'Entretien', min: 20, adj: true, at: [] }],
+      note: 'Pour t’entraîner à présenter un sujet déjà préparé.' },
+  ],
+};
+REV.flash.push(
+['m-oral','Les 7 étapes de l’oral de maths','Lire la décision → nommer les données → traduire → choisir l’outil → calculer → contrôler → décider.'],
+['m-oral','« au moins 20 » en maths','\\(x \\geq 20\\) : 20 est accepté.'],
+['m-oral','« strictement inférieur à 20 »','\\(x < 20\\) : 20 est refusé.'],
+['m-oral','Calcul : \\(n \\geq 4{,}3\\), n entier','Réponse **5** (le plus petit entier ≥ 4,3).'],
+['m-oral','« Toutes les conditions » : quand refuser ?','Dès qu’**une seule** condition est fausse.'],
+['m-outils','Contrôle d’un premier rang','Montrer que le **rang précédent échoue** et que la suite est monotone.'],
+['m-outils','Minimum de \\(a(t-h)^2 + k\\) (a > 0)','k, atteint en t = h (si h est dans le domaine), car un carré n’est jamais négatif.'],
+['m-outils','\\(j^2,\\ j^3,\\ j^4\\)','\\(-1,\\ -j,\\ 1\\)'],
+['m-outils','Module de \\(a + jb\\)','\\(\\sqrt{a^2 + b^2}\\) (jamais a + b).'],
+['m-outils','Inverse de \\(\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\)','\\(\\dfrac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}\\), si \\(ad - bc \\neq 0\\).'],
+['m-outils','Écart type à prendre sur la calculatrice','**σx** (population, division par N), pas sx.'],
+['m-outils','P(au moins un succès sur n essais indépendants)','\\(1 - (1-p)^n\\)'],
+['m-prof','Le prof trouve une erreur : que faire ?','La reconnaître, corriger **l’étape** concernée, dire ce que ça change pour la **décision**.'],
+['m-prof','Présenter une partie inachevée','Ce qui est établi → ce qui manque → comment je finirais → ce que la décision deviendrait.']
+);
+REV.quiz.push(
+['m-oral','« Le délai doit être au plus de 40 ms. » Un délai de 40 ms est…',['refusé','accepté','à arrondir','hors sujet'],1,'« Au plus » se traduit par ≤ : la borne est comprise.'],
+['m-oral','Le calcul donne n ≥ 6,1 avec n entier. Le premier rang est…',['6','6,1','7','5'],2,'Le plus petit entier supérieur ou égal à 6,1 est 7.'],
+['m-outils','Sur la calculatrice, l’écart type de population est…',['sx','σx','x̄','Σx'],1,'σx divise par N ; sx divise par N − 1.'],
+['m-outils','Deux essais indépendants réussissent chacun avec p = 0,5. P(au moins un succès) =',['1','0,25','0,75','0,5'],2,'1 − 0,5² = 0,75.'],
+['m-outils','\\(|3 + 4j|\\) vaut…',['7','5','25','1'],1,'\\(\\sqrt{9 + 16} = 5\\).'],
+['m-outils','Une matrice 2×2 est inversible si…',['ad + bc ≠ 0','ad − bc ≠ 0','a ≠ 0','tous ses coefficients sont non nuls'],1,'Le déterminant ad − bc doit être non nul.']
+);
+/* mise en avant dans l'espace U3 */
+(function () {
+  var u3 = REV.epreuves.filter(function (e) { return e.id === 'u3'; })[0];
+  if (u3) u3.feature = { kicker: 'Épreuve orale', icon: 'chat', title: 'Oral de maths',
+    intro: 'Une heure de préparation sur un sujet qui mélange **deux thèmes**, puis un exposé et un entretien. Entraîne-toi sur des sujets inventés, avec la correction en 7 étapes, le chrono de la vraie épreuve et la grille des 5 compétences.',
+    tools: [['#ep/u3/sujet', 'dice', 'Sujets d’oral', 'Deux thèmes, une décision, correction en 7 étapes'],
+      ['#ep/u3/simu', 'clock', 'Simulation d’oral', 'Préparation 1 h avec repères, exposé et entretien réglables'],
+      ['#ep/u3/grille', 'check', 'Auto-évaluation /20', '5 compétences, historique, 10 contrôles avant de conclure']] };
+})();
+
+</script>
+<script>
+/* ===================== U3 : GÉNÉRATEUR DE SUJETS D'ORAL =====================
+   Un sujet = une situation technique + deux parties de thèmes différents + une décision
+   à plusieurs critères (4 propositions, une seule respecte toutes les conditions).
+   Correction en 7 étapes. Situations et valeurs inventées, reproductibles par graine. */
+(function () {
+  'use strict';
+  const { ri, pick, rng } = REV.gen.tools;
+  // nombres à la française : texte (12,5 ; −3) et formule (12{,}5)
+  const num = (x, d) => { const v = +(+x).toFixed(d == null ? 4 : d); return String(v); };
+  const ft = (x, d) => num(x, d).replace('-', '−').replace('.', ',');
+  const fm = (x, d) => num(x, d).replace('.', '{,}');
+  const shuffle = (r, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const de = (s) => (/^[aeiouéèêh]/i.test(s) ? 'd’' : 'de ') + s;   // « de lancer », « d’envoyer »
+
+  // ---------------- les parties (une par thème) ----------------
+  // kind 'int' : la réponse est un entier (rang, minute, nombre d'envois) ; 'bool' : conforme ou non.
+  const B = {};
+
+  B.suiteA = { theme: 'Suites', kind: 'int', make(r) {
+    const C = pick(r, [
+      { t: (a, b) => `La file d’attente d’un commutateur contient ${a} trames au cycle 0. À chaque cycle, ${b} trames de plus y arrivent.`, u: 'trames', g: 'le nombre de trames dans la file', v: 'cycle', say: (n) => `envoyer l’alerte de saturation au cycle ${n}`, w: 'L’alerte de saturation part au premier cycle où la file contient' },
+      { t: (a, b) => `Un serveur de journaux occupe ${a} Go au jour 0 et ajoute ${b} Go chaque jour.`, u: 'Go', g: 'l’espace occupé', v: 'jour', say: (n) => `lancer l’archivage le jour ${n}`, w: 'L’archivage est lancé le premier jour où l’espace occupé atteint' },
+      { t: (a, b) => `Un point d’accès compte ${a} clients connectés à l’ouverture (heure 0), puis ${b} de plus chaque heure.`, u: 'clients', g: 'le nombre de clients', v: 'heure', say: (n) => `activer le second point d’accès à l’heure ${n}`, w: 'Le second point d’accès s’active à la première heure où l’on compte' },
+    ]);
+    const u0 = ri(r, 6, 40), q = ri(r, 3, 12), N = ri(r, 9, 12), n = ri(r, 2, N - 2);
+    const S = u0 + q * (n - 1) + ri(r, 1, q), x = (S - u0) / q;
+    const u = (k) => u0 + q * k;
+    return { p: { u0, r: q, N, S }, ans: n, say: C.say,
+      text: `${C.t(u0, q)} ${C.w} **au moins ${S} ${C.u}**. Le ${C.v} est un entier de 0 à ${N}.`,
+      ask: `le premier ${C.v} où ${C.g} atteint au moins ${S} ${C.u}`,
+      crit: `${cap(C.g)} au moins égal à ${S} ${C.u}, au premier ${C.v} possible (entre 0 et ${N})`,
+      nom: R`n : numéro du ${C.v}, **entier** de 0 à ${N} ; \(u_n\) : ${C.g} au ${C.v} n, en ${C.u}.`,
+      trad: R`On ajoute toujours ${q} : \(u_0 = ${u0}\), \(u_{n+1} = u_n + ${q}\). Critère : \(u_n \geq ${S}\).`,
+      outil: R`Suite **arithmétique** de raison ${q} : formule explicite \(u_n = ${u0} + ${q}n\), puis inéquation et test du rang précédent.`,
+      calc: R`\(${u0} + ${q}n \geq ${S} \iff ${q}n \geq ${S - u0} \iff n \geq ${Number.isInteger(x) ? x : R`\dfrac{${S - u0}}{${q}} \approx ${fm(x, 2)}`}\). n est entier : **n = ${n}**.`,
+      ctrl: R`\(u_{${n - 1}} = ${u(n - 1)} < ${S}\) et \(u_{${n}} = ${u(n)} \geq ${S}\). La suite est croissante (on ajoute ${q} > 0) : aucun rang avant ${n} ne convient. ${n} est bien entre 0 et ${N}.`,
+      res: `premier ${C.v} : ${n}`,
+      row: [`${cap(C.g)} ≥ ${S} ${C.u}`, `rang ${n} (u = ${u(n)})`],
+      oral: `Pour la première partie, ${C.g} augmente toujours de ${q} : c’est une suite arithmétique. Le premier ${C.v} est ${n}, car au ${C.v} ${n - 1} on n’a que ${u(n - 1)} ${C.u}.` };
+  } };
+
+  B.suiteG = { theme: 'Suites', kind: 'int', make(r) {
+    const C = pick(r, [
+      { t: (a, q) => `La pile d’un capteur sans fil contient ${a} mAh au jour 0. Chaque jour, elle conserve ${ft(q * 100)} % de sa charge de la veille.`, u: 'mAh', g: 'la charge de la pile', v: 'jour', crit: 'au plus', say: (n) => `changer la pile le jour ${n}`, w: 'La pile doit être changée le premier jour où sa charge est' },
+      { t: (a, q) => `Une sauvegarde de ${a} Mo passe plusieurs fois dans un compresseur. Chaque passe conserve ${ft(q * 100)} % de la taille précédente.`, u: 'Mo', g: 'la taille du fichier', v: 'nombre de passes', crit: 'au plus', say: (n) => `programmer ${n} passes de compression`, w: 'On veut le plus petit nombre de passes pour lequel la taille est' },
+    ]);
+    let A0, q, n, S, lo, hi;
+    for (let k = 0; k < 50; k++) {
+      A0 = pick(r, [80, 100, 120, 160, 200, 250]); q = pick(r, [0.5, 0.6, 0.75, 0.8, 0.9]);
+      n = ri(r, 2, q >= 0.8 ? 7 : 5);
+      lo = A0 * q ** n; hi = A0 * q ** (n - 1);
+      S = Math.round((lo + (hi - lo) * ri(r, 25, 75) / 100) * 10) / 10;
+      if (S - lo > 0.05 && hi - S > 0.05) break;
+    }
+    const N = n + ri(r, 2, 4), u = (k) => A0 * q ** k;
+    return { p: { A0, q, N, S }, ans: n, say: C.say,
+      text: `${C.t(A0, q)} ${C.w} **au plus ${ft(S, 1)} ${C.u}** (entier n de 0 à ${N}).`,
+      ask: `le premier rang n où ${C.g} est au plus ${ft(S, 1)} ${C.u}`,
+      crit: `${cap(C.g)} au plus ${ft(S, 1)} ${C.u}, au premier rang possible`,
+      nom: R`n : ${C.v}, **entier** de 0 à ${N} ; \(u_n\) : ${C.g}, en ${C.u}.`,
+      trad: R`On multiplie toujours par ${ft(q)} : \(u_0 = ${A0}\), \(u_{n+1} = ${fm(q)}\,u_n\). Critère : \(u_n \leq ${fm(S, 1)}\).`,
+      outil: R`Suite **géométrique** de raison ${ft(q)} : \(u_n = ${A0} \times ${fm(q)}^n\). Les termes sont positifs et 0 < q < 1, donc la suite **décroît** : une table de valeurs des rangs voisins suffit.`,
+      calc: R`\(u_{${n - 1}} = ${A0} \times ${fm(q)}^{${n - 1}} \approx ${fm(hi, 2)}\) et \(u_{${n}} = ${A0} \times ${fm(q)}^{${n}} \approx ${fm(lo, 2)}\). Premier rang : **n = ${n}**.`,
+      ctrl: R`\(u_{${n - 1}} \approx ${fm(hi, 2)} > ${fm(S, 1)}\) (échec) et \(u_{${n}} \approx ${fm(lo, 2)} \leq ${fm(S, 1)}\) (succès). La suite décroît : les rangs suivants restent sous le seuil, les précédents sont au-dessus.`,
+      res: `premier rang : ${n}`,
+      row: [`${cap(C.g)} ≤ ${ft(S, 1)} ${C.u}`, `rang ${n} (≈ ${ft(lo, 2)} ${C.u})`],
+      oral: `Pour la première partie, ${C.g} est multipliée par ${ft(q)} à chaque étape : c’est une suite géométrique décroissante. Le premier rang qui convient est ${n}, car au rang ${n - 1} on a encore environ ${ft(hi, 2)} ${C.u}.` };
+  } };
+
+  B.affine = { theme: 'Fonctions', kind: 'int', make(r) {
+    const C = pick(r, [
+      { t: (a, b) => R`Pendant la charge, le niveau d’une batterie (en %) vaut \(f(t) = ${b} + ${a}t\), où t est la durée en minutes.`, u: '%', g: 'le niveau de charge', say: (t) => `débrancher le chargeur à la minute ${t}`, w: 'On débranche à la première minute entière où le niveau atteint' },
+      { t: (a, b) => R`Au démarrage d’une liaison, le débit (en Mbit/s) vaut \(f(t) = ${b} + ${a}t\), où t est le temps en secondes.`, u: 'Mbit/s', g: 'le débit', say: (t) => `lancer le test de transfert à la seconde ${t}`, w: 'Le test de transfert démarre à la première seconde entière où le débit atteint' },
+    ]);
+    const a = ri(r, 3, 9), b = ri(r, 5, 30), T = ri(r, 9, 12), t = ri(r, 2, T - 2);
+    const S = b + a * (t - 1) + ri(r, 1, a), x = (S - b) / a;
+    return { p: { a, b, T, S }, ans: t, say: C.say,
+      text: `${C.t(a, b)} ${C.w} **au moins ${S} ${C.u}**. On ne considère que les valeurs **entières** de t entre 0 et ${T}.`,
+      ask: `la première valeur entière de t où ${C.g} atteint au moins ${S} ${C.u}`,
+      crit: `${cap(C.g)} au moins ${S} ${C.u}, au premier instant entier (0 à ${T})`,
+      nom: R`t : temps, réel de [0 ; ${T}], mais seules les valeurs **entières** sont autorisées ; \(f(t)\) en ${C.u}.`,
+      trad: R`Critère : \(${b} + ${a}t \geq ${S}\), avec t entier dans [0 ; ${T}].`,
+      outil: R`Fonction **affine** de coefficient ${a} > 0, donc **croissante** : je résous l’inéquation, puis je garde le premier entier du domaine.`,
+      calc: R`\(${a}t \geq ${S - b} \iff t \geq ${Number.isInteger(x) ? x : R`\dfrac{${S - b}}{${a}} \approx ${fm(x, 2)}`}\). Solutions réelles : \([${Number.isInteger(x) ? x : fm(x, 2)} \,;\, ${T}]\) ; premier entier : **t = ${t}**.`,
+      ctrl: R`\(f(${t - 1}) = ${b + a * (t - 1)} < ${S}\) et \(f(${t}) = ${b + a * t} \geq ${S}\) ; ${t} appartient bien à [0 ; ${T}].`,
+      res: `première valeur entière : ${t}`,
+      row: [`${cap(C.g)} ≥ ${S} ${C.u}`, `t = ${t} (f = ${b + a * t})`],
+      oral: `Pour la première partie, f est affine de coefficient ${a} positif, donc croissante. L’inéquation donne t ≥ ${Number.isInteger(x) ? x : ft(x, 2)} ; le premier entier est ${t}, et je vérifie que f(${t - 1}) est encore trop bas.` };
+  } };
+
+  B.proba = { theme: 'Probabilités', kind: 'int', make(r) {
+    const C = pick(r, [
+      { t: (p) => `Un capteur LoRa envoie la même mesure plusieurs fois. Chaque envoi arrive à la passerelle avec une probabilité de ${ft(p)}, indépendamment des autres.`, v: 'envois', say: (n) => `programmer ${n} envois par mesure`, w: 'On veut la probabilité qu’au moins un envoi arrive' },
+      { t: (p) => `Un client Wi-Fi tente de s’associer à un point d’accès. Chaque tentative réussit avec une probabilité de ${ft(p)}, indépendamment des autres.`, v: 'tentatives', say: (n) => `autoriser ${n} tentatives`, w: 'On veut la probabilité qu’au moins une tentative réussisse' },
+    ]);
+    let p, s, n;
+    for (let k = 0; k < 80; k++) {
+      p = pick(r, [0.5, 0.6, 0.7, 0.75, 0.8, 0.9]); s = pick(r, [0.9, 0.95, 0.98, 0.99, 0.995, 0.999]);
+      n = 0; let tie = false;
+      for (let m = 1; m <= 8; m++) { const v = 1 - (1 - p) ** m; if (Math.abs(v - s) < 1e-6) tie = true; if (!n && v >= s) n = m; }
+      if (!tie && n >= 2 && n <= 7) break;
+    }
+    const P = (m) => 1 - (1 - p) ** m, q = +(1 - p).toFixed(2);
+    return { p: { p, s }, ans: n, say: C.say,
+      text: `${C.t(p)} ${C.w} soit **au moins ${ft(s)}**, avec le plus petit nombre de ${C.v} (entier de 1 à 8).`,
+      ask: `le nombre minimal de ${C.v} pour que P(au moins un succès) ≥ ${ft(s)}`,
+      crit: `Probabilité d’au moins un succès au moins égale à ${ft(s)}, avec le moins de ${C.v} possible`,
+      nom: R`n : nombre de ${C.v}, **entier** de 1 à 8 ; \(p = ${fm(p)}\) : probabilité de succès d’un essai.`,
+      trad: R`Événement cherché : « au moins un succès ». Son contraire : « aucun succès ». Critère : \(P_n \geq ${fm(s)}\).`,
+      outil: R`Essais **indépendants** : on multiplie. \(P(\text{aucun succès}) = ${fm(q)}^n\), donc \(P_n = 1 - ${fm(q)}^n\).`,
+      calc: R`\(P_{${n - 1}} = 1 - ${fm(q)}^{${n - 1}} \approx ${fm(P(n - 1), 4)}\) et \(P_{${n}} = 1 - ${fm(q)}^{${n}} \approx ${fm(P(n), 4)}\). Minimum : **n = ${n}**.`,
+      ctrl: R`\(P_{${n - 1}} \approx ${fm(P(n - 1), 4)} < ${fm(s)}\) et \(P_{${n}} \approx ${fm(P(n), 4)} \geq ${fm(s)}\) ; ce sont bien des nombres entre 0 et 1. \(P_n\) augmente avec n (on retire une puissance qui diminue).`,
+      res: `${n} ${C.v}`,
+      row: [`P(au moins un succès) ≥ ${ft(s)}`, `n = ${n} (P ≈ ${ft(P(n), 4)})`],
+      oral: `Pour la première partie, les essais sont indépendants : je passe par le contraire, aucun succès, de probabilité ${ft(q)} puissance n. Avec ${n - 1} essais on n’atteint pas ${ft(s)} ; avec ${n}, on l’atteint.` };
+  } };
+
+  B.quad = { theme: 'Fonctions', kind: 'bool', make(r) {
+    const C = pick(r, [
+      { t: 'Le temps de traitement d’un serveur (en ms) dépend de la charge t (en milliers de requêtes par seconde)', u: 'ms', g: 'le temps de traitement minimal', obj: 'le serveur', say: (ok) => (ok ? 'valider le serveur' : 'refuser le serveur') },
+      { t: 'La consommation d’un module radio (en mW) dépend du réglage t de son amplificateur', u: 'mW', g: 'la consommation minimale', obj: 'le module', say: (ok) => (ok ? 'valider le module radio' : 'refuser le module radio') },
+    ]);
+    const c = pick(r, [1, 1, 2]), h = ri(r, 2, 6), T = h + ri(r, 2, 4), k = ri(r, 3, 15), M = k + pick(r, [-3, -2, -1, 0, 1, 2, 4]);
+    const b = 2 * c * h, cst = c * h * h + k, ok = k <= M;
+    const g = R`g(t) = ${c === 1 ? '' : c}t^2 - ${b}t + ${cst}`;
+    return { p: { c, h, T, k, M }, ans: ok, say: C.say,
+      text: R`${C.t} : \(${g}\) pour t dans [0 ; ${T}]. ${cap(C.obj)} est validé si ${C.g} est **au plus ${M} ${C.u}**.`,
+      ask: `le minimum de g sur [0 ; ${T}] et sa comparaison à ${M} ${C.u}`,
+      crit: `${cap(C.g)} au plus ${M} ${C.u}`,
+      nom: R`t : réel de [0 ; ${T}] ; \(g(t)\) en ${C.u}.`,
+      trad: R`On cherche \(\min_{[0;${T}]} g\) et on teste : minimum \(\leq ${M}\).`,
+      outil: R`Fonction **du second degré** : je l’écris avec un carré (forme canonique), car un carré n’est jamais négatif. Contrôle possible par la dérivée.`,
+      calc: R`\(g(t) = ${c === 1 ? '' : c}(t - ${h})^2 + ${k}\) (en développant : \(${c === 1 ? '' : c}(t^2 - ${2 * h}t + ${h * h}) + ${k} = ${c === 1 ? '' : c}t^2 - ${b}t + ${cst}\) ✔). Donc \(g(t) \geq ${k}\), égalité pour t = ${h}. **Minimum : ${k} ${C.u}**.`,
+      ctrl: R`t = ${h} appartient à [0 ; ${T}]. Dérivée : \(g'(t) = ${2 * c}t - ${b}\), négative avant ${h} et positive après : c’est bien un minimum. Comparaison : ${k} ${ok ? '≤' : '>'} ${M}.`,
+      res: `minimum ${k} ${C.u} → ${ok ? 'conforme' : 'non conforme'}`,
+      row: [`${cap(C.g)} ≤ ${M} ${C.u}`, `minimum ${k} ${C.u} (en t = ${h}) ${ok ? '✔' : '✘'}`],
+      oral: `Pour la partie fonction, j’ai écrit g avec un carré : g(t) est toujours au moins ${k}, et vaut ${k} en t = ${h}, qui est dans le domaine. Le minimum est donc ${k} ${C.u}, ${ok ? 'ce qui respecte' : 'ce qui dépasse'} la limite de ${M} ${C.u}.` };
+  } };
+
+  B.cplx = { theme: 'Nombres complexes', kind: 'bool', make(r) {
+    const C = pick(r, [
+      { t: 'Un étage de filtrage', obj: 'le convertisseur', say: (ok) => (ok ? 'garder le filtre actuel' : 'ajouter un atténuateur devant le convertisseur') },
+      { t: 'Un amplificateur de capteur', obj: 'l’entrée de la carte', say: (ok) => (ok ? 'raccorder le capteur directement' : 'ajouter un pont diviseur avant la carte') },
+    ]);
+    const [a0, b0, m] = pick(r, [[0.6, 0.8, 1], [0.3, 0.4, 0.5], [1.2, 0.5, 1.3], [0.8, 0.6, 1], [1.5, 2, 2.5], [0.5, 1.2, 1.3], [2.4, 0.7, 2.5], [1.6, 1.2, 2], [0.9, 1.2, 1.5]]);
+    const a = a0 * pick(r, [1, -1]), b = b0 * pick(r, [1, -1]);
+    const A = pick(r, [2, 3, 4, 5, 6, 8]), out = Math.round(A * m * 100) / 100;
+    let V; do { V = Math.round((out + pick(r, [-1.5, -0.8, -0.3, 0, 0.4, 1, 2])) * 10) / 10; } while (V <= 0.5);
+    const ok = Math.round(out * 100) <= Math.round(V * 100);
+    const z = R`${fm(a)} ${b < 0 ? '-' : '+'} ${fm(Math.abs(b))}j`;
+    return { p: { a, b, A, V }, ans: ok, say: C.say,
+      text: R`${C.t} a un gain complexe \(z = ${z}\). L’amplitude de sortie vaut l’amplitude d’entrée multipliée par \(|z|\). L’entrée vaut ${ft(A)} V et ${C.obj} accepte **au plus ${ft(V, 1)} V**.`,
+      ask: `l’amplitude de sortie, comparée à ${ft(V, 1)} V`,
+      crit: `Amplitude de sortie au plus ${ft(V, 1)} V`,
+      nom: R`z : gain complexe, partie réelle ${ft(a)}, partie imaginaire ${ft(b)} ; \(A_e = ${A}\) V ; \(A_s\) en V.`,
+      trad: R`\(A_s = A_e \times |z|\) ; critère \(A_s \leq ${fm(V, 1)}\).`,
+      outil: R`**Module** d’un complexe : \(|a + jb| = \sqrt{a^2 + b^2}\) (un réel positif), puis une multiplication.`,
+      calc: R`\(|z| = \sqrt{${fm(a)}^2 + (${fm(b)})^2} = \sqrt{${fm(a * a, 4)} + ${fm(b * b, 4)}} = \sqrt{${fm(m * m, 4)}} = ${fm(m)}\). \(A_s = ${A} \times ${fm(m)} = ${fm(out)}\) V.`,
+      ctrl: R`Le module est positif ; il n’est pas égal à |a| + |b| = ${ft(Math.abs(a) + Math.abs(b))}. Unité : volts des deux côtés. ${ft(out)} ${ok ? '≤' : '>'} ${ft(V, 1)}.`,
+      res: `${ft(out)} V → ${ok ? 'conforme' : 'trop élevé'}`,
+      row: [`Amplitude ≤ ${ft(V, 1)} V`, `${ft(out)} V ${ok ? '✔' : '✘'}`],
+      oral: `Pour la partie complexes, le module de z vaut la racine de ${ft(a * a, 4)} plus ${ft(b * b, 4)}, soit ${ft(m)}. La sortie fait donc ${ft(out)} V, ${ok ? 'sous' : 'au-dessus de'} la limite de ${ft(V, 1)} V.` };
+  } };
+
+  B.matrice = { theme: 'Matrices', kind: 'bool', make(r) {
+    const C = pick(r, [
+      { t: 'Deux capteurs envoient des valeurs x et y sur un octet (entiers de 0 à 255). Pour la transmission, la passerelle code le couple par \\(Y = MX\\)', say: (ok) => (ok ? 'accepter la trame' : 'rejeter la trame') },
+      { t: 'Un automate envoie deux consignes x et y codées sur un octet (entiers de 0 à 255). Elles sont mélangées par \\(Y = MX\\) avant l’envoi', say: (ok) => (ok ? 'appliquer les consignes' : 'rejeter les consignes') },
+    ]);
+    let a, b, c, d, det;
+    do { a = ri(r, 1, 4); b = ri(r, 0, 3); c = ri(r, 0, 3); d = ri(r, 1, 4); det = a * d - b * c; } while (det < 1 || det > 6 || (b === 0 && c === 0));
+    const bad = r() < 0.4, x = bad && r() < 0.5 ? ri(r, 256, 300) : ri(r, 12, 250), y = bad && x <= 255 ? ri(r, 256, 300) : ri(r, 12, 250);
+    const y1 = a * x + b * y, y2 = c * x + d * y, ok = x <= 255 && y <= 255;
+    const M = R`\begin{pmatrix} ${a} & ${b} \\ ${c} & ${d} \end{pmatrix}`;
+    return { p: { a, b, c, d, y1, y2 }, ans: ok, say: C.say,
+      text: R`${C.t} avec \(M = ${M}\) et \(X = \begin{pmatrix} x \\ y \end{pmatrix}\). On reçoit \(Y = \begin{pmatrix} ${y1} \\ ${y2} \end{pmatrix}\). La trame n’est acceptée que si x et y sont **tous les deux** des entiers de 0 à 255.`,
+      ask: 'les valeurs x et y envoyées, et leur validité',
+      crit: 'x et y entiers compris entre 0 et 255',
+      nom: R`x, y : valeurs envoyées (entiers) ; \(Y\) : vecteur reçu.`,
+      trad: R`\(MX = Y\), soit le système \(${a}x + ${b}y = ${y1}\) et \(${c}x + ${d}y = ${y2}\).`,
+      outil: R`**Inverse** de M (si son déterminant n’est pas nul), puis contrôle en remultipliant.`,
+      calc: R`\(\det M = ${a} \times ${d} - ${b} \times ${c} = ${det} \neq 0\). \(M^{-1} = ${det === 1 ? '' : R`\dfrac{1}{${det}}`}\begin{pmatrix} ${d} & ${-b} \\ ${-c} & ${a} \end{pmatrix}\), d’où \(x = ${det === 1 ? '' : R`\dfrac{1}{${det}}`}(${d} \times ${y1} - ${b} \times ${y2}) = ${x}\) et \(y = ${det === 1 ? '' : R`\dfrac{1}{${det}}`}(${a} \times ${y2} - ${c} \times ${y1}) = ${y}\).`,
+      ctrl: R`\(${a} \times ${x} + ${b} \times ${y} = ${y1}\) ✔ et \(${c} \times ${x} + ${d} \times ${y} = ${y2}\) ✔ (les **deux** sorties). ${ok ? 'x et y sont bien entre 0 et 255.' : `${x > 255 ? 'x = ' + x : 'y = ' + y} dépasse 255 : ce n’est pas un octet.`}`,
+      res: `x = ${x}, y = ${y} → ${ok ? 'valides' : 'invalides'}`,
+      row: ['x et y entre 0 et 255', `x = ${x}, y = ${y} ${ok ? '✔' : '✘'}`],
+      oral: `Pour la partie matrices, le déterminant vaut ${det}, donc M est inversible. Je retrouve x = ${x} et y = ${y}, et je contrôle en remultipliant les deux lignes. ${ok ? 'Les deux valeurs tiennent sur un octet.' : 'Une valeur dépasse 255 : ce n’est pas un octet valide.'}` };
+  } };
+
+  B.stats = { theme: 'Statistiques', kind: 'bool', make(r) {
+    const C = pick(r, [
+      { t: 'tensions d’alimentation mesurées sur une carte', u: 'V', say: (ok) => (ok ? 'accepter l’alimentation' : 'refuser l’alimentation') },
+      { t: 'temps de réponse (ping) mesurés vers un serveur', u: 'ms', say: (ok) => (ok ? 'accepter le lien' : 'refuser le lien') },
+      { t: 'températures relevées dans une baie réseau', u: '°C', say: (ok) => (ok ? 'garder la ventilation actuelle' : 'renforcer la ventilation') },
+    ]);
+    let X, N, S, Q, lo, hi, SM, meanOk, sdOk;
+    for (let k = 0; k < 200; k++) {
+      N = ri(r, 4, 6); const base = ri(r, 30, 120);
+      X = Array.from({ length: N }, () => base + pick(r, [-4, -3, -2, -1, 0, 0, 1, 2, 3, 4]));
+      S = X.reduce((s, v) => s + v, 0); Q = X.reduce((s, v) => s + v * v, 0);
+      const w = ri(r, 2, 4), sh = pick(r, [0, 0, 0, -3, 3, -5, 5]);
+      lo = base - w + sh; hi = base + w + sh;                       // en dixièmes
+      const sd0 = Math.sqrt(Math.max(0, N * Q - S * S)) / N / 10;
+      SM = Math.max(5, Math.round(sd0 * 100 * ri(r, 60, 160) / 100));   // en centièmes, autour de σ
+      const num = 100 * (N * Q - S * S), den = N * N * SM * SM;      // σ ≤ SM ⇔ num ≤ den (exact)
+      if (Math.abs(Math.sqrt(Math.max(0, N * Q - S * S)) / N / 10 - SM / 100) < 0.006) continue;  // pas de quasi-égalité
+      meanOk = S >= lo * N && S <= hi * N; sdOk = num <= den;
+      if (Math.abs(S / N - lo) < 0.05 || Math.abs(S / N - hi) < 0.05) continue;
+      break;
+    }
+    const ok = meanOk && sdOk, mean = S / N / 10, sd = Math.sqrt((N * Q - S * S) / (N * N)) / 10;
+    const vals = X.map((v) => ft(v / 10, 1)).join(' ; ');
+    const dev = X.map((v) => fm(v / 10 - mean, 3)).join(R`\,;\,`);
+    return { p: { X, lo, hi, SM }, ans: ok, say: C.say,
+      text: `On a relevé ${N} ${C.t} : ${vals} (${C.u}). La série est acceptée si sa **moyenne est dans [${ft(lo / 10, 1)} ; ${ft(hi / 10, 1)}]** et si son **écart type de population est au plus ${ft(SM / 100, 2)}**.`,
+      ask: 'la moyenne et l’écart type de population de la série, comparés aux deux limites',
+      crit: `Moyenne dans [${ft(lo / 10, 1)} ; ${ft(hi / 10, 1)}] **et** écart type au plus ${ft(SM / 100, 2)}`,
+      nom: R`\(x_1, \ldots, x_{${N}}\) : les ${N} mesures (${C.u}) ; N = ${N}.`,
+      trad: R`Deux conditions : \(${fm(lo / 10, 1)} \leq \bar{x} \leq ${fm(hi / 10, 1)}\) **et** \(\sigma \leq ${fm(SM / 100, 2)}\).`,
+      outil: R`**Moyenne** et **écart type de population** (division par N : touche σx, pas sx).`,
+      calc: R`\(\bar{x} = \dfrac{${fm(S / 10, 1)}}{${N}} ${Number.isInteger(S / N) ? '=' : R`\approx`} ${fm(mean, 3)}\). Écarts : \(${dev}\). \(\sigma = \sqrt{\dfrac{\sum (x_i - \bar{x})^2}{${N}}} \approx ${fm(sd, 4)}\).`,
+      ctrl: R`Moyenne ${meanOk ? 'dans' : 'hors de'} l’intervalle ; \(\sigma \approx ${fm(sd, 4)} ${sdOk ? R`\leq` : '>'} ${fm(SM / 100, 2)}\). Avec sx (division par ${N - 1}) on trouverait ${ft(sd * Math.sqrt(N / (N - 1)), 4)} : ce n’est pas l’indicateur demandé.`,
+      res: `moyenne ≈ ${ft(mean, 3)}, σ ≈ ${ft(sd, 4)} → ${ok ? 'acceptée' : 'refusée'}`,
+      row: [`Moyenne dans [${ft(lo / 10, 1)} ; ${ft(hi / 10, 1)}] et σ ≤ ${ft(SM / 100, 2)}`, `x̄ ≈ ${ft(mean, 3)} ${meanOk ? '✔' : '✘'} ; σ ≈ ${ft(sd, 4)} ${sdOk ? '✔' : '✘'}`],
+      oral: `Pour la partie statistique, la moyenne vaut environ ${ft(mean, 3)} et l’écart type de population environ ${ft(sd, 4)}. ${ok ? 'Les deux limites sont respectées.' : (meanOk ? 'La moyenne convient mais l’écart type est trop grand.' : (sdOk ? 'L’écart type convient mais la moyenne sort de l’intervalle.' : 'Aucune des deux limites n’est respectée.'))}` };
+  } };
+
+  const INT = ['suiteA', 'suiteG', 'affine', 'proba'], BOOL = ['quad', 'cplx', 'matrice', 'stats'];
+  const INTRO = [
+    'Un technicien prépare la mise en service d’une nouvelle installation. Deux vérifications indépendantes sont nécessaires avant de décider.',
+    'Une équipe réseau doit valider un site distant avant de l’ouvrir aux utilisateurs. Le dossier contient deux séries de données.',
+    'Avant la livraison d’un système de supervision, le responsable demande deux contrôles chiffrés.',
+    'Un atelier de maintenance doit trancher sur une intervention. Il dispose de deux groupes de mesures et de modèles.',
+  ];
+  const STEPS = ['Lire la décision', 'Nommer les données', 'Traduire', 'Choisir l’outil', 'Calculer', 'Contrôler', 'Décider'];
+
+  const why = (P, L) => (P.kind === 'int' ? `${P.ans} est le premier rang qui respecte le seuil` : (P.ans ? `la partie ${L} respecte sa limite` : `la partie ${L} ne respecte pas sa limite`));
+  function make(seed) {
+    const r = rng(seed);
+    let ka, kb;
+    if (r() < 0.75) { ka = pick(r, INT); kb = pick(r, BOOL); }
+    else { ka = pick(r, BOOL); do { kb = pick(r, BOOL); } while (kb === ka); }
+    if (B[ka].theme === B[kb].theme) kb = BOOL.filter((k) => B[k].theme !== B[ka].theme)[0];
+    const A = Object.assign({ type: ka, theme: B[ka].theme, kind: B[ka].kind }, B[ka].make(r));
+    const Bb = Object.assign({ type: kb, theme: B[kb].theme, kind: B[kb].kind }, B[kb].make(r));
+    // propositions : la bonne + 3 qui se trompent sur au moins un critère
+    const alt = (P) => (P.kind === 'int' ? [P.ans - 1, P.ans + 1, P.ans] : [!P.ans, P.ans]);
+    const combos = [];
+    for (const va of alt(A)) for (const vb of alt(Bb)) if (!(va === A.ans && vb === Bb.ans)) combos.push([va, vb]);
+    const wrong = shuffle(r, combos.filter((c) => c[0] === A.ans || c[1] === Bb.ans)).concat(shuffle(r, combos.filter((c) => c[0] !== A.ans && c[1] !== Bb.ans)));
+    const opts = shuffle(r, [[A.ans, Bb.ans]].concat(wrong.slice(0, 3))).map(([va, vb]) => ({ va, vb, ok: va === A.ans && vb === Bb.ans, label: cap(A.say(va)) + ' et ' + Bb.say(vb) + '.' }));
+    const good = opts.find((o) => o.ok);
+    const P = [A, Bb], th = A.theme + ' et ' + Bb.theme.toLowerCase();
+    const both = (k) => P.map((x, i) => '**Partie ' + 'AB'[i] + ' (' + x.theme.toLowerCase() + ')** : ' + x[k]).join('\n\n');
+    const steps = [
+      `**Décision demandée** : choisir la seule proposition qui respecte **toutes** les conditions.\n\nCritères à vérifier :\n- ${A.crit} ;\n- ${Bb.crit}.\n\nDeux thèmes : **${th}**. Les deux parties se traitent séparément, puis se rejoignent dans la décision.`,
+      both('nom'), both('trad'), both('outil'), both('calc'), both('ctrl'),
+      `| Critère | Résultat |\n|---|---|\n| ${A.row[0]} | ${A.row[1]} |\n| ${Bb.row[0]} | ${Bb.row[1]} |\n\n**Décision** : ${good.label}\n\n++ Phrase de conclusion attendue : « ${cap(A.res)} ; ${Bb.res}. Je décide ${de(A.say(A.ans))} et ${de(Bb.say(Bb.ans))}, car ${why(A, 'A')} et ${why(Bb, 'B')}. »`,
+    ];
+    return { seed, themes: [A.theme, Bb.theme], parts: P, intro: pick(r, INTRO),
+      question: 'Quelle décision prendre ? Une seule proposition respecte toutes les conditions.',
+      simple: `Tu dois trouver ${A.ask}, puis ${Bb.ask}. Ensuite, tu compares chaque résultat à sa limite et tu choisis la seule proposition qui respecte tout.`,
+      options: opts, answer: opts.indexOf(good), steps, stepNames: STEPS,
+      oral: A.oral + ' ' + Bb.oral + ' Je décide donc ' + de(A.say(A.ans)) + ' et ' + de(Bb.say(Bb.ans)) + '.' };
+  }
+
+  REV.msujet = { make, branches: B, INT, BOOL, STEPS };
+})();
+
+</script>
+<script>
 /* =====================================================================
    Formules mathématiques hors ligne : mini-convertisseur TeX → MathML.
    Les navigateurs récents (et l'appli Windows) affichent le MathML
@@ -11899,12 +12486,15 @@ function vEp(p){
   if(!e){setView('<div class="eyebrow">'+ico('paper','sm')+'BTS CIEL option A</div><h1>Autres épreuves</h1><p class="lead">L’E4 n’est qu’une partie du BTS. Ces espaces suivent le même format : cours en mots simples, fiche mémo, pièges, exercices corrigés pas à pas, flashcards et quiz.</p><div class="grid g3" style="margin-top:22px">'+EPS.map(epCard).join('')+'</div><p class="muted small" style="margin-top:18px">'+ico('alert','sm')+' Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
   if(p[1]==='gen')return vGen(e);
   if(p[1]==='vocab')return vVocab(e,p[2]);
-  if(p[1]==='grille')return vGrille(e);
-  if(p[1]==='chrono')return vChrono(e);
-  var L=epThemes(id);
+  if(p[1]==='grille')return vGrille(e,id==='u3'?'moral':'oral');
+  if(p[1]==='chrono')return vChrono(e,id==='cge'?'cge':'oral');
+  if(p[1]==='simu')return vChrono(e,'moral');
+  if(p[1]==='sujet'&&REV.msujet)return vSujet(e,p[2]);
+  var L=epThemes(id),LO=L.filter(function(t){return t.group}),LC=L.filter(function(t){return !t.group});
   var h='<header class="thead" style="--tc:'+e.color+';--tc2:'+e.color+'">'+gico(e.icon,e.color,e.color,62)+'<div class="eyebrow">'+esc(e.short)+' · '+esc(e.kind)+'</div><h1>'+esc(e.name)+'</h1><div class="rt lead" style="margin-bottom:12px">'+md(e.intro)+'</div>'+bar(epProg(id)/100)+'</header>';
+  if(e.feature&&LO.length){var F=e.feature;h+='<section class="feat card" style="--tc:'+e.color+'"><div class="eyebrow">'+ico(F.icon||'star','sm')+esc(F.kicker||'')+'</div><h2 style="margin-top:4px">'+esc(F.title)+'</h2><div class="rt">'+md(F.intro||'')+'</div><div class="grid g3 keep2" style="margin:14px 0">'+(F.tools||[]).map(function(t){return modeCard(t[0],t[1],e.color,e.color,t[2],t[3])}).join('')+'</div><div class="grid g3">'+LO.map(function(t){return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,36)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' ex.</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 0">'+esc(t.desc||'')+'</p></a>'}).join('')+'</div></section>';}
   h+='<div class="grid g3 keep2" style="margin:20px 0">'+(e.tools||[]).map(function(t){return modeCard(t[0],t[1],e.color,e.color,t[2],t[3])}).join('')+'</div>';
-  h+='<h2>Chapitres</h2><div class="grid g2">'+L.map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
+  h+='<h2>Chapitres</h2><div class="grid g2">'+(e.feature?LC:L).map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
   if(e.format)h+='<h2>L’épreuve</h2><div class="card rt">'+md(e.format)+'</div>';
   setView(h,e.short+' — '+e.name);}
 /* ---------- U3 : générateur infini d'exercices corrigés ---------- */
@@ -11942,36 +12532,63 @@ function vVocab(e,th){var L=REV.vocab||[];var ths=epThemes(e.id).filter(function
   setView(h,'Lexique anglais');
   $('#vth').onchange=function(){location.hash='#ep/'+e.id+'/vocab/'+this.value;};
   $('#vq').oninput=function(){var q=this.value.toLowerCase().trim();$$('.vocab tbody tr').forEach(function(r){r.hidden=q&&r.getAttribute('data-v').indexOf(q)<0;});};}
-/* ---------- oraux : grille d'auto-évaluation ---------- */
-function vGrille(e){var G=(REV.oral&&REV.oral.grid)||[];S.oral=Object.assign({evals:[],cur:{}},S.oral||{});var cur=S.oral.cur;
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('check','sm')+'Auto-évaluation</div><h1>Grille d’auto-évaluation de l’oral</h1><p class="lead">Après chaque répétition (idéalement filmée ou devant quelqu’un), note-toi honnêtement sur chaque critère. La note sur 20 est indicative : elle sert à voir tes progrès d’une répétition à l’autre.</p>';
-  var lv=['Insuffisant','Fragile','Satisfaisant','Très bien'];
-  h+='<form id="grform">';G.forEach(function(g,i){h+='<fieldset class="card grc"><legend><b>'+esc(g[0])+'</b> <span class="muted small">('+g[1]+' pts)</span></legend><p class="muted small" style="margin:2px 0 8px">'+esc(g[2])+'</p><div class="seg">'+lv.map(function(l,k){return '<label class="'+(cur[i]===k?'on':'')+'"><input type="radio" name="g'+i+'" value="'+k+'"'+(cur[i]===k?' checked':'')+'> '+l+'</label>'}).join('')+'</div>'+(g[3]?'<details class="muted small" style="margin-top:6px"><summary>Ce que le jury attend</summary><div class="rt">'+md(g[3])+'</div></details>':'')+'</fieldset>';});
-  var tot=grTotal(G,cur);
-  h+='</form><div class="card row" style="margin-top:14px;position:sticky;bottom:calc(70px + var(--sab));z-index:2"><b style="font-size:20px" id="grtot">'+(tot==null?'— / 20':tot.toFixed(1).replace('.',',')+' / 20')+'</b><span class="muted small" id="grn">'+Object.keys(cur).length+'/'+G.length+' critères notés</span><span class="sp"></span><button type="button" class="btn" data-act="grclear">'+ico('reset','sm')+'Effacer</button><button type="button" class="btn pri" data-act="grsave">'+ico('check')+'Enregistrer cette répétition</button></div>';
-  if(S.oral.evals.length)h+='<h2>Mes répétitions</h2><div class="card">'+S.oral.evals.slice(-10).reverse().map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(x.t/20,x.t>=14?'#4cc56f':x.t>=10?'#f0a92c':'#e5534b')+'<b style="text-align:right">'+x.t.toFixed(1).replace('.',',')+'/20</b></div>'}).join('')+'</div>';
+/* ---------- grilles d'auto-évaluation (oraux E5/E6, oral de maths) ---------- */
+var GRX=null;
+function grCtx(key){
+  if(key==='moral'){var M=REV.moral||{};S.moral=Object.assign({evals:[],cur:{},chk:{}},S.moral||{});
+    return {key:'moral',st:S.moral,grid:(M.grid||[]).map(function(g){return [g[0],g[1],g[2],null,g[3]]}),levels:(M.levels||[]).map(function(l){return l[0]+' · '+l[1]}),pts:(M.levels||[]).map(function(l){return l[2]}),
+      title:'Grille d’auto-évaluation de l’oral de maths',lead:'Après chaque sujet travaillé (idéalement présenté à voix haute), place-toi honnêtement sur chacune des 5 compétences. '+(M.note||''),checklist:M.checklist||[]};}
+  S.oral=Object.assign({evals:[],cur:{}},S.oral||{});
+  return {key:'oral',st:S.oral,grid:(REV.oral&&REV.oral.grid)||[],levels:['Insuffisant','Fragile','Satisfaisant','Très bien'],pts:null,
+    title:'Grille d’auto-évaluation de l’oral',lead:'Après chaque répétition (idéalement filmée ou devant quelqu’un), note-toi honnêtement sur chaque critère. La note sur 20 est indicative : elle sert à voir tes progrès d’une répétition à l’autre.',checklist:[]};}
+function grTotal(G,cur,pts){if(!Object.keys(cur).length)return null;var t=0,m=0;
+  G.forEach(function(g,i){if(pts){m+=g[1];if(cur[i]!=null)t+=pts[cur[i]];}else{m+=g[1];if(cur[i]!=null)t+=g[1]*cur[i]/3;}});
+  return Math.round(20*t/m*10)/10;}
+function chkHtml(X){if(!X.checklist.length)return '';var c=X.st.chk||(X.st.chk={}),n=X.checklist.filter(function(_,i){return c[i]}).length;
+  return '<h2 id="chk">Avant de conclure : 10 contrôles</h2><div class="card chklist"><p class="muted small" style="margin:0 0 10px">À passer en revue pendant les 5 dernières minutes de préparation. <b id="chkn">'+n+'/'+X.checklist.length+'</b></p>'+X.checklist.map(function(t,i){return '<label class="chki'+(c[i]?' on':'')+'"><input type="checkbox" data-act="chki" data-k="'+X.key+'" data-i="'+i+'"'+(c[i]?' checked':'')+'><span class="box">'+ico('check')+'</span><span class="rt">'+inl(t)+'</span></label>'}).join('')+'<div class="row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn sm ghost" data-act="chkclear" data-k="'+X.key+'">'+ico('reset','sm')+'Tout décocher</button></div></div>';}
+function vGrille(e,key){var X=GRX=grCtx(key),G=X.grid,cur=X.st.cur;
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('check','sm')+'Auto-évaluation</div><h1>'+esc(X.title)+'</h1><p class="lead">'+esc(X.lead)+'</p>';
+  h+='<form id="grform">';G.forEach(function(g,i){h+='<fieldset class="card grc"><legend><b>'+esc(g[0])+'</b> <span class="muted small">('+g[1]+' pts)</span></legend><p class="muted small" style="margin:2px 0 8px">'+esc(g[2])+'</p><div class="seg">'+X.levels.map(function(l,k){return '<label class="'+(cur[i]===k?'on':'')+'"><input type="radio" name="g'+i+'" value="'+k+'"'+(cur[i]===k?' checked':'')+'> '+esc(l)+(X.pts?' <span class="muted">('+X.pts[k]+' pt'+(X.pts[k]>1?'s':'')+')</span>':'')+'</label>'}).join('')+'</div>'+
+    (g[3]?'<details class="muted small" style="margin-top:6px"><summary>Ce que le jury attend</summary><div class="rt">'+md(g[3])+'</div></details>':'')+
+    (g[4]?'<details class="muted small" style="margin-top:6px"><summary>Ce que veut dire chaque niveau</summary><ul class="lvls">'+g[4].map(function(d,k){return '<li><b>'+esc(X.levels[k])+'</b> : '+esc(d)+'</li>'}).join('')+'</ul></details>':'')+'</fieldset>';});
+  var tot=grTotal(G,cur,X.pts);
+  h+='</form><div class="card row grbar"><b style="font-size:20px" id="grtot">'+(tot==null?'— / 20':tot.toFixed(1).replace('.',',')+' / 20')+'</b><span class="muted small" id="grn">'+Object.keys(cur).length+'/'+G.length+' critères notés</span><span class="sp"></span><button type="button" class="btn" data-act="grclear">'+ico('reset','sm')+'Effacer</button><button type="button" class="btn pri" data-act="grsave">'+ico('check')+'Enregistrer</button></div>';
+  if(X.st.evals.length)h+='<h2>Historique</h2><div class="card">'+X.st.evals.slice(-12).reverse().map(function(x){return '<div class="statrow"><span class="muted small">'+new Date(x.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(x.s?' · sujet n° '+x.s:'')+'</span>'+bar(x.t/20,x.t>=14?'#4cc56f':x.t>=10?'#f0a92c':'#e5534b')+'<b style="text-align:right">'+x.t.toFixed(1).replace('.',',')+'/20</b></div>'}).join('')+'</div>';
+  h+=chkHtml(X);
   setView(h,'Grille d’auto-évaluation');
-  $('#grform').onchange=function(ev){var m=ev.target.name.match(/^g(\d+)$/);if(!m)return;cur[+m[1]]=+ev.target.value;save();$$('label',ev.target.closest('.seg')).forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)});var t2=grTotal(G,cur);$('#grtot').textContent=t2==null?'— / 20':t2.toFixed(1).replace('.',',')+' / 20';$('#grn').textContent=Object.keys(cur).length+'/'+G.length+' critères notés';};}
-function grTotal(G,cur){if(!Object.keys(cur).length)return null;var t=0,m=0;G.forEach(function(g,i){m+=g[1];if(cur[i]!=null)t+=g[1]*cur[i]/3;});return Math.round(20*t/m*10)/10;}
-/* ---------- oraux : chrono d'entraînement avec repères ---------- */
-var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null};
-function chPresets(){return (REV.oral&&REV.oral.presets)||[];}
-function chCur(){S.oral=Object.assign({evals:[],cur:{},preset:0,custom:[10,20]},S.oral||{});var P=chPresets();var p=P[S.oral.preset]||P[0];if(p&&p.custom){return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}return p;}
-function vChrono(e){var P=chPresets(),p=chCur();S.oral=S.oral||{};
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+'Répétition chronométrée</div><h1>Chrono d’entraînement oral</h1><p class="lead">Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.</p>';
-  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format de l’oral">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===(S.oral.preset||0)?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+(p&&P[S.oral.preset||0]&&P[S.oral.preset||0].custom?'<label class="muted small">Présentation <input class="inp" id="chc0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" id="chc1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>':'')+'<span class="sp"></span>'+toggle('chsnd','',S.oral.snd!==false,'Signal sonore')+'</div>';
+  $('#grform').onchange=function(ev){var m=ev.target.name.match(/^g(\d+)$/);if(!m)return;cur[+m[1]]=+ev.target.value;save();$$('label',ev.target.closest('.seg')).forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)});var t2=grTotal(G,cur,X.pts);$('#grtot').textContent=t2==null?'— / 20':t2.toFixed(1).replace('.',',')+' / 20';$('#grn').textContent=Object.keys(cur).length+'/'+G.length+' critères notés';};}
+function grSave(b){var X=GRX;if(!X)return;var t=grTotal(X.grid,X.st.cur,X.pts);if(t==null||Object.keys(X.st.cur).length<X.grid.length){toast('Note tous les critères avant d’enregistrer');return;}
+  X.st.evals.push({d:Date.now(),t:t,c:Object.assign({},X.st.cur),s:X.key==='moral'&&MS&&MS.cur?MS.cur.seed:undefined});if(X.st.evals.length>40)X.st.evals=X.st.evals.slice(-40);addXP(15,b);save();toast('Enregistré : '+t.toFixed(1).replace('.',',')+' / 20');route();}
+/* ---------- chronos d'entraînement (oraux, oral de maths, CGE) ---------- */
+var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null,key:null};
+var CHX={oral:{src:function(){return (REV.oral&&REV.oral.presets)||[]},title:'Chrono d’entraînement oral',eye:'Répétition chronométrée',lead:'Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.'},
+  moral:{src:function(){return (REV.moral&&REV.moral.presets)||[]},title:'Simulation de l’oral de maths',eye:'Conditions réelles',lead:'Tire un sujet, lance le chrono et travaille comme le jour J : 1 h de préparation avec des repères, puis l’exposé et l’entretien. Tu peux régler leurs durées, car elles changent d’un centre à l’autre.',link:['#ep/u3/sujet','dice','Tirer un sujet d’oral']},
+  cge:{src:function(){return (REV.cge&&REV.cge.presets)||[]},title:'Chrono de l’épreuve de CGE',eye:'Épreuve écrite',lead:'Le chrono enchaîne les étapes de l’épreuve et sonne à chaque changement d’étape.'}};
+function chState(){var k=CH.key||'oral';S.chr=S.chr||{};var st=S.chr[k]||(S.chr[k]={preset:0,mins:{}});
+  if(k==='oral'&&S.oral&&S.oral.preset!=null&&st.preset===0&&!st.mig){st.preset=S.oral.preset;st.mig=1;}return st;}
+function chPresets(){return CHX[CH.key||'oral'].src();}
+function chMarks(ph){var d=ph.min;if(ph.at)return ph.at.map(function(m){var t=m[0]<0?d+m[0]:m[0];return [t/d,m[1]]}).filter(function(m){return m[0]>0&&m[0]<1});return ph.marks||[];}
+function chCur(){var P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.length-1),p=P[pi];if(!p)return null;
+  if(p.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}
+  return {name:p.name,note:p.note,auto:p.auto,phases:p.phases.map(function(ph,i){var m=ph.adj&&st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;var o=Object.assign({},ph,{min:m,i:i});o.marks=chMarks(o);return o;}).filter(function(x){return x.min>0})};}
+function vChrono(e,key){key=key||'oral';if(CH.key!==key){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};}CH.key=key;var C=CHX[key],P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.length-1),raw=P[pi],p=chCur();
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+esc(C.eye)+'</div><h1>'+esc(C.title)+'</h1><p class="lead">'+esc(C.lead)+'</p>';
+  var adj='';if(raw&&raw.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});adj='<label class="muted small">Présentation <input class="inp" data-chm="c0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" data-chm="c1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>';}
+  else if(raw)raw.phases.forEach(function(ph,i){if(ph.adj){var v=st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;adj+='<label class="muted small">'+esc(ph.name)+' <input class="inp" data-chm="'+pi+':'+i+'" type="number" min="0" max="'+(ph.max||120)+'" value="'+v+'" style="width:70px"> min</label>';}});
+  h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===pi?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+adj+'<span class="sp"></span>'+toggle('chsnd','',!(S.oral&&S.oral.snd===false),'Signal sonore')+'</div>';
   h+='<div class="chrono card"><div class="ch-phase" id="chph"></div><div class="ch-time" id="cht" role="timer" aria-live="off">00:00</div><div class="ch-left muted" id="chl"></div><div class="ch-track" id="chtr" aria-hidden="true"></div><div class="ch-mark" id="chm" aria-live="assertive"></div><div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn pri big" data-act="chgo"></button><button type="button" class="btn" data-act="chnext">Phase suivante'+ico('arrow','sm')+'</button><button type="button" class="btn ghost" data-act="chreset">'+ico('reset','sm')+'Remise à zéro</button></div></div>';
+  if(C.link)h+='<div class="row" style="margin-top:12px"><a class="btn" href="'+C.link[0]+'">'+ico(C.link[1])+esc(C.link[2])+'</a></div>';
   h+='<h2>Repères de ce format</h2><div class="card rt">'+(p?p.phases.map(function(ph){return '<h4>'+esc(ph.name)+' — '+ph.min+' min</h4>'+(ph.marks&&ph.marks.length?'<ul>'+ph.marks.map(function(m){return '<li><b>'+chFmt(Math.round(ph.min*60*m[0]))+'</b> · '+esc(m[1])+'</li>'}).join('')+'</ul>':'<p class="muted">Pas de repère : écoute la question, prends 2 secondes, réponds en 3 temps (réponse, justification, exemple).</p>')}).join(''):'')+(p&&p.note?'<p class="muted small">'+esc(p.note)+'</p>':'')+'</div>';
-  setView(h,'Chrono d’oral');
-  $('#chp').onchange=function(){S.oral.preset=+this.value;save();chReset();vChrono(e);};
-  ['chc0','chc1'].forEach(function(id,k){var el=$('#'+id);if(el)el.onchange=function(){S.oral.custom[k]=Math.max(0,Math.min(60,+this.value||0));save();chReset();vChrono(e);};});
-  var snd=$('[data-act=tgl][data-k=chsnd]');
+  setView(h,C.title);
+  $('#chp').onchange=function(){st.preset=+this.value;if(key==='oral'&&S.oral)S.oral.preset=st.preset;save();chReset();vChrono(e,key);};
+  $$('[data-chm]',V).forEach(function(el){el.onchange=function(){var k=el.getAttribute('data-chm'),v=Math.max(0,Math.min(+el.max||120,Math.round(+el.value||0)));if(k==='c0'||k==='c1'){S.oral.custom[k==='c0'?0:1]=k==='c0'?Math.max(1,v):v;}else st.mins[k]=v;save();chReset();vChrono(e,key);};});
   chPaint();}
-function chFmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function chFmt(s){s=Math.max(0,Math.round(s));var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (hh?hh+':'+String(mm).padStart(2,'0'):String(mm).padStart(2,'0'))+':'+String(ss).padStart(2,'0');}
 function chElapsed(){return CH.acc+(CH.run?(Date.now()-CH.t0)/1000:0);}
 function chBeep(){if(S.oral&&S.oral.snd===false)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=chBeep.c||(chBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=0.0001;o.connect(g);g.connect(c.destination);var n=c.currentTime;g.gain.exponentialRampToValueAtTime(0.18,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+0.35);o.start(n);o.stop(n+0.4);}catch(e){}}
-function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf);CH.raf=null;return;}if(!p)return;
+function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf);CH.raf=null;return;}if(!p||!p.phases.length)return;
   var ph=p.phases[CH.phase]||p.phases[p.phases.length-1],dur=ph.min*60,el=chElapsed(),left=dur-el;
+  if(p.auto&&CH.run&&left<=0&&CH.phase<p.phases.length-1){CH.fired[CH.phase+':end']=1;CH.phase++;CH.acc=-left;CH.t0=Date.now();$('#chm').textContent='Étape suivante : '+p.phases[CH.phase].name;chBeep();setTimeout(chBeep,300);setTimeout(chBeep,600);return chPaint();}
   tEl.textContent=chFmt(el);tEl.classList.toggle('over',left<0);$('#chph').textContent='Phase '+(CH.phase+1)+'/'+p.phases.length+' · '+ph.name;
   $('#chl').textContent=left>=0?'reste '+chFmt(left)+' sur '+ph.min+' min':'dépassement de '+chFmt(-left)+' — conclus !';
   var tr=$('#chtr');tr.innerHTML='<i style="--p:'+Math.min(1,el/Math.max(1,dur)).toFixed(4)+'"></i>'+(ph.marks||[]).map(function(m){return '<b style="left:'+(m[0]*100).toFixed(2)+'%" title="'+esc(m[1])+'"></b>'}).join('');
@@ -11982,6 +12599,28 @@ function chPaint(){var p=chCur();var tEl=$('#cht');if(!tEl){clearTimeout(CH.raf)
 function chToggle(){if(CH.run){CH.acc=chElapsed();CH.run=false;}else{CH.t0=Date.now();CH.run=true;}chPaint();}
 function chReset(){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};var m=$('#chm');if(m)m.textContent='';chPaint();}
 function chNext(){var p=chCur();if(!p)return;if(CH.phase<p.phases.length-1){CH.phase++;CH.acc=0;CH.t0=Date.now();var m=$('#chm');if(m)m.textContent='';}chPaint();}
+/* ---------- U3 : sujets d'oral générés, correction en 7 étapes ---------- */
+var MS=null;
+function vSujet(e,seed){S.msujet=Object.assign({n:0,ok:0},S.msujet||{});
+  var sd=+seed;if(!MS||!MS.cur||(sd&&MS.cur.seed!==sd)){MS={cur:REV.msujet.make(sd||Math.floor(Math.random()*9e8)+1),shown:0,chosen:null,done:false};}
+  var o=MS.cur;
+  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('dice','sm')+'Oral de maths</div><h1>Sujet d’oral</h1><p class="lead">Un sujet inventé qui mélange deux thèmes et se termine par une décision. Prépare-le comme le jour J (au brouillon, sans regarder la correction), choisis ta décision, puis révèle la correction étape par étape.</p>';
+  h+='<div class="card row" style="margin:18px 0"><span class="chip th">'+esc(o.themes[0])+'</span><span class="chip th">'+esc(o.themes[1])+'</span><span class="sp"></span><span class="muted small">'+S.msujet.ok+' bonne(s) décision(s) sur '+S.msujet.n+'</span><a class="btn" href="#ep/u3/simu">'+ico('clock')+'Chrono 1 h</a><button type="button" class="btn pri" data-act="msnew">'+ico('dice')+'Nouveau sujet</button></div>';
+  h+='<article class="ex" style="--tc:'+e.color+';--tc2:'+e.color+'"><div class="eh"><span class="chip th">Sujet</span><span class="id">n° '+o.seed+'</span></div><div class="q rt"><p>'+inl(o.intro)+'</p>'+o.parts.map(function(p,i){return '<h4>Partie '+'AB'[i]+' — '+esc(p.theme)+'</h4>'+md(p.text)}).join('')+'<h4>Décision</h4><p>'+inl(o.question)+'</p></div>';
+  h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Ce qu’on te demande en mots simples</b>'+md(o.simple)+'</div></div>';
+  h+='<div class="msopts" role="radiogroup" aria-label="Décision">'+o.options.map(function(x,i){var cls=MS.done?(x.ok?' good':(MS.chosen===i?' wrong':'')):(MS.chosen===i?' sel':'');return '<label class="opt'+cls+'"><input type="radio" name="msopt" value="'+i+'"'+(MS.chosen===i?' checked':'')+(MS.done?' disabled':'')+'><span class="k">'+'ABCD'[i]+'</span><span>'+esc(x.label)+'</span></label>'}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:12px"><button type="button" class="btn pri" data-act="mscheck"'+(MS.done?' disabled':'')+'>'+ico('check')+'Valider ma décision</button><span class="sp"></span><button type="button" class="btn" data-act="msstep">'+ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète')+'</button><button type="button" class="btn ghost" data-act="msall">Tout révéler</button></div><div id="msres" aria-live="polite">'+msRes()+'</div>';
+  h+='<div id="mssteps">'+msSteps()+'</div></article>';
+  h+=chkHtml(grCtx('moral'));
+  h+='<div class="row" style="margin-top:14px"><a class="btn" href="#ep/u3/grille">'+ico('check')+'M’auto-évaluer sur ce sujet</a><a class="btn ghost" href="#t/m-oral">'+ico('book')+'Revoir la méthode</a></div>';
+  setView(h,'Sujet d’oral n° '+o.seed);
+  if(!seed||+seed!==o.seed)try{history.replaceState(null,'','#ep/u3/sujet/'+o.seed);}catch(err){}
+  $$('input[name=msopt]',V).forEach(function(r){r.onchange=function(){MS.chosen=+r.value;$$('.msopts .opt',V).forEach(function(l,k){l.classList.toggle('sel',k===MS.chosen)});};});}
+function msRes(){if(!MS.done)return '';var good=MS.cur.options[MS.chosen]&&MS.cur.options[MS.chosen].ok;
+  return '<div class="reveal '+(good?'sol':'hint')+'"><div class="rh">'+(good?ico('check','sm')+'Bonne décision : tous les critères sont respectés':ico('x','sm')+'Ce n’est pas la bonne décision : la bonne est en vert. Révèle la correction pour voir quel critère t’a échappé.')+'</div></div>';}
+function msSteps(){var o=MS.cur,h='';for(var i=0;i<MS.shown;i++)h+='<div class="msstep"><div class="msn">'+(i+1)+'</div><div class="rt" style="flex:1;min-width:0"><b class="h">'+esc(o.stepNames[i])+'</b>'+md(o.steps[i])+'</div></div>';
+  if(MS.shown>=7)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Présentation orale possible</b><p>« '+inl(o.oral)+' »</p></div></div>';return h;}
+function msPaint(){var s=$('#mssteps');if(s)s.innerHTML=msSteps();var b=$('[data-act=msstep]');if(b)b.innerHTML=ico('eye')+(MS.shown<7?'Révéler l’étape '+(MS.shown+1)+' / 7':'Correction complète');}
 
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
@@ -12007,11 +12646,16 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='gnew'){genNext();}
   else if(act==='gcheck'){genCheck();}
   else if(act==='gsol'){genSol();}
-  else if(act==='grclear'){S.oral.cur={};save();route();}
-  else if(act==='grsave'){var G2=(REV.oral&&REV.oral.grid)||[],t3=grTotal(G2,S.oral.cur);if(t3==null||Object.keys(S.oral.cur).length<G2.length){toast('Note tous les critères avant d’enregistrer');return;}S.oral.evals.push({d:Date.now(),t:t3,c:Object.assign({},S.oral.cur)});if(S.oral.evals.length>40)S.oral.evals=S.oral.evals.slice(-40);addXP(15,b);save();toast('Répétition enregistrée : '+t3.toFixed(1).replace('.',',')+' / 20');route();}
+  else if(act==='grclear'){if(GRX){GRX.st.cur={};save();route();}}
+  else if(act==='grsave'){grSave(b);}
   else if(act==='chgo'){chToggle();}
   else if(act==='chnext'){chNext();}
   else if(act==='chreset'){chReset();}
+  else if(act==='msnew'){MS=null;location.hash='#ep/u3/sujet';}
+  else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
+  else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
+  else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
   else if(act==='fcrate'){fcRate(+b.getAttribute('data-v'),b);}
   else if(act==='fcquit'){FCS.cur=null;FCS.end=true;FCS.queue=null;vFlash();}
@@ -12031,6 +12675,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
+  else if(act==='chki'){var Xk=grCtx(b.getAttribute('data-k'));Xk.st.chk=Xk.st.chk||{};if(b.checked)Xk.st.chk[b.getAttribute('data-i')]=1;else delete Xk.st.chk[b.getAttribute('data-i')];save();b.closest('.chki').classList.toggle('on',b.checked);var nk=$('#chkn');if(nk)nk.textContent=Object.keys(Xk.st.chk).length+'/'+Xk.checklist.length;}
   else if(act==='chsnd'){S.oral.snd=b.checked;save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(act==='cnf'){S.cible.nf=b.checked;cq=[];save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(b.id==='goalSel'){S.g.goal=+b.value;save();if(curRoute()==='settings')toast('Objectif enregistré');else route();}});
