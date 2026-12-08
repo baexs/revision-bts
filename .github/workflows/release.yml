@@ -1,6 +1,11 @@
-# Publie l'application Windows quand on pousse un tag de version (ex : v1.1.0).
-# Le .exe et latest.yml (utilisé par les mises à jour automatiques) sont envoyés
-# dans une GitHub Release. Aucun secret à créer : le GITHUB_TOKEN est fourni par Actions.
+# Publie l'application Windows quand on pousse un tag de version (ex : v1.4.1).
+# Le .exe, son .blockmap et latest.yml (utilisé par les mises à jour automatiques) sont
+# déposés dans UNE SEULE GitHub Release. Aucun secret à créer : le GITHUB_TOKEN est fourni par Actions.
+#
+# Pourquoi la compilation et la publication sont séparées : en publiant lui-même
+# (--publish always), electron-builder envoie les fichiers en parallèle et chaque envoi
+# crée « sa » release → deux releases par tag jusqu'en 1.3.0, puis l'échec de la v1.4.0
+# (la seconde création a été refusée, le .exe et latest.yml n'ont pas été envoyés).
 name: Publier l'application Windows
 
 on:
@@ -16,12 +21,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Vérifier que le tag correspond à la version de package.json
@@ -36,7 +41,32 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Compiler et publier le .exe dans la Release
-        run: npm run release:win
+      - name: Lancer les tests
+        run: npm test
+
+      - name: Compiler le .exe (sans publier)
+        run: npm run build:win
+
+      - name: Publier le .exe dans la Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="$GITHUB_REF_NAME"
+          EXE="dist-desktop/Revision-E4-Setup-$VERSION.exe"
+          FILES=("$EXE" "$EXE.blockmap" "dist-desktop/latest.yml")
+          for f in "${FILES[@]}"; do
+            [ -s "$f" ] || { echo "::error::Fichier manquant après la compilation : $f"; exit 1; }
+          done
+          tr -d '\r' < dist-desktop/latest.yml | grep -q "^version: $VERSION$" || { echo "::error::latest.yml ne correspond pas à la version $VERSION"; exit 1; }
+          # notes de version tirées de changelog.json
+          node -e "const c=require('./changelog.json').find(e=>e.version===process.argv[1]);if(!c){console.error('Pas d’entrée '+process.argv[1]+' dans changelog.json');process.exit(1)}console.log(c.notes.map(n=>'- '+n).join('\n'))" "$VERSION" > notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "La release $TAG existe déjà : remplacement des fichiers."
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "$VERSION" --notes-file notes.md --verify-tag --latest
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[].name'

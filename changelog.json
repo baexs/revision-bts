@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.4.1",
+    "date": "2026-12-08",
+    "notes": [
+      "Mises à jour automatiques réparées : l’installateur de la 1.4.0 n’avait pas été publié correctement (le fichier de mise à jour manquait). La 1.4.1 contient tout ce qu’apportait la 1.4.0.",
+      "Publication de l’application Windows fiabilisée : une seule release par version, avec les tests lancés avant la compilation.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-12-08",
     "notes": [
