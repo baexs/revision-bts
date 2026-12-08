@@ -176,8 +176,10 @@ git push --follow-tags
 **Et c’est tout.** GitHub Actions (onglet **Actions** du dépôt) :
 
 1. vérifie que le tag correspond à la version de `package.json` ;
-2. compile le `.exe` sur un Windows de GitHub (≈ 5 minutes) ;
-3. crée la Release `v1.0.1` avec `Revision-E4-Setup-1.0.1.exe`, son `.blockmap` et `latest.yml`.
+2. lance les tests (`npm test`) ;
+3. compile le `.exe` sur un Windows de GitHub (`npm run build:win`, ≈ 5 minutes) ;
+4. crée **une seule** Release `v1.0.1` (notes tirées de `changelog.json`) avec `Revision-E4-Setup-1.0.1.exe`,
+   son `.blockmap` et `latest.yml`, et la marque comme dernière version.
 
 Tu n’as **aucun secret ni mot de passe** à créer : le workflow utilise le `GITHUB_TOKEN` fourni
 automatiquement par GitHub Actions. Les applications déjà installées verront la mise à jour à
@@ -193,6 +195,10 @@ leur prochain lancement.
 - *Erreur 403 / « Resource not accessible by integration »* : dans le dépôt, **Settings →
   Actions → General → Workflow permissions** → coche **Read and write permissions** → Save,
   puis relance le workflow (bouton **Re-run jobs**).
+- *« Fichier manquant après la compilation »* : la compilation n’a pas produit le `.exe` ou `latest.yml` ;
+  lance `npm run build:win` sur ton PC pour voir l’erreur.
+- Relancer un workflow dont la Release existe déjà est sans risque : les fichiers sont **remplacés**
+  dans la même Release (pas de doublon).
 
 ---
 
