@@ -4,3 +4,5 @@ lab/cm.js -text
 *.wasm binary
 *.tar binary
 *.zip binary
+# CSP : les empreintes sha256 des scripts en ligne exigent des fins de ligne identiques partout
+index.html text eol=lf

@@ -77,6 +77,9 @@ test('CSP stricte : pas de script externe ni inline non autorisé, connexions li
   // chaque script en ligne est autorisé par son empreinte exacte
   const { build, supabaseOrigin } = require('../scripts/csp.js');
   assert.equal(csp, build(html, read('sync-config.js')), 'CSP à jour (relancer scripts/sync-version.js)');
+  // les empreintes dépendent des fins de ligne : index.html doit rester en LF même sur une copie Windows
+  assert.match(read('.gitattributes'), /^index\.html text eol=lf\r?$/m);
+  assert.ok(!html.includes('\r'), 'index.html en LF');
   const sb = supabaseOrigin(read('sync-config.js'));
   assert.deepEqual(dir['connect-src'], sb ? ["'self'", sb] : ["'self'"]);
   for (const k of ['object-src', 'frame-src']) assert.deepEqual(dir[k], ["'none'"]);
