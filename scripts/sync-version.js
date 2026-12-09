@@ -27,14 +27,16 @@ fs.writeFileSync(swPath, swNew);
 const idxPath = path.join(root, 'index.html');
 const idx = fs.readFileSync(idxPath, 'utf8');
 let n = 0;
-const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|vendor\/katex\/katex\.min|app|version|math)\.(?:js|css))(?:\?v=[^"]*)?"/g,
+const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|vendor\/katex\/katex\.min|vendor\/supabase\/supabase|app|version|math|sync-config|sync-core|sync-cloud)\.(?:js|css))(?:\?v=[^"]*)?"/g,
   (m, pre, file) => { n++; return pre + file + '?v=' + version + '"'; });
 if (!n) { console.error('sync-version : aucun script à versionner dans index.html'); process.exit(1); }
-fs.writeFileSync(idxPath, idxNew);
+const csp = require('./csp.js').build(idxNew, fs.readFileSync(path.join(root, 'sync-config.js'), 'utf8'));
+const idxCsp = require('./csp.js').inject(idxNew, csp);
+fs.writeFileSync(idxPath, idxCsp);
 
 const changelog = JSON.parse(fs.readFileSync(path.join(root, 'changelog.json'), 'utf8'));
 if (!changelog.some((e) => e.version === version)) {
   console.warn('⚠ changelog.json ne contient pas encore d’entrée pour la version ' + version +
     ' : ajoute ce qui a changé pour l’écran « Quoi de neuf ».');
 }
-console.log('Version ' + version + ' synchronisée (version.js, sw.js, ' + n + ' liens de index.html).');
+console.log('Version ' + version + ' synchronisée (version.js, sw.js, ' + n + ' liens et CSP de index.html).');

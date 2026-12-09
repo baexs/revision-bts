@@ -28,6 +28,48 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+/* ---------- connexion facultative (Supabase) : navigateur du système + protocole revision-e4:// ----------
+   La page ne s'ouvre JAMAIS dans une fenêtre Electron (règles de Google) : on ouvre le navigateur
+   habituel, puis Supabase renvoie vers revision-e4://auth/callback?code=… ; Windows relance l'appli,
+   qui transmet uniquement le code (PKCE : inutilisable sans le secret gardé par la page). */
+const AUTH_SCHEME = 'revision-e4';
+const AUTH_CALLBACK = AUTH_SCHEME + '://auth/callback';
+if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient(AUTH_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
+else app.setAsDefaultProtocolClient(AUTH_SCHEME);
+function syncOrigin() {
+  try {
+    const m = /SYNC_CONFIG\s*=\s*(\{[\s\S]*?\});/.exec(fs.readFileSync(path.join(ROOT, 'sync-config.js'), 'utf8'));
+    const u = new URL(JSON.parse(m[1]).url);
+    return u.protocol === 'https:' ? u.origin : null;
+  } catch (e) { return null; }
+}
+let authPendingUntil = 0;
+// N'ouvre que la page d'autorisation du projet Supabase configuré, pour Google ou GitHub, en PKCE,
+// avec retour vers revision-e4://auth/callback : aucune autre adresse ne peut être ouverte par ce biais.
+function isAllowedAuthUrl(raw) {
+  const origin = syncOrigin();
+  if (!origin) return false;
+  let u; try { u = new URL(raw); } catch (e) { return false; }
+  const q = u.searchParams;
+  return u.origin === origin && u.pathname === '/auth/v1/authorize' && !u.username && !u.password &&
+    ['google', 'github'].includes(q.get('provider')) && q.get('redirect_to') === AUTH_CALLBACK &&
+    !!q.get('code_challenge') && /^s256$/i.test(q.get('code_challenge_method') || '');
+}
+function handleAuthUrl(raw) {
+  if (typeof raw !== 'string' || !raw.startsWith(AUTH_SCHEME + '://')) return;
+  let u; try { u = new URL(raw); } catch (e) { return; }
+  if (u.host !== 'auth' || u.pathname !== '/callback') return;
+  if (Date.now() > authPendingUntil) return;                // aucune connexion en cours : ignoré
+  authPendingUntil = 0;
+  const code = u.searchParams.get('code') || '';
+  const payload = /^[A-Za-z0-9._~-]{8,512}$/.test(code) ? { code } : { error: true };
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.webContents.send('auth:callback', payload);
+    if (mainWin.isMinimized()) mainWin.restore();
+    mainWin.focus();
+  }
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
@@ -35,7 +77,19 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|sync-config\.js|sync-core\.js|sync-cloud\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
+
+// CSP : la même que celle écrite dans index.html par scripts/sync-version.js (source unique),
+// plus frame-ancestors (sans effet dans une balise meta). 'wasm-unsafe-eval' autorise seulement la
+// compilation WebAssembly des moteurs du Labo, pas eval() en JavaScript.
+let CSP_CACHE = null;
+function pageCSP() {
+  if (CSP_CACHE) return CSP_CACHE;
+  let c = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'";
+  try { const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/); if (m) c = m[1]; } catch (e) { /* valeur par défaut, stricte */ }
+  CSP_CACHE = c + "; frame-ancestors 'none'";
+  return CSP_CACHE;
+}
 
 function serveApp(request) {
   const url = new URL(request.url);
@@ -57,10 +111,7 @@ function serveApp(request) {
     };
     // CSP : 'wasm-unsafe-eval' autorise seulement la compilation WebAssembly (Python, SQLite, Clang
     // du Labo), pas eval() en JavaScript. Workers et modules restent limités aux fichiers de l'appli.
-    const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; " +
-      "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; " +
-      "base-uri 'none'; frame-ancestors 'none'";
-    if (p === '/index.html' || /.(js|mjs)$/.test(p)) headers['Content-Security-Policy'] = CSP;
+    if (p === '/index.html' || /.(js|mjs)$/.test(p)) headers['Content-Security-Policy'] = pageCSP();
     return new Response(data, { status: 200, headers });
   } catch (e) {
     return new Response('Introuvable', { status: 404 });
@@ -162,6 +213,12 @@ function checkForUpdates() {
   });
 }
 
+ipcMain.handle('auth:open', (e, url) => {
+  if (!mainWin || e.sender !== mainWin.webContents || !isAllowedAuthUrl(url)) return false;
+  authPendingUntil = Date.now() + 10 * 60 * 1000;           // 10 minutes pour se connecter
+  shell.openExternal(url);
+  return true;
+});
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), packaged: app.isPackaged, platform: process.platform }));
 ipcMain.handle('updater:status', () => lastStatus);
 ipcMain.handle('updater:check', () => checkForUpdates().then(() => lastStatus));
@@ -173,7 +230,9 @@ ipcMain.handle('updater:install', () => {
   return true;
 });
 
-app.on('second-instance', () => {
+app.on('second-instance', (_event, argv) => {
+  const url = (argv || []).find((a) => typeof a === 'string' && a.startsWith(AUTH_SCHEME + '://'));
+  if (url) { handleAuthUrl(url); return; }
   if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); }
 });
 

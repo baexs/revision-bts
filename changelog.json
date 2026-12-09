@@ -1,5 +1,17 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Connexion facultative avec Google ou GitHub (aucun mot de passe créé ni stocké par l’appli) : ta progression te suit sur ton téléphone, ton PC et l’appli Windows. Sans compte, rien ne change : tout reste sur ton appareil.",
+      "Synchronisation automatique et discrète : fusion élément par élément à la connexion (la version la plus récente gagne, rien n’est perdu), confirmation si les deux progressions sont très différentes, envoi groupé après tes changements, fonctionne hors ligne et rattrape au retour du réseau. Indicateur « Non connecté / Synchronisé / Hors ligne ».",
+      "Page Compte : synchroniser maintenant, exporter mes données, se déconnecter, supprimer mon compte et mes données (suppression réelle sur le serveur).",
+      "Nouvelle page Confidentialité en mots simples : ce qui est stocké, où, pourquoi, et comment tout effacer.",
+      "Sécurité renforcée : politique de sécurité du contenu stricte (aucun script externe), connexion PKCE, et dans l’appli Windows la connexion s’ouvre dans ton navigateur habituel.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.7.0",
     "date": "2026-12-09",
     "notes": [

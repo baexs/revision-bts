@@ -5,6 +5,15 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktop', {
   isDesktop: true,
+  // connexion facultative : ouvrir la page d'autorisation dans le navigateur du système, recevoir le code
+  auth: {
+    open: (url) => ipcRenderer.invoke('auth:open', String(url)),
+    onCallback: (callback) => {
+      const handler = (_event, r) => callback({ code: r && typeof r.code === 'string' ? r.code : null, error: !!(r && r.error) });
+      ipcRenderer.on('auth:callback', handler);
+      return () => ipcRenderer.removeListener('auth:callback', handler);
+    }
+  },
   info: () => ipcRenderer.invoke('app:info'),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
   updateStatus: () => ipcRenderer.invoke('updater:status'),

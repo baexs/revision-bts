@@ -10,3 +10,10 @@ cours/
 .claude/
 .impeccable/
 *.log
+
+# Secrets locaux : JAMAIS dans le dépôt (la clé service_role et les secrets OAuth restent dans le tableau de bord Supabase)
+.env
+.env.*
+*.pem
+*.key
+supabase/.temp/

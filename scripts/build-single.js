@@ -11,7 +11,9 @@ const dataUri = f => {
 };
 
 let html = read('index.html');
-html = html.replace(/<link rel="manifest"[^>]*>\n?/, '')
+html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, '')
+           .replace(/<script defer src="vendor\/supabase\/supabase\.js[^"]*"><\/script>\n?/, '')
+           .replace(/<link rel="manifest"[^>]*>\n?/, '')
            .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
            .replace(/<link rel="icon" href="icons\/icon-192\.png"[^>]*>\n?/, '')
            .replace(/<link rel="stylesheet" href="app\.css(?:\?v=[^"]*)?">/, () => `<style>\n${read('app.css').replace(/url\((fonts\/[\w.-]+\.woff2)\)/g, (m, f) => 'url(' + dataUri(f) + ')')}\n</style>`)

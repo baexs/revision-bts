@@ -600,3 +600,17 @@ table.vocab td:last-child{text-align:right;width:1%}
 .mblock .katex{font-size:1.26em}
 .reveal .katex,.simplebox .katex{color:inherit}
 @media (max-width:560px){.mblock .katex{font-size:1.12em}}
+/* ===================== compte et synchronisation (2.0) ===================== */
+.syncchip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;margin:0 0 12px;border-radius:999px;border:1px solid var(--l2);background:var(--bg2);color:var(--mut);font-size:12.5px;font-weight:600;text-decoration:none;max-width:100%}
+.syncchip i,.syncdot{width:9px;height:9px;border-radius:50%;background:var(--mut2);flex:none;display:inline-block}
+.syncdot{margin:0 4px;border:2px solid var(--bg);box-sizing:content-box}
+.s-ok i,.syncdot.s-ok{background:var(--ok)}
+.s-syncing i,.syncdot.s-syncing{background:var(--infot)}
+.s-offline i,.syncdot.s-offline{background:var(--amber)}
+.s-error i,.syncdot.s-error{background:var(--bad)}
+.s-out i,.syncdot.s-out{background:transparent;border:2px solid var(--mut2);width:7px;height:7px}
+.syncchip:hover{border-color:var(--l3);color:var(--tx)}
+.askbox{max-width:560px;padding:22px}
+.askopts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.dangerzone{margin-top:14px;border-color:color-mix(in srgb,var(--bad) 45%,var(--l2))}
+@media (prefers-reduced-motion:no-preference){.s-syncing i,.syncdot.s-syncing{animation:pulse 1.2s ease-in-out infinite}}
