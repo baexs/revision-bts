@@ -367,7 +367,7 @@ c) Que demande la requête [[req]] (unité, fonction, registres) ?
 d) Si tout se passe bien, combien d’octets [[n]] doit-on recevoir ?`,R`Modbus TCP = en-tête MBAP de 7 octets (transaction, protocole, longueur, unité) + PDU.`,R`Réponse FC03 : MBAP + code fonction + nombre d’octets + données (2 octets par registre).`,R`a) (1) [[SOCK_STREAM]] · (2) [[htons]] · (3) [[connect]].
 b) [[htons]] (*host to network short*) met le port dans l’**ordre réseau** (big-endian). 502 = **0x01F6** → octets envoyés **01 F6** (un PC x86 le stocke en mémoire F6 01).
 c) Transaction 1, protocole 0, longueur 6, **unité 1**, **fonction 03** (lecture de registres de maintien), à partir de l’adresse **0**, **2 registres**.
-d) MBAP 7 + fonction 1 + nombre d’octets 1 + 2 × 2 données = **13 octets**.`,3],
+d) MBAP 7 + fonction 1 + nombre d’octets \(1 + 2 \times 2\) données = **13 octets**.`,3],
 [2,'Compteur partagé : trouver le bug','',R`~~~cpp
 #include <thread>
 #include <iostream>
@@ -410,8 +410,8 @@ a) Quelle est l’unité et le type de la valeur renvoyée par [[millis()]] ?
 b) Calculer précisément au bout de combien de jours [[millis()]] repasse à zéro.
 c) Pourquoi ce programme « rate » des appuis sur le bouton ? Citer la doc.
 d) Réécrire [[loop()]] sans [[delay()]] (LED qui clignote à 1 Hz + comptage des appuis).
-e) Pourquoi la condition [[millis() - t0 >= 500]] reste-t-elle juste au moment du débordement ?`,R`unsigned long = 32 bits → valeur max 2³² − 1.`,R`Mémorise l’instant du dernier changement de la LED dans une variable [[unsigned long]].`,R`a) En **millisecondes**, type **unsigned long** (32 bits non signé).
-b) 2³² ms = 4 294 967 296 ms = 4 294 967 s ≈ 71 583 min ≈ 1 193 h ≈ **49,7 jours** (« approximately 50 days »).
+e) Pourquoi la condition [[millis() - t0 >= 500]] reste-t-elle juste au moment du débordement ?`,R`unsigned long = 32 bits → valeur max \(2^{32} - 1\).`,R`Mémorise l’instant du dernier changement de la LED dans une variable [[unsigned long]].`,R`a) En **millisecondes**, type **unsigned long** (32 bits non signé).
+b) \(2^{32} \,\text{ms} = 4\,294\,967\,296 \,\text{ms} = 4\,294\,967 \,\text{s} \approx 71\,583 \,\text{min} \approx 1\,193 \,\text{h}\) ≈ **49,7 jours** (« approximately 50 days »).
 c) Pendant chaque [[delay(500)]], « no other reading of sensors … can go on » : le bouton n’est lu **qu’une fois par seconde**, un appui bref est manqué.
 d)
 ~~~cpp
@@ -427,7 +427,7 @@ void loop() {
 }
 ~~~
 (Pour compter un appui **une seule fois**, il faudrait détecter le **front** et filtrer les rebonds.)
-e) Le calcul se fait en **non signé modulo 2³²** : juste après le débordement, [[millis()]] est petit, mais [[millis() - t0]] donne quand même le **bon écart** (la soustraction « fait le tour »).`,4],
+e) Le calcul se fait en **non signé modulo \(2^{32}\)** : juste après le débordement, [[millis()]] est petit, mais [[millis() - t0]] donne quand même le **bon écart** (la soustraction « fait le tour »).`,4],
 /* 🔴 */
 [3,'Serveur TCP multi-clients avec threads','',R`Écrire en Python un serveur TCP (port **6000**) qui accepte **plusieurs clients en même temps** (un thread par client). Chaque client envoie des lignes :
 - [[T=21.5]] : le serveur mémorise la dernière température **de l’IP de ce client** et répond [[OK]] ;
@@ -671,7 +671,7 @@ d) Vérifier par le calcul si **R2** est satisfaite avec la batterie prévue. Si
 e) Écrire l’extrait de diagramme d’exigences reliant R2, le bloc Batterie et un cas de test.`,R`*shall* = doit ; *should* = devrait. Une exigence doit être **mesurable**.`,R`Énergie nécessaire = courant moyen × durée.`,R`a) **R1** : la station **doit** mesurer la vitesse du vent de **0 à 150 km/h** avec une précision de **± 2 km/h**. **R2** : la station **doit** fonctionner au moins **7 jours sans soleil**.
 b) R1.1 → bloc **Anémomètre** ; R3 → bloc **ESP32** (logiciel d’envoi + Wi-Fi).
 c) **R4** : « *should* » n’est qu’une recommandation et « *easy to read* » n’est **pas mesurable**. Réécriture : « The display **shall** show characters at least **10 mm** high, readable at **3 m** » (« l’afficheur doit avoir des caractères d’au moins 10 mm, lisibles à 3 m »).
-d) Besoin = 15 mA × 7 × 24 h = **2 520 mAh** > **2 000 mAh** → R2 **n’est pas satisfaite**. Solutions : batterie d’au moins **≈ 3 000 mAh** (avec marge), ou **réduire la consommation moyenne** (mise en veille profonde de l’ESP32 entre deux mesures : 2 000 / 168 h → il faudrait **≤ 11,9 mA** en moyenne).
+d) Besoin = \(15 \,\text{mA} \times 7 \times 24 \,\text{h}\) = **2 520 mAh** > **2 000 mAh** → R2 **n’est pas satisfaite**. Solutions : batterie d’au moins **≈ 3 000 mAh** (avec marge), ou **réduire la consommation moyenne** (mise en veille profonde de l’ESP32 entre deux mesures : 2 000 / 168 h → il faudrait **≤ 11,9 mA** en moyenne).
 e)
 ~~~uml
 requirement "R2 : 7 jours sans soleil" as R2

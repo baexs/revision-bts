@@ -122,7 +122,7 @@ memo:R`| | Zigbee | BLE | Bluetooth classique |
 |---|---|
 | Heart Rate (service) / Heart Rate Measurement | 0x180D / 0x2A37 |
 | Battery (service) / Battery Level | 0x180F / 0x2A19 |
-- Canal Zigbee k : **f = 2405 + 5 × (k − 11)** MHz. Canaux **15, 20, 25, 26** = entre / après les canaux Wi-Fi 1, 6, 11.`,
+- Canal Zigbee k : **\(f = 2405 + 5 \times (k - 11)\)** MHz. Canaux **15, 20, 25, 26** = entre / après les canaux Wi-Fi 1, 6, 11.`,
 pieges:R`!! Un **end device** sur pile **ne relaie pas** : s’il n’y a que des capteurs sur pile, il n’y a pas de maillage.
 !! Si le **coordinateur** tombe, on ne peut plus ajouter d’appareils (et selon le réseau, tout s’arrête) : c’est un point critique.
 !! Notify ≠ Read : en **Notify**, c’est le capteur qui **pousse** la valeur quand elle change ; en Read, le central doit **demander**.
@@ -151,7 +151,7 @@ memo:R`| Techno | Bande | Portée | Débit | Conso | Coût | Topologie |
 | LTE-M | licence opérateur | km | ≈ 1 Mbit/s | faible | abonnement / objet | cellulaire, mobilité |
 | 4G / 5G | licence opérateur | km | Mbit/s → Gbit/s | forte | abonnement / objet | cellulaire |
 - Bandes 5G en France : **700 MHz** (couverture), **3,5 GHz** (bande principale), **26 GHz** (ondes millimétriques).
-- **Autonomie (h) = capacité (mAh) / courant moyen (mA)** ; courant moyen = Σ(courant × durée) / durée totale.`,
+- **Autonomie (h) = capacité (mAh) / courant moyen (mA)** ; \(I_{\text{moy}} = \dfrac{\sum I_k \, t_k}{t_{\text{total}}}\).`,
 pieges:R`!! « 5G = juste plus de débit » : **faux**, la latence (URLLC) et le nombre d’objets (mMTC) comptent autant.
 !! Oublier l’**abonnement par objet** : 200 capteurs NB-IoT = 200 SIM.
 !! Croire qu’on peut joindre un objet 4G par son IP publique : il est **derrière le NAT de l’opérateur**.`},
@@ -330,35 +330,35 @@ c) La serre 3 publie [[serres/3/vanne/etat]] = « FERMEE » avec RETAIN = 1, pui
 d) Le keep alive vaut 60 s. Au bout de combien de temps sans paquet le broker déconnecte-t-il le client ? Que publie-t-il alors si un *Will message* a été défini ?`,R`Repère les mots *must*, *shall*, *minimum*, *last*, *one and a half*.`,R`*one and a half times* = 1,5 fois.`,R`a) **Non** : « the number sign … **must be the last character** of the topic filter ». [[#]] doit être en dernier.
 b) **QoS 0** : la QoS reçue est le **minimum** des deux (min(2, 0) = 0).
 c) Seulement **« OUVERTE »** : le broker ne garde que le **dernier** message retenu (« only the last retained message … is kept »).
-d) **1,5 × 60 = 90 s**. Le broker publie alors le **Will message** (testament, ex : « hors ligne ») car la connexion a été coupée **sans DISCONNECT**.`,3],
+d) **\(1{,}5 \times 60 = 90 \,\text{s}\)**. Le broker publie alors le **Will message** (testament, ex : « hors ligne ») car la connexion a été coupée **sans DISCONNECT**.`,3],
 [2,'Duty cycle LoRaWAN (doc en anglais)','@loraen',R`Un capteur envoie **12 octets** utiles en **SF10**.
 a) Relever le temps d’émission d’un message dans le DT3.
 b) Combien de messages au maximum par **heure** avec un duty cycle de **1 %** ?
 c) Le capteur est à la limite de portée et passe en **SF12** : combien de messages par heure maintenant ?
 d) Le client veut une mesure **toutes les minutes**. Quel SF maximal peut-on utiliser ?
-e) Le capteur doit pouvoir recevoir un ordre « recalibrer » quand il veut, mais il est sur pile. Quelle classe LoRaWAN choisir ?`,R`1 % d’une heure = 36 s d’émission autorisée.`,R`Nombre max = 36 s / temps d’un message.`,R`a) **370,7 ms**.
-b) 36 s / 0,3707 s ≈ 97,1 → **97 messages / heure**.
-c) 36 / 1,4828 ≈ 24,3 → **24 messages / heure**.
-d) 60 messages / heure → chaque message doit durer **≤ 36 / 60 = 0,6 s** → **SF10** (370,7 ms) convient ; SF11 (823,3 ms) non. **SF maximal = SF10**.
+e) Le capteur doit pouvoir recevoir un ordre « recalibrer » quand il veut, mais il est sur pile. Quelle classe LoRaWAN choisir ?`,R`1 % d’une heure = 36 s d’émission autorisée.`,R`\(N_{\max} = \dfrac{36\,\text{s}}{t_{\text{message}}}\).`,R`a) **370,7 ms**.
+b) \(36 \,\text{s} / 0{,}3707 \,\text{s} \approx 97{,}1\) → **97 messages / heure**.
+c) \(36 / 1{,}4828 \approx 24{,}3\) → **24 messages / heure**.
+d) 60 messages / heure → chaque message doit durer **≤ \(36 / 60 = 0{,}6 \,\text{s}\)** → **SF10** (370,7 ms) convient ; SF11 (823,3 ms) non. **SF maximal = SF10**.
 e) **Classe A** : le capteur reçoit l’ordre dans les fenêtres de réception **juste après** sa prochaine émission (au plus une minute d’attente), et c’est la classe la plus économe. La classe C écoute en permanence : impossible sur pile.`,4],
 [2,'Lire le profil GATT d’un capteur BLE (doc en anglais)','@bleen',R`À l’aide du DT4 (en anglais) :
 a) Le ThermoTag est-il *central* ou *peripheral* ? Qui joue l’autre rôle ?
 b) Quel service et quelle caractéristique contiennent la température ? Quelles opérations sont possibles ?
 c) Le smartphone reçoit les deux octets [[F2 08]] de la caractéristique Temperature. Calculer la température.
 d) Comment changer la période de mesure à 5 minutes ? Quelle valeur écrire ?
-e) Pourquoi le smartphone ne reçoit-il aucune notification alors qu’il est connecté ?`,R`*little-endian* : l’octet de poids faible arrive **en premier**.`,R`Valeur = 0x08F2, puis × 0,01 °C.`,R`a) **Périphérique** (*peripheral*) : il s’annonce. Le **smartphone** est le **central** (il scanne et se connecte).
+e) Pourquoi le smartphone ne reçoit-il aucune notification alors qu’il est connecté ?`,R`*little-endian* : l’octet de poids faible arrive **en premier**.`,R`Valeur brute 0x08F2, puis multiplier par 0,01 °C.`,R`a) **Périphérique** (*peripheral*) : il s’annonce. Le **smartphone** est le **central** (il scanne et se connecte).
 b) Service **Environmental Sensing (0x181A)**, caractéristique **Temperature (0x2A6E)** : **Read** (lecture à la demande) et **Notify** (le capteur envoie la valeur tout seul).
-c) Little-endian → valeur = **0x08F2** = 8 × 256 + 242 = **2290** → 2290 × 0,01 = **22,90 °C**.
+c) Little-endian → valeur = **0x08F2** = \(8 \times 256 + 242\) = **2290** → \(2290 \times 0{,}01\) = **22,90 °C**.
 d) Écrire dans **Measurement Interval** (propriété Write) la valeur **300** (secondes), soit 0x012C, envoyée en little-endian : [[2C 01]].
 e) Les notifications doivent d’abord être **activées** par le central en écrivant **0x0001 dans le descripteur CCCD** (« only when the central has enabled them »).`,4],
 [2,'Rôles dans un réseau Zigbee','',R`Un bâtiment est équipé en Zigbee : une **box domotique** reliée au réseau IP, **12 prises connectées** (secteur), **8 ampoules** (secteur) et **20 détecteurs d’ouverture** (sur pile).
 a) Donner le rôle Zigbee de chaque équipement.
 b) Un détecteur est trop loin de la box : comment son message peut-il arriver quand même ?
 c) Pourquoi les détecteurs ne relaient-ils pas les messages des autres ?
-d) Le Wi-Fi du bâtiment utilise les canaux **1, 6 et 11**. Proposer un canal Zigbee (k entre 11 et 26) et calculer sa fréquence.`,R`Coordinateur = celui qui crée le réseau ; routeurs = alimentés sur secteur ; end devices = sur pile.`,R`f = 2405 + 5 × (k − 11) MHz.`,R`a) Box = **coordinateur** ; prises et ampoules = **routeurs** ; détecteurs = **end devices**.
+d) Le Wi-Fi du bâtiment utilise les canaux **1, 6 et 11**. Proposer un canal Zigbee (k entre 11 et 26) et calculer sa fréquence.`,R`Coordinateur = celui qui crée le réseau ; routeurs = alimentés sur secteur ; end devices = sur pile.`,R`\(f = 2405 + 5 \times (k - 11) \,\text{MHz}\).`,R`a) Box = **coordinateur** ; prises et ampoules = **routeurs** ; détecteurs = **end devices**.
 b) Grâce au **maillage** : il envoie à la **prise ou l’ampoule la plus proche** (routeur), qui relaie de proche en proche jusqu’au coordinateur.
 c) Ils sont sur **pile** : pour durer, ils **dorment** presque tout le temps, donc ils ne peuvent pas écouter et relaier.
-d) Canal **25** : f = 2405 + 5 × 14 = **2475 MHz**, au-dessus du canal Wi-Fi 11 (2462 MHz ± 11 MHz → jusqu’à 2473 MHz). (Le canal 15 = 2425 MHz, entre les canaux 1 et 6, convient aussi.)`,3],
+d) Canal **25** : \(f = 2405 + 5 \times 14\) = **2475 MHz**, au-dessus du canal Wi-Fi 11 (2462 MHz ± 11 MHz → jusqu’à 2473 MHz). (Le canal 15 = 2425 MHz, entre les canaux 1 et 6, convient aussi.)`,3],
 [2,'Edge ou cloud ?','',R`Pour chaque traitement, dire s’il doit être fait **en edge** (sur l’objet / la passerelle locale) ou **dans le cloud**, et justifier :
 a) arrêter un convoyeur quand un capteur détecte une main dans la zone dangereuse ;
 b) afficher l’historique de consommation sur 3 ans de 40 sites ;
@@ -419,33 +419,33 @@ c.loop_forever()
 [3,'Autonomie d’un capteur NB-IoT (doc en anglais)','@cellen',R`Un capteur de niveau de cuve utilise le modem CM-200 et envoie **24 messages par jour**, selon l’usage recommandé du DT5. Pile : **2 600 mAh**.
 a) Calculer la charge consommée **par jour** (en mAh) en émission, en idle et en PSM.
 b) En déduire l’autonomie en jours, en appliquant la recommandation du document sur la capacité.
-c) Quel poste consomme le plus ? Proposer deux pistes pour augmenter l’autonomie.`,R`Charge (mAh) = courant (mA) × durée (h).`,R`PSM ≈ le reste de la journée : 86 400 s − 24 × (2 + 10) s.`,R`a) - Émission : 24 × 2 s = 48 s = 0,01333 h × 220 mA = **2,93 mAh**
-- Idle : 24 × 10 s = 240 s = 0,0667 h × 10 mA = **0,67 mAh**
-- PSM : 86 400 − 288 = 86 112 s = 23,92 h × 0,003 mA = **0,072 mAh**
+c) Quel poste consomme le plus ? Proposer deux pistes pour augmenter l’autonomie.`,R`Charge (mAh) = courant (mA) × durée (h).`,R`PSM ≈ le reste de la journée : \(86\,400 \,\text{s} - 24 \times (2 + 10) \,\text{s}\).`,R`a) - Émission : \(24 \times 2 \,\text{s} = 48 \,\text{s} = 0{,}01333 \,\text{h} \times 220 \,\text{mA}\) = **2,93 mAh**
+- Idle : \(24 \times 10 \,\text{s} = 240 \,\text{s} = 0{,}0667 \,\text{h} \times 10 \,\text{mA}\) = **0,67 mAh**
+- PSM : \(86\,400 - 288 = 86\,112 \,\text{s} = 23{,}92 \,\text{h} \times 0{,}003 \,\text{mA}\) = **0,072 mAh**
 - **Total ≈ 3,67 mAh / jour**
-b) Capacité utile = 80 % × 2 600 = **2 080 mAh** (« designers should use only 80 % »). Autonomie = 2 080 / 3,67 ≈ **567 jours ≈ 1,5 an**.
+b) Capacité utile = \(80 \,\% \times 2\,600\) = **2 080 mAh** (« designers should use only 80 % »). Autonomie = 2 080 / 3,67 ≈ **567 jours ≈ 1,5 an**.
 c) L’**émission** (≈ 80 % du total). Pistes : **envoyer moins souvent** (ou seulement si le niveau change, ou regrouper plusieurs mesures par message), **réduire la taille** des messages / le temps d’émission, réduire la durée d’idle. La veille PSM est négligeable.`,5],
 [3,'Choisir la radio d’un vignoble connecté','',R`Un domaine viticole de **40 ha** veut **60 capteurs** (température, humidité du sol), sur **pile**, à **jusqu’à 2 km** du chai (où il y a l’électricité et une box fibre). Chaque capteur envoie **10 octets toutes les 15 min**.
 a) Comparer Wi-Fi, Zigbee, NB-IoT et LoRaWAN pour ce besoin et choisir.
 b) Vérifier que le duty cycle de 1 % est respecté en SF10 (temps d’émission ≈ 0,37 s).
-c) Décrire l’architecture complète, du capteur jusqu’au tableau de bord.`,R`Critères : portée, énergie, coût par capteur, infrastructure à installer.`,R`Nombre de messages par jour = 24 × 4.`,R`a)
+c) Décrire l’architecture complète, du capteur jusqu’au tableau de bord.`,R`Critères : portée, énergie, coût par capteur, infrastructure à installer.`,R`Nombre de messages par jour = \(24 \times 4\).`,R`a)
 | Techno | Portée 2 km | Pile | Coût | Verdict |
 |---|---|---|---|---|
 | Wi-Fi | ✗ (≈ 50 m) | ✗ (trop gourmand) | — | non |
 | Zigbee | ✗ seul (100 m/saut, il faudrait des routeurs alimentés dans les vignes) | ✓ | — | non |
 | NB-IoT | ✓ si couverture | ✓ | **60 abonnements** | possible mais coûteux |
 | **LoRaWAN** | ✓ (km) | ✓ (années) | 1 passerelle, pas d’abonnement | **choisi** |
-b) 96 messages / jour × 0,37 s = **35,5 s / jour**. Limite 1 % = 864 s / jour → **largement respecté** (≈ 4 % de la limite).
+b) \(96 \times 0{,}37\,\text{s} = 35{,}5\,\text{s}\) par jour. Limite 1 % : \(0{,}01 \times 86\,400 = 864\,\text{s}\) par jour → **largement respecté** (≈ 4 % de la limite).
 c) **Capteurs LoRaWAN** (classe A, OTAA) → **passerelle LoRaWAN** sur le toit du chai (antenne en hauteur), reliée en **Ethernet** à la box → **serveur réseau** (ex : ChirpStack sur un serveur local, ou TTN) → **serveur d’application** qui déchiffre → publication **MQTT** (8883) → **base de données** + **tableau de bord** web (HTTPS).`,5],
 [3,'Coder un payload LoRaWAN','',R`Un capteur doit envoyer : une **température** de −40,0 à +85,0 °C (au **dixième**), une **humidité** de 0 à 100 % (au **demi-pourcent**) et la **tension pile** de 2,00 à 3,60 V (au **centième**).
 a) Proposer un codage binaire compact (nombre d’octets par grandeur).
 b) Coder la mesure : **21,7 °C**, **63,5 %**, **3,30 V**. Donner la trame en hexadécimal.
 c) Comparer avec la chaîne JSON [[{"t":21.7,"h":63.5,"b":3.3}]].
-d) Écrire la fonction Python de décodage. Que donne la température −5,3 °C en hexadécimal ?`,R`Multiplie pour obtenir des entiers : T × 10, H × 2, (U − 2,00) × 100.`,R`T × 10 va de −400 à 850 → entier **signé** sur 2 octets.`,R`a) - T × 10 ∈ [−400 ; 850] → **int16 signé, 2 octets**
-- H × 2 ∈ [0 ; 200] → **uint8, 1 octet**
-- (U − 2,00) × 100 ∈ [0 ; 160] → **uint8, 1 octet**
+d) Écrire la fonction Python de décodage. Que donne la température −5,3 °C en hexadécimal ?`,R`Multiplie pour obtenir des entiers : \(T \times 10\), \(H \times 2\), \((U - 2{,}00) \times 100\).`,R`\(T \times 10\) va de −400 à 850 → entier **signé** sur 2 octets.`,R`a) \(- T \times 10\) ∈ [−400 ; 850] → **int16 signé, 2 octets**
+- \(H \times 2\) ∈ [0 ; 200] → **uint8, 1 octet**
+- \((U - 2{,}00) \times 100\) ∈ [0 ; 160] → **uint8, 1 octet**
 → **4 octets** au total.
-b) T : 217 = **0x00D9** ; H : 63,5 × 2 = 127 = **0x7F** ; U : (3,30 − 2,00) × 100 = 130 = **0x82** → trame [[00 D9 7F 82]].
+b) T : 217 = **0x00D9** ; H : \(63{,}5 \times 2 = 127\) = **0x7F** ; U : \((3{,}30 - 2{,}00) \times 100 = 130\) = **0x82** → trame [[00 D9 7F 82]].
 c) La chaîne JSON fait **27 octets** : presque **7 fois plus** → temps d’antenne, batterie et duty cycle gaspillés. (En SF12, la charge utile max est de 51 octets.)
 d)
 ~~~py
@@ -459,7 +459,7 @@ print(decoder(bytes.fromhex("00D97F82")))   # (21.7, 63.5, 3.3)
 ~~~
 −5,3 °C → −53 en complément à deux sur 16 bits : 65 536 − 53 = 65 483 = **0xFFCB**.`,5],
 [3,'Séquence MQTT avec QoS 1 et testament','@mqtten',R`Écrire le **diagramme de séquence** (acteurs : **ESP32 serre 2**, **Broker**, **Node-RED** déjà abonné à [[serres/#]]) du scénario :
-1. l’ESP32 se connecte avec keep alive = 60 s et un *Will message* « HORS LIGNE » (retain) sur [[serres/2/statut]] ;
+1. l’ESP32 se connecte avec un *keep alive* de 60 s et un *Will message* « HORS LIGNE » (retain) sur [[serres/2/statut]] ;
 2. il publie la température 24,1 en QoS 1 ;
 3. il est ensuite **débranché brutalement**.`,R`QoS 1 : PUBLISH puis PUBACK entre chaque paire « émetteur → broker » et « broker → abonné ».`,R`Le testament est publié **par le broker** après 1,5 × keep alive.`,R`~~~uml
 participant "ESP32 serre 2" as E

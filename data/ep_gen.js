@@ -67,20 +67,20 @@ Résultat : **${b.slice(0, 4)} ${b.slice(4)}**.` };
   } });
   T.push({ id: 'sumarith', ch: 'suites', lvl: 2, name: 'Somme des termes d’une suite arithmétique', make(r) {
     const u0 = ri(r, 1, 30), rr = ri(r, 1, 9), n = ri(r, 8, 30); const last = u0 + n * rr, S = (n + 1) * (u0 + last) / 2;
-    return { q: R`Calculer \(S = u_0 + u_1 + \ldots + u_{${n}}\) pour la suite arithmétique \(u_0 = ${u0}\), \(r = ${rr}\).`, simple: 'Somme = nombre de termes × (premier + dernier) / 2. Attention : de u0 à un il y a n + 1 termes.', a: S,
+    return { q: R`Calculer \(S = u_0 + u_1 + \ldots + u_{${n}}\) pour la suite arithmétique \(u_0 = ${u0}\), \(r = ${rr}\).`, simple: R`\(S = \text{nombre de termes} \times \dfrac{\text{premier} + \text{dernier}}{2}\). Attention : de \(u_0\) à \(u_n\), il y a \(n + 1\) termes.`, a: S,
       sol: R`Dernier terme : \(u_{${n}} = ${u0} + ${n} \times ${rr} = ${last}\). Nombre de termes : ${n + 1}.
 \(S = ${n + 1} \times \dfrac{${u0} + ${last}}{2} = ${S}\).` };
   } });
   T.push({ id: 'seuil', ch: 'suites', lvl: 3, name: 'Seuil d’une suite géométrique', make(r) {
     const u0 = ri(r, 1, 9) * 100, pct = pick(r, [4, 5, 6, 8, 10, 12, 15, 20]), q = 1 + pct / 100, k = pick(r, [2, 3, 5, 10]); const S = u0 * k; const n = Math.ceil(Math.log(k) / Math.log(q) - 1e-12);
-    return { q: R`Le trafic d’un serveur vaut ${u0} requêtes/s et augmente de ${pct} % par mois. Au bout de combien de mois dépasse-t-il ${S} requêtes/s ?`, simple: 'Cherche le plus petit entier n tel que ' + u0 + ' × ' + ft(q) + '^n ≥ ' + S + ' (logarithme ou essais à la calculatrice).', a: n, ph: 'nombre de mois',
+    return { q: R`Le trafic d’un serveur vaut ${u0} requêtes/s et augmente de ${pct} % par mois. Au bout de combien de mois dépasse-t-il ${S} requêtes/s ?`, simple: R`Cherche le plus petit entier n tel que \(${u0} \times ${fm(q)}^{n} \geq ${S}\) (logarithme ou essais à la calculatrice).`, a: n, ph: 'nombre de mois',
       sol: R`On veut \(${u0} \times ${fm(q)}^n \geq ${S}\), soit \(${fm(q)}^n \geq ${k}\), donc \(n \geq \dfrac{\ln ${k}}{\ln ${fm(q)}} \approx ${fm(Math.log(k) / Math.log(q), 2)}\).
 Le premier entier qui convient : **${n} mois**.` };
   } });
   /* ---------------- fonctions ---------------- */
   T.push({ id: 'expeq', ch: 'fonc', lvl: 2, name: 'Équation exponentielle', make(r) {
     const a = pick(r, [-3, -2, -1, 2, 3, 4, 5]), k = pick(r, [2, 3, 5, 7, 10, 0.5, 0.2]); const x = rnd(Math.log(k) / a, 3);
-    return { q: R`Résoudre \(e^{${a}x} = ${fm(k)}\) (arrondir \(x\) au millième).`, simple: 'Prends le logarithme népérien des deux côtés : ln(e^(ax)) = ax.', a: x, tol: 0.0011,
+    return { q: R`Résoudre \(e^{${a}x} = ${fm(k)}\) (arrondir \(x\) au millième).`, simple: R`Prends le logarithme népérien des deux côtés : \(\ln\left(e^{ax}\right) = ax\).`, a: x, tol: 0.0011,
       sol: R`\(e^{${a}x} = ${fm(k)} \iff ${a}x = \ln ${fm(k)} \iff x = \dfrac{\ln ${fm(k)}}{${a}} \approx ${fm(x, 3)}\).` };
   } });
   T.push({ id: 'rc', ch: 'fonc', lvl: 3, name: 'Charge d’un condensateur', make(r) {
@@ -101,7 +101,7 @@ Le premier entier qui convient : **${n} mois**.` };
     const a = nz(r, -4, 4), b = ri(r, -5, 5), k = pick(r, [-2, -1, 1, 2]), x = pick(r, [0, 0, 1]);
     const v = rnd((a + k * (a * x + b)) * Math.exp(k * x), 3);
     const ek = k === 1 ? 'e^{x}' : k === -1 ? 'e^{-x}' : R`e^{${k}x}`;
-    return { q: R`\(f(x) = (${poly([a, b])})${ek}\). Calculer \(f'(${x})\) (arrondi au millième).`, simple: 'Formule du produit (uv)′ = u′v + uv′ avec u = ax + b et v = e^(kx), v′ = k e^(kx).', a: v, tol: 0.0011,
+    return { q: R`\(f(x) = (${poly([a, b])})${ek}\). Calculer \(f'(${x})\) (arrondi au millième).`, simple: R`Formule du produit \((uv)' = u'v + uv'\) avec \(u = ax + b\) et \(v = e^{kx}\), \(v' = k\,e^{kx}\).`, a: v, tol: 0.0011,
       sol: R`\(u = ${poly([a, b])}\), \(u' = ${a}\) ; \(v = ${ek}\), \(v' = ${k}${ek}\).
 \(f'(x) = ${a}${ek} + (${poly([a, b])}) \times ${k}${ek} = (${poly([k * a, a + k * b])})${ek}\).
 \(f'(${x}) = (${a + k * b} ${sg(k * a * x)})e^{${k * x}} \approx ${fm(v, 3)}\).` };
@@ -125,20 +125,20 @@ Le premier entier qui convient : **${n} mois**.` };
   T.push({ id: 'module', ch: 'cplx', lvl: 1, name: 'Module d’un nombre complexe', make(r) {
     const [x, y, m] = pick(r, TRIPLES); const a = x * pick(r, [1, -1]), b = y * pick(r, [1, -1]); const sw = r() < 0.5;
     const re = sw ? b : a, im = sw ? a : b;
-    return { q: R`Calculer le module de \(z = ${re} ${im < 0 ? '-' : '+'} ${Math.abs(im)}j\).`, simple: 'Le module est la distance à l’origine : racine de (partie réelle² + partie imaginaire²).', a: m,
+    return { q: R`Calculer le module de \(z = ${re} ${im < 0 ? '-' : '+'} ${Math.abs(im)}j\).`, simple: R`Le module est la distance à l’origine : \(|z| = \sqrt{a^{2} + b^{2}}\) (a : partie réelle, b : partie imaginaire).`, a: m,
       sol: R`\(|z| = \sqrt{(${re})^2 + (${im})^2} = \sqrt{${re * re} + ${im * im}} = \sqrt{${m * m}} = ${m}\).` };
   } });
   T.push({ id: 'zrc', ch: 'cplx', lvl: 3, name: 'Impédance d’un circuit RC série', make(r) {
     const R0 = pick(r, [100, 220, 470, 1000, 2200]), Cn = pick(r, [10, 47, 100, 220, 470]), f = pick(r, [50, 100, 500, 1000, 5000]);
     const w = 2 * Math.PI * f, Xc = 1 / (Cn * 1e-9 * w); const Z = rnd(Math.sqrt(R0 * R0 + Xc * Xc), 0);
-    return { q: R`Un résistor \(R = ${R0}\) Ω et un condensateur \(C = ${Cn}\) nF sont en série, à la fréquence \(f = ${f}\) Hz. Calculer le module de l’impédance \(Z = R + \dfrac{1}{jC\omega}\) (à l’ohm près).`, simple: 'Calcule ω = 2πf, puis la réactance 1/(Cω) ; le module vaut racine(R² + (1/(Cω))²).', a: Z, tol: 1.01, unit: 'Ω',
+    return { q: R`Un résistor \(R = ${R0}\) Ω et un condensateur \(C = ${Cn}\) nF sont en série, à la fréquence \(f = ${f}\) Hz. Calculer le module de l’impédance \(Z = R + \dfrac{1}{jC\omega}\) (à l’ohm près).`, simple: R`Calcule \(\omega = 2\pi f\), puis la réactance \(\dfrac{1}{C\omega}\) ; le module vaut \(\sqrt{R^{2} + \left(\dfrac{1}{C\omega}\right)^{2}}\).`, a: Z, tol: 1.01, unit: 'Ω',
       sol: R`\(\omega = 2\pi \times ${f} \approx ${fm(w, 1)}\) rad/s ; \(\dfrac{1}{C\omega} = \dfrac{1}{${Cn} \times 10^{-9} \times ${fm(w, 1)}} \approx ${fm(Xc, 0)}\) Ω.
 \(Z = ${R0} - ${fm(Xc, 0)}j\) et \(|Z| = \sqrt{${R0}^2 + ${fm(Xc, 0)}^2} \approx ${fm(Z, 0)}\) Ω.` };
   } });
   /* ---------------- probabilités et statistiques ---------------- */
   T.push({ id: 'binom', ch: 'proba', lvl: 2, name: 'Loi binomiale : P(X = k)', make(r) {
     const n = ri(r, 5, 15), p = pick(r, [0.05, 0.1, 0.2, 0.25, 0.3, 0.5]), k = ri(r, 0, Math.min(4, n)); const v = rnd(C(n, k) * p ** k * (1 - p) ** (n - k), 4);
-    return { q: R`Chaque paquet est perdu avec la probabilité ${ft(p)}, indépendamment. On envoie ${n} paquets ; \(X\) = nombre de paquets perdus. Calculer \(P(X = ${k})\) (arrondi au dix-millième).`, simple: 'X suit une loi binomiale B(n ; p) : P(X = k) = (k parmi n) × p^k × (1 − p)^(n − k).', a: v, tol: 0.00011,
+    return { q: R`Chaque paquet est perdu avec la probabilité ${ft(p)}, indépendamment. On envoie ${n} paquets ; \(X\) = nombre de paquets perdus. Calculer \(P(X = ${k})\) (arrondi au dix-millième).`, simple: R`X suit une loi binomiale \(\mathcal{B}(n\,;\,p)\) : \(P(X = k) = \binom{n}{k}\,p^{k}\,(1 - p)^{n - k}\).`, a: v, tol: 0.00011,
       sol: R`\(X \sim \mathcal{B}(${n} ; ${fm(p)})\).
 \(P(X = ${k}) = \binom{${n}}{${k}} \times ${fm(p)}^{${k}} \times ${fm(1 - p)}^{${n - k}} = ${C(n, k)} \times ${fm(p ** k, 6)} \times ${fm((1 - p) ** (n - k), 6)} \approx ${fm(v, 4)}\).` };
   } });
@@ -170,6 +170,94 @@ Le premier entier qui convient : **${n} mois**.` };
 \((AB)_{${i + 1},${j + 1}} = ${A[i][0]} \times ${B[0][j]} + ${A[i][1]} \times ${B[1][j]} = ${v}\).` };
   } });
 
+  /* ---------------- physique de l'E4 (contexte réseau et informatique) ---------------- */
+  const lg = (x) => Math.log10(x);
+  const rel = (a, p) => Math.max(Math.abs(a) * p, 1e-9);                   // tolérance relative
+  T.push({ id: 'ohm', ch: 'phys', lvl: 1, name: 'Loi d’Ohm et puissance', make(r) {
+    const R0 = pick(r, [47, 68, 100, 150, 220, 330, 470, 680, 1000]), U = pick(r, [3.3, 5, 9, 12, 24]);
+    const C = pick(r, ['une résistance de tirage sur la carte d’un capteur', 'la résistance de charge d’un module PoE de test', 'un témoin lumineux de baie avec sa résistance']);
+    if (r() < 0.5) {
+      const I = U / R0 * 1000;
+      return { q: R`On applique \(U = ${fm(U)}\,\text{V}\) aux bornes de ${C}, de résistance \(R = ${R0}\,\Omega\). Calculer le courant \(I\) en mA.`, simple: R`Loi d’Ohm : \(I = U / R\), puis conversion en milliampères.`, a: rnd(I, 2), tol: rel(I, 0.01), unit: 'mA', ph: 'ex : 10,6',
+        sol: R`\[\begin{aligned}I &= \dfrac{U}{R} = \dfrac{${fm(U)}}{${R0}}\\ &\approx ${fm(I / 1000, 5)}\,\text{A} \approx ${fm(I, 2)}\,\text{mA}\end{aligned}\]` };
+    }
+    const P = U * U / R0 * 1000;
+    return { q: R`On applique \(U = ${fm(U)}\,\text{V}\) aux bornes de ${C}, de résistance \(R = ${R0}\,\Omega\). Quelle puissance dissipe-t-elle, en mW ?`, simple: R`\(P = U \times I\) avec \(I = U/R\), donc \(P = U^{2}/R\).`, a: rnd(P, 1), tol: rel(P, 0.01), unit: 'mW', ph: 'ex : 52,3',
+      sol: R`\[\begin{aligned}P &= \dfrac{U^{2}}{R} = \dfrac{${fm(U)}^{2}}{${R0}}\\ &\approx ${fm(P / 1000, 4)}\,\text{W} \approx ${fm(P, 1)}\,\text{mW}\end{aligned}\]` };
+  } });
+  T.push({ id: 'periode', ch: 'phys', lvl: 1, name: 'Période et fréquence', make(r) {
+    if (r() < 0.5) {
+      const Tp = pick(r, [1, 2, 4, 5, 8, 10, 20, 25, 40, 50]), f = 1000 / Tp;
+      return { q: R`L’horloge d’un bus de communication a une période \(T = ${Tp}\,\mu\text{s}\). Calculer sa fréquence en kHz.`, simple: R`\(f = 1/T\), avec \(T\) en secondes.`, a: rnd(f, 3), tol: rel(f, 0.005), unit: 'kHz', ph: 'ex : 125',
+        sol: R`\[\begin{aligned}f &= \dfrac{1}{T} = \dfrac{1}{${Tp} \times 10^{-6}}\\ &= ${fm(f * 1000, 1)}\,\text{Hz} = ${fm(f, 3)}\,\text{kHz}\end{aligned}\]` };
+    }
+    const B = pick(r, [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200]), t = 1e6 / B;
+    return { q: R`Une liaison série fonctionne à ${B} bauds (un bit par symbole). Quelle est la durée d’un bit, en µs ?`, simple: R`La durée d’un bit est l’inverse du débit : \(T_b = 1/D\).`, a: rnd(t, 2), tol: rel(t, 0.005), unit: 'µs', ph: 'ex : 104,17',
+      sol: R`\[\begin{aligned}T_b &= \dfrac{1}{${B}}\,\text{s}\\ &\approx ${fm(t, 2)}\,\mu\text{s}\end{aligned}\]` };
+  } });
+  T.push({ id: 'attenu', ch: 'phys', lvl: 2, name: 'Décibels : atténuation d’un câble ou d’une fibre', make(r) {
+    const M = pick(r, [{ n: 'une fibre monomode', a: pick(r, [0.2, 0.25, 0.35]), L: ri(r, 5, 60) }, { n: 'une fibre multimode', a: pick(r, [2.5, 3]), L: ri(r, 1, 4) / 2 }, { n: 'un câble coaxial', a: pick(r, [0.2, 0.3]), L: ri(r, 10, 60) }]);
+    const per = M.n === 'un câble coaxial' ? 'dB/m' : 'dB/km', Lu = M.n === 'un câble coaxial' ? 'm' : 'km';
+    const Pin = pick(r, [-3, 0, 3, 5]), nc = ri(r, 1, 4), A = M.a * M.L + nc * 0.5;
+    if (r() < 0.6) {
+      const Pout = Pin - A;
+      return { q: R`Un émetteur injecte \(${fm(Pin)}\,\text{dBm}\) dans ${M.n} de ${fm(M.L)} ${Lu} (atténuation linéique ${fm(M.a)} ${per}), avec ${nc} connecteur(s) de 0,5 dB chacun. Calculer la puissance reçue en dBm.`, simple: R`En décibels, les pertes s’**ajoutent** : on retranche l’atténuation totale à la puissance émise.`, a: rnd(Pout, 2), tol: 0.06, unit: 'dBm', ph: 'ex : −8,5',
+        sol: R`\[\begin{aligned}A &= ${fm(M.a)} \times ${fm(M.L)} + ${nc} \times 0{,}5 = ${fm(A, 2)}\,\text{dB}\\ P_{\text{rx}} &= ${fm(Pin)} - ${fm(A, 2)} = ${fm(Pout, 2)}\,\text{dBm}\end{aligned}\]` };
+    }
+    const fr = 100 * 10 ** (-A / 10);
+    return { q: R`Une liaison sur ${M.n} de ${fm(M.L)} ${Lu} (atténuation ${fm(M.a)} ${per}) comporte ${nc} connecteur(s) de 0,5 dB. Quel pourcentage de la puissance émise arrive au bout ?`, simple: R`Calcule l’atténuation totale \(A\) en dB, puis la fraction \(10^{-A/10}\).`, a: rnd(fr, 2), tol: Math.max(0.05, fr * 0.01), unit: '%', ph: 'ex : 41,7',
+      sol: R`\[\begin{aligned}A &= ${fm(M.a)} \times ${fm(M.L)} + ${nc} \times 0{,}5 = ${fm(A, 2)}\,\text{dB}\\ \dfrac{P_{\text{rx}}}{P_{\text{tx}}} &= 10^{-${fm(A, 2)}/10} \approx ${fm(fr / 100, 4)} = ${fm(fr, 2)}\,\%\end{aligned}\]` };
+  } });
+  T.push({ id: 'bilanwifi', ch: 'phys', lvl: 3, name: 'Bilan de liaison Wi-Fi', make(r) {
+    const Ptx = pick(r, [14, 15, 17, 20]), Gt = pick(r, [2, 3, 5]), Gr = pick(r, [0, 2, 3]), f = pick(r, [2412, 2437, 2462, 5180, 5500]), d = pick(r, [8, 12, 15, 20, 25, 30, 40, 60]), nm = ri(r, 0, 3), Lm = f > 3000 ? 6 : 4;
+    const t1 = rnd(20 * lg(d / 1000), 2), t2 = rnd(20 * lg(f), 2), F = rnd(t1 + t2 + 32.44, 2), Prx = rnd(Ptx + Gt + Gr - F - nm * Lm, 2);
+    return { q: R`Un point d’accès émet \(${Ptx}\,\text{dBm}\) sur le canal à \(${f}\,\text{MHz}\), avec une antenne de \(${Gt}\,\text{dBi}\). Un poste à \(${d}\,\text{m}\) a une antenne de \(${Gr}\,\text{dBi}\) ; ${nm} mur(s) de ${Lm} dB les séparent. Avec \(\text{FSPL} = 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}}) + 32{,}44\), calculer la puissance reçue en dBm.`, simple: R`Puissance reçue = puissance émise + gains d’antennes − affaiblissement en espace libre − pertes des murs.`, a: Prx, tol: 0.15, unit: 'dBm', ph: 'ex : −58,4',
+      sol: R`\[\begin{aligned}\text{FSPL} &= 20\log(${fm(d / 1000, 3)}) + 20\log(${f}) + 32{,}44\\ &= ${fm(t1, 2)} + ${fm(t2, 2)} + 32{,}44 = ${fm(F, 2)}\,\text{dB}\\ P_{\text{rx}} &= ${Ptx} + ${Gt} + ${Gr} - ${fm(F, 2)} - ${nm} \times ${Lm}\\ &= ${fm(Prx, 2)}\,\text{dBm}\end{aligned}\]` };
+  } });
+  T.push({ id: 'rapidite', ch: 'phys', lvl: 1, name: 'Débit binaire et rapidité de modulation', make(r) {
+    const M = pick(r, [2, 4, 16, 64, 256]), Rb = pick(r, [1, 2, 4, 5, 10, 20]), k = Math.log2(M), D = Rb * k, nm = { 2: 'BPSK', 4: 'QPSK', 16: '16-QAM', 64: '64-QAM', 256: '256-QAM' }[M];
+    if (r() < 0.6) return { q: R`Une liaison radio utilise une modulation ${nm} (\(M = ${M}\)) à ${Rb} Mbauds. Calculer le débit binaire en Mbit/s.`, simple: R`Chaque symbole porte \(\log_2 M\) bits : \(D = R \log_2 M\).`, a: D, tol: 0.001, unit: 'Mbit/s', ph: 'ex : 24',
+      sol: R`\[\begin{aligned}D &= R\log_2 M = ${Rb} \times 10^{6} \times \log_2 ${M}\\ &= ${Rb} \times 10^{6} \times ${k} = ${D}\,\text{Mbit/s}\end{aligned}\]` };
+    return { q: R`On veut transmettre ${D} Mbit/s avec une modulation ${nm} (\(M = ${M}\)). Quelle rapidité de modulation faut-il, en Mbauds ?`, simple: R`\(R = D / \log_2 M\).`, a: Rb, tol: 0.001, unit: 'Mbauds', ph: 'ex : 5',
+      sol: R`\[\begin{aligned}R &= \dfrac{D}{\log_2 M} = \dfrac{${D} \times 10^{6}}{\log_2 ${M}}\\ &= \dfrac{${D} \times 10^{6}}{${k}} = ${Rb}\,\text{Mbauds}\end{aligned}\]` };
+  } });
+  T.push({ id: 'filtrerc', ch: 'phys', lvl: 2, name: 'Filtre passe-bas RC et fréquence de coupure', make(r) {
+    const Rk = pick(r, [1, 2.2, 4.7, 10, 22, 47]), Cn = pick(r, [10, 22, 47, 100, 220]), fc = 1 / (2 * Math.PI * Rk * 1e3 * Cn * 1e-9);
+    if (r() < 0.5) return { q: R`Un filtre anti-parasites passe-bas utilise \(R = ${fm(Rk)}\,\text{k}\Omega\) et \(C = ${Cn}\,\text{nF}\). Calculer sa fréquence de coupure en Hz (à 1 % près).`, simple: R`\(f_c = \dfrac{1}{2\pi RC}\), avec \(R\) en ohms et \(C\) en farads.`, a: rnd(fc, 1), tol: rel(fc, 0.01), unit: 'Hz', ph: 'ex : 723,4',
+      sol: R`\[\begin{aligned}f_c &= \dfrac{1}{2\pi RC} = \dfrac{1}{2\pi \times ${fm(Rk * 1000)} \times ${Cn} \times 10^{-9}}\\ &\approx ${fm(fc, 1)}\,\text{Hz}\end{aligned}\]` };
+    const k = pick(r, [2, 3, 5, 10, 20]), f = k * fc, G = -10 * lg(1 + k * k);
+    return { q: R`Un passe-bas RC d’ordre 1 a une fréquence de coupure \(f_c = ${fm(fc, 1)}\,\text{Hz}\) (gain statique 0 dB). Quel est son gain en dB à \(f = ${fm(f, 1)}\,\text{Hz}\) ?`, simple: R`\(G = -10\log\left(1 + (f/f_c)^{2}\right)\).`, a: rnd(G, 2), tol: 0.06, unit: 'dB', ph: 'ex : −14,15',
+      sol: R`\[\begin{aligned}\dfrac{f}{f_c} &= ${k}\\ G &= -10\log\left(1 + ${k}^{2}\right) = -10\log(${1 + k * k}) \approx ${fm(G, 2)}\,\text{dB}\end{aligned}\]` };
+  } });
+  T.push({ id: 'shannon', ch: 'phys', lvl: 2, name: 'Échantillonnage et capacité de Shannon', make(r) {
+    if (r() < 0.5) {
+      const fm2 = pick(r, [3.4, 4, 8, 15, 20, 22.05]), fe = 2 * fm2;
+      return { q: R`Un capteur produit un signal dont la plus haute fréquence utile vaut \(${fm(fm2)}\,\text{kHz}\). Quelle fréquence d’échantillonnage minimale faut-il, en kHz ?`, simple: R`Condition de Shannon : \(f_e \geq 2 f_{\max}\).`, a: rnd(fe, 3), tol: 0.001, unit: 'kHz', ph: 'ex : 16',
+        sol: R`\[f_e \geq 2 f_{\max} = 2 \times ${fm(fm2)} = ${fm(fe, 2)}\,\text{kHz}\]
+En pratique on prend un peu plus et on place un **filtre anti-repliement** avant le CAN.` };
+    }
+    const B = pick(r, [1, 5, 10, 20, 40]), snr = pick(r, [10, 15, 20, 25, 30, 35]), lin = 10 ** (snr / 10), Cc = B * Math.log2(1 + lin);
+    return { q: R`Un canal a une largeur de bande \(B = ${B}\,\text{MHz}\) et un rapport signal sur bruit de \(${snr}\,\text{dB}\). Calculer sa capacité maximale en Mbit/s.`, simple: R`Convertis le S/N en rapport linéaire (\(10^{\text{dB}/10}\)), puis \(C = B\log_2(1 + S/N)\).`, a: rnd(Cc, 2), tol: rel(Cc, 0.01), unit: 'Mbit/s', ph: 'ex : 66,6',
+      sol: R`\[\begin{aligned}S/N &= 10^{${snr}/10} \approx ${fm(lin, 1)}\\ C &= B\log_2(1 + S/N) = ${B} \times 10^{6} \times \log_2(${fm(1 + lin, 1)})\\ &\approx ${fm(Cc, 2)}\,\text{Mbit/s}\end{aligned}\]` };
+  } });
+  T.push({ id: 'quantum', ch: 'phys', lvl: 1, name: 'Conversion analogique-numérique : quantum', make(r) {
+    const V = pick(r, [1.1, 2.048, 3.3, 5]), n = pick(r, [8, 10, 12, 16]), q = V / 2 ** n * 1000;
+    if (r() < 0.5) return { q: R`Un CAN de \(${n}\) bits a une tension de référence \(V_{\text{réf}} = ${fm(V)}\,\text{V}\). Calculer son quantum en mV.`, simple: R`\(q = V_{\text{réf}} / 2^{n}\).`, a: rnd(q, 4), tol: rel(q, 0.01), unit: 'mV', ph: 'ex : 0,806',
+      sol: R`\[\begin{aligned}q &= \dfrac{V_{\text{réf}}}{2^{n}} = \dfrac{${fm(V)}}{2^{${n}}} = \dfrac{${fm(V)}}{${2 ** n}}\\ &\approx ${fm(q / 1000, 7)}\,\text{V} \approx ${fm(q, 4)}\,\text{mV}\end{aligned}\]` };
+    let U, N, k = 0; do { U = rnd(V * (0.05 + 0.9 * r()), 4); N = Math.floor(U / (q / 1000)); } while (Math.abs(U / (q / 1000) - N - 0.5) > 0.4 && ++k < 60);
+    return { q: R`Un CAN de \(${n}\) bits (\(V_{\text{réf}} = ${fm(V)}\,\text{V}\)) mesure \(U = ${fm(U, 4)}\,\text{V}\). Quelle valeur numérique \(N\) délivre-t-il (partie entière) ?`, simple: R`\(N = \left\lfloor U/q \right\rfloor\) avec \(q = V_{\text{réf}}/2^{n}\).`, a: N, tol: 0, ph: 'ex : 1861',
+      sol: R`\[\begin{aligned}q &= \dfrac{${fm(V)}}{${2 ** n}} \approx ${fm(q, 4)}\,\text{mV}\\ \dfrac{U}{q} &= \dfrac{${fm(U, 4)}}{${fm(q / 1000, 7)}} \approx ${fm(U / (q / 1000), 2)}\ \Rightarrow\ N = ${N}\end{aligned}\]` };
+  } });
+  T.push({ id: 'incert', ch: 'phys', lvl: 2, name: 'Incertitude-type d’une série de mesures', make(r) {
+    const base = pick(r, [3.3, 5, 12, 23.5, 48]), n = 5, unit = base > 20 ? '°C' : 'V';
+    const X = Array.from({ length: n }, () => rnd(base + (ri(r, -4, 4)) / 100, 2));
+    const m = X.reduce((a, b) => a + b, 0) / n, s = Math.sqrt(X.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1)), u = s / Math.sqrt(n);
+    if (s < 1e-6) X[0] = rnd(X[0] + 0.02, 2);
+    const m2 = X.reduce((a, b) => a + b, 0) / n, s2 = Math.sqrt(X.reduce((a, b) => a + (b - m2) ** 2, 0) / (n - 1)), u2 = s2 / Math.sqrt(n);
+    return { q: R`On mesure ${n} fois la même grandeur sur un équipement réseau : ${X.map((x) => ft(x, 2)).join(' ; ')} (${unit}). Calculer l’incertitude-type sur la moyenne \(u = s/\sqrt{n}\) (\(s\) : écart-type expérimental, avec \(n - 1\)), arrondie au millième.`, simple: R`Moyenne, puis \(s = \sqrt{\dfrac{\sum (x_i - m)^{2}}{n - 1}}\), puis \(u = s/\sqrt{n}\).`, a: rnd(u2, 3), tol: 0.0015, unit: unit, ph: 'ex : 0,012',
+      sol: R`\[\begin{aligned}m &= \dfrac{${X.map((x) => fm(x, 2)).join(' + ')}}{${n}} = ${fm(m2, 4)}\\ s &= \sqrt{\dfrac{\sum (x_i - m)^{2}}{${n - 1}}} \approx ${fm(s2, 4)}\\ u &= \dfrac{s}{\sqrt{${n}}} \approx ${fm(u2, 4)}\,\text{${unit === '°C' ? '°C' : 'V'}}\end{aligned}\]
+Résultat : \(${fm(m2, 3)} \pm ${fm(u2, 3)}\) ${unit}.` };
+  } });
   // graine reproductible → générateur pseudo-aléatoire dans [0 ; 1[
   function rng(seed) { let s = seed >>> 0 || 1; return function () { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // lecture d'une réponse numérique : virgule ou point, espaces, signe −, fraction a/b
@@ -177,5 +265,5 @@ Le premier entier qui convient : **${n} mois**.` };
   const norm = (s) => String(s).trim().replace(/\s+/g, '').replace(/[−–]/g, '-').toLowerCase();
   // la réponse de l'élève est-elle juste ? (tolérance pour les nombres, variantes pour le texte)
   function check(o, ans) { if (typeof o.a === 'number') { const v = value(ans); return v != null && Math.abs(v - o.a) <= (o.tol != null ? o.tol : 1e-9) + 1e-9; } const x = norm(ans); return x === norm(o.a) || (o.alt || []).some((y) => x === norm(y)); }
-  REV.gen = { types: T, chapters: [['num', 'Numération et logique'], ['suites', 'Suites'], ['fonc', 'Fonctions exp et ln'], ['deriv', 'Dérivation'], ['integ', 'Intégrales'], ['cplx', 'Nombres complexes'], ['proba', 'Probabilités et statistiques'], ['mat', 'Matrices']], tools: { ri, pick, ft, fm, rng, value, check } };
+  REV.gen = { types: T, chapters: [['num', 'Numération et logique'], ['suites', 'Suites'], ['fonc', 'Fonctions exp et ln'], ['deriv', 'Dérivation'], ['integ', 'Intégrales'], ['cplx', 'Nombres complexes'], ['proba', 'Probabilités et statistiques'], ['mat', 'Matrices'], ['phys', 'Physique de l’E4']], tools: { ri, pick, ft, fm, rng, value, check } };
 })();

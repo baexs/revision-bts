@@ -168,18 +168,18 @@ Variante acceptée : **altération** d’un traitement dans un dossier (I, gravi
 | S2 Vol du portable d’un médecin (disque non chiffré) | 3 | 3 |
 | S3 Attaque étatique sur le fournisseur du logiciel | 4 | 1 |
 | S4 Défiguration du site vitrine | 1 | 3 |
-**Q.** a) Classer par niveau de risque (G × V). b) Proposer une mesure de traitement pour S1 et S2 (atelier 5). c) Que fait-on d’un risque résiduel jugé acceptable ?`,R`Produit G × V, puis priorise.`,R`S1 = 12, S2 = 9, S3 = 4, S4 = 3.`,R`a) **S1 = 12** > **S2 = 9** > **S3 = 4** > **S4 = 3** → traiter S1 puis S2 en priorité.
+**Q.** a) Classer par niveau de risque \((G \times V)\). b) Proposer une mesure de traitement pour S1 et S2 (atelier 5). c) Que fait-on d’un risque résiduel jugé acceptable ?`,R`Produit \(G \times V\), puis priorise.`,R`S1 = 12, S2 = 9, S3 = 4, S4 = 3.`,R`a) **S1 = 12** > **S2 = 9** > **S3 = 4** > **S4 = 3** → traiter S1 puis S2 en priorité.
 b) S1 : **sauvegardes 3-2-1-1-0** (copie hors ligne), **sensibilisation/campagnes de phishing**, filtrage mail, EDR, MFA. S2 : **chiffrement du disque** (BitLocker), verrouillage, accès par **VPN avec certificat** révocable.
 c) On le **documente** et la direction l’**accepte** formellement (risque résiduel), avec un suivi (plan d’amélioration continue).`,4],
 [3,'Concevoir une stratégie de sauvegarde','',R`PME de 15 personnes : serveur de fichiers **200 Go** (critique), ~**5 %** des données modifiées par jour ; base de facturation **10 Go** (très critique). Budget raisonnable, un NAS et un abonnement cloud disponibles.
-**Q.** a) Proposer fréquences, types et lieux de stockage en respectant 3-2-1-1-0. b) Estimer le volume d’une semaine de sauvegardes du serveur de fichiers (complète le dimanche + incrémentales du lundi au samedi). c) Comment atteindre le « 0 » ?`,R`Complète hebdo + incrémentales quotidiennes ; copie hors ligne ; tests.`,R`200 + 6 × 10 Go.`,R`a) Proposition :
+**Q.** a) Proposer fréquences, types et lieux de stockage en respectant 3-2-1-1-0. b) Estimer le volume d’une semaine de sauvegardes du serveur de fichiers (complète le dimanche + incrémentales du lundi au samedi). c) Comment atteindre le « 0 » ?`,R`Complète hebdo + incrémentales quotidiennes ; copie hors ligne ; tests.`,R`\(200 + 6 \times 10 \,\text{Go}\).`,R`a) Proposition :
 | Données | Fréquence / type | Stockage |
 |---|---|---|
 | Fichiers | complète dim. 22 h + **incrémentale** chaque jour | NAS local + réplication **cloud** |
 | Facturation | sauvegarde **toutes les heures** (journaux) + complète quotidienne | NAS + cloud |
 | Tout | copie **mensuelle** sur disque **déconnecté** (ou bande) stocké hors site | **hors ligne** |
 → **3** copies (prod + NAS + cloud), **2** supports (disques NAS, cloud/disque externe), **1** hors site (cloud), **1** hors ligne (disque mensuel), **0** erreur.
-b) Complète 200 Go + 6 incrémentales × (5 % × 200 = 10 Go) = **260 Go** par semaine (avant compression/déduplication).
+b) Complète 200 Go + 6 incrémentales × \((5 \,\% \times 200 = 10 \,\text{Go})\) = **260 Go** par semaine (avant compression/déduplication).
 c) **Tests de restauration planifiés** (ex : chaque mois, un fichier, une VM, la base) avec compte rendu {{cours:CIEL1-U5-ServInf-03}}.`,5],
 [3,'Script de sauvegarde automatisé','',R`Écrire un script Bash [[/usr/local/bin/sauvegarde.sh]] qui : copie [[/srv/partages]] vers [[/mnt/nas/sauvegardes]] avec **rsync** (en conservant les droits), écrit la date et le résultat (OK / ÉCHEC) dans [[/var/log/sauvegarde.log]]. Puis écrire la ligne **crontab** pour l’exécuter **chaque nuit à 2 h 00**.`,R`rsync -a ; tester le code retour $? ; crontab : minute heure jour mois jour_semaine.`,R`0 2 * * * /usr/local/bin/sauvegarde.sh`,R`~~~bash
 #!/bin/bash
@@ -201,7 +201,7 @@ Crontab ([[crontab -e]]) :
 - [[-a]] conserve droits, dates, liens ; [[--delete]] reflète les suppressions (⚠ une suppression accidentelle se propage : ce n’est qu’**une** des copies de la règle 3-2-1-1-0).`,5],
 [3,'Investiguer un bug avec Git','',R`Depuis la version de vendredi, l’API renvoie des températures **multipliées par 10**. Le dépôt contient 40 commits depuis la dernière version saine (tag [[v1.4]]).
 **Q.** (Question 7 de ton évaluation.) Décrire comment utiliser Git pour trouver le commit fautif, l’auteur de la ligne, et corriger proprement.`,R`Recherche dichotomique dans l’historique.`,R`git bisect, git blame, git revert ou correctif + test.`,R`1. **Reproduire** le bug par un **test** automatisé (mesure brute 215 → doit donner 21,5).
-2. [[git bisect start]] ; [[git bisect bad]] (HEAD) ; [[git bisect good v1.4]] → Git propose des commits au milieu : on teste et on répond good/bad ; en **≈ 6 étapes** (log₂ 40 ≈ 5,3) on trouve **le commit fautif**.
+2. [[git bisect start]] ; [[git bisect bad]] (HEAD) ; [[git bisect good v1.4]] → Git propose des commits au milieu : on teste et on répond good/bad ; en **≈ 6 étapes** \((\log_2 40 \approx 5{,}3)\) on trouve **le commit fautif**.
 3. [[git show <commit>]] pour voir la modification ; [[git blame api/mesures.py]] pour savoir **qui** a modifié la ligne et **pourquoi** (message de commit, ticket lié).
 4. Corriger sur une **branche**, ajouter le **test de non-régression** à la CI, **merge request** relue, puis nouvelle version ([[v1.4.1]]). Ou [[git revert <commit>]] si la modification est entièrement fautive.`,5],
 [3,'Résoudre un conflit de fusion','',R`Après [[git merge feature-alertes]], Git affiche :

@@ -191,7 +191,7 @@ test('application : routes, isolation de l’E4 et outils présents', () => {
   assert.match(js, /TeX\.mml/);
   // le markdown ne coupe pas une formule : |z| dans un tableau, délimiteur non fermé sans récursion infinie
   const box = vm.createContext({ TeX, ico: () => '', TH: [], THM: {}, REV: { themes: {} } }); box.window = box;
-  vm.runInContext(['esc', 'inl', 'table'].map((f) => js.match(new RegExp('function ' + f + '\\([\\s\\S]*?\\n(?=function |/\\*)'))[0]).join('\n') + ';var out={inl,table};', box);
+  vm.runInContext('var KX={macros:{},cache:{}};' + ['esc', 'mathHtml', 'inl', 'table'].map((f) => js.match(new RegExp('function ' + f + '\\([\\s\\S]*?\\n(?=function |/\\*)'))[0]).join('\n') + ';var out={inl,table};', box);
   const t = box.out.table(['| Notion | Formule |', '|---|---|', R`| Module | \(|z| = \sqrt{a^2+b^2}\) |`]);
   assert.match(t, /<td>Module<\/td><td><math/);
   assert.doesNotMatch(t, /\\\(/);

@@ -1,7 +1,7 @@
 /* ===================== EXERCICES SUPPLÉMENTAIRES (lot B) : Wi-Fi, sécurité, web, programmation ===================== */
 REV.more('wifi',[
 [2,'Canaux 5 GHz pour 4 AP','',R`Quatre points d’accès voisins en 5 GHz, canaux de 20 MHz.
-**Q.** Proposer 4 canaux sans chevauchement et calculer leur fréquence centrale. Pourquoi est-ce plus facile qu’en 2,4 GHz ?`,R`Canaux 36, 40, 44, 48 : écart de 4 numéros = 20 MHz.`,R`f = 5000 + 5 × n (MHz).`,R`Canaux **36, 40, 44, 48** : 5180, 5200, 5220, **5240 MHz**. Deux canaux séparés de **4 numéros** sont écartés de **20 MHz** → aucun recouvrement en 20 MHz.
+**Q.** Proposer 4 canaux sans chevauchement et calculer leur fréquence centrale. Pourquoi est-ce plus facile qu’en 2,4 GHz ?`,R`Canaux 36, 40, 44, 48 : écart de 4 numéros = 20 MHz.`,R`\(f = 5000 + 5n\) (MHz).`,R`Canaux **36, 40, 44, 48** : 5180, 5200, 5220, **5240 MHz**. Deux canaux séparés de **4 numéros** sont écartés de **20 MHz** → aucun recouvrement en 20 MHz.
 En 5 GHz il existe **une vingtaine** de canaux indépendants en Europe, contre **3** (1, 6, 11) en 2,4 GHz.`,2],
 [2,'Pourquoi le roaming coupe la VoIP','',R`Les enseignants se plaignent de coupures d’appels Wi-Fi en changeant de salle. Les AP sont réglés à pleine puissance et le téléphone reste accroché à l’AP de sa salle de départ.
 **Q.** Expliquer le phénomène et proposer deux réglages.`,R`Le client décide lui-même de changer d’AP.`,R`Client « collant » (sticky client).`,R`Le téléphone reste **accroché** (*sticky client*) à un AP lointain tant que le signal est « suffisant », parce que l’AP émet fort : débit qui chute, puis coupure brutale.
@@ -26,9 +26,9 @@ Actions : laisser le **RRM** du contrôleur (ou un plan manuel 1/6/11) **réattr
 **Q.** a) Expliquer comment 802.1X sur les **switchs** empêche cela (rôles). b) Que se passe-t-il pour une imprimante qui ne sait pas faire 802.1X ? c) Où placer les postes non authentifiés ?`,R`Même principe que le Wi-Fi entreprise, l’authentificateur est le switch.`,R`MAB (authentification par adresse MAC) ; VLAN invité.`,R`a) Le **switch** (authentificateur) bloque le port tant que le poste (**supplicant**) ne s’est pas authentifié auprès du **serveur RADIUS** (certificat machine ou compte AD) ; un PC personnel n’a ni l’un ni l’autre → **port fermé**.
 b) Pour l’imprimante : **MAB** (MAC Authentication Bypass) — le switch envoie l’adresse MAC au RADIUS qui l’autorise, avec un **VLAN restreint** (impression seulement), car une MAC se falsifie.
 c) Dans un **VLAN invité / quarantaine** avec Internet seulement (ou rien).`,4],
-[3,'Plan d’un entrepôt','',R`Entrepôt de **60 m × 40 m**, hauteur 10 m, rayonnages métalliques, terminaux de scan 2,4 GHz. Un AP couvre un cercle d’environ **15 m de rayon** utile dans ces conditions.
-**Q.** a) Estimer le nombre d’AP (cellules carrées inscrites dans les cercles). b) Proposer le placement et le plan de canaux.`,R`Côté du carré inscrit = rayon × √2.`,R`15 × 1,414 ≈ 21 m.`,R`a) Un carré inscrit dans un cercle de 15 m a un côté ≈ 15 × √2 ≈ **21 m** (≈ 20 m pour garder du recouvrement). 60/20 = 3 et 40/20 = 2 → **6 AP** (grille 3 × 2).
-b) AP au centre de chaque carré de 20 × 20 m, **sous les rayonnages** au-dessus des allées (le métal bloque), antennes **adaptées** (directives dans les allées) ; plan **1 / 6 / 11** en damier :
+[3,'Plan d’un entrepôt','',R`Entrepôt de **\(60 \,\text{m} \times 40 \,\text{m}\)**, hauteur 10 m, rayonnages métalliques, terminaux de scan 2,4 GHz. Un AP couvre un cercle d’environ **15 m de rayon** utile dans ces conditions.
+**Q.** a) Estimer le nombre d’AP (cellules carrées inscrites dans les cercles). b) Proposer le placement et le plan de canaux.`,R`Côté du carré inscrit : \(c = r\sqrt{2}\).`,R`\(15 \times 1{,}414 \approx 21 \,\text{m}\).`,R`a) Un carré inscrit dans un cercle de 15 m a un côté ≈ \(15 \times \sqrt{2}\) ≈ **21 m** (≈ 20 m pour garder du recouvrement). \(60/20 = 3\) et \(40/20 = 2\) → **6 AP** (grille 3 × 2).
+b) AP au centre de chaque carré de \(20 \times 20 \,\text{m}\), **sous les rayonnages** au-dessus des allées (le métal bloque), antennes **adaptées** (directives dans les allées) ; plan **1 / 6 / 11** en damier :
 | | col 1 | col 2 | col 3 |
 |---|---|---|---|
 | rangée 1 | 1 | 6 | 11 |
@@ -39,7 +39,7 @@ Validation par une **mesure sur site**.`,5],
 b) **Attaque par rétrogradation** : un faux AP n’annonçant que WPA2 pousse un client à utiliser WPA2 ; l’attaquant capture le 4-way handshake et tente une **attaque par dictionnaire hors ligne** sur le mot de passe commun.
 c) Migrer vers **WPA3 seul** dès que possible ; isoler les vieux terminaux dans un **SSID WPA2 séparé** (VLAN restreint) avec une phrase de passe **longue**.`,4],
 [3,'Bilan de liaison point à point','',R`Deux bâtiments à **400 m** sont reliés par un pont Wi-Fi **5,8 GHz** (5800 MHz) : émission **23 dBm**, antennes paraboliques **23 dBi** de chaque côté, **2 dB** de pertes de câbles au total, sensibilité **−70 dBm** au débit voulu.
-**Q.** Calculer les pertes en espace libre, la puissance reçue et la marge. Conclure.`,R`FSPL = 20·log(0,4) + 20·log(5800) + 32,44.`,R`20·log(0,4) ≈ −7,96 ; 20·log(5800) ≈ 75,27.`,R`FSPL ≈ −7,96 + 75,27 + 32,44 ≈ **99,7 dB**.
+**Q.** Calculer les pertes en espace libre, la puissance reçue et la marge. Conclure.`,R`\(\text{FSPL} = 20\log(0{,}4) + 20\log(5800) + 32{,}44\).`,R`\(20\log(0{,}4) \approx -7{,}96\) ; \(20\log(5800) \approx 75{,}27\).`,R`FSPL ≈ −7,96 + 75,27 + 32,44 ≈ **99,7 dB**.
 Prx = 23 + 23 + 23 − 2 − 99,7 ≈ **−32,7 dBm**.
 Marge = −32,7 − (−70) ≈ **37 dB** → liaison **très confortable** (absorbe la pluie, un léger dépointage). On pourrait **réduire la puissance** pour limiter les interférences.`,4]
 ]);
@@ -58,8 +58,8 @@ b) Internet : **web 80/443 uniquement** (pas de ping, pas de SSH).
 c) 10.0.9.15 : **SSH**, ping, web.
 Le reste tombe dans la politique **DROP** ; les réponses passent grâce à ESTABLISHED,RELATED.`,3],
 [2,'Mot de passe : haché ou chiffré ?','',R`Une base contient : [[$2b$12$Q9vX3iL0kF7T2u1mHq6UeO8nZtY...]].
-**Q.** a) Reconnaître le format. b) Que signifient « 2b » et « 12 » ? c) Peut-on retrouver le mot de passe à partir de cette chaîne ?`,R`Format algo$coût$sel+empreinte.`,R`bcrypt, coût = 2^12 itérations.`,R`a) Une empreinte **bcrypt** (format [[$algo$coût$sel+empreinte]]).
-b) **2b** = version de bcrypt ; **12** = **coût** → 2¹² = 4096 itérations (volontairement lent).
+**Q.** a) Reconnaître le format. b) Que signifient « 2b » et « 12 » ? c) Peut-on retrouver le mot de passe à partir de cette chaîne ?`,R`Format algo$coût$sel+empreinte.`,R`bcrypt, coût = \(2^{12}\) itérations.`,R`a) Une empreinte **bcrypt** (format [[$algo$coût$sel+empreinte]]).
+b) **2b** = version de bcrypt ; **12** = **coût** → \(2^{12} = 4096\) itérations (volontairement lent).
 c) **Non** (hachage irréversible). On ne peut que **tester** des mots de passe un par un, ce qui est très lent avec bcrypt ; un mot de passe court ou courant reste vulnérable {{cours:CIEL2-U4-4 Chiffrage}}.`,2],
 [2,'Chaîne de certificats','',R`Le navigateur affiche pour intranet.atelier.lan : **LABO-ROOT-CA** → **LABO-SUB-CA** → **intranet.atelier.lan**.
 **Q.** a) Qui a signé chaque certificat ? b) Lequel doit être dans le magasin de confiance des postes ? c) Que se passe-t-il si le serveur n’envoie pas le certificat intermédiaire ?`,R`On remonte la chaîne jusqu’à la racine connue.`,R`AIA.`,R`a) intranet.atelier.lan est signé par **LABO-SUB-CA** ; LABO-SUB-CA par **LABO-ROOT-CA** ; la racine est **auto-signée**.
@@ -164,8 +164,8 @@ c) **Oui en partie** : **Secure** (HTTPS seulement) et **HttpOnly** (pas de Java
 4. **Invalide** : [[True]] → [[true]].
 5. **Valide** : un **tableau** d’objets.`,2],
 [2,'Polling : combien de requêtes ?','',R`Un tableau de bord interroge [[GET /etat]] **toutes les 3 s** pendant **8 h** par jour, sur **25 postes**. Chaque réponse fait **1,2 ko**.
-**Q.** Nombre de requêtes et volume par jour ? Que changerait une WebSocket si l’état change 400 fois par jour (messages de 200 octets) ?`,R`8 h = 28 800 s.`,R`28 800 / 3 × 25.`,R`Par poste : 28 800 / 3 = 9 600 requêtes ; × 25 = **240 000 requêtes/jour**, soit 240 000 × 1,2 ko ≈ **288 Mo**/jour.
-WebSocket : 25 connexions + 400 × 25 = **10 000 messages** de 200 o ≈ **2 Mo**/jour → environ **140 fois moins** de données, et l’affichage est **instantané**.`,3],
+**Q.** Nombre de requêtes et volume par jour ? Que changerait une WebSocket si l’état change 400 fois par jour (messages de 200 octets) ?`,R`8 h = 28 800 s.`,R`\(28\,800 / 3 \times 25\).`,R`Par poste : \(28\,800 / 3 = 9\,600\) requêtes ; × 25 = **240 000 requêtes/jour**, soit \(240\,000 \times 1{,}2 \,\text{ko}\) ≈ **288 Mo**/jour.
+WebSocket : 25 connexions + \(400 \times 25\) = **10 000 messages** de 200 o ≈ **2 Mo**/jour → environ **140 fois moins** de données, et l’affichage est **instantané**.`,3],
 [2,'En-têtes utiles','',R`Associer chaque en-tête à son rôle : [[Content-Type]] · [[Authorization]] · [[Accept]] · [[Location]] · [[Cache-Control]] · [[User-Agent]].`,R`Certains vont dans la requête, d’autres dans la réponse.`,R`Location accompagne 201 et 3xx.`,R`- **Content-Type** : type du **body** envoyé (ex : application/json).
 - **Authorization** : jeton d’authentification (Bearer …).
 - **Accept** : formats que le client **accepte** en réponse.
@@ -177,7 +177,7 @@ WebSocket : 25 connexions + 400 × 25 = **10 000 messages** de 200 o ≈ **2 Mo*
 {"page": 3, "par_page": 50, "total": 1234, "donnees": [ ... 50 objets ... ],
  "suivant": "/mesures?page=4&par_page=50"}
 ~~~
-**Q.** a) Combien de pages au total ? Combien d’éléments sur la dernière ? b) Écrire en Python une boucle qui récupère **toutes** les mesures en suivant le lien [["suivant"]] (qui vaut [[null]] à la dernière page).`,R`1234 / 50.`,R`while url: … url = data["suivant"]`,R`a) 1234 / 50 = 24,68 → **25 pages** ; la dernière contient 1234 − 24 × 50 = **34** éléments.
+**Q.** a) Combien de pages au total ? Combien d’éléments sur la dernière ? b) Écrire en Python une boucle qui récupère **toutes** les mesures en suivant le lien [["suivant"]] (qui vaut [[null]] à la dernière page).`,R`1234 / 50.`,R`while url: … url = data["suivant"]`,R`a) \(1234 / 50 = 24{,}68\) → **25 pages** ; la dernière contient \(1234 - 24 \times 50\) = **34** éléments.
 b)
 ~~~python
 import requests
@@ -244,8 +244,8 @@ class Point {
 };
 Point a;  Point b(3, 4);
 ~~~
-**Q.** a) Quel constructeur est appelé pour a et pour b ? b) Que vaut [[a.distance(b)]] ? c) Pourquoi [[p.x]] est-il accessible dans [[distance]] alors que x est privé ?`,R`Même nom, paramètres différents.`,R`√(3² + 4²).`,R`a) [[a]] → constructeur **sans paramètre** (0, 0) ; [[b]] → constructeur **(3, 4)** : c’est la **surcharge**.
-b) √(9 + 16) = **5**.
+**Q.** a) Quel constructeur est appelé pour a et pour b ? b) Que vaut [[a.distance(b)]] ? c) Pourquoi [[p.x]] est-il accessible dans [[distance]] alors que x est privé ?`,R`Même nom, paramètres différents.`,R`\(\sqrt{3^{2} + 4^{2}}\).`,R`a) [[a]] → constructeur **sans paramètre** (0, 0) ; [[b]] → constructeur **(3, 4)** : c’est la **surcharge**.
+b) \(\sqrt{9 + 16}\) = **5**.
 c) En C++, **private** limite l’accès **à la classe**, pas à l’objet : une méthode de Point peut lire les attributs privés **d’un autre Point**.`,2],
 [2,'Liste de dictionnaires','',R`~~~python
 equipements = [
@@ -402,5 +402,5 @@ for (int i = 0; i < 4; i++) {
 }
 float t = c.f;
 ~~~
-c) 0x41AC0000 = signe 0, exposant 0x83 = 131 → 2⁴, mantisse 1,34375 → 1,34375 × 16 = **21,5 °C**.`,5]
+c) 0x41AC0000 = signe 0, exposant 0x83 = 131 → \(2^{4}\), mantisse 1,34375 → \(1{,}34375 \times 16\) = **21,5 °C**.`,5]
 ]);

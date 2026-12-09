@@ -240,7 +240,7 @@ CREATE TABLE Mesure (
 );
 ~~~
 Barème : types (1 pt), PK (0,5), FK correcte (1), syntaxe (0,5). [[NOT NULL]] est un plus.`,3],
-[2,'Justifier un VARCHAR(n)','@badge',R`**Q2.** Justifier le type [[VARCHAR(14)]] choisi pour la colonne **uid** de la table Badge.`,R`Combien de caractères pour écrire 7 octets en hexadécimal ?`,R`1 octet = 2 chiffres hexadécimaux.`,R`Un UID MIFARE fait **7 octets**. Un octet s’écrit avec **2 caractères hexadécimaux** (00 à FF). 7 × 2 = **14 caractères** ⇒ [[VARCHAR(14)]].
+[2,'Justifier un VARCHAR(n)','@badge',R`**Q2.** Justifier le type [[VARCHAR(14)]] choisi pour la colonne **uid** de la table Badge.`,R`Combien de caractères pour écrire 7 octets en hexadécimal ?`,R`1 octet = 2 chiffres hexadécimaux.`,R`Un UID MIFARE fait **7 octets**. Un octet s’écrit avec **2 caractères hexadécimaux** (00 à FF). \(7 \times 2\) = **14 caractères** ⇒ [[VARCHAR(14)]].
 On utilise un **texte** et pas un entier car l’UID est un identifiant (pas de calcul) et peut commencer par 0.`,2],
 [2,'COUNT avec filtre','@serre',R`**Q3.** Écrire la requête qui donne le **nombre de mesures** du capteur 1, puis donner le résultat.`,R`Compter les lignes de Mesure dont idCapteur vaut 1.`,R`COUNT(*) + WHERE.`,R`~~~sql
 SELECT COUNT(*) AS nbMesures
@@ -253,7 +253,7 @@ SELECT AVG(valeur), MIN(valeur), MAX(valeur)
 FROM Mesure
 WHERE idCapteur = 1;
 ~~~
-Moyenne = (21,5 + 23,1 + 24,8) / 3 = 69,4 / 3 ≈ **23,13** ; min **21,5** ; max **24,8**.`,2],
+Moyenne = \((21{,}5 + 23{,}1 + 24{,}8) / 3 = 69{,}4 / 3\) ≈ **23,13** ; min **21,5** ; max **24,8**.`,2],
 [2,'Première jointure','@serre',R`**Q5.** Écrire la requête qui affiche, pour chaque capteur, son **type** et le **nom de la serre** où il est installé.`,R`Les colonnes viennent de deux tables : il faut les recoller.`,R`ON clé étrangère = clé primaire.`,R`~~~sql
 SELECT Capteur.type, Serre.nom
 FROM Capteur

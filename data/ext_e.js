@@ -8,23 +8,23 @@ fiche('phys',[
 {h:'Diviseur de tension et lois de Kirchhoff',cov:'hors',
 simple:R`{{hors}}
 L’électricité, c’est **de l’eau dans des tuyaux** : la **tension** (V) est la **pression**, le **courant** (A) est le **débit**, une **résistance** est un **tuyau étroit**.
-- **Loi d’Ohm** : U = R × I (plus le tuyau est étroit, plus il faut de pression pour le même débit).
+- **Loi d’Ohm** : \(U = R \times I\) (plus le tuyau est étroit, plus il faut de pression pour le même débit).
 - **Loi des nœuds** : à un carrefour de tuyaux, **ce qui entre = ce qui sort** (Σ courants entrants = Σ courants sortants).
 - **Loi des mailles** : en faisant **le tour d’une boucle**, la somme des tensions (comptées avec leur sens) vaut **0** — comme une balade en montagne qui revient au point de départ : tout ce qu’on a monté, on l’a redescendu.
 Le **diviseur de tension**, c’est **deux résistances en série** : la tension se **partage** entre elles **en proportion** de leurs valeurs. On récupère une **fraction** de la tension d’entrée, par exemple pour ramener **12 V** d’une batterie sous les **3,3 V** qu’accepte l’entrée analogique d’un ESP32, ou pour lire un **capteur résistif** (thermistance, photorésistance, potentiomètre).`,
 exam:R`- « **Calculer la tension de sortie** » d’un diviseur ou « **choisir R1 et R2** » pour adapter une tension à un CAN (ADC).
-- « **Calculer le courant** et la **puissance** dissipée » (P = U × I = R × I²).
+- « **Calculer le courant** et la **puissance** dissipée » \((P = U \times I = R \times I^{2})\).
 - « **Appliquer les lois des nœuds et des mailles** » pour trouver une tension ou un courant inconnu.
 - « **Retrouver la grandeur mesurée** » à partir de la valeur numérique du CAN (lien avec la fiche CAN).`,
 memo:R`| Loi | Formule |
 |---|---|
-| Ohm | **U = R × I** |
-| Puissance | **P = U × I = R × I² = U² / R** |
+| Ohm | **\(U = R \times I\)** |
+| Puissance | **\(P = U \times I = R \times I^{2} = U^{2} / R\)** |
 | Nœuds | **Σ I entrants = Σ I sortants** |
 | Mailles | **Σ U = 0** sur une boucle (en respectant les sens) |
 | Résistances en série | **Req = R1 + R2** |
 | Résistances en parallèle | **Req = R1 × R2 / (R1 + R2)** (deux résistances) |
-| Diviseur de tension (à vide) | **Vs = Ve × R2 / (R1 + R2)** (Vs prise aux bornes de R2) |
+| Diviseur de tension (à vide) | **\(V_s = V_e \times \dfrac{R_2}{R_1 + R_2}\)** (\(V_s\) prise aux bornes de \(R_2\)) |
 | Courant dans le diviseur | **I = Ve / (R1 + R2)** |
 ~~~text
 Ve ──[ R1 ]──┬── Vs  (vers l'entrée du CAN)
@@ -33,7 +33,7 @@ Ve ──[ R1 ]──┬── Vs  (vers l'entrée du CAN)
              │
 GND ─────────┴──
 ~~~
-- Pour remonter à la tension mesurée : **Ve = Vs × (R1 + R2) / R2**.
+- Pour remonter à la tension mesurée : **\(V_e = V_s \times \dfrac{R_1 + R_2}{R_2}\)**.
 - Choix des valeurs : quelques **kΩ à 100 kΩ** (courant faible, mais pas trop grand devant l’impédance d’entrée du CAN).`,
 pieges:R`!! Vs se prend aux bornes de **R2** (celle reliée à la masse) : inverser R1 et R2 donne le **complément**.
 !! La formule n’est valable **qu’à vide** : si on branche une charge qui consomme (résistance comparable à R2), Vs **baisse** (R2 devient R2 ∥ Rcharge).
@@ -54,12 +54,12 @@ exam:R`- « **D’après la datasheet** (souvent **en anglais**), donner l’ét
 - « **Choisir entre deux capteurs** » en justifiant avec ces critères.`,
 memo:R`| Caractéristique | Formule / unité | Exemple |
 |---|---|---|
-| Étendue de mesure | EM = max − min | 0 à 10 bar → 10 bar |
+| Étendue de mesure | \(EM = \text{max} - \text{min}\) | 0 à 10 bar → 10 bar |
 | Sensibilité | S = Δsortie / Δgrandeur | 16 mA / 10 bar = 1,6 mA/bar |
-| Linéarité | écart max à la droite / sortie pleine échelle × 100 | 0,1 mA / 16 mA = 0,625 % EM |
+| Linéarité | écart max à la droite / sortie pleine échelle × 100 | \(0{,}1 \,\text{mA} / 16 \,\text{mA} = 0{,}625 \,\%\) EM |
 | Résolution | plus petit écart détectable | 0,1 °C |
 | Temps de réponse (1ᵉʳ ordre) | 63 % en τ ; 95 % en 3τ ; 99 % en ≈ 4,6τ | τ = 10 s → t95 = 30 s |
-- Réponse à un saut (1ᵉʳ ordre) : **x(t) = x0 + Δx × (1 − e^(−t/τ))**.
+- Réponse à un saut (1ᵉʳ ordre) : **x(t) = x0 + Δx × \((1 - e^{-t/\tau})\)**.
 - Transmetteur 4-20 mA : **I = 4 + 16 × (X − Xmin) / EM** ; inversement **X = Xmin + EM × (I − 4) / 16**.
 - Capteur **actif** (produit lui-même un signal : thermocouple, piézo) / **passif** (doit être alimenté : thermistance, jauge). Sortie **analogique**, **numérique** (I2C, SPI, 1-Wire) ou **TOR** (tout ou rien).`,
 pieges:R`!! Confondre **résolution** et **précision** : un affichage de 21,37 °C peut être faux de plusieurs dixièmes : beaucoup de chiffres n’est pas une garantie d’exactitude.
@@ -114,8 +114,8 @@ exam:R`- « **Calculer à la main** les sorties d’une moyenne glissante » sur
 - « **Choisir N** » : compromis lissage / retard (retard ≈ (N − 1) / 2 périodes d’échantillonnage).
 - « **Comparer** » moyenne glissante, médiane, filtre exponentiel.`,
 memo:R`- **y[n] = (x[n] + x[n−1] + … + x[n−N+1]) / N**
-- Retard introduit ≈ **(N − 1) / 2 × Te** (Te = période d’échantillonnage).
-- Filtre **exponentiel** (une seule variable mémoire) : **y = α × x + (1 − α) × y_précédent**, 0 < α ≤ 1 (α petit = très lisse).
+- Retard introduit ≈ **\((N - 1) / 2 \times T_e\)** (Te = période d’échantillonnage).
+- Filtre **exponentiel** (une seule variable mémoire) : **\(y = \alpha \times x + (1 - \alpha) \times y_{\text{pr}}\)écédent**, 0 < α ≤ 1 (α petit = très lisse).
 ~~~cpp
 const int N = 8;
 float buf[N] = {0};
@@ -168,7 +168,7 @@ ntcen:['DT — Thermistance CTN 10 kΩ : extrait de datasheet (en anglais)',R`**
 **B-value (25/85):** **3950 K ± 1 %**
 **Operating range:** −40 °C to +125 °C
 **Resistance–temperature relationship (Beta equation):**
-1 / T = 1 / T0 + (1 / B) × ln(R / R0)  with T and T0 in **kelvin**, T0 = 298.15 K, R0 = R25.
+\(\dfrac{1}{T} = \dfrac{1}{T_0} + \dfrac{1}{B}\ln\left(\dfrac{R}{R_0}\right)\)  with T and T0 in **kelvin**, T0 = 298.15 K, R0 = R25.
 **Typical application:** the thermistor is used in a **voltage divider** with a fixed resistor of the same nominal value, connected to the input of an ADC.`]
 });
 
@@ -176,26 +176,26 @@ REV.more('phys',[
 [1,'Diviseur 5 V → 3,3 V','',R`Un capteur sort un signal logique de **0 / 5 V**, mais l’entrée de l’ESP32 n’accepte que **3,3 V** maximum. On utilise un diviseur : **R1 = 1,8 kΩ** (en haut), **R2 = 3,3 kΩ** (en bas, vers la masse).
 a) Calculer la tension sur l’entrée de l’ESP32 quand le capteur sort 5 V. Est-ce acceptable ?
 b) Calculer le courant dans le diviseur.
-c) Que se passerait-il si on inversait R1 et R2 ?`,R`Vs = Ve × R2 / (R1 + R2).`,R`R1 + R2 = 5,1 kΩ.`,R`a) Vs = 5 × 3,3 / (1,8 + 3,3) = 5 × 0,647 = **3,24 V** ≤ 3,3 V → **acceptable**.
-b) I = 5 / 5 100 = **0,98 mA**.
-c) Vs = 5 × 1,8 / 5,1 = **1,76 V** : trop bas, l’ESP32 risque de ne pas lire un « 1 » logique (seuil haut ≈ 0,75 × 3,3 ≈ 2,5 V).`,2],
+c) Que se passerait-il si on inversait R1 et R2 ?`,R`\(V_s = V_e \times \dfrac{R_2}{R_1 + R_2}\).`,R`R1 + R2 = 5,1 kΩ.`,R`a) \(V_s = 5 \times 3{,}3 / (1{,}8 + 3{,}3) = 5 \times 0{,}647\) = **3,24 V** ≤ 3,3 V → **acceptable**.
+b) \(I = 5 / 5\,100\) = **0,98 mA**.
+c) \(V_s = 5 \times 1{,}8 / 5{,}1\) = **1,76 V** : trop bas, l’ESP32 risque de ne pas lire un « 1 » logique (seuil haut ≈ 0,75 × 3,3 ≈ 2,5 V).`,2],
 [1,'Lois des nœuds et des mailles','',R`Un générateur **E = 12 V** alimente **R1 = 100 Ω** en série avec l’ensemble **R2 = 200 Ω** en parallèle avec **R3 = 200 Ω**.
 a) Calculer la résistance équivalente du circuit.
 b) Calculer le courant I fourni par le générateur.
 c) Calculer U1 (aux bornes de R1) et U23 (aux bornes de R2 et R3).
-d) Calculer I2 et I3, puis vérifier la loi des nœuds et la loi des mailles.`,R`Commence par remplacer R2 ∥ R3 par une seule résistance.`,R`200 ∥ 200 = 100 Ω.`,R`a) R23 = 200 × 200 / 400 = 100 Ω → Req = 100 + 100 = **200 Ω**.
-b) I = 12 / 200 = **60 mA**.
-c) U1 = 100 × 0,06 = **6 V** ; U23 = 100 × 0,06 = **6 V**.
-d) I2 = I3 = 6 / 200 = **30 mA**.
+d) Calculer I2 et I3, puis vérifier la loi des nœuds et la loi des mailles.`,R`Commence par remplacer R2 ∥ R3 par une seule résistance.`,R`200 ∥ 200 = 100 Ω.`,R`a) R23 = \(200 \times 200 / 400 = 100 \,\Omega\) → Req = 100 + 100 = **200 Ω**.
+b) \(I = 12 / 200\) = **60 mA**.
+c) \(U_1 = 100 \times 0{,}06 = 6\,\text{V}\) ; \(U_{23} = 100 \times 0{,}06 = 6\,\text{V}\).
+d) \(I_2 = I_3 = 6 / 200 = 0{,}030\,\text{A}\) = **30 mA**.
 - Nœuds : 60 mA = 30 + 30 ✓
-- Mailles : E − U1 − U23 = 12 − 6 − 6 = 0 ✓`,2],
+- Mailles : \(E - U_1 - U_{23} = 12 - 6 - 6 = 0\) ✓`,2],
 [1,'Caractéristiques d’un transmetteur 4-20 mA','',R`Un transmetteur de pression mesure de **0 à 10 bar** et fournit **4 à 20 mA**.
 a) Donner l’étendue de mesure et calculer la sensibilité.
 b) Quelle pression correspond à **12 mA** ? Quel courant pour **2,5 bar** ?
 c) Lors d’un essai, à 5 bar le transmetteur donne **12,1 mA**. Calculer l’erreur de linéarité en % de l’EM.
-d) Pourquoi le signal commence-t-il à 4 mA et pas à 0 mA ?`,R`S = (20 − 4) / (10 − 0).`,R`I = 4 + 1,6 × P.`,R`a) EM = **10 bar** ; S = 16 mA / 10 bar = **1,6 mA/bar**.
-b) P = (12 − 4) / 1,6 = **5 bar** ; I = 4 + 1,6 × 2,5 = **8 mA**.
-c) Écart = 12,1 − 12 = 0,1 mA → 0,1 / 1,6 = 0,0625 bar → 0,0625 / 10 = **0,625 % de l’EM**.
+d) Pourquoi le signal commence-t-il à 4 mA et pas à 0 mA ?`,R`\(S = (20 - 4) / (10 - 0)\).`,R`\(I = 4 + 1{,}6 \times P\).`,R`a) EM = **10 bar** ; \(S = 16 \,\text{mA} / 10\) bar = **1,6 mA/bar**.
+b) \(P = (12 - 4) / 1{,}6\) = **5 bar** ; \(I = 4 + 1{,}6 \times 2{,}5\) = **8 mA**.
+c) Écart = 12,1 − 12 = 0,1 mA → \(0{,}1 / 1{,}6 = 0{,}0625\) bar → 0,0625 / 10 = **0,625 % de l’EM**.
 d) 0 mA signifie alors forcément une **panne** (fil coupé, capteur hors tension) : on **distingue** « pression nulle » (4 mA) et « défaut » (< 3,8 mA environ). Le courant minimum sert aussi à **alimenter** le transmetteur 2 fils.`,2],
 [1,'Chaîne d’information et chaîne d’action d’un portail','',R`Classer chaque élément d’un portail automatique dans la bonne fonction : **acquérir, traiter, communiquer, alimenter, distribuer, convertir, transmettre, agir**.
 Moteur 24 V · carte à microcontrôleur · capteur de fin de course · réducteur à engrenages · relais de puissance · alimentation 230 V → 24 V · vantail du portail · récepteur radio de la télécommande · feu clignotant orange.`,R`Information : acquérir → traiter → communiquer. Action : alimenter → distribuer → convertir → transmettre → agir.`,R`Le relais « laisse passer ou non » l’énergie vers le moteur.`,R`| Fonction | Élément |
@@ -212,26 +212,26 @@ Moteur 24 V · carte à microcontrôleur · capteur de fin de course · réducte
 a) Calculer le rapport maximal R2 / (R1 + R2).
 b) On choisit **R1 = 39 kΩ** et **R2 = 10 kΩ**. Vérifier et calculer le courant consommé à 14,4 V.
 c) Le CAN renvoie **2 600**. Calculer la tension de la batterie.
-d) Pourquoi ne pas prendre R1 = 39 Ω et R2 = 10 Ω ?`,R`Il faut Vs ≤ 3,3 V quand Ve = 14,4 V.`,R`Vs = N × 3,3 / 4095, puis Ve = Vs × (R1 + R2) / R2.`,R`a) R2 / (R1 + R2) ≤ 3,3 / 14,4 = **0,229**.
-b) 10 / 49 = **0,204** ≤ 0,229 ✓ → Vs max = 14,4 × 0,204 = **2,94 V**. Courant : 14,4 / 49 000 ≈ **0,29 mA** (négligeable pour la batterie).
-c) Vs = 2 600 × 3,3 / 4 095 = **2,095 V** → Vbat = 2,095 × 49 / 10 = **10,27 V** (batterie très déchargée !).
-d) Courant = 14,4 / 49 = **0,29 A** et puissance = 14,4 × 0,29 ≈ **4,2 W** : la batterie se **viderait** dans le diviseur et les résistances **chaufferaient** (une résistance standard supporte 0,25 W).`,3],
+d) Pourquoi ne pas prendre R1 = 39 Ω et R2 = 10 Ω ?`,R`Il faut Vs ≤ 3,3 V quand Ve = 14,4 V.`,R`\(V_s = N \times 3{,}3 / 4095\), puis \(V_e = V_s \times \dfrac{R_1 + R_2}{R_2}\).`,R`a) R2 / (R1 + R2) ≤ 3,3 / 14,4 = **0,229**.
+b) 10 / 49 = **0,204** ≤ 0,229 ✓ → Vs max = \(14{,}4 \times 0{,}204\) = **2,94 V**. Courant : 14,4 / 49 000 ≈ **0,29 mA** (négligeable pour la batterie).
+c) \(V_s = 2\,600 \times 3{,}3 / 4\,095\) = **2,095 V** → Vbat = \(2{,}095 \times 49 / 10\) = **10,27 V** (batterie très déchargée !).
+d) Courant = 14,4 / 49 = **0,29 A** et puissance = \(14{,}4 \times 0{,}29\) ≈ **4,2 W** : la batterie se **viderait** dans le diviseur et les résistances **chaufferaient** (une résistance standard supporte 0,25 W).`,3],
 [2,'Lire la datasheet du LM35 (doc en anglais)','@lm35en',R`À l’aide du document (en anglais) :
 a) Donner l’étendue de mesure **en montage simple** (une seule alimentation) et la **sensibilité**.
 b) Quelle tension sort le capteur à **37 °C** ? À la température maximale ?
 c) Que signifient *accuracy* et *non-linearity* ? Donner leurs valeurs.
 d) Le LM35 est relié à un CAN **12 bits / 3,3 V**. Calculer la résolution en °C. Est-ce la précision de la mesure ?
-e) Peut-on l’alimenter directement avec le **3,3 V** de l’ESP32 ?`,R`*scale factor* = facteur d’échelle = sensibilité.`,R`q = 3,3 / 4096 ; résolution = q / sensibilité.`,R`a) De **+2 °C à +150 °C** en montage simple (−55 à +150 °C avec une alimentation négative) ; sensibilité **10 mV/°C**.
+e) Peut-on l’alimenter directement avec le **3,3 V** de l’ESP32 ?`,R`*scale factor* = facteur d’échelle = sensibilité.`,R`\(q = 3{,}3 / 4096\) ; résolution = q / sensibilité.`,R`a) De **+2 °C à +150 °C** en montage simple (−55 à +150 °C avec une alimentation négative) ; sensibilité **10 mV/°C**.
 b) 37 °C → **370 mV** ; 150 °C → **1,5 V**.
 c) *Accuracy* = **précision (exactitude)** : **± 0,5 °C** à 25 °C. *Non-linearity* = **écart à la droite idéale** : **± 0,25 °C** typique.
-d) q = 3,3 / 4 096 = **0,806 mV** → 0,806 / 10 = **0,08 °C**. Ce n’est **pas** la précision : la mesure reste juste à **± 0,5 °C** près (la résolution ne fait que voir de petites variations).
+d) \(q = 3{,}3 / 4\,096\) = **0,806 mV** → 0,806 / 10 = **0,08 °C**. Ce n’est **pas** la précision : la mesure reste juste à **± 0,5 °C** près (la résolution ne fait que voir de petites variations).
 e) **Non** : il fonctionne de **4 V à 30 V** (« operates from 4 V to 30 V ») → l’alimenter en **5 V** ; sa sortie (≤ 1,5 V) reste compatible avec l’entrée 3,3 V.`,3],
 [2,'Temps de réponse d’une sonde (doc en anglais)','@probeen',R`La sonde TP-100 passe brusquement d’un bain à **20 °C** à un bain d’eau agitée à **80 °C**.
 a) Traduire la définition de *thermal time constant*.
 b) Quelle température affiche-t-elle **10 s** puis **30 s** après le changement ?
 c) Au bout de combien de temps atteint-elle **95 %** du saut ? Et **99 %** ?
-d) Le procédé demande de détecter une montée de température en **moins de 20 s**, la sonde étant **dans l’air**. Conclure.`,R`x(t) = 20 + 60 × (1 − e^(−t/τ)).`,R`e^(−1) ≈ 0,368 ; e^(−3) ≈ 0,050.`,R`a) Constante de temps thermique (τ) : **temps pour atteindre 63,2 %** d’un changement brusque de température, mesuré dans de l’**eau agitée**.
-b) 10 s = τ → 20 + 0,632 × 60 = **57,9 °C** ; 30 s = 3τ → 20 + 0,950 × 60 = **77,0 °C**.
+d) Le procédé demande de détecter une montée de température en **moins de 20 s**, la sonde étant **dans l’air**. Conclure.`,R`\(x(t) = 20 + 60 \times (1 - e^{-t/\tau})\).`,R`\(e^{-1} \approx 0{,}368\) ; \(e^{-3} \approx 0{,}050\).`,R`a) Constante de temps thermique (τ) : **temps pour atteindre 63,2 %** d’un changement brusque de température, mesuré dans de l’**eau agitée**.
+b) 10 s = τ → \(20 + 0{,}632 \times 60\) = **57,9 °C** ; 30 s = 3τ → \(20 + 0{,}950 \times 60\) = **77,0 °C**.
 c) 95 % en **3τ = 30 s** ; 99 % en ≈ **4,6τ = 46 s**.
 d) Dans l’air, **τ ≈ 60 s** → 95 % en **≈ 180 s** : la sonde est **beaucoup trop lente** pour 20 s. Il faut une sonde plus fine (τ plus petit) ou la placer dans le fluide.`,3],
 [2,'Régulation tout-ou-rien avec hystérésis','',R`Un local technique doit rester à **20 °C**. Un ESP32 lit une sonde et commande un **relais** qui alimente un **radiateur** de 2 kW. On ajoute une **hystérésis de ± 0,5 °C**.
@@ -269,7 +269,7 @@ b) Calculer la commande (%) quand la mesure vaut **52 °C**, puis **58 °C**, pu
 c) Pour compenser les pertes de l’étuve à l’équilibre, il faut **30 %** de puissance. À quelle température l’étuve se stabilise-t-elle ? Quelle est l’erreur statique ?
 d) On passe Kp à **20 %/°C**. Nouvelle température d’équilibre ? Quel risque d’après le document ?
 e) Que propose le document pour supprimer complètement l’erreur ?`,R`commande = Kp × (consigne − mesure), limitée entre 0 et 100 %.`,R`À l’équilibre : Kp × ε = 30 %.`,R`a) *setpoint* = **consigne** ; *clamped* = **limité / écrêté** (entre 0 et 100 %) ; *steady-state error* = **erreur statique**.
-b) ε = 8 → 10 × 8 = **80 %** ; ε = 2 → **20 %** ; ε = −5 → −50 % **limité à 0 %** (chauffe coupée).
+b) ε = 8 → \(10 \times 8\) = **80 %** ; ε = 2 → **20 %** ; ε = −5 → −50 % **limité à 0 %** (chauffe coupée).
 c) 10 × ε = 30 → ε = **3 °C** → l’étuve se stabilise à **57 °C** ; erreur statique = **3 °C**.
 d) 20 × ε = 30 → ε = 1,5 °C → **58,5 °C** (plus précis), mais un Kp élevé peut faire **osciller** la température (« may cause the temperature to oscillate »).
 e) Activer l’action **intégrale** (correcteur **PI**) : elle cumule l’erreur dans le temps jusqu’à l’**annuler**.`,4],
@@ -277,11 +277,11 @@ e) Activer l’action **intégrale** (correcteur **PI**) : elle cumule l’erreu
 a) Que signifie *Negative Temperature Coefficient* ? Comment varie la tension mesurée quand la température monte ?
 b) Calculer la tension au point milieu à **25 °C**.
 c) Le CAN renvoie **2 400**. Calculer la tension, puis la résistance de la CTN, puis la température (équation Beta).
-d) À 0 °C la CTN vaut ≈ 33,6 kΩ. Calculer la tension. La sensibilité (V/°C) est-elle constante ? Que faut-il faire dans le programme ?`,R`Diviseur : V = 3,3 × Rctn / (R + Rctn) → Rctn = R × V / (3,3 − V).`,R`T en kelvin ; T0 = 298,15 K ; ln(1,416) ≈ 0,348.`,R`a) **Coefficient de température négatif** : la résistance **diminue** quand la température **augmente**. Comme la CTN est en bas, **V diminue** quand la température monte.
-b) Rctn = R → V = 3,3 / 2 = **1,65 V**.
-c) V = 2 400 × 3,3 / 4 095 = **1,934 V** → Rctn = 10 000 × 1,934 / (3,3 − 1,934) = **14,16 kΩ**.
-1/T = 1/298,15 + ln(14,16 / 10) / 3 950 = 3,354·10⁻³ + 0,348 / 3 950 = 3,354·10⁻³ + 0,0881·10⁻³ = 3,442·10⁻³ → T = **290,5 K ≈ 17,4 °C**.
-d) V = 3,3 × 33,6 / (10 + 33,6) = **2,54 V**. Entre 0 et 25 °C, V varie de 0,89 V (≈ 36 mV/°C) mais la courbe n’est **pas linéaire** : la sensibilité **change** avec la température. Le programme doit utiliser l’**équation Beta** (ou une table de correspondance), pas une simple règle de trois.`,5]
+d) À 0 °C la CTN vaut ≈ 33,6 kΩ. Calculer la tension. La sensibilité (V/°C) est-elle constante ? Que faut-il faire dans le programme ?`,R`Diviseur : \(V = 3{,}3 \times \dfrac{R_{\text{CTN}}}{R + R_{\text{CTN}}}\) → \(R_{\text{CTN}}\) = \(R \times V / (3{,}3 - V)\).`,R`T en kelvin ; T0 = 298,15 K ; \(\ln(1{,}416) \approx 0{,}348\).`,R`a) **Coefficient de température négatif** : la résistance **diminue** quand la température **augmente**. Comme la CTN est en bas, **V diminue** quand la température monte.
+b) Rctn = R → \(V = 3{,}3 / 2\) = **1,65 V**.
+c) \(V = 2\,400 \times 3{,}3 / 4\,095\) = **1,934 V** → Rctn = \(10\,000 \times 1{,}934 / (3{,}3 - 1{,}934)\) = **14,16 kΩ**.
+\(1/T = 1/298{,}15 + \ln(14{,}16 / 10) / 3\,950 = 3{,}354\cdot 10^{-3} + 0{,}348 / 3\,950 = 3{,}354\cdot 10^{-3} + 0{,}0881\cdot 10^{-3} = 3{,}442\cdot 10^{-3}\) → T = **290,5 K ≈ 17,4 °C**.
+d) \(V = 3{,}3 \times 33{,}6 / (10 + 33{,}6)\) = **2,54 V**. Entre 0 et 25 °C, V varie de 0,89 V (≈ 36 mV/°C) mais la courbe n’est **pas linéaire** : la sensibilité **change** avec la température. Le programme doit utiliser l’**équation Beta** (ou une table de correspondance), pas une simple règle de trois.`,5]
 ]);
 
 /* ============================ PROTOCOLES ============================ */

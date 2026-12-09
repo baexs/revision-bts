@@ -114,8 +114,8 @@ Serveur -> BDD : INSERT (3 valeurs)   ' 30 ms
 b) On attend la **plus longue** : max(120, 80, 200) = 200 ms, puis l’insertion : **230 ms**.
 c) En séquence : 120 + 80 + 200 + 30 = **430 ms** → le parallélisme fait gagner 200 ms.`,3],
 [3,'Déploiement + calcul de débit','',R`Un maître RS485 interroge **32 esclaves** à **9600 bit/s, 8N1**. Chaque échange = requête de **8 octets** + réponse de **9 octets** ; on néglige les silences et temps de traitement.
-**Q.** a) Indiquer les cardinalités du lien Maître—Esclave. b) Durée d’un cycle complet ? c) L’exigence « chaque capteur est lu au moins une fois par seconde » est-elle respectée ?`,R`10 bits par caractère à 9600 bit/s.`,R`(8 + 9) × 32 × 10 / 9600.`,R`a) Maître **1** —— **1..32** Esclaves.
-b) (8 + 9) × 32 = 544 octets × 10 bits = 5440 bits → 5440 / 9600 ≈ **0,567 s**.
+**Q.** a) Indiquer les cardinalités du lien Maître—Esclave. b) Durée d’un cycle complet ? c) L’exigence « chaque capteur est lu au moins une fois par seconde » est-elle respectée ?`,R`10 bits par caractère à 9600 bit/s.`,R`\((8 + 9) \times 32 \times 10 / 9600\).`,R`a) Maître **1** —— **1..32** Esclaves.
+b) \((8 + 9) \times 32 = 544 \,\text{octets} \times 10 \,\text{bits} = 5440 \,\text{bits}\) → 5440 / 9600 ≈ **0,567 s**.
 c) **Oui** (0,567 s < 1 s), mais avec les silences inter-trames et les temps de réponse réels (quelques ms par esclave), la marge se réduit : à vérifier par mesure, ou passer à 19 200 bit/s.`,4]
 ]);
 
@@ -211,8 +211,8 @@ En cas d’erreur, on exécute [[ROLLBACK;]] : **aucune** des deux modifications
 
 REV.more('ip',[
 [2,'Les /27 d’un /24','',R`On découpe **192.168.40.0/24** en **/27**.
-**Q.** a) Combien de sous-réseaux et d’hôtes par sous-réseau ? b) Donner l’adresse, la plage et le broadcast du **7ᵉ** sous-réseau.`,R`Pas de 32.`,R`Le 7ᵉ commence à 6 × 32.`,R`a) 27 − 24 = 3 bits → **8 sous-réseaux** de 2⁵ − 2 = **30 hôtes**.
-b) 7ᵉ : 6 × 32 = 192 → **192.168.40.192/27**, plage **.193 → .222**, broadcast **.223**.`,2],
+**Q.** a) Combien de sous-réseaux et d’hôtes par sous-réseau ? b) Donner l’adresse, la plage et le broadcast du **7ᵉ** sous-réseau.`,R`Pas de 32.`,R`Le 7ᵉ commence à \(6 \times 32\).`,R`a) 27 − 24 = 3 bits → **8 sous-réseaux** de \(2^{5} - 2\) = **30 hôtes**.
+b) 7ᵉ : \(6 \times 32 = 192\) → **192.168.40.192/27**, plage **.193 → .222**, broadcast **.223**.`,2],
 [2,'Quelle configuration est valide ?','',R`Le routeur du LAN a l’adresse **10.8.4.1/22**. Quelles configurations de PC fonctionnent ?
 1. 10.8.5.200 /22 passerelle 10.8.4.1
 2. 10.8.8.10 /22 passerelle 10.8.4.1
@@ -284,7 +284,7 @@ c) .255 est le **broadcast** du /24 : il correspond à la MAC de **diffusion** F
 3. Il interroge un serveur du **TLD .fr** → « voici les serveurs **faisant autorité** pour cnil.fr ».
 4. Il interroge le **serveur faisant autorité** de cnil.fr → **enregistrement A** de www.cnil.fr.
 5. Il renvoie l’IP au poste et la **garde en cache** pendant le **TTL**.`,2],
-[2,'Adresses MAC particulières','',R`**Q.** Pour chaque adresse, dire si elle est unicast, multicast ou broadcast : 00:1A:2B:3C:4D:5E · 01:00:5E:00:00:FB · FF:FF:FF:FF:FF:FF · 33:33:00:00:00:01. Quelle partie identifie le constructeur ?`,R`Regarde le bit de poids faible du 1er octet.`,R`Impair = multicast/broadcast.`,R`- 00:… : 1ᵉʳ octet pair (bit 0 à 0) → **unicast**.
+[2,'Adresses MAC particulières','',R`**Q.** Pour chaque adresse, dire si elle est unicast, multicast ou broadcast : 00:1A:2B:3C:4D:5E · 01:00:5E:00:00:FB · FF:FF:FF:FF:FF:FF · 33:33:00:00:00:01. Quelle partie identifie le constructeur ?`,R`Regarde le bit de poids faible du 1er octet.`,R`Impair : multicast ou broadcast.`,R`- 00:… : 1ᵉʳ octet pair (bit 0 à 0) → **unicast**.
 - 01:00:5E:… → **multicast IPv4**.
 - FF:FF:… → **broadcast**.
 - 33:33:… → **multicast IPv6**.
@@ -299,7 +299,7 @@ L’ACK arrive à 08:00. **Q.** a) Configuration obtenue par le client ? b) Pour
 b) Le client n’a pas encore d’IP validée, et la Request **annonce à tous les serveurs** DHCP quelle offre il accepte (les autres retirent la leur).
 c) Fin du bail : **le lendemain à 08:00** ; renouvellement (T1) à **20:00** le jour même (en unicast vers le serveur).`,4],
 [3,'Fenêtre TCP et débit maximal','',R`Une sauvegarde passe par un lien à 1 Gbit/s, mais le débit plafonne. Wireshark montre une **fenêtre de réception de 65 535 octets** et un **RTT de 40 ms**.
-**Q.** a) Calculer le débit maximal possible. b) Expliquer. c) Solution ?`,R`On ne peut envoyer qu’une fenêtre par aller-retour.`,R`Débit = fenêtre × 8 / RTT.`,R`a) 65 535 × 8 / 0,040 ≈ **13,1 Mbit/s**.
+**Q.** a) Calculer le débit maximal possible. b) Expliquer. c) Solution ?`,R`On ne peut envoyer qu’une fenêtre par aller-retour.`,R`Débit = fenêtre × 8 / RTT.`,R`a) \(65\,535 \times 8 / 0{,}040\) ≈ **13,1 Mbit/s**.
 b) L’émetteur ne peut envoyer qu’**une fenêtre** de données avant d’attendre l’acquittement, qui met un RTT à revenir : le débit est limité par la **fenêtre**, pas par le lien.
 c) Activer l’**agrandissement de fenêtre** (option TCP *window scaling*, ex : fenêtre de 4 Mo → ≈ 800 Mbit/s), ou réduire le RTT.`,4],
 [3,'Décoder une étiquette 802.1Q','',R`Deux trames capturées sur un trunk contiennent après la MAC source : (1) [[81 00 00 14]] ; (2) [[81 00 A0 0A]].

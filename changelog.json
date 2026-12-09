@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.7.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Formules bien plus lisibles : rendu de type LaTeX (KaTeX) partout, hors connexion, avec des formules centrées plus grandes qui défilent sur mobile si elles sont trop larges, des calculs alignés dans les corrections et des unités propres (5 V, 2,4 GHz).",
+      "Toutes les formules encore écrites en texte (U = R × I, 10 log…, 2ⁿ − 2…) sont passées au format mathématique, dans l’E4, la physique, les maths, l’oral de maths, les quiz, les flashcards et les générateurs.",
+      "Physique de l’E4 complétée selon le référentiel de l’option A : ondes et longueur d’onde, lignes de transmission et réflectométrie, antennes et PIRE, codage et modulations (débit, rapidité, QAM, OFDM), régime sinusoïdal et impédances, modèle de Thévenin, filtres et diagramme de Bode, réponse à un échelon, filtrage numérique RIF/RII, asservissements, autonomie et profondeur mémoire, avec 31 exercices en contexte réseau.",
+      "Générateur d’exercices de physique (loi d’Ohm, période, décibels et atténuation, bilan Wi-Fi, débit et rapidité, filtre RC, Shannon, CAN, incertitudes) et chrono « partie physique » 1 h 30 ou E4 complète en 6 h. La répartition 70 pts / 30 pts et 4 h 30 / 1 h 30 est indiquée dans l’appli.",
+      "Correction : quelques formules d’énoncés de maths s’affichaient sans leur mise en forme.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "1.6.1",
     "date": "2026-12-08",
     "notes": [

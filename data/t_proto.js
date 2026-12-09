@@ -80,7 +80,7 @@ memo:R`**Ethernet II** (14 octets)
 **IPv4** (20 octets sans option), à partir de l’octet 14
 | Octet (dans IP) | Champ |
 |---|---|
-| 0 | version (4) + longueur d’en-tête (5 × 4 = 20 octets) → [[45]] |
+| 0 | version (4) + longueur d’en-tête \((5 \times 4 = 20 \,\text{octets})\) → [[45]] |
 | 2-3 | longueur totale |
 | 8 | **TTL** |
 | 9 | **protocole** : 01 ICMP, **06 TCP**, **11 (=17) UDP** |
@@ -155,7 +155,7 @@ La **DMZ**, c’est **le hall d’accueil** d’un bâtiment : les visiteurs (In
 exam:R`- « **Justifier** la création de VLAN » → séparer les flux (sécurité), réduire les broadcasts, organiser par service.
 - « **Compléter la configuration** du switch » (access / trunk / VLAN autorisés).
 - « **Justifier** la place du serveur web en DMZ ».`,
-memo:R`- Étiquette **802.1Q** = **4 octets** insérés après la MAC source : TPID **0x8100** + PCP (3 bits, priorité) + DEI (1 bit) + **VID (12 bits)** → 2¹² = 4096 valeurs, **1 à 4094** utilisables.
+memo:R`- Étiquette **802.1Q** = **4 octets** insérés après la MAC source : TPID **0x8100** + PCP (3 bits, priorité) + DEI (1 bit) + **VID (12 bits)** → \(2^{12} = 4096\) valeurs, **1 à 4094** utilisables.
 ~~~cisco
 vlan 10
  name BUREAUX
@@ -257,7 +257,7 @@ L’acquittement indique **le numéro du prochain octet attendu**.`,2],
 - EtherType [[08 00]] → **IPv4**`,2],
 [2,'En-tête IPv4 en hexa','@hex',R`**Q4.** À partir de l’octet 14, décoder : version, longueur d’en-tête, longueur totale, TTL, protocole, IP source, IP destination.`,R`Le paquet IP commence par 45.`,R`c0 = 192, a8 = 168, 14 = 20, 0a = 10.`,R`| Champ | Hexa | Valeur |
 |---|---|---|
-| Version / IHL | 45 | IPv**4**, 5 × 4 = **20 octets** |
+| Version / IHL | 45 | IPv**4**, \(5 \times 4\) = **20 octets** |
 | Longueur totale | 00 3c | **60 octets** |
 | TTL | 40 | **64** |
 | Protocole | 06 | **TCP** |
@@ -306,10 +306,10 @@ Quand dd:dd répondra, le switch apprendra son port.`,2],
 [3,'Trame hexa complète PUIS règle iptables','@hex',R`**Q6.** a) Décoder les ports TCP source et destination, le numéro de séquence et les drapeaux. b) Quel est le rôle de cette trame ? c) Le serveur 192.168.10.5 (Linux, iptables, politique INPUT DROP) doit accepter ce trafic **uniquement** depuis 192.168.20.0/26. Écrire la règle.`,R`Le segment TCP commence à l’octet 34 (0x22).`,R`c9 58 = 51544 ; 13 88 = 5000 ; 03 e8 = 1000 ; drapeaux 02 = SYN.`,R`a) Segment TCP à partir de l’octet 0x22 :
 | Champ | Hexa | Valeur |
 |---|---|---|
-| Port source | c9 58 | 201 × 256 + 88 = **51544** |
-| Port destination | 13 88 | 19 × 256 + 136 = **5000** |
+| Port source | c9 58 | \(201 \times 256 + 88\) = **51544** |
+| Port destination | 13 88 | \(19 \times 256 + 136\) = **5000** |
 | Seq | 00 00 03 e8 | **1000** |
-| Longueur en-tête | a0 | 10 × 4 = **40 octets** |
+| Longueur en-tête | a0 | \(10 \times 4\) = **40 octets** |
 | Drapeaux | 02 | **SYN** |
 b) C’est la **1ʳᵉ étape du handshake** : le client 192.168.20.7 demande l’ouverture d’une connexion vers l’API (port 5000).
 c) Le serveur est la **destination** → chaîne **INPUT** :

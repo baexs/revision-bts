@@ -92,7 +92,7 @@
         cell += this.scripted();
       }
       if (cell || cur.length) { cur.push(cell); rows.push(cur); }
-      const tbl = '<mtable' + (name === 'cases' ? ' columnalign="left left"' : '') + '>' + rows.map((r) => '<mtr>' + r.map((c) => '<mtd><mrow>' + c + '</mrow></mtd>').join('') + '</mtr>').join('') + '</mtable>';
+      const tbl = '<mtable' + (name === 'cases' ? ' columnalign="left left"' : name === 'aligned' ? ' columnalign="right left"' : '') + '>' + rows.map((r) => '<mtr>' + r.map((c) => '<mtd><mrow>' + c + '</mrow></mtd>').join('') + '</mtr>').join('') + '</mtable>';
       const F = { pmatrix: ['(', ')'], bmatrix: ['[', ']'], vmatrix: ['|', '|'], Vmatrix: ['‖', '‖'], cases: ['{', ''], matrix: ['', ''], array: ['', ''], aligned: ['', ''] }[name] || ['', ''];
       return '<mrow>' + (F[0] ? '<mo stretchy="true">' + esc(F[0]) + '</mo>' : '') + tbl + (F[1] ? '<mo stretchy="true">' + esc(F[1]) + '</mo>' : '') + '</mrow>';
     }

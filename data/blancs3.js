@@ -62,10 +62,10 @@ Borne -> Serveur : StopTransaction(meterStop)
 Serveur --> Borne : ok
 ~~~`,4],
 ['uml',1,'Cardinalités du déploiement','@res',R`**Q3.** Donner les cardinalités des liens Serveur central — Routeur 4G de station, et Routeur 4G — Borne.`,R`Une station = un routeur.`,R`40 stations, 8 bornes max.`,R`Serveur **1** —— **1..40** Routeurs 4G ; Routeur **1** —— **1..8** Bornes.`,1],
-['ip',2,'Découpage en /28','@res',R`**Q4.** a) Combien de sous-réseaux /28 contient 10.41.0.0/16 ? b) Combien d’hôtes par /28 ? c) Une station pleine (routeur + compteur + 8 bornes) tient-elle dans un /28 ?`,R`28 − 16 bits empruntés.`,R`2⁴ − 2 hôtes.`,R`a) 2^(28−16) = 2¹² = **4096** sous-réseaux.
-b) 2⁴ − 2 = **14** hôtes.
+['ip',2,'Découpage en /28','@res',R`**Q4.** a) Combien de sous-réseaux /28 contient 10.41.0.0/16 ? b) Combien d’hôtes par /28 ? c) Une station pleine (routeur + compteur + 8 bornes) tient-elle dans un /28 ?`,R`28 − 16 bits empruntés.`,R`\(2^{4} - 2\) hôtes.`,R`a) \(2^{28-16} = 2^{12}\) = **4096** sous-réseaux.
+b) \(2^{4} - 2\) = **14** hôtes.
 c) 1 + 1 + 8 = **10 ≤ 14** → **oui** (4 adresses de réserve).`,2],
-['ip',2,'Adresses de la 13ᵉ station','@res',R`**Q5.** Les stations sont numérotées dans l’ordre des /28 à partir de 10.41.0.0. Donner, pour la **13ᵉ** station : réseau, plage, broadcast, IP du routeur et du compteur.`,R`La 13ᵉ commence à 12 × 16.`,R`12 × 16 = 192.`,R`Réseau **10.41.0.192/28**, plage **.193 → .206**, broadcast **.207**. Routeur **10.41.0.193**, compteur **10.41.0.194**.`,3],
+['ip',2,'Adresses de la 13ᵉ station','@res',R`**Q5.** Les stations sont numérotées dans l’ordre des /28 à partir de 10.41.0.0. Donner, pour la **13ᵉ** station : réseau, plage, broadcast, IP du routeur et du compteur.`,R`La 13ᵉ commence à \(12 \times 16\).`,R`\(12 \times 16 = 192\).`,R`Réseau **10.41.0.192/28**, plage **.193 → .206**, broadcast **.207**. Routeur **10.41.0.193**, compteur **10.41.0.194**.`,3],
 ['ip',3,'Une seule route pour toutes les stations','@res',R`**Q6.** Écrire la table de routage du **routeur central** (LAN 10.40.10.254/24, Internet via 203.0.113.1 sur wan0 = 203.0.113.2/30) avec le minimum de lignes. Justifier la route vers les stations.`,R`Toutes les stations sont dans 10.41.0.0/16, derrière tun0.`,R`Un résumé /16 suffit.`,R`| Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
 | 10.40.10.0 | /24 | Connected | 10.40.10.254 |
@@ -88,7 +88,7 @@ c) **Révoquer** son certificat (CRL/OCSP) : elle ne peut plus se connecter, san
 ['web',1,'Décoder un message OCPP','@ocpp',R`**Q10.** Pour le message [[[2, "77", "StartTransaction", {...}]]] : que signifient le 2 et le "77" ? Quel message de réponse attend-on ?`,R`Type de message et identifiant.`,R`La réponse reprend le même identifiant avec le type 3.`,R`**2** = message d’**appel** (requête) ; **"77"** = identifiant du message. La réponse est un message de type **3** avec le **même identifiant** : [[[3, "77", {"transactionId": …, "idTagInfo": {"status": "Accepted"}}]]].`,1],
 ['web',2,'Énergie, durée, puissance moyenne','@ocpp',R`**Q11.** À partir de StartTransaction et StopTransaction, calculer l’énergie délivrée (Wh et kWh), la durée et la puissance moyenne. Quel montant pour un usager non abonné ?`,R`Différence des index ; durée entre les deux timestamps.`,R`140 650 − 125 400.`,R`Énergie = 140 650 − 125 400 = **15 250 Wh = 15,25 kWh**.
 Durée : 08:00 → 10:30 = **2,5 h** → puissance moyenne = 15,25 / 2,5 = **6,1 kW**.
-Montant : 15,25 × 0,39 ≈ **5,95 €**.`,3],
+Montant : \(15{,}25 \times 0{,}39\) ≈ **5,95 €**.`,3],
 ['web',2,'Pourquoi une WebSocket pour OCPP ?','@ocpp',R`**Q12.** Expliquer pourquoi OCPP utilise une **WebSocket** plutôt que de simples requêtes HTTP de la borne vers le serveur. Que répond le serveur à l’ouverture ?`,R`Le serveur doit pouvoir parler en premier.`,R`RemoteStartTransaction.`,R`Le **serveur** doit pouvoir **envoyer des ordres** à la borne à tout moment (ex : **RemoteStartTransaction** quand l’usager lance la charge depuis l’appli, mise à jour, arrêt) ; avec HTTP seul, la borne devrait **interroger** sans cesse. La WebSocket offre une connexion **persistante et bidirectionnelle**, qui traverse aussi le CGNAT (ouverte par la borne). Ouverture : **101 Switching Protocols**.`,2],
 ['prog',3,'Traiter un BootNotification en Python','@ocpp',R`**Q13.** Écrire une fonction Python [[traiter(message_texte)]] qui décode un message OCPP ; si c’est un appel [[BootNotification]], elle renvoie (en texte JSON) la réponse « Accepted » avec l’heure UTC actuelle et un intervalle de 300 s ; sinon elle renvoie [[None]].`,R`json.loads → liste ; type = msg[0], id = msg[1], action = msg[2].`,R`datetime.now(timezone.utc).`,R`~~~python
 import json
@@ -111,8 +111,8 @@ def traiter(message_texte):
 | Démarrer | POST /bornes/ST12-B3/sessions | 201 (ou 202 si traitement en cours) |
 | Historique | GET /usagers/moi/sessions | 200 |
 Badge bloqué : **403 Forbidden** (l’usager est authentifié mais n’a pas le droit).`,3],
-['bus',2,'Lire le compteur','@cpt',R`**Q15.** Écrire (sans CRC) la requête qui lit **les 4 registres** du compteur en une fois. Durée de la requête à 9600 bit/s 8N1 (CRC compris) ?`,R`Fonction 04, départ 0, quantité 4.`,R`8 octets avec le CRC.`,R`[[01 04 00 00 00 04]] + CRC → 8 octets × 10 bits = 80 bits / 9600 ≈ **8,3 ms**.`,2],
-['bus',3,'Énergie sur 32 bits','@cpt',R`**Q16.** La réponse contient : 30001 = **0x0001**, 30002 = **0xE9D8**, 30003 = **0x1A90**, 30004 = **0x08FC**. Décoder l’énergie (Wh), la puissance (W) et la tension (V). L’énergie est-elle cohérente avec meterStart du DT2 ?`,R`Énergie = fort × 65 536 + faible.`,R`0xE9D8 = 59 864 ; 0x1A90 = 6800 ; 0x08FC = 2300.`,R`- Énergie = 1 × 65 536 + 59 864 = **125 400 Wh** → **identique** au meterStart (lecture au début de la session) ✓.
+['bus',2,'Lire le compteur','@cpt',R`**Q15.** Écrire (sans CRC) la requête qui lit **les 4 registres** du compteur en une fois. Durée de la requête à 9600 bit/s 8N1 (CRC compris) ?`,R`Fonction 04, départ 0, quantité 4.`,R`8 octets avec le CRC.`,R`[[01 04 00 00 00 04]] + CRC → \(8 \,\text{octets} \times 10 \,\text{bits} = 80 \,\text{bits} / 9600\) ≈ **8,3 ms**.`,2],
+['bus',3,'Énergie sur 32 bits','@cpt',R`**Q16.** La réponse contient : 30001 = **0x0001**, 30002 = **0xE9D8**, 30003 = **0x1A90**, 30004 = **0x08FC**. Décoder l’énergie (Wh), la puissance (W) et la tension (V). L’énergie est-elle cohérente avec meterStart du DT2 ?`,R`Énergie = fort × 65 536 + faible.`,R`0xE9D8 = 59 864 ; 0x1A90 = 6800 ; 0x08FC = 2300.`,R`- Énergie = \(1 \times 65\,536 + 59\,864\) = **125 400 Wh** → **identique** au meterStart (lecture au début de la session) ✓.
 - Puissance = 0x1A90 = **6800 W**.
 - Tension = 0x08FC = 2300 → **230,0 V**.`,4],
 ['sql',2,'Créer la table Session','@bdd',R`**Q17.** Écrire la requête de création de la table **Session**.`,R`Deux FK avec les mêmes types que les PK référencées.`,R`idBorne VARCHAR(20), idTag VARCHAR(20).`,R`~~~sql
@@ -156,14 +156,14 @@ ORDER BY energieKwh DESC;
 ~~~`,4],
 ['secu',2,'RGPD des sessions de charge','@bdd',R`**Q21.** Les sessions associent un **idTag** à des **horaires** et **lieux** de charge. Expliquer pourquoi ce sont des données personnelles et proposer trois mesures.`,R`On peut suivre les déplacements d’une personne.`,R`Finalité, durée, minimisation, accès.`,R`L’idTag est lié à un **usager identifié** ; avec les heures et stations, on peut reconstituer ses **déplacements** → **données personnelles** (localisation, sensibles).
 Mesures : **finalité** limitée (facturation, supervision) ; **durée de conservation** limitée (ex : durée légale de facturation puis anonymisation) ; **accès restreint** et journalisé, **chiffrement** des sauvegardes ; information des usagers.`,2],
-['phys',2,'Puissance d’une borne','',R`**Q22.** Calculer la puissance d’une borne : a) en **monophasé** 230 V, 32 A ; b) en **triphasé** 400 V, 32 A (P = √3 × U × I, cos φ = 1).`,R`P = U × I en monophasé.`,R`√3 ≈ 1,732.`,R`a) P = 230 × 32 = **7 360 W ≈ 7,4 kW**.
-b) P = 1,732 × 400 × 32 ≈ **22 170 W ≈ 22 kW** (d’où le nom « AC22 »).`,2],
-['phys',2,'Temps de recharge','',R`**Q23.** On doit charger **40 kWh** dans une batterie sur une borne de 22 kW, avec un rendement de charge de **90 %**. Durée de charge ? Et sur une borne de 7,4 kW ?`,R`Puissance utile = P × rendement.`,R`40 / (22 × 0,9).`,R`22 kW : 40 / (22 × 0,9) = 40 / 19,8 ≈ **2,02 h** (≈ 2 h 01).
-7,4 kW : 40 / (7,4 × 0,9) = 40 / 6,66 ≈ **6,0 h**.`,2],
-['phys',3,'Niveau de signal 4G','',R`**Q24.** Le routeur d’une station mesure un **RSRP de −105 dBm** (seuil de bonne qualité : −100 dBm). a) Convertir −105 dBm en mW. b) On ajoute une antenne extérieure de **7 dBi** reliée par un câble qui perd **2 dB** : nouveau niveau ? c) Par combien la puissance reçue a-t-elle été multipliée ?`,R`P(mW) = 10^(dBm/10).`,R`+7 − 2 = +5 dB.`,R`a) 10^(−10,5) ≈ **3,2·10⁻¹¹ mW**.
+['phys',2,'Puissance d’une borne','',R`**Q22.** Calculer la puissance d’une borne : a) en **monophasé** 230 V, 32 A ; b) en **triphasé** 400 V, 32 A (\(P = \sqrt{3}\,U I \cos\varphi\), avec \(\cos\varphi = 1\)).`,R`\(P = U \times I\) en monophasé.`,R`\(\sqrt{3} \approx 1{,}732\).`,R`a) \(P = 230 \times 32\) = **7 360 W ≈ 7,4 kW**.
+b) \(P = 1{,}732 \times 400 \times 32\) ≈ **22 170 W ≈ 22 kW** (d’où le nom « AC22 »).`,2],
+['phys',2,'Temps de recharge','',R`**Q23.** On doit charger **40 kWh** dans une batterie sur une borne de 22 kW, avec un rendement de charge de **90 %**. Durée de charge ? Et sur une borne de 7,4 kW ?`,R`\(P_{\text{utile}} = \eta \times P\).`,R`\(40 / (22 \times 0{,}9)\).`,R`22 kW : \(40 / (22 \times 0{,}9) = 40 / 19{,}8\) ≈ **2,02 h** (≈ 2 h 01).
+7,4 kW : \(40 / (7{,}4 \times 0{,}9) = 40 / 6{,}66\) ≈ **6,0 h**.`,2],
+['phys',3,'Niveau de signal 4G','',R`**Q24.** Le routeur d’une station mesure un **RSRP de −105 dBm** (seuil de bonne qualité : −100 dBm). a) Convertir −105 dBm en mW. b) On ajoute une antenne extérieure de **7 dBi** reliée par un câble qui perd **2 dB** : nouveau niveau ? c) Par combien la puissance reçue a-t-elle été multipliée ?`,R`\(P_{\text{mW}} = 10^{P_{\text{dBm}}/10}\).`,R`+7 − 2 = +5 dB.`,R`a) \(10^{-10{,}5}\) ≈ **\(3{,}2\cdot 10^{-11} \,\text{mW}\)**.
 b) −105 + 7 − 2 = **−100 dBm** → atteint le seuil de bonne qualité.
-c) +5 dB → × 10^(0,5) ≈ **× 3,2**.`,4],
-['phys',1,'Coût d’une recharge','@bdd',R`**Q25.** Un usager non abonné charge **32 kWh**. Combien paie-t-il ? Combien de kWh obtient-il avec 10 € ?`,R`Montant = énergie × tarif.`,R`10 / 0,39.`,R`32 × 0,39 = **12,48 €** ; 10 / 0,39 ≈ **25,6 kWh**.`,1]
+c) +5 dB → × \(10^{0{,}5}\) ≈ **× 3,2**.`,4],
+['phys',1,'Coût d’une recharge','@bdd',R`**Q25.** Un usager non abonné charge **32 kWh**. Combien paie-t-il ? Combien de kWh obtient-il avec 10 € ?`,R`Montant = énergie × tarif.`,R`10 / 0,39.`,R`\(32 \times 0{,}39\) = **12,48 €** ; 10 / 0,39 ≈ **25,6 kWh**.`,1]
 ]});
 
 REV.blancs.push({
@@ -183,7 +183,7 @@ res:['DT1 — Réseau et pare-feu pfSense',R`| VLAN | Usage | Réseau | Passerel
 | 30 | Serveurs | 192.168.30.0/28 | .14 |
 | 40 | Wi-Fi visiteurs | 10.40.0.0/22 | 10.40.3.254 |
 Serveur MQTT + base + API : **192.168.30.4** (nom **mqtt.aquarium.local**). Le VLAN 20 compte 12 ESP32, 12 caméras et 4 automates.`],
-mqtt:['DT2 — MQTT',R`{{hors}} MQTT = protocole **publication / abonnement** : les boîtiers **publient** sur des **topics**, le serveur (« broker ») retransmet aux **abonnés**. Ports : **1883** (non chiffré), **8883** (TLS).
+mqtt:['DT2 — MQTT',R`{{hors}} MQTT : protocole **publication / abonnement** : les boîtiers **publient** sur des **topics**, le serveur (« broker ») retransmet aux **abonnés**. Ports : **1883** (non chiffré), **8883** (TLS).
 - Topic : [[aquarium/bassin/<n>/mesures]], message JSON : [[{"t": 24.6, "ph": 8.12, "o2": 6.8, "ts": 1796803200}]]
 - Topic d’alerte : [[aquarium/bassin/<n>/alerte]]`],
 capt:['DT3 — Capteurs et actionneurs',R`- **pH** : transmetteur 4-20 mA pour **pH 0 à 14**, lu à travers une résistance de **150 Ω** par le CAN **12 bits** de l’ESP32 (Vref 3,3 V).
@@ -233,8 +233,8 @@ class Bassin {
     }
 };
 ~~~`,4],
-['ip',1,'Le VLAN IoT est-il assez grand ?','@res',R`**Q4.** Combien d’hôtes dans 192.168.20.0/26 ? Le besoin actuel est-il couvert ? Combien d’adresses libres ?`,R`2⁶ − 2.`,R`12 + 12 + 4 + passerelle.`,R`62 hôtes ; besoin 12 + 12 + 4 + 1 (passerelle) = **29** → **couvert**, **33** adresses libres.`,1],
-['proto',2,'Wi-Fi visiteurs','@res',R`**Q5.** a) Combien d’appareils le VLAN 40 peut-il accueillir ? b) Proposer une durée de bail DHCP. c) Donner la plage DHCP si la passerelle est 10.40.3.254.`,R`/22 → 10 bits d’hôte.`,R`Plage 10.40.0.1 → 10.40.3.253.`,R`a) 2¹⁰ − 2 = **1022** adresses (1021 pour les visiteurs).
+['ip',1,'Le VLAN IoT est-il assez grand ?','@res',R`**Q4.** Combien d’hôtes dans 192.168.20.0/26 ? Le besoin actuel est-il couvert ? Combien d’adresses libres ?`,R`\(2^{6} - 2\).`,R`12 + 12 + 4 + passerelle.`,R`62 hôtes ; besoin 12 + 12 + 4 + 1 (passerelle) = **29** → **couvert**, **33** adresses libres.`,1],
+['proto',2,'Wi-Fi visiteurs','@res',R`**Q5.** a) Combien d’appareils le VLAN 40 peut-il accueillir ? b) Proposer une durée de bail DHCP. c) Donner la plage DHCP si la passerelle est 10.40.3.254.`,R`/22 → 10 bits d’hôte.`,R`Plage 10.40.0.1 → 10.40.3.253.`,R`a) \(2^{10} - 2\) = **1022** adresses (1021 pour les visiteurs).
 b) Bail **court** (≈ 2 h, durée d’une visite) pour libérer les adresses.
 c) **10.40.0.1 → 10.40.3.253**, masque **255.255.252.0**, passerelle **10.40.3.254**.`,2],
 ['secu',3,'Règles pfSense',R`@res
@@ -258,14 +258,14 @@ c) Le **certificat de la CA** (racine) pour vérifier la chaîne, et une **heure
 ~~~
 a) Quels problèmes de sécurité ? b) Corrections (côté boîtier, serveur, pare-feu).`,R`Port 1883 = non chiffré ; mot de passe commun et lisible.`,R`8883 + identifiants par boîtier + règle pare-feu.`,R`a) Connexion sur **1883** : **identifiants en clair** (lisibles par n’importe qui sur le Wi-Fi) ; mot de passe **faible et commun** ; données modifiables (aucune intégrité) → un attaquant pourrait **publier de fausses mesures**.
 b) Passer en **MQTT sur TLS (8883)** ; un **identifiant par boîtier** (ou certificat client) ; **ACL du broker** : chaque boîtier ne publie que sur **son** topic ; **fermer 1883** au pare-feu et sur le serveur ; changer le mot de passe exposé.`,5],
-['bus',2,'Courant pour un pH de 8,12','@capt',R`**Q10.** Quel courant délivre le transmetteur pour **pH = 8,12** ?`,R`I = 4 + pH / 14 × 16.`,R`8,12 / 14 = 0,58.`,R`I = 4 + 8,12 / 14 × 16 = 4 + 0,58 × 16 = 4 + 9,28 = **13,28 mA**.`,2],
-['phys',2,'Valeur lue par l’ESP32','@capt',R`**Q11.** Calculer la tension aux bornes de la résistance pour pH 8,12, puis la valeur N du CAN. Quelle tension pour 20 mA ? Est-ce compatible avec l’entrée de l’ESP32 ?`,R`U = R × I ; N = U / 3,3 × 4096.`,R`150 × 0,01328.`,R`U = 150 × 0,01328 ≈ **1,992 V** ; N = 1,992 / 3,3 × 4096 ≈ **2472**.
-À 20 mA : U = 150 × 0,020 = **3,0 V** < 3,3 V → **compatible** (pas de saturation).`,3],
+['bus',2,'Courant pour un pH de 8,12','@capt',R`**Q10.** Quel courant délivre le transmetteur pour **pH = 8,12** ?`,R`\(I = 4 + \text{pH} / 14 \times 16\).`,R`\(8{,}12 / 14 = 0{,}58\).`,R`\(I = 4 + 8{,}12 / 14 \times 16 = 4 + 0{,}58 \times 16 = 4 + 9{,}28\) = **13,28 mA**.`,2],
+['phys',2,'Valeur lue par l’ESP32','@capt',R`**Q11.** Calculer la tension aux bornes de la résistance pour pH 8,12, puis la valeur N du CAN. Quelle tension pour 20 mA ? Est-ce compatible avec l’entrée de l’ESP32 ?`,R`\(U = R \times I\) ; \(N = U / 3{,}3 \times 4096\).`,R`\(150 \times 0{,}01328\).`,R`\(U = 150 \times 0{,}01328\) ≈ **1,992 V** ; \(N = 1{,}992 / 3{,}3 \times 4096\) ≈ **2472**.
+À 20 mA : \(U = 150 \times 0{,}020\) = **3,0 V** < 3,3 V → **compatible** (pas de saturation).`,3],
 ['bus',1,'Adresse I2C du capteur d’oxygène','@capt',R`**Q12.** Le capteur d’oxygène a l’adresse **0x61**. Quels octets d’adresse sont envoyés en écriture et en lecture ?`,R`(adresse << 1) | R/W.`,R`0x61 << 1 = 0xC2.`,R`Écriture : **0xC2** ; lecture : **0xC3** (0x61 = 110 0001 → 1100 0010 / 1100 0011).`,1],
 ['bus',2,'Consigne d’une pompe doseuse','@capt',R`**Q13.** Écrire (sans CRC) la trame Modbus qui règle la pompe à **120 mL/h**. Quelle réponse attend-on ?`,R`Fonction 06 ; 40005 → offset 4.`,R`120 = 0x0078.`,R`[[03 06 00 04 00 78]] + CRC — 03 esclave, 06 écrire un registre, 00 04 = registre 40005, 00 78 = 120.
 Réponse : **l’écho** de la requête [[03 06 00 04 00 78]] + CRC.`,2],
-['bus',3,'Décoder une sonde 1-Wire','@capt',R`**Q14.** La DS18B20 renvoie la valeur brute **0x0189**, puis plus tard **0xFF5E**. Calculer les deux températures. Quelle est la résolution ? Un bassin tropical doit rester entre 24 et 26 °C : conclure pour la 1ʳᵉ valeur.`,R`Brut signé × 0,0625.`,R`0xFF5E = 65 374 − 65 536.`,R`- 0x0189 = 393 → 393 × 0,0625 = **24,5625 °C** (dans la plage ✓).
-- 0xFF5E = 65 374 − 65 536 = −162 → −162 × 0,0625 = **−10,125 °C** (impossible dans l’eau : **sonde défectueuse** ou erreur de lecture → à signaler).
+['bus',3,'Décoder une sonde 1-Wire','@capt',R`**Q14.** La DS18B20 renvoie la valeur brute **0x0189**, puis plus tard **0xFF5E**. Calculer les deux températures. Quelle est la résolution ? Un bassin tropical doit rester entre 24 et 26 °C : conclure pour la 1ʳᵉ valeur.`,R`Brut signé × 0,0625.`,R`0xFF5E = 65 374 − 65 536.`,R`- 0x0189 = 393 → \(393 \times 0{,}0625\) = **24,5625 °C** (dans la plage ✓).
+- 0xFF5E = 65 374 − 65 536 = −162 → \(-162 \times 0{,}0625\) = **−10,125 °C** (impossible dans l’eau : **sonde défectueuse** ou erreur de lecture → à signaler).
 - Résolution : **0,0625 °C** (12 bits).`,4],
 ['web',2,'MQTT ou requêtes HTTP ?','@mqtt',R`**Q15.** Pourquoi MQTT est-il préféré à des requêtes [[POST]] HTTP envoyées chaque minute par les 12 boîtiers ? Donner deux arguments.`,R`Connexion persistante légère, publication/abonnement.`,R`En-têtes réduits, plusieurs abonnés.`,R`1. **Léger** : une connexion persistante et des en-têtes de quelques octets (contre plusieurs centaines pour HTTP) → moins de batterie et de bande passante pour l’ESP32.
 2. **Publication / abonnement** : le boîtier publie **une fois**, et **plusieurs abonnés** (base de données, tableau de bord, alerte SMS) reçoivent le message **en temps réel**, sans que le boîtier les connaisse.`,2],
@@ -316,12 +316,12 @@ Content-Type: application/json
 ~~~
 Soigneur : **403 Forbidden** ; bassin 99 : **404 Not Found** ; succès : **200 OK**.`,3],
 ['web',1,'Lire un timestamp','@mqtt',R`**Q21.** Le message contient [["ts": 1796803200]]. Sachant que c’est le 9 décembre 2026 à 08:00:00 **UTC**, quelle heure est-il à l’aquarium (Paris, UTC+1 en hiver) ? Que vaudra ts une heure plus tard ?`,R`+1 h en hiver ; 3600 s.`,R`1 796 803 200 + 3600.`,R`**09:00** heure de Paris ; une heure plus tard : **1 796 806 800**.`,1],
-['phys',2,'Chauffer un bassin','',R`**Q22.** Un bassin de **10 000 L** doit gagner **1 °C**. Énergie nécessaire (Q = m·c·ΔT, c = 4180 J/(kg·°C), 1 L ≈ 1 kg) en J puis en kWh ? Durée avec une résistance de **3 kW** (sans pertes) ?`,R`10 000 × 4180 × 1.`,R`1 kWh = 3,6·10⁶ J.`,R`Q = 10 000 × 4180 × 1 = **41,8·10⁶ J** = 41,8 / 3,6 ≈ **11,6 kWh**.
+['phys',2,'Chauffer un bassin','',R`**Q22.** Un bassin de **10 000 L** doit gagner **1 °C**. Énergie nécessaire (\(Q = m\,c\,\Delta T\), \(c = 4180\,\text{J/(kg·°C)}\), 1 L ≈ 1 kg) en J puis en kWh ? Durée avec une résistance de **3 kW** (sans pertes) ?`,R`\(10\,000 \times 4180 \times 1\).`,R`1 kWh = \(3{,}6\cdot 10^{6} \,\text{J}\).`,R`\(Q = 10\,000 \times 4180 \times 1\) = **\(41{,}8\cdot 10^{6} \,\text{J}\)** = 41,8 / 3,6 ≈ **11,6 kWh**.
 Durée : 11,6 / 3 ≈ **3,9 h** (≈ 3 h 52).`,2],
-['phys',2,'Renouvellement de l’eau','',R`**Q23.** Le débitmètre de la pompe de filtration donne **450 impulsions/L** ; on mesure **150 Hz**. Débit en L/min ? Temps pour faire passer tout le volume d’un bassin de 10 000 L ?`,R`Q = f / K.`,R`150 / 450 L/s.`,R`Q = 150 / 450 ≈ 0,333 L/s = **20 L/min** ; 10 000 / 20 = **500 min ≈ 8 h 20**.`,2],
+['phys',2,'Renouvellement de l’eau','',R`**Q23.** Le débitmètre de la pompe de filtration donne **450 impulsions/L** ; on mesure **150 Hz**. Débit en L/min ? Temps pour faire passer tout le volume d’un bassin de 10 000 L ?`,R`\(Q = f / K\).`,R`150 / 450 L/s.`,R`\(Q = 150 / 450 \approx 0{,}333 \,\text{L/s}\) = **20 L/min** ; 10 000 / 20 = **500 min ≈ 8 h 20**.`,2],
 ['phys',3,'Filtrer le bruit du pH','@capt',R`**Q24.** Le signal de pH est perturbé par un bruit à **50 Hz** (pompes). On ajoute un filtre RC passe-bas R = 10 kΩ, C = 100 nF.
-a) Fréquence de coupure ? b) Atténuation à 50 Hz (|T| = 1/√(1 + (f/fc)²)) ? c) Conclure et proposer mieux (matériel ou logiciel).`,R`fc = 1/(2πRC).`,R`fc ≈ 159 Hz : 50 Hz est sous fc.`,R`a) fc = 1 / (2π × 10⁴ × 10⁻⁷) ≈ **159 Hz**.
-b) f/fc ≈ 0,314 → |T| ≈ 1/√1,099 ≈ 0,954 → **−0,4 dB** : le bruit à 50 Hz passe **presque intact** !
+a) Fréquence de coupure ? b) Atténuation à 50 Hz (\(|T| = 1/\sqrt{1 + (f/f_c)^{2}}\)) ? c) Conclure et proposer mieux (matériel ou logiciel).`,R`\(f_c = \dfrac{1}{2\pi RC}\).`,R`fc ≈ 159 Hz : 50 Hz est sous fc.`,R`a) \(f_c = 1 / (2\pi \times 10^{4} \times 10^{-7})\) ≈ **159 Hz**.
+b) \(f/f_c \approx 0{,}314\) → |T| ≈ \(1/\sqrt{1{,}099} \approx 0{,}954\) → **−0,4 dB** : le bruit à 50 Hz passe **presque intact** !
 c) Ce filtre est **inadapté**. Le pH varie très lentement : prendre fc **≈ 1 Hz** (ex : C = 10 µF → fc ≈ 1,6 Hz, atténuation ≈ −30 dB à 50 Hz) **et/ou** une **moyenne logicielle** sur plusieurs mesures (ex : 50 échantillons sur 1 s).`,4],
 ['wifi',3,'Couverture radio au-dessus des bassins','@capt',R`**Q25.** Un boîtier reçoit l’AP à **−72 dBm**. a) Marge par rapport à la sensibilité ? b) On déplace le boîtier derrière une vitre épaisse et près de l’eau, qui ajoutent ≈ **14 dB** de pertes : la liaison tient-elle ? c) Proposer une solution si la marge devient insuffisante.`,R`Marge = Prx − sensibilité.`,R`−72 − 14.`,R`a) −72 − (−90) = **18 dB** ✓.
 b) −72 − 14 = **−86 dBm** → marge **4 dB** : la liaison **tient** mais est **fragile** (coupures possibles).

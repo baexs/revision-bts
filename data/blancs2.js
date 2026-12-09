@@ -67,7 +67,7 @@ Pompe --|> Actionneur
 ~~~`,2],
 ['uml',1,'Exigence et composant','@mes',R`**Q4.** Exigence id=4.2 : « Le volume de chaque bouteille est contrôlé à ±5 mL ». Quel composant la **satisfait** ? Proposer le cas de test qui la **vérifie**.`,R`Qui mesure le volume ?`,R`satisfy / verify.`,R`- **«satisfy»** : le **débitmètre** (et le programme de comptage) réalise la mesure du volume.
 - **«verify»** : peser 50 bouteilles remplies (densité connue) et vérifier que **100 %** sont à 1000 ± 5 mL.`,1],
-['ip',1,'Adresses du réseau OT','@res',R`**Q5.** Pour 10.20.0.0/26 : nombre d’hôtes, plage, broadcast. Les adresses des équipements OT sont-elles valides ?`,R`/26 → 6 bits.`,R`Plage .1 → .62.`,R`2⁶ − 2 = **62** hôtes ; plage **10.20.0.1 → 10.20.0.62** ; broadcast **10.20.0.63**. Les adresses .10, .21-.23, .30 sont **dans la plage** → valides.`,1],
+['ip',1,'Adresses du réseau OT','@res',R`**Q5.** Pour 10.20.0.0/26 : nombre d’hôtes, plage, broadcast. Les adresses des équipements OT sont-elles valides ?`,R`/26 → 6 bits.`,R`Plage .1 → .62.`,R`\(2^{6} - 2\) = **62** hôtes ; plage **10.20.0.1 → 10.20.0.62** ; broadcast **10.20.0.63**. Les adresses .10, .21-.23, .30 sont **dans la plage** → valides.`,1],
 ['secu',2,'Flux autorisés par défaut sur l’ASA','@res',R`**Q6.** Sans aucune ACL, dire si ces flux sont autorisés : a) poste IT → SCADA ; b) SCADA → historisation DMZ ; c) historisation → SCADA ; d) Internet → historisation. Que pensez-vous du flux a ?`,R`Haut → bas : autorisé ; bas → haut : refusé.`,R`IT 100, OT 80, DMZ 50, outside 0.`,R`a) 100 → 80 : **autorisé** · b) 80 → 50 : **autorisé** · c) 50 → 80 : **refusé** · d) 0 → 50 : **refusé**.
 Le flux a est **dangereux** : n’importe quel poste bureautique (phishing…) pourrait joindre les automates → il faut une **ACL restrictive** sur inside (seuls quelques postes d’ingénierie, ports utiles).`,3],
 ['secu',3,'ACL pour l’historisation','@res',R`**Q7.** Écrire la configuration ASA qui : autorise **uniquement** le SCADA à écrire dans la base de l’historisation (TCP 3306) ; autorise le réseau IT à consulter l’interface web de l’historisation (HTTPS) ; interdit tout autre flux depuis l’OT.`,R`Une ACL appliquée en entrée sur l’interface ot ; une sur inside.`,R`access-list … extended permit tcp host … host … eq 3306.`,R`~~~cisco
@@ -107,9 +107,9 @@ interface fa0/5
 - Hors ligne : un **rançongiciel** ne peut ni chiffrer ni effacer cette copie → redémarrage de la ligne possible {{cours:CIEL1-U5-ServInf-03}}.`,2],
 ['bus',3,'Requête Modbus TCP','@mb',R`**Q13.** Écrire en hexadécimal la requête Modbus TCP complète (MBAP + PDU) par laquelle le SCADA lit les **3 input registers** 30001 à 30003 de la remplisseuse, avec l’identifiant de transaction **0x0007**.`,R`MBAP : transaction, protocole 0, longueur, unit ID.`,R`PDU = 04 00 00 00 03 (5 octets) → longueur = 6.`,R`[[00 07 00 00 00 06 01 04 00 00 00 03]]
 - 00 07 transaction ; 00 00 protocole Modbus ; 00 06 = 6 octets suivent (unit ID + PDU) ; 01 unit ID ; 04 lire input registers ; 00 00 départ (30001) ; 00 03 trois registres. **Pas de CRC** en TCP.`,3],
-['bus',2,'Commande d’un variateur','@var',R`**Q14.** Écrire (sans CRC) la trame Modbus RTU qui règle le variateur **5** à **1500 tr/min**.`,R`Fonction 06, registre 40001 → offset 0.`,R`1500 = 0x05DC.`,R`[[05 06 00 00 05 DC]] + CRC — 1500 = 5 × 256 + 220 = **0x05DC**.`,2],
+['bus',2,'Commande d’un variateur','@var',R`**Q14.** Écrire (sans CRC) la trame Modbus RTU qui règle le variateur **5** à **1500 tr/min**.`,R`Fonction 06, registre 40001 → offset 0.`,R`1500 = 0x05DC.`,R`[[05 06 00 00 05 DC]] + CRC — \(1500 = 5 \times 256 + 220\) = **0x05DC**.`,2],
 ['bus',3,'Temps de cycle du bus RS485','@var',R`**Q15.** Calculer le temps nécessaire pour envoyer une consigne (trame de 8 octets, réponse en écho de 8 octets) aux **8 variateurs** successivement.`,R`8E1 → 11 bits ; durée caractère à 19 200 bit/s.`,R`Requête + silence + 3 ms + réponse + silence.`,R`Caractère = 11 / 19 200 ≈ **0,573 ms** ; silence 3,5 car. ≈ **2,0 ms**.
-Par variateur : 8 × 0,573 (4,58) + 2,0 + 3 + 8 × 0,573 (4,58) + 2,0 ≈ **16,2 ms**.
+Par variateur : \(8 \times 0{,}573 (4{,}58) + 2{,}0 + 3 + 8 \times 0{,}573 (4{,}58) + 2{,}0\) ≈ **16,2 ms**.
 Pour 8 variateurs : ≈ **130 ms**.`,4],
 ['bus',1,'Adresse par interrupteurs DIP','@var',R`**Q16.** Positionner les interrupteurs DIP du variateur pour l’adresse **6**, puis pour l’adresse **22**.`,R`Interrupteur 1 = bit 0.`,R`6 = 110 ; 22 = 10110.`,R`- 6 = **0000 0110** → interrupteurs **2 et 3** sur ON.
 - 22 = **0001 0110** → interrupteurs **2, 3 et 5** sur ON.`,1],
@@ -137,7 +137,7 @@ class Vanne : public Actionneur {
     void arreter() override { setOuverture(0); }   // arrêter = fermer
 };
 ~~~`,4],
-['prog',2,'Compteur sur deux registres','@mb',R`**Q19.** Le compteur de bouteilles est sur 32 bits réparti dans 30001 (poids fort) et 30002 (poids faible). Lecture : 30001 = **0x0001**, 30002 = **0x86A0**. a) Valeur du compteur ? b) Écrire l’expression Python qui la calcule.`,R`fort × 65 536 + faible.`,R`0x86A0 = 34 464.`,R`a) 1 × 65 536 + 0x86A0 (34 464) = **100 000** bouteilles.
+['prog',2,'Compteur sur deux registres','@mb',R`**Q19.** Le compteur de bouteilles est sur 32 bits réparti dans 30001 (poids fort) et 30002 (poids faible). Lecture : 30001 = **0x0001**, 30002 = **0x86A0**. a) Valeur du compteur ? b) Écrire l’expression Python qui la calcule.`,R`fort × 65 536 + faible.`,R`0x86A0 = 34 464.`,R`a) \(1 \times 65\,536 + 0\)x86A0 (34 464) = **100 000** bouteilles.
 b) [[compteur = (fort << 16) | faible]]`,2],
 ['sql',2,'Table de production','',R`**Q20.** Écrire la requête de création de la table **Lot** : numéro de lot (texte de 12 caractères, clé), date et heure de début, nombre de bouteilles, volume moyen en mL (une décimale), référence de la ligne (clé étrangère vers **Ligne(idLigne)**).`,R`CHAR/VARCHAR(12), DATETIME, INT, DECIMAL(5,1).`,R`FOREIGN KEY … REFERENCES Ligne(idLigne).`,R`~~~sql
 CREATE TABLE Lot (
@@ -174,14 +174,14 @@ for lot in data:
 ~~~
 → affiche **L2612090002 1.0 %**.`,3],
 ['web',1,'Méthodes et codes','',R`**Q23.** Associer : créer un lot · lire un lot · corriger le nombre de rejets d’un lot · supprimer un lot de test → méthode HTTP et code de succès.`,R`CRUD.`,R`POST 201, GET 200, PATCH 200, DELETE 204.`,R`Créer : **POST /lots → 201** · Lire : **GET /lots/{num} → 200** · Corriger : **PATCH /lots/{num} → 200** · Supprimer : **DELETE /lots/{num} → 204**.`,1],
-['phys',1,'Débit de remplissage','@mes',R`**Q24.** a) Combien d’impulsions pour remplir une bouteille d’1 L ? b) La fréquence des impulsions vaut **200 Hz** : débit en L/s et en L/min ?`,R`K = 120 impulsions/L.`,R`Q = f / K.`,R`a) **120 impulsions**.
-b) Q = 200 / 120 ≈ **1,67 L/s** = **100 L/min**.`,1],
-['phys',3,'Filtre anti-parasites','@mes',R`**Q25.** a) Calculer la fréquence de coupure du filtre RC. b) Atténuation (en dB) d’un parasite à **50 kHz** ? c) Le signal utile (≤ 300 Hz, voir Q24) est-il affecté ?`,R`fc = 1/(2πRC) ; |T| = 1/√(1 + (f/fc)²).`,R`2π × 10⁴ × 10⁻⁸ ≈ 6,28·10⁻⁴.`,R`a) fc = 1 / (2π × 10 000 × 10·10⁻⁹) ≈ **1592 Hz**.
-b) f/fc ≈ 31,4 → |T| ≈ 1/31,4 ≈ 0,0318 → G ≈ **−30 dB** (parasite divisé par ≈ 31 en tension).
-c) À 300 Hz : f/fc ≈ 0,19 → |T| ≈ 0,983 → **−0,15 dB** : **pas affecté**.`,4],
-['phys',2,'Capteur de pression','@mes',R`**Q26.** Le capteur de pression délivre **15,2 mA**. Quelle pression ? Quel courant correspond à **2,5 bar** ?`,R`P = (I − 4)/16 × 10.`,R`Inverse : I = 4 + P/10 × 16.`,R`P = (15,2 − 4) / 16 × 10 = 11,2/16 × 10 = **7 bar**.
-2,5 bar → I = 4 + 0,25 × 16 = **8 mA**.`,2],
-['phys',2,'Pompe doseuse en PWM','@mes',R`**Q27.** La pompe doseuse (24 V) est commandée avec un rapport cyclique de **40 %**. Calculer la tension moyenne et la tension efficace.`,R`Vmoy = α·V ; Veff = V·√α.`,R`√0,4 ≈ 0,632.`,R`Vmoy = 0,4 × 24 = **9,6 V** ; Veff = 24 × √0,4 ≈ **15,2 V**.`,2]
+['phys',1,'Débit de remplissage','@mes',R`**Q24.** a) Combien d’impulsions pour remplir une bouteille d’1 L ? b) La fréquence des impulsions vaut **200 Hz** : débit en L/s et en L/min ?`,R`\(K = 120\) impulsions par litre.`,R`\(Q = f / K\).`,R`a) **120 impulsions**.
+b) \(Q = 200 / 120\) ≈ **1,67 L/s** = **100 L/min**.`,1],
+['phys',3,'Filtre anti-parasites','@mes',R`**Q25.** a) Calculer la fréquence de coupure du filtre RC. b) Atténuation (en dB) d’un parasite à **50 kHz** ? c) Le signal utile (≤ 300 Hz, voir Q24) est-il affecté ?`,R`\(f_c = \dfrac{1}{2\pi RC}\) ; |T| = \(1/\sqrt{1 + (f/f_c)^{2}}\).`,R`\(2\pi \times 10^{4} \times 10^{-8} \approx 6{,}28\cdot 10^{-4}\).`,R`a) \(f_c = 1 / (2\pi \times 10\,000 \times 10\cdot 10^{-9})\) ≈ **1592 Hz**.
+b) \(f/f_c \approx 31{,}4\) → |T| ≈ \(1/31{,}4 \approx 0{,}0318\) → G ≈ **−30 dB** (parasite divisé par ≈ 31 en tension).
+c) À 300 Hz : \(f/f_c \approx 0{,}19\) → |T| ≈ 0,983 → **−0,15 dB** : **pas affecté**.`,4],
+['phys',2,'Capteur de pression','@mes',R`**Q26.** Le capteur de pression délivre **15,2 mA**. Quelle pression ? Quel courant correspond à **2,5 bar** ?`,R`\(P = (I - 4)/16 \times 10\).`,R`Inverse : \(I = 4 + P/10 \times 16\).`,R`\(P = (15{,}2 - 4) / 16 \times 10 = 11{,}2/16 \times 10\) = **7 bar**.
+2,5 bar → \(I = 4 + 0{,}25 \times 16\) = **8 mA**.`,2],
+['phys',2,'Pompe doseuse en PWM','@mes',R`**Q27.** La pompe doseuse (24 V) est commandée avec un rapport cyclique de **40 %**. Calculer la tension moyenne et la tension efficace.`,R`\(V_{\text{moy}} = \alpha\cdot V\) ; \(V_{\text{eff}} = V\cdot \sqrt{\alpha}\).`,R`\(\sqrt{0{,}4} \approx 0{,}632\).`,R`\(V_{\text{moy}} = 0{,}4 \times 24\) = **9,6 V** ; \(V_{\text{eff}} = 24 \times \sqrt{0{,}4}\) ≈ **15,2 V**.`,2]
 ]});
 
 REV.blancs.push({
@@ -266,7 +266,7 @@ ForfaitSaison --|> Forfait
 ~~~
 [[estValide]] est **redéfinie** dans chaque fille (polymorphisme) : le contrôleur appelle la même méthode quel que soit le type de forfait.`,4],
 ['proto',1,'IPv6 du site public','@res',R`**Q5.** Écrire l’adresse IPv6 du site sous forme compressée. Quel enregistrement DNS faut-il créer ?`,R`Zéros en tête puis :: une seule fois.`,R`AAAA.`,R`[[2001:db8:c12::a]] ; enregistrement **AAAA** : [[www IN AAAA 2001:db8:c12::a]] (en plus du A 185.20.3.10).`,1],
-['ip',1,'Sous-réseau des portiques','@res',R`**Q6.** Proposer pour le VLAN 20 le plus petit sous-réseau de **10.1.20.0** adapté (portiques + contrôleurs + passerelle).`,R`40 + 12 + 1.`,R`2⁶ − 2 = 62.`,R`Besoin : 40 + 12 + 1 = **53** → 6 bits → **10.1.20.0/26** (255.255.255.192), plage .1 → .62, broadcast .63, passerelle par ex. **.62**.`,1],
+['ip',1,'Sous-réseau des portiques','@res',R`**Q6.** Proposer pour le VLAN 20 le plus petit sous-réseau de **10.1.20.0** adapté (portiques + contrôleurs + passerelle).`,R`40 + 12 + 1.`,R`\(2^{6} - 2 = 62\).`,R`Besoin : 40 + 12 + 1 = **53** → 6 bits → **10.1.20.0/26** (255.255.255.192), plage .1 → .62, broadcast .63, passerelle par ex. **.62**.`,1],
 ['ip',3,'Table de routage du routeur central','@res',R`**Q7.** Le routeur central a une sous-interface dans chaque VLAN (dernière adresse utilisable) et une interface vers le FAI **185.20.3.1/29** (routeur = .2). Écrire sa table.`,R`/23 : dernière adresse utilisable 10.1.31.254 ; /28 : .14.`,R`5 réseaux connectés + défaut.`,R`| Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
 | 10.1.10.0 | /24 | Connected | 10.1.10.254 |
@@ -300,10 +300,10 @@ b) **early_data = 0-RTT** : le client envoie des données **dès son premier mes
 ['secu',2,'Clé API ou token ?','@api',R`**Q11.** Pourquoi les écrans des gares utilisent-ils une **clé API en lecture seule**, alors que l’application mobile utilise un **JWT** par utilisateur ?`,R`Qui est identifié ?`,R`Application vs personne.`,R`- Écrans : ce sont des **applications** sans utilisateur ; une **clé API** identifie l’équipement, **en lecture seule** pour limiter les dégâts si elle fuit.
 - Appli mobile : chaque **skieur** s’authentifie et reçoit un **token** à **durée limitée** (1 h) portant son identité → droits individuels (ses forfaits, ses achats), révocable, pas de secret commun dans l’appli.`,2],
 ['proto',1,'PAT du Wi-Fi public','',R`**Q12.** Les 400 appareils du Wi-Fi public sortent sur Internet avec une seule adresse publique. Quel mécanisme ? Comment le routeur sait-il à qui renvoyer chaque réponse ?`,R`NAT avec ports.`,R`Table de traduction.`,R`**PAT** (NAT overload) : chaque connexion reçoit un **port public différent** ; le routeur garde une **table de traduction** (IP privée:port ↔ IP publique:port) et renvoie la réponse à la bonne machine.`,1],
-['phys',3,'Bilan de liaison LoRa','@lora',R`**Q13.** Calculer les pertes en espace libre (FSPL = 20·log(d_km) + 20·log(f_MHz) + 32,44), la puissance reçue et la marge. Conclure.`,R`20·log(8) ≈ 18,06 ; 20·log(868) ≈ 58,77.`,R`Prx = Ptx + Gtx + Grx − FSPL.`,R`FSPL ≈ 18,06 + 58,77 + 32,44 ≈ **109,3 dB**.
+['phys',3,'Bilan de liaison LoRa','@lora',R`**Q13.** Calculer les pertes en espace libre \((\text{FSPL} = 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}}) + 32{,}44)\), la puissance reçue et la marge. Conclure.`,R`\(20\log(8) \approx 18{,}06\) ; \(20\log(868) \approx 58{,}77\).`,R`Prx = Ptx + Gtx + Grx − FSPL.`,R`FSPL ≈ 18,06 + 58,77 + 32,44 ≈ **109,3 dB**.
 Prx = 14 + 2 + 6 − 109,3 ≈ **−87,3 dBm**.
 Marge = −87,3 − (−130) ≈ **42,7 dB** → liaison **très confortable** (absorbe le relief, la neige sur les antennes, la végétation).`,5],
-['phys',2,'Vent et fermeture','@lora',R`**Q14.** a) On compte **50 impulsions en 5 s** : vitesse du vent ? b) À quelle fréquence d’impulsions faut-il fermer le télésiège ?`,R`1 Hz = 2,4 km/h.`,R`72 / 2,4.`,R`a) 50 / 5 = **10 Hz** → 10 × 2,4 = **24 km/h**.
+['phys',2,'Vent et fermeture','@lora',R`**Q14.** a) On compte **50 impulsions en 5 s** : vitesse du vent ? b) À quelle fréquence d’impulsions faut-il fermer le télésiège ?`,R`\(1 \,\text{Hz} = 2{,}4 \,\text{km/h}\).`,R`72 / 2,4.`,R`a) 50 / 5 = **10 Hz** → \(10 \times 2{,}4\) = **24 km/h**.
 b) 72 / 2,4 = **30 Hz** (30 impulsions par seconde).`,2],
 ['bus',3,'Décoder la trame LoRa','@lora',R`**Q15.** Trame reçue : [[00 F0 FF 9C 5A]]. Décoder vent, température et batterie. Écrire le décodage en Python.`,R`0x00F0, 0xFF9C (signé), 0x5A.`,R`int.from_bytes(..., "big", signed=True).`,R`- Vent : 0x00F0 = 240 → **24,0 km/h**
 - Température : 0xFF9C = 65 436 − 65 536 = −100 → **−10,0 °C**
@@ -317,10 +317,10 @@ def decoder(t):
 
 decoder(bytes.fromhex("00F0FF9C5A"))   # (24.0, -10.0, 90)
 ~~~`,4],
-['phys',2,'Girouette et CAN','@lora',R`**Q16.** a) Quantum du CAN de la girouette ? b) Angle correspondant à N = 2048 ? c) Résolution angulaire ?`,R`q = 3,3 / 4096.`,R`Angle = N / 4096 × 360.`,R`a) q = 3,3 / 4096 ≈ **0,806 mV**.
+['phys',2,'Girouette et CAN','@lora',R`**Q16.** a) Quantum du CAN de la girouette ? b) Angle correspondant à N = 2048 ? c) Résolution angulaire ?`,R`\(q = 3{,}3 / 4096\).`,R`Angle = \(N / 4096 \times 360\).`,R`a) \(q = 3{,}3 / 4096\) ≈ **0,806 mV**.
 b) 2048 → 1,65 V → **180°** (vent du sud).
 c) 360 / 4096 ≈ **0,088°** par pas.`,2],
-['phys',1,'Petites puissances en dBm','',R`**Q17.** Convertir en mW puis en W la puissance de −130 dBm (sensibilité de la passerelle).`,R`P = 10^(dBm/10) mW.`,R`10⁻¹³ mW.`,R`P = 10^(−130/10) = **10⁻¹³ mW** = **10⁻¹⁶ W** (0,1 femtowatt) : l’antenne capte des puissances incroyablement faibles.`,1],
+['phys',1,'Petites puissances en dBm','',R`**Q17.** Convertir en mW puis en W la puissance de −130 dBm (sensibilité de la passerelle).`,R`\(P = 10^{P_{\text{dBm}}/10}\,\text{mW}\).`,R`\(10^{-13} \,\text{mW}\).`,R`\(P = 10^{-130/10}\) = **\(10^{-13} \,\text{mW}\)** = **\(10^{-16} \,\text{W}\)** (0,1 femtowatt) : l’antenne capte des puissances incroyablement faibles.`,1],
 ['bus',2,'Bus des portiques','',R`**Q18.** Les 4 portiques d’une gare sont reliés à leur contrôleur par un bus de **600 m** dans un local avec moteurs. Choisir RS232 ou RS485 et préciser câblage et terminaisons.`,R`Distance + multipoint + bruit.`,R`RS485 : 1200 m, 32 nœuds, différentiel.`,R`**RS485** : 600 m < 1200 m, **multipoint** (4 portiques + contrôleur), **différentiel** robuste aux parasites des moteurs. Câble **paire torsadée blindée** en **bus** (pas d’étoile), **120 Ω** aux **deux extrémités**, half-duplex avec protocole maître/esclave (contrôleur maître). RS232 est point à point et limité à ≈ 15 m.`,2],
 ['sql',2,'Table des passages','@bdd',R`**Q19.** Écrire la requête de création de la table **Passage**.`,R`Deux clés étrangères, même type que les PK référencées.`,R`uid VARCHAR(24).`,R`~~~sql
 CREATE TABLE Passage (

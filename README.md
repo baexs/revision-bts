@@ -424,8 +424,17 @@ lecture d’image, modèles rédigés, connecteurs, et un **chrono d’épreuve*
 C’est stocké **uniquement sur son appareil** (localStorage), rien n’est dans le dépôt ni envoyé ; compte à rebours
 jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direct vers la partie de l’appli à réviser.
 
-- **Formules** : écrites en TeX dans les données (`\( … \)` en ligne, `\[ … \]` centrées) et converties en **MathML**
-  par `math.js` (aucune bibliothèque ni police à télécharger, fonctionne hors connexion et dans l’appli Windows).
+- **Formules (v1.7)** : écrites en TeX dans les données (`\( … \)` en ligne, `\[ … \]` centrées, calculs alignés avec
+  `\begin{aligned}`, unités en `\,\text{V}`, virgule décimale `{,}`) et rendues par **KaTeX** (licence MIT), copié avec
+  ses polices dans `vendor/katex/` : hors connexion dans la PWA (cache du service worker), l’appli Windows et la version
+  un fichier. Si KaTeX échoue, `math.js` prend le relais (MathML). Chaque formule a une étiquette lisible par les
+  lecteurs d’écran. `node scripts/formules.js` vérifie toutes les données : aucune erreur KaTeX et aucune formule restée
+  en texte brut (aussi contrôlé par `npm test`).
+- **Physique de l’E4 (v1.7)** : 11 sections ajoutées au thème physique (ondes, lignes, antennes et PIRE, codage et
+  modulations, régime sinusoïdal, Thévenin, filtres et Bode, échelon, filtrage numérique, asservissement, énergie et
+  profondeur mémoire), 31 exercices, 9 types de physique dans le générateur (`#phys/gen`) et un chrono « partie
+  physique » 1 h 30 / E4 complète 6 h (`#phys/chrono`). Tableau de couverture du référentiel :
+  `docs/couverture-physique-E4.md`.
 - **Prononciation** : synthèse vocale du navigateur / de Windows (`speechSynthesis`), voix anglaise si elle est
   installée (Windows : *Paramètres › Heure et langue › Voix*), sinon voix par défaut.
 - **Modalités** (durées, coefficients, CCF ou ponctuel) : les durées proposées par le chrono sont **indicatives** ;
@@ -438,7 +447,11 @@ jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direc
 | `index.html`, `app.css`, `app.js` | l’application (commune au web et à Windows) |
 | `data/*.js` | cours, exercices, sujets blancs, quiz, schémas ; `data/planner.js` calcule le programme « Aujourd’hui » |
 | `data/ep_*.js` | autres épreuves : `ep_meta.js` (les 3 espaces), `ep_math.js` (U3), `ep_gen.js` (générateur d’exercices de calcul), `ep_eng.js` (U2 et lexique), `ep_oral.js` (oraux, grille, formats du chrono) |
-| `math.js` | convertisseur TeX → MathML pour les formules (hors connexion) |
+| `vendor/katex/` | KaTeX 0.19.1 (licence MIT, `LICENSE.txt`) et ses polices woff2 : rendu des formules hors connexion |
+| `math.js` | convertisseur TeX → MathML, secours si KaTeX échoue |
+| `scripts/formules.js` | contrôle de toutes les formules : rendu KaTeX sans erreur, aucune formule en texte brut |
+| `data/t_phys2.js` | compléments de physique E4 (sections, exercices, formats du chrono 1 h 30 / 6 h) |
+| `docs/couverture-physique-E4.md` | tableau de couverture des capacités de physique de l’E4 (option A) |
 | `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |

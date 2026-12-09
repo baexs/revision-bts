@@ -8,7 +8,7 @@ simple:R`- **Binaire** (base 2) : 2 chiffres, 0 et 1. Les rangs valent 1, 2, 4, 
 - **Hexadécimal** (base 16) : 16 chiffres **0-9 puis A=10, B=11, C=12, D=13, E=14, F=15**. **Un chiffre hexa = 4 bits** (un « quartet »). C’est la façon **compacte** d’écrire du binaire : 1 octet = 2 chiffres hexa.
 **Décimal → binaire** : soustraire les puissances de 2 de la plus grande à la plus petite (méthode des pièces), ou diviser par 2 et lire les restes **de bas en haut**.
 **Binaire → hexa** : couper en paquets de 4 bits **en partant de la droite**.
-**Hexa → décimal** : 0x1F4 = 1 × 256 + 15 × 16 + 4 = **500**.`,
+**Hexa → décimal** : 0x1F4 = \(1 \times 256 + 15 \times 16 + 4\) = **500**.`,
 exam:R`« **Convertir** … », « **Donner la valeur hexadécimale à placer dans la trame** », « **Positionner les interrupteurs** (switchs DIP) pour l’adresse … » → écrire l’adresse en **binaire sur 8 bits**.`,
 memo:R`| Déc | Bin | Hex | | Déc | Bin | Hex |
 |---|---|---|---|---|---|---|
@@ -20,8 +20,8 @@ memo:R`| Déc | Bin | Hex | | Déc | Bin | Hex |
 | 5 | 0101 | 5 | | 13 | 1101 | D |
 | 6 | 0110 | 6 | | 14 | 1110 | E |
 | 7 | 0111 | 7 | | 15 | 1111 | F |
-- Puissances utiles : 2⁸ = 256, 2¹⁰ = 1024, 2¹² = 4096, 2¹⁶ = 65 536.
-- n bits → 2ⁿ valeurs, de 0 à 2ⁿ − 1.
+- Puissances utiles : \(2^{8} = 256\), \(2^{10} = 1024\), \(2^{12} = 4096\), \(2^{16} = 65\,536\).
+- n bits → \(2^{n}\) valeurs, de 0 à \(2^{n} - 1\).
 - Notations : [[0x41]], [[41h]], [[$41]] ; binaire [[0b01000001]].`,
 pieges:R`!! Oublier les zéros à gauche : 5 sur un octet = [[00000101]].
 !! 1 Kio = 1024 octets, 1 ko = 1000 octets (cours : un disque de 500 Go affiche 465 Gio sous Windows).`},
@@ -33,7 +33,7 @@ simple:R`Une liaison série asynchrone (UART), c’est **envoyer un mot lettre p
 - éventuellement un **bit de parité** (contrôle) ;
 - **1 ou 2 bits de stop à 1**.
 **8N1** = 8 bits de données, **N**o parité, **1** stop → **10 bits** par caractère.
-**Baud** = nombre de **symboles** par seconde ; **bit/s** = bauds × bits par symbole. En série classique, 1 symbole = 1 bit → **9600 bauds = 9600 bit/s** {{cours:Fiche savoir n°9}}.
+**Baud** = nombre de **symboles** par seconde ; **bit/s** = bauds × bits par symbole. En série classique, 1 symbole = 1 bit → **\(9600 \,\text{bauds} = 9600 \,\text{bit/s}\)** {{cours:Fiche savoir n°9}}.
 **RS232** {{hors}} : liaison **point à point**, **full-duplex** (TX et RX séparés), tensions **non différentielles** (±3 à ±15 V, **1 logique = tension négative**), quelques mètres (≈ 15 m), connecteur DB9, TX de l’un relié au **RX** de l’autre.`,
 exam:R`- « **Calculer la durée** de transmission d’une trame » → nb de caractères × 10 bits / débit.
 - « **Représenter le chronogramme** du caractère … » → start, données LSB d’abord, parité, stop.
@@ -41,12 +41,12 @@ exam:R`- « **Calculer la durée** de transmission d’une trame » → nb de ca
 memo:R`| Paramètre | Exemple |
 |---|---|
 | Durée d’un bit | 1 / 9600 ≈ **104 µs** |
-| Durée d’un caractère 8N1 | 10 × 104 µs ≈ **1,04 ms** |
+| Durée d’un caractère 8N1 | \(10 \times 104 \,\mu\text{s}\) ≈ **1,04 ms** |
 | Caractères par seconde à 9600 8N1 | 9600 / 10 = **960** |
-| Débit utile à 9600 8N1 | 960 × 8 = **7680 bit/s** |
+| Débit utile à 9600 8N1 | \(960 \times 8\) = **7680 bit/s** |
 - **Parité paire** : le bit de parité rend le **nombre total de 1 pair** ; **impaire** : impair.
 - Contrôle de flux **logiciel XON (0x11) / XOFF (0x13)** ; **matériel RTS/CTS** ; présence **DTR/DSR** {{cours:Fiche savoir n°10}}.`,
-pieges:R`!! Coquille dans ta fiche n°9 : « 8 bits à 9600 bauds → 76 800 bit/s » est faux ; en liaison série, **9600 bauds = 9600 bit/s**, soit **960 caractères/s** en 8N1 (1200 si on oublie start et stop).
+pieges:R`!! Coquille dans ta fiche n°9 : « 8 bits à 9600 bauds → 76 800 bit/s » est faux ; en liaison série, **\(9600 \,\text{bauds} = 9600 \,\text{bit/s}\)**, soit **960 caractères/s** en 8N1 (1200 si on oublie start et stop).
 !! Les données partent **LSB en premier** : 0x41 = 0100 0001 est émis **1,0,0,0,0,0,1,0**.`},
 {h:'RS485 et bus de terrain',cov:'cours',
 simple:R`RS485, c’est **un téléphone à deux fils torsadés partagé par tout un immeuble** : la donnée est codée par la **différence de tension** entre les fils A et B. Un parasite touche **les deux fils pareil**, la différence ne change pas → **très robuste au bruit** (usine) {{cours:Le bus RS485}}.
@@ -148,10 +148,10 @@ ex:[
 | 200 | 1100 1000 (128+64+8) | 0xC8 |
 | 255 | 1111 1111 | 0xFF |
 | 1023 | 0000 0011 1111 1111 | 0x03FF |`,2],
-[1,'Hexa → décimal','',R`Convertir en décimal : **0x7F**, **0xA5**, **0x1F4**, **0xFFFF**.`,R`Chaque rang vaut 16 fois le précédent.`,R`0xA5 = 10 × 16 + 5.`,R`- 0x7F = 7 × 16 + 15 = **127**
-- 0xA5 = 10 × 16 + 5 = **165**
-- 0x1F4 = 1 × 256 + 15 × 16 + 4 = **500**
-- 0xFFFF = 2¹⁶ − 1 = **65 535**`,1],
+[1,'Hexa → décimal','',R`Convertir en décimal : **0x7F**, **0xA5**, **0x1F4**, **0xFFFF**.`,R`Chaque rang vaut 16 fois le précédent.`,R`0xA5 = \(10 \times 16 + 5\).`,R`- 0x7F = \(7 \times 16 + 15\) = **127**
+- 0xA5 = \(10 \times 16 + 5\) = **165**
+- 0x1F4 = \(1 \times 256 + 15 \times 16 + 4\) = **500**
+- 0xFFFF = \(2^{16} - 1\) = **65 535**`,1],
 [1,'Quel bus ?','',R`Associer chaque description à **RS232, RS485, I2C ou SPI** :
 a) 2 fils dont une horloge, adresses sur 7 bits ; b) différentiel, 1200 m, 32 nœuds ; c) point à point, TX/RX croisés, ±12 V ; d) 4 fils, un fil de sélection par esclave, full-duplex.`,R`Pense au nombre de fils et à l’adressage.`,R`Différentiel = RS485.`,R`a) **I2C** · b) **RS485** · c) **RS232** · d) **SPI**.`,1],
 [1,'Que signifie 9600 8N1 ?','',R`Expliquer le paramétrage **9600 8N1** d’un port série et le nombre de bits transmis par caractère.`,R`Vitesse, données, parité, stop.`,R`Ne pas oublier le bit de start.`,R`- **9600** bauds (= 9600 bit/s en série classique)
@@ -164,9 +164,9 @@ Par caractère : 1 start + 8 données + 1 stop = **10 bits**.`,1],
 - **Actif** : possède sa propre alimentation et **émet son propre champ**.`,1],
 /* 🟠 10 */
 [2,'Temps de transmission série','',R`Une passerelle envoie **100 octets** à **9600 bauds en 8N1**.
-a) Durée d’un bit ? d’un caractère ? b) Durée totale ? c) Nombre de caractères par seconde et débit **utile** ?`,R`10 bits par caractère.`,R`1 / 9600 s par bit.`,R`a) Bit : 1 / 9600 ≈ **104,2 µs** ; caractère : 10 × 104,2 µs ≈ **1,042 ms**.
-b) 100 × 1,042 ms ≈ **104,2 ms**.
-c) 9600 / 10 = **960 caractères/s** ; débit utile = 960 × 8 = **7680 bit/s**.`,2],
+a) Durée d’un bit ? d’un caractère ? b) Durée totale ? c) Nombre de caractères par seconde et débit **utile** ?`,R`10 bits par caractère.`,R`1 / 9600 s par bit.`,R`a) Bit : 1 / 9600 ≈ **104,2 µs** ; caractère : \(10 \times 104{,}2 \,\mu\text{s}\) ≈ **1,042 ms**.
+b) \(100 \times 1{,}042 \,\text{ms}\) ≈ **104,2 ms**.
+c) 9600 / 10 = **960 caractères/s** ; débit utile = \(960 \times 8\) = **7680 bit/s**.`,2],
 [2,'Chronogramme d’un caractère','',R`Représenter (suite de 0 et 1, du premier émis au dernier) l’émission du caractère **'A'** (0x41) en **8N1**, ligne au repos à 1.`,R`Start, puis les 8 bits LSB en premier, puis stop.`,R`0x41 = 0100 0001.`,R`0x41 = **0100 0001** → émis du bit 0 au bit 7 : 1 0 0 0 0 0 1 0
 | repos | start | b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7 | stop | repos |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -175,27 +175,27 @@ c) 9600 / 10 = **960 caractères/s** ; débit utile = 960 × 8 = **7680 bit/s**.
 - 0x43 = 0100 0011 → **trois** 1 (impair) → bit de parité = **1**.
 8E1 = 1 start + 8 données + 1 parité + 1 stop = **11 bits** par caractère.`,2],
 [2,'Décoder une requête et sa réponse','',R`Requête : [[01 03 00 00 00 01 84 0A]] ; réponse : [[01 03 02 00 EB F8 0B]].
-Décoder chaque champ et donner la valeur lue en décimal.`,R`Adresse, fonction, puis données selon la fonction.`,R`0x00EB = 14 × 16 + 11.`,R`**Requête** : 01 = esclave 1 ; 03 = lire holding registers ; 00 00 = registre de départ 0 (40001) ; 00 01 = 1 registre ; 84 0A = CRC.
+Décoder chaque champ et donner la valeur lue en décimal.`,R`Adresse, fonction, puis données selon la fonction.`,R`0x00EB = \(14 \times 16 + 11\).`,R`**Requête** : 01 = esclave 1 ; 03 = lire holding registers ; 00 00 = registre de départ 0 (40001) ; 00 01 = 1 registre ; 84 0A = CRC.
 **Réponse** : 01 = esclave 1 ; 03 = fonction ; 02 = **nombre d’octets** de données ; 00 EB = valeur ; F8 0B = CRC.
-0x00EB = 14 × 16 + 11 = **235**.`,3],
+0x00EB = \(14 \times 16 + 11\) = **235**.`,3],
 [2,'Réponse d’exception','@modbus',R`Le maître envoie au variateur [[07 03 00 0A 00 01 …]] et reçoit [[07 83 02 …]].
 **Q.** Interpréter la réponse et expliquer l’erreur à l’aide de la documentation.`,R`0x83 = 0x03 + 0x80.`,R`Exception 02 = adresse invalide.`,R`- 0x83 = 0x03 + **0x80** → **réponse d’exception** à la fonction 03.
 - Code **02** = **Illegal Data Address** : le registre demandé n’existe pas.
 - La requête lit l’offset **0x000A = 10**, soit le registre **40011** ; la doc ne définit que **40001 et 40002** → erreur logique.`,2],
 [2,'Adresse I2C et séquence','',R`Un capteur I2C a l’adresse **0x48**. Le maître veut lui **écrire** la valeur 0x10.
-a) Quel octet d’adresse est envoyé (écriture) ? et pour une lecture ? b) Écrire la séquence complète (qui envoie quoi).`,R`Adresse 7 bits décalée + bit R/W.`,R`0x48 << 1 = 0x90.`,R`a) 0x48 = 100 1000 → décalé : 1001 000**0** = **0x90** (écriture, R/W = 0) ; lecture : **0x91** (R/W = 1).
+a) Quel octet d’adresse est envoyé (écriture) ? et pour une lecture ? b) Écrire la séquence complète (qui envoie quoi).`,R`Adresse 7 bits décalée + bit R/W.`,R`0x48 << 1 = 0x90.`,R`a) 0x48 = 100 1000 → décalé : 1001 000**0** = **0x90** (écriture, R/W = 0) ; lecture : **0x91** \((R/W = 1)\).
 b) 1. **START** (maître) 2. **0x90** (maître) 3. **ACK** (capteur) 4. **0x10** (maître) 5. **ACK** (capteur) 6. **STOP** (maître) {{cours:Le bus I2C}}.`,3],
 [2,'RS485 : justifier','',R`Pour relier 20 capteurs répartis sur **600 m** dans un atelier bruyant (moteurs), justifier le choix du **RS485** et préciser : où placer les résistances de 120 Ω ? peut-on émettre et recevoir en même temps sur 2 fils ?`,R`Distance, nœuds, bruit, terminaison, duplex.`,R`Transmission différentielle.`,R`- **Distance** 600 m < **1200 m** ✓ ; **20 nœuds** < **32** ✓.
 - **Différentiel** : le bruit s’ajoute sur A et B, la différence A − B l’élimine → robuste en atelier.
 - **120 Ω aux deux extrémités** du bus (premier et dernier nœud), pas sur chaque capteur.
 - 2 fils → **half-duplex** : maître et esclave parlent **chacun leur tour** (Modbus maître/esclave s’y prête).`,3],
 [2,'Calcul 4-20 mA','',R`Un capteur de température délivre 4 mA à **−15 °C** et 20 mA à **150 °C** (fiche n°6).
-a) Quel courant pour **50 °C** ? b) Quelle température pour **12 mA** ? c) Le courant mesuré est **0 mA** : interprétation ?`,R`I = 4 + (T + 15) / 165 × 16.`,R`Inverse : T = (I − 4) / 16 × 165 − 15.`,R`a) I = 4 + (50 + 15) / 165 × 16 = 4 + 65/165 × 16 ≈ 4 + 6,30 = **10,30 mA**.
-b) T = (12 − 4) / 16 × 165 − 15 = 0,5 × 165 − 15 = **67,5 °C**.
+a) Quel courant pour **50 °C** ? b) Quelle température pour **12 mA** ? c) Le courant mesuré est **0 mA** : interprétation ?`,R`\(I = 4 + (T + 15) / 165 \times 16\).`,R`Inverse : \(T = (I - 4) / 16 \times 165 - 15\).`,R`a) \(I = 4 + (50 + 15) / 165 \times 16 = 4 + 65/165 \times 16 \approx 4 + 6{,}30\) = **10,30 mA**.
+b) \(T = (12 - 4) / 16 \times 165 - 15 = 0{,}5 \times 165 - 15\) = **67,5 °C**.
 c) 0 mA est **hors de la plage 4-20** : **boucle coupée** ou capteur en panne (c’est l’intérêt du « zéro décalé » à 4 mA) {{cours:Fiche savoir n°6}}.`,3],
 [2,'Bauds et bit/s','',R`Un modem utilise une modulation à **4 symboles** différents à **2400 bauds**.
-a) Combien de bits par symbole ? b) Débit en bit/s ? c) Corriger l’affirmation : « 8 bits à 9600 bauds donnent 76 800 bit/s ».`,R`4 symboles = 2² → 2 bits.`,R`bit/s = bauds × bits par symbole.`,R`a) 4 = 2² → **2 bits par symbole** (00, 01, 10, 11).
-b) 2400 × 2 = **4800 bit/s**.
+a) Combien de bits par symbole ? b) Débit en bit/s ? c) Corriger l’affirmation : « 8 bits à 9600 bauds donnent 76 800 bit/s ».`,R`4 symboles = \(2^{2}\) → 2 bits.`,R`bit/s = bauds × bits par symbole.`,R`a) \(4 = 2^{2}\) → **2 bits par symbole** (00, 01, 10, 11).
+b) \(2400 \times 2\) = **4800 bit/s**.
 c) En liaison série, **1 symbole = 1 bit** → 9600 bauds = **9600 bit/s**, soit 1200 octets/s sans compter start/stop (**960** caractères/s en 8N1). Les 8 bits d’un caractère sont **envoyés les uns après les autres**, ils ne multiplient pas le débit {{cours:Fiche savoir n°9}}.`,2],
 [2,'Contrôle de flux','',R`Une imprimante série reçoit des données plus vite qu’elle n’imprime.
 a) Expliquer le rôle de **XON/XOFF** et donner leurs codes. b) Quelle alternative **matérielle** ? c) Pourquoi XON/XOFF pose-t-il problème pour transmettre un fichier **binaire** ?`,R`Fiche n°10.`,R`0x11 et 0x13 peuvent apparaître dans les données binaires.`,R`a) Quand son tampon est presque plein, l’imprimante envoie **XOFF (0x13)** → l’émetteur **s’arrête** ; quand elle est prête, **XON (0x11)** → reprise.
@@ -206,7 +206,7 @@ c) Un fichier binaire peut **contenir** les octets 0x11 ou 0x13 : l’émetteur 
 a) Quelle fonction ? b) Écrire la trame (sans le CRC) en hexadécimal. c) Combien d’octets au total avec le CRC ? Durée à 19 200 bit/s en 8E1 ? d) Donner la réponse attendue de l’esclave (sans CRC).`,R`Fonction 16 (0x10) : adresse de départ, nombre de registres, nombre d’octets, valeurs.`,R`1450 = 0x05AA ; rampe en 0,1 s → 25 = 0x0019.`,R`a) **16 (0x10)** : écrire plusieurs registres.
 b) [[07 10 00 00 00 02 04 05 AA 00 19]]
 - 07 esclave ; 10 fonction ; 00 00 registre de départ (40001 → offset 0) ; 00 02 deux registres ; 04 octets de données ; **05 AA** = 1450 ; **00 19** = 25 (2,5 s en dixièmes).
-c) 11 + 2 (CRC) = **13 octets** × 11 bits = 143 bits / 19 200 ≈ **7,45 ms**.
+c) 11 + 2 (CRC) = **13 octets** × \(11 \,\text{bits} = 143 \,\text{bits} / 19\,200\) ≈ **7,45 ms**.
 d) Écho de l’adresse et du nombre : [[07 10 00 00 00 02]] + CRC.`,5],
 [3,'Trame Modbus TCP dans Wireshark','',R`Capture : [[192.168.20.5:49210 → 192.168.20.30:502]], données TCP :
 ~~~text
@@ -218,9 +218,9 @@ b) Réponse : transaction 42 ; longueur 7 ; unité 7 ; fonction 04 ; **04** octe
 c) Le contrôle d’erreur est assuré par **TCP/IP** (et Ethernet) : le CRC RTU est inutile.
 d) [[iptables -A INPUT -p tcp -s 192.168.20.5 --dport 502 -j ACCEPT]] avec politique INPUT DROP (+ ESTABLISHED,RELATED).`,6],
 [3,'Temps de cycle d’un bus Modbus RTU','',R`Un maître interroge **20 esclaves** à tour de rôle à **9600 bit/s, 8N1**. Pour chaque esclave : requête **8 octets**, silence inter-trame de **3,5 caractères** après chaque trame, temps de traitement de l’esclave **5 ms**, réponse **7 octets**.
-a) Durée d’un échange avec un esclave ? b) Temps pour interroger les 20 ? c) Même calcul à **19 200 bit/s**. d) Conclure pour une alarme qui doit être vue en moins de 0,5 s.`,R`Durée caractère à 9600 = 1,042 ms.`,R`Requête + silence + traitement + réponse + silence.`,R`a) Caractère = 10 / 9600 = 1,042 ms. Requête 8 × 1,042 = 8,33 ms ; silence 3,5 × 1,042 = 3,65 ms ; traitement 5 ms ; réponse 7 × 1,042 = 7,29 ms ; silence 3,65 ms.
+a) Durée d’un échange avec un esclave ? b) Temps pour interroger les 20 ? c) Même calcul à **19 200 bit/s**. d) Conclure pour une alarme qui doit être vue en moins de 0,5 s.`,R`Durée caractère à 9600 = 1,042 ms.`,R`Requête + silence + traitement + réponse + silence.`,R`a) Caractère = \(10 / 9600 = 1{,}042 \,\text{ms}\). Requête \(8 \times 1{,}042 = 8{,}33 \,\text{ms}\) ; silence \(3{,}5 \times 1{,}042 = 3{,}65 \,\text{ms}\) ; traitement 5 ms ; réponse \(7 \times 1{,}042 = 7{,}29 \,\text{ms}\) ; silence 3,65 ms.
 Total ≈ 8,33 + 3,65 + 5 + 7,29 + 3,65 ≈ **27,9 ms**.
-b) 20 × 27,9 ≈ **558 ms**.
+b) \(20 \times 27{,}9\) ≈ **558 ms**.
 c) À 19 200 : 4,17 + 1,82 + 5 + 3,65 + 1,82 ≈ 16,5 ms → × 20 ≈ **329 ms**.
 d) À 9600 bit/s, le cycle (558 ms) **dépasse 0,5 s** ✗ ; à 19 200 bit/s (329 ms) ✓. On peut aussi interroger l’esclave critique **plus souvent**.`,5],
 [3,'Lire un capteur I2C (LM75)','',R`Un capteur de température I2C (adresse **0x48**) renvoie sa mesure dans le registre 0x00 sur **2 octets** : l’octet de poids fort = partie entière **signée** (complément à 2), le bit 7 de l’octet de poids faible = **0,5 °C**.
@@ -244,13 +244,13 @@ float lireTemp() {
 b) Tout SPI : SCLK + MOSI + MISO + **5 CS** = **8 fils** (+ GND). Tout I2C : **2 fils** (SDA, SCL) + GND — mais l’écran serait trop lent.
 c) En I2C, les sorties sont à **drain ouvert** : un composant peut seulement **tirer la ligne à 0** ; la **pull-up** ramène la ligne à 1 (et permet l’arbitrage/ACK). En SPI, les sorties sont **push-pull** (pilotent 0 et 1).`,4],
 [3,'Badges RFID et base de données','',R`Un contrôle d’accès lit des badges **MIFARE 13,56 MHz** dont l’**UID fait 7 octets**, ex : [[04 A1 B2 C3 D4 E5 F6]]. Le système ouvre la porte si l’UID est dans la base.
-**Q.** a) Quel type SQL pour stocker l’UID et pourquoi ? b) Écrire la requête de vérification. c) Pourquoi un système basé **uniquement** sur l’UID est-il vulnérable ? Contre-mesure ? d) Deux badges sont présentés en même temps : quel mécanisme permet de les lire ?`,R`7 octets = 14 caractères hexa.`,R`L’UID se lit sans secret : il se copie.`,R`a) [[VARCHAR(14)]] : 7 octets × 2 caractères hexa = 14 ; un texte car c’est un identifiant (zéros en tête possibles).
+**Q.** a) Quel type SQL pour stocker l’UID et pourquoi ? b) Écrire la requête de vérification. c) Pourquoi un système basé **uniquement** sur l’UID est-il vulnérable ? Contre-mesure ? d) Deux badges sont présentés en même temps : quel mécanisme permet de les lire ?`,R`7 octets = 14 caractères hexa.`,R`L’UID se lit sans secret : il se copie.`,R`a) [[VARCHAR(14)]] : \(7 \,\text{octets} \times 2\) caractères hexa = 14 ; un texte car c’est un identifiant (zéros en tête possibles).
 b) [[SELECT COUNT(*) FROM Badge WHERE uid = '04A1B2C3D4E5F6' AND actif = 1;]]
 c) L’UID est lu **en clair sans authentification** : il peut être **copié (clonage)** sur un badge vierge ou émulé par un smartphone. Contre-mesure : badges avec **authentification cryptographique** (ex : MIFARE DESFire, clé secrète, chiffrement AES) + double facteur (code).
 d) L’**anticollision** du protocole ISO 14443 : le lecteur sélectionne les tags un par un {{cours:Cours sur le NFC-RFID}}.`,4],
 [3,'4-20 mA → tension → CAN','',R`Le capteur −15 / 150 °C (4-20 mA) est relié à une résistance de **250 Ω** ; la tension est lue par un **CAN 10 bits** (0-5 V) d’Arduino.
-a) Plage de tension aux bornes de la résistance ? b) Valeur numérique N pour **12 mA** (N = U × 1023 / 5) ? c) Résolution en °C par pas du CAN sur la plage utile ? d) Quel seuil logiciel détecte une coupure de boucle ?`,R`U = R × I.`,R`4 mA → 1 V ; 20 mA → 5 V.`,R`a) U = 250 × 0,004 = **1 V** à 250 × 0,020 = **5 V**.
-b) 12 mA → U = **3 V** → N = 3 × 1023 / 5 = 613,8 ≈ **614**.
+a) Plage de tension aux bornes de la résistance ? b) Valeur numérique N pour **12 mA** \((N = U \times 1023 / 5)\) ? c) Résolution en °C par pas du CAN sur la plage utile ? d) Quel seuil logiciel détecte une coupure de boucle ?`,R`\(U = R \times I\).`,R`4 mA → 1 V ; 20 mA → 5 V.`,R`a) \(U = 250 \times 0{,}004\) = **1 V** à \(250 \times 0{,}020\) = **5 V**.
+b) 12 mA → U = **3 V** → \(N = 3 \times 1023 / 5 = 613{,}8\) ≈ **614**.
 c) Plage utile : N de ≈ 205 (1 V) à 1023 (5 V) → ≈ **818 pas** pour 165 °C → **≈ 0,2 °C par pas**.
 d) Si N < ≈ **190** (< 0,93 V, soit < 3,7 mA) → **défaut capteur / boucle coupée** (marge sous 4 mA).`,5],
 [3,'RS232 ou RS485 ?','',R`Une station de pompage doit relier **un automate** à **cinq débitmètres** situés de **80 à 350 m** du local technique, près de moteurs puissants.

@@ -91,11 +91,18 @@ function hl(code,lang){var L=LANGS[lang];if(!L)return esc(code);
   while((m=re.exec(code))!==null){if(m[0]===''){re.lastIndex++;continue;}out+=esc(code.slice(last,m.index));var cls='';for(var i=1;i<m.length;i++){if(m[i]!==undefined){cls=L.r[i-1][0];break;}}out+='<span class="'+cls+'">'+esc(m[0])+'</span>';last=m.index+m[0].length;}
   return out+esc(code.slice(last));}
 
+/* ================= formules : KaTeX (hors ligne), math.js en secours ================= */
+var KX={macros:{'\\degree':'^{\\circ}'},cache:{}};
+function mathHtml(t,disp){var key=(disp?'D':'I')+t;if(KX.cache[key])return KX.cache[key];
+  var lab=esc(window.TeX?TeX.plain(t):t),out=null;
+  if(window.katex){try{out='<span class="mx'+(disp?' mxd':'')+'" role="math" aria-label="'+lab+'">'+katex.renderToString(t,{displayMode:!!disp,throwOnError:true,output:'html',strict:'ignore',trust:false,macros:KX.macros})+'</span>';}catch(e){out=null;}}
+  if(!out)out=window.TeX?TeX.mml(t,disp):'<code>'+esc(t)+'</code>';
+  return KX.cache[key]=out;}
 /* ================= mini-markdown ================= */
 function inl(s){var parts=String(s).split(/\[\[([\s\S]+?)\]\]/),o='';
   for(var i=0;i<parts.length;i++){if(i%2){o+='<code>'+esc(parts[i])+'</code>';continue;}
-    var mp=window.TeX&&/\\[([]/.test(parts[i])?parts[i].split(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/):null;
-    if(mp&&mp.length>1){for(var k=0;k<mp.length;k+=3){o+=inl(mp[k]);if(mp[k+1]!=null)o+=TeX.mml(mp[k+1],false);else if(mp[k+2]!=null)o+='<span class="mblock">'+TeX.mml(mp[k+2],true)+'</span>';}continue;}
+    var mp=(window.katex||window.TeX)&&/\\[([]/.test(parts[i])?parts[i].split(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/):null;
+    if(mp&&mp.length>1){for(var k=0;k<mp.length;k+=3){o+=inl(mp[k]);if(mp[k+1]!=null)o+=mathHtml(mp[k+1],false);else if(mp[k+2]!=null)o+='<span class="mblock">'+mathHtml(mp[k+2],true)+'</span>';}continue;}
     o+=esc(parts[i]).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
       .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>');}
   return o;}
@@ -146,7 +153,7 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
@@ -180,7 +187,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -227,7 +234,7 @@ var cdTimer=null;
 function vHome(){
   var g=globalProg(),att=exStats(EXL),errN=Object.keys(S.err).length;
   var weak=TH.map(function(t){var x=exStats(t.exs),st=S.th[t.id]||{};return {t:t,x:x,score:(st.mai?2:0)+(st.revu?1:0)+(x.rate==null?0:x.rate/50)};}).sort(function(a,b){return a.score-b.score}).slice(0,4);
-  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : 4 h 30 de domaine professionnel + 1 h 30 de physique. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
+  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div><div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
   var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
@@ -369,6 +376,7 @@ function vTheme(id,tab,page,chap){
   var EPi=t.ep&&epOf(t.ep),EPl=EPi?epThemes(t.ep):null;
   var h=(EPi?'<a class="btn sm ghost" href="#ep/'+EPi.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(EPi.short+' — '+EPi.name)+'</a>':'')+'<header class="thead" style="'+tc(t)+'">'+tico(t,62)+'<div class="eyebrow">'+esc(t.abbr)+(EPi?' · '+esc(EPi.short)+' · chapitre '+(EPl.indexOf(t)+1)+'/'+EPl.length:' · thème '+(REV.order.indexOf(id)+1)+'/'+TH.length)+' '+covChip(t)+'</div><h1>'+esc(t.name)+'</h1><p class="lead" style="margin-bottom:18px">'+esc(t.desc||'')+'</p>';
   h+='<div class="row">'+toggle('revu',id,st.revu,'Revu')+toggle('mai',id,st.mai,'Maîtrisé')+'<span class="sp"></span><span class="muted small">'+x.att+'/'+x.n+' tentés · réussite '+(x.rate==null?'—':x.rate+' %')+'</span></div><div style="margin-top:14px">'+bar(thProg(t)/100)+'</div></header>';
+  if(t.banner||t.tools)h+='<section class="card thtools" style="'+tc(t)+'">'+(t.banner?'<div class="rt">'+md(t.banner)+'</div>':'')+(t.tools?'<div class="grid g2 keep2" style="margin-top:12px">'+t.tools.map(function(x){return modeCard(x[0],x[1],t.color,t.color2||t.color,x[2],x[3])}).join('')+'</div>':'')+'</section>';
   h+='<div class="seg" style="'+tc(t)+';margin-bottom:22px"><a href="#t/'+id+'" class="'+(tab==='cours'?'on':'')+'">'+'Cours</a><a href="#t/'+id+'/ex" class="'+(tab==='ex'?'on':'')+'">Exercices ('+t.exs.length+')</a><a href="#t/'+id+'/notes" class="'+(tab==='notes'?'on':'')+'">Mes notes'+((S.notes[id]||'').trim()?' •':'')+'</a></div>';
   if(tab==='notes')h+=notesPane(id);
   else if(tab==='ex')h+=exList(t.exs,page,'#t/'+id+'/ex/',true);
@@ -550,7 +558,7 @@ function epCard(e){var p=epProg(e.id),n=epThemes(e.id).length;
 function vEp(p){
   var id=p[0],e=epOf(id);
   if(!e){setView('<div class="eyebrow">'+ico('paper','sm')+'BTS CIEL option A</div><h1>Autres épreuves</h1><p class="lead">L’E4 n’est qu’une partie du BTS. Ces espaces suivent le même format : cours en mots simples, fiche mémo, pièges, exercices corrigés pas à pas, flashcards et quiz.</p><div class="grid g3" style="margin-top:22px">'+EPS.map(epCard).join('')+'</div><p class="muted small" style="margin-top:18px">'+ico('alert','sm')+' Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
-  if(p[1]==='gen')return vGen(e);
+  if(p[1]==='gen')return vGen(e,p[2]);
   if(p[1]==='vocab')return vVocab(e,p[2]);
   if(p[1]==='grille')return vGrille(e,id==='u3'?'moral':'oral');
   if(p[1]==='chrono')return vChrono(e,id==='cge'?'cge':'oral');
@@ -563,19 +571,22 @@ function vEp(p){
   h+='<h2>Chapitres</h2><div class="grid g2">'+(e.feature?LC:L).map(function(t){var x=exStats(t.exs),pr=thProg(t);return '<a class="tcard rv" href="#t/'+t.id+'" style="'+tc(t)+'"><div class="row">'+tico(t,40)+'<span class="sp"></span><span class="chip pts">'+t.exs.length+' exercices</span></div><h3 style="margin-top:6px">'+esc(t.name)+'</h3><p class="muted small" style="margin:6px 0 12px">'+esc(t.desc||'')+'</p>'+bar(pr/100)+'<div class="muted small" style="margin-top:8px">'+x.att+'/'+x.n+' tentés · '+pr+' %</div></a>'}).join('')+'</div>';
   if(e.format)h+='<h2>L’épreuve</h2><div class="card rt">'+md(e.format)+'</div>';
   setView(h,e.short+' — '+e.name);}
+/* ---------- physique E4 : générateur et chrono rattachés au thème ---------- */
+function vPhysTool(what){var t=theme('phys');var PE={id:'phys',short:'E4',name:t?t.name:'Physique',color:t?t.color:'#14b8a6',back:'#t/phys'};if(what==='chrono')return vChrono(PE,'phys');return vGen(PE,'phys');}
 /* ---------- U3 : générateur infini d'exercices corrigés ---------- */
 var rng=REV.gen?REV.gen.tools.rng:function(){return Math.random};
 var GENS=(REV.gen&&REV.gen.types)||[],GS=null;
 function genMake(type,seed){var g=GENS.filter(function(x){return x.id===type})[0]||GENS[0];var r=rng(seed);var o=g.make(r,REV.gen.tools);o.g=g;o.seed=seed;return o;}
-function vGen(e){
+function vGen(e,ch){
   S.gen=Object.assign({n:0,ok:0,by:{},type:'random'},S.gen||{});
   if(!GS)GS={type:S.gen.type};
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('dice','sm')+'Exercices à volonté</div><h1>Générateur d’exercices de calcul</h1><p class="lead">Un exercice nouveau à chaque clic, avec la correction pas à pas. Tape ta réponse : elle est vérifiée automatiquement.</p>';
-  h+='<div class="card row" style="margin:20px 0"><select class="inp" id="gtype" aria-label="Type d’exercice"><option value="random">Au hasard (tout le programme)</option>'+(REV.gen.chapters||[]).map(function(c){return '<optgroup label="'+esc(c[1])+'">'+GENS.filter(function(g){return g.ch===c[0]}).map(function(g){return '<option value="'+g.id+'"'+(GS.type===g.id?' selected':'')+'>'+esc(g.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select><span class="sp"></span><span class="muted small">'+S.gen.ok+' réussi(s) sur '+S.gen.n+'</span><button type="button" class="btn pri" data-act="gnew">'+ico('dice')+'Nouvel exercice</button></div><div id="gbox"></div>';
+  if(ch&&GS.type!=='ch:'+ch&&!GENS.some(function(g){return g.id===GS.type&&g.ch===ch})){GS.type='ch:'+ch;GS.cur=null;}
+  var h='<a class="btn sm ghost" href="'+(e.back||'#ep/'+e.id)+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('dice','sm')+'Exercices à volonté</div><h1>Générateur d’exercices de calcul</h1><p class="lead">Un exercice nouveau à chaque clic, avec la correction pas à pas. Tape ta réponse : elle est vérifiée automatiquement.</p>';
+  h+='<div class="card row" style="margin:20px 0"><select class="inp" id="gtype" aria-label="Type d’exercice"><option value="random">Au hasard (tout le programme)</option>'+(REV.gen.chapters||[]).map(function(c){return '<optgroup label="'+esc(c[1])+'"><option value="ch:'+c[0]+'"'+(GS.type==='ch:'+c[0]?' selected':'')+'>Au hasard : '+esc(c[1])+'</option>'+GENS.filter(function(g){return g.ch===c[0]}).map(function(g){return '<option value="'+g.id+'"'+(GS.type===g.id?' selected':'')+'>'+esc(g.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select><span class="sp"></span><span class="muted small">'+S.gen.ok+' réussi(s) sur '+S.gen.n+'</span><button type="button" class="btn pri" data-act="gnew">'+ico('dice')+'Nouvel exercice</button></div><div id="gbox"></div>';
   setView(h,'Générateur d’exercices');
   $('#gtype').value=GS.type;$('#gtype').onchange=function(){GS.type=S.gen.type=this.value;save();genNext();};
   if(GS.cur)genPaint();else genNext();}
-function genNext(){var t=GS.type==='random'?GENS[Math.floor(Math.random()*GENS.length)].id:GS.type;GS.cur=genMake(t,Math.floor(Math.random()*1e9));GS.state=null;genPaint();}
+function genNext(){var pool=GS.type==='random'?GENS:GS.type.indexOf('ch:')===0?GENS.filter(function(g){return 'ch:'+g.ch===GS.type}):null;var t=pool&&pool.length?pool[Math.floor(Math.random()*pool.length)].id:GS.type;GS.cur=genMake(t,Math.floor(Math.random()*1e9));GS.state=null;genPaint();}
 function genPaint(){var box=$('#gbox');if(!box)return;var o=GS.cur,g=o.g;
   var h='<article class="ex" style="--tc:#3d8be0;--tc2:#3d8be0"><div class="eh">'+lvlChip(g.lvl||2)+'<span class="chip th">'+esc(((REV.gen.chapters||[]).filter(function(c){return c[0]===g.ch})[0]||['',''])[1])+'</span><span class="id">n° '+o.seed+'</span></div><h3>'+esc(g.name)+'</h3><div class="q rt">'+md(o.q)+'</div>';
   if(o.simple)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Ce qu’on te demande en mots simples</b>'+md(o.simple)+'</div></div>';
@@ -629,6 +640,7 @@ function grSave(b){var X=GRX;if(!X)return;var t=grTotal(X.grid,X.st.cur,X.pts);i
 var CH={run:false,t0:0,acc:0,phase:0,fired:{},raf:null,key:null};
 var CHX={oral:{src:function(){return (REV.oral&&REV.oral.presets)||[]},title:'Chrono d’entraînement oral',eye:'Répétition chronométrée',lead:'Lance le chrono et parle comme devant le jury. Des repères s’affichent (et sonnent doucement) pour te dire où tu devrais en être.'},
   moral:{src:function(){return (REV.moral&&REV.moral.presets)||[]},title:'Simulation de l’oral de maths',eye:'Conditions réelles',lead:'Tire un sujet, lance le chrono et travaille comme le jour J : 1 h de préparation avec des repères, puis l’exposé et l’entretien. Tu peux régler leurs durées, car elles changent d’un centre à l’autre.',link:['#ep/u3/sujet','dice','Tirer un sujet d’oral']},
+  phys:{src:function(){return (REV.physE4&&REV.physE4.presets)||[]},title:'Chrono de l’épreuve E4',eye:'Physique 1 h 30',lead:'L’E4 dure 6 h : la partie physique est conseillée en 1 h 30 et notée sur 30 points, le domaine professionnel en 4 h 30 sur 70 points. Entraîne-toi à tenir ce rythme.',link:['#phys/gen','dice','Exercices de physique à volonté']},
   cge:{src:function(){return (REV.cge&&REV.cge.presets)||[]},title:'Chrono de l’épreuve de CGE',eye:'Épreuve écrite',lead:'Le chrono enchaîne les étapes de l’épreuve et sonne à chaque changement d’étape.'}};
 function chState(){var k=CH.key||'oral';S.chr=S.chr||{};var st=S.chr[k]||(S.chr[k]={preset:0,mins:{}});
   if(k==='oral'&&S.oral&&S.oral.preset!=null&&st.preset===0&&!st.mig){st.preset=S.oral.preset;st.mig=1;}return st;}
@@ -638,7 +650,7 @@ function chCur(){var P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.lengt
   if(p.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});return {name:p.name,phases:[{name:'Présentation',min:Math.max(1,+S.oral.custom[0]||10),marks:p.phases[0].marks},{name:'Entretien avec le jury',min:+S.oral.custom[1]||0,marks:[]}].filter(function(x){return x.min>0})};}
   return {name:p.name,note:p.note,auto:p.auto,phases:p.phases.map(function(ph,i){var m=ph.adj&&st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;var o=Object.assign({},ph,{min:m,i:i});o.marks=chMarks(o);return o;}).filter(function(x){return x.min>0})};}
 function vChrono(e,key){key=key||'oral';if(CH.key!==key){CH.run=false;CH.acc=0;CH.phase=0;CH.fired={};}CH.key=key;var C=CHX[key],P=chPresets(),st=chState(),pi=Math.min(st.preset||0,P.length-1),raw=P[pi],p=chCur();
-  var h='<a class="btn sm ghost" href="#ep/'+e.id+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+esc(C.eye)+'</div><h1>'+esc(C.title)+'</h1><p class="lead">'+esc(C.lead)+'</p>';
+  var h='<a class="btn sm ghost" href="'+(e.back||'#ep/'+e.id)+'" style="margin-bottom:12px">'+ico('back','sm')+esc(e.short+' — '+e.name)+'</a><div class="eyebrow" style="--tc:'+e.color+'">'+ico('clock','sm')+esc(C.eye)+'</div><h1>'+esc(C.title)+'</h1><p class="lead">'+esc(C.lead)+'</p>';
   var adj='';if(raw&&raw.custom){S.oral=Object.assign({custom:[10,20]},S.oral||{});adj='<label class="muted small">Présentation <input class="inp" data-chm="c0" type="number" min="1" max="60" value="'+S.oral.custom[0]+'" style="width:70px"> min</label><label class="muted small">Entretien <input class="inp" data-chm="c1" type="number" min="0" max="60" value="'+S.oral.custom[1]+'" style="width:70px"> min</label>';}
   else if(raw)raw.phases.forEach(function(ph,i){if(ph.adj){var v=st.mins[pi+':'+i]!=null?st.mins[pi+':'+i]:ph.min;adj+='<label class="muted small">'+esc(ph.name)+' <input class="inp" data-chm="'+pi+':'+i+'" type="number" min="0" max="'+(ph.max||120)+'" value="'+v+'" style="width:70px"> min</label>';}});
   h+='<div class="card row" style="margin:18px 0"><select class="inp" id="chp" aria-label="Format">'+P.map(function(x,i){return '<option value="'+i+'"'+(i===pi?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+adj+'<span class="sp"></span>'+toggle('chsnd','',!(S.oral&&S.oral.snd===false),'Signal sonore')+'</div>';

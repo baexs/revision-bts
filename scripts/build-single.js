@@ -15,6 +15,7 @@ html = html.replace(/<link rel="manifest"[^>]*>\n?/, '')
            .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
            .replace(/<link rel="icon" href="icons\/icon-192\.png"[^>]*>\n?/, '')
            .replace(/<link rel="stylesheet" href="app\.css(?:\?v=[^"]*)?">/, () => `<style>\n${read('app.css').replace(/url\((fonts\/[\w.-]+\.woff2)\)/g, (m, f) => 'url(' + dataUri(f) + ')')}\n</style>`)
+           .replace(/<link rel="stylesheet" href="vendor\/katex\/katex\.min\.css(?:\?v=[^"]*)?">/, () => `<style>\n${read('vendor/katex/katex.min.css').replace(/url\((fonts\/[\w.-]+\.woff2)\)/g, (m, f) => 'url(' + dataUri('vendor/katex/' + f) + ')')}\n</style>`)
            .replace(/<script defer src="([^"?]+)(?:\?v=[^"]*)?"><\/script>/g, (_, src) =>
              `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}\n</script>`)
            .replace(/(src|href)="(icons\/[\w.-]+)"/g, (_, attr, f) => `${attr}="${dataUri(f)}"`);

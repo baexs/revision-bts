@@ -122,7 +122,7 @@ memo:R`| Opération | A = 1100, B = 1010 | Résultat |
 |---|---|---|
 | A & B | ET | 1000 |
 | A \| B | OU | 1110 |
-| A ^ B | OU exclusif | 0110 |
+| [[A ^ B]] | OU exclusif | 0110 |
 | ~A (sur 4 bits) | NON | 0011 |
 | A << 1 | décalage à gauche (× 2) | 11000 |
 | A >> 2 | décalage à droite (÷ 4) | 0011 |
@@ -214,7 +214,7 @@ print(b.actif)   # False
 |---|---|---|
 | a & b | 1000 | **8** |
 | a \| b | 1110 | **14** |
-| a ^ b | 0110 | **6** |
+| [[a ^ b]] | 0110 | **6** |
 | a << 2 | 110000 | **48** (×4) |
 | a >> 2 | 0011 | **3** (÷4) |`,2],
 [1,'Que fait ce vector ?','',R`~~~cpp
@@ -254,7 +254,7 @@ bool Thermostat::setConsigne(float c) {
     return false;          // valeur refusée, consigne inchangée
 }
 ~~~`,3],
-[2,'Classe Python avec contrôle','',R`Écrire la classe Python [[CompteurImpulsions]] : attribut privé [[__nb]] (0 au départ), méthodes [[incrementer()]], [[get_nb()]], [[remettre_a_zero()]] et [[debit(litres_par_impulsion)]] qui renvoie le volume total. Donner le résultat après 250 impulsions avec 0,5 L par impulsion.`,R`Le volume = nombre × litres par impulsion.`,R`self.__nb += 1`,R`~~~python
+[2,'Classe Python avec contrôle','',R`Écrire la classe Python [[CompteurImpulsions]] : attribut privé [[__nb]] (0 au départ), méthodes [[incrementer()]], [[get_nb()]], [[remettre_a_zero()]] et [[debit(litres_par_impulsion)]] qui renvoie le volume total. Donner le résultat après 250 impulsions avec 0,5 L par impulsion.`,R`\(V = n \times \text{litres par impulsion}\).`,R`self.__nb += 1`,R`~~~python
 class CompteurImpulsions:
     def __init__(self):
         self.__nb = 0
@@ -272,7 +272,7 @@ for _ in range(250):
     c.incrementer()
 print(c.debit(0.5))    # 125.0
 ~~~
-250 × 0,5 = **125 L**.`,3],
+\(250 \times 0{,}5\) = **125 L**.`,3],
 [2,'Héritage : Led clignotante','',R`À partir de la classe [[Led]] (fiche n°12, avec [[basculer()]] publique), écrire une classe [[LedClignotante]] qui **hérite** de [[Led]] et ajoute la méthode [[clignoter(int n, int periode_ms)]] qui fait clignoter la LED n fois.`,R`class Fille : public Mere ; le constructeur appelle celui de la mère.`,R`Un clignotement = basculer deux fois.`,R`~~~cpp
 class LedClignotante : public Led {
   public:
@@ -307,7 +307,7 @@ a) Écrire les deux instructions C qui extraient le code et la mesure. b) Donner
 uint8_t  code   = (mot >> 12) & 0x0F;
 uint16_t mesure = mot & 0x0FFF;
 ~~~
-b) 0xA3F4 → code = **0xA = 10** ; mesure = **0x3F4** = 3 × 256 + 15 × 16 + 4 = **1012**.`,3],
+b) 0xA3F4 → code = **0xA = 10** ; mesure = **0x3F4** = \(3 \times 256 + 15 \times 16 + 4\) = **1012**.`,3],
 [2,'Interrupteurs DIP d’adresse','',R`Une carte esclave Modbus se configure avec 8 interrupteurs DIP (interrupteur 1 = bit 0, ON = 1). On veut l’adresse **0x2B**.
 a) Convertir en binaire et en décimal. b) Quels interrupteurs mettre sur ON ?`,R`Un chiffre hexa = 4 bits.`,R`2 = 0010, B = 1011.`,R`a) 0x2B = **0010 1011** = 32 + 8 + 2 + 1 = **43**.
 b) Bits à 1 : 0, 1, 3, 5 → interrupteurs **1, 2, 4 et 6** sur ON (les autres OFF).`,2],
@@ -407,7 +407,7 @@ struct Etat {
     unsigned int defaut : 4;
 };
 ~~~
-a) Quelles valeurs peut prendre [[mode]] ? b) Que se passe-t-il si on écrit [[e.mode = 9;]] ? c) Combien de bits utiles occupe la structure ?`,R`n bits → 2^n valeurs.`,R`3 bits : 0 à 7.`,R`a) 3 bits → **0 à 7**.
+a) Quelles valeurs peut prendre [[mode]] ? b) Que se passe-t-il si on écrit [[e.mode = 9;]] ? c) Combien de bits utiles occupe la structure ?`,R`n bits → \(2^{n}\) valeurs.`,R`3 bits : 0 à 7.`,R`a) 3 bits → **0 à 7**.
 b) 9 = 1001 en binaire : seuls les **3 bits de poids faible** sont gardés → [[mode]] vaut **1** (001) (troncature, souvent avec un avertissement du compilateur).
 c) 1 + 3 + 4 = **8 bits utiles** (la structure occupe en pratique au moins la taille d’un [[unsigned int]], selon l’alignement) {{cours:Langage C struct & union}}.`,2],
 /* 🔴 12 */
@@ -484,7 +484,7 @@ for e in parc:
     print(e.decrire())      # chacun répond à sa façon : polymorphisme
 ~~~`,5],
 [3,'Somme de contrôle XOR','',R`Un protocole série termine chaque trame par un octet de contrôle = **XOR de tous les octets** de données. Données : [[0x02 0x31 0x35 0x41]].
-a) Calculer le contrôle à la main (en binaire). b) Écrire la fonction C [[uint8_t checksum(const uint8_t *t, int n)]]. c) Le récepteur reçoit [[02 31 37 41]] + contrôle [[47]] : que conclut-il ? d) Quelle limite a ce contrôle par rapport au CRC de Modbus ?`,R`XOR deux à deux, de gauche à droite.`,R`0x02 ^ 0x31 = 0x33 ; 0x33 ^ 0x35 = 0x06 ; 0x06 ^ 0x41 = 0x47.`,R`a) 0000 0010 ^ 0011 0001 = 0011 0011 (0x33) ; ^ 0011 0101 = 0000 0110 (0x06) ; ^ 0100 0001 = 0100 0111 → **0x47**.
+a) Calculer le contrôle à la main (en binaire). b) Écrire la fonction C [[uint8_t checksum(const uint8_t *t, int n)]]. c) Le récepteur reçoit [[02 31 37 41]] + contrôle [[47]] : que conclut-il ? d) Quelle limite a ce contrôle par rapport au CRC de Modbus ?`,R`XOR deux à deux, de gauche à droite.`,R`[[0x02 ^ 0x31 = 0x33]] ; [[0x33 ^ 0x35 = 0x06]] ; [[0x06 ^ 0x41 = 0x47]].`,R`a) [[0000 0010 ^ 0011 0001 = 0011 0011]] (0x33) ; [[^ 0011 0101 = 0000 0110]] (0x06) ; [[^ 0100 0001 = 0100 0111]] → **0x47**.
 b)
 ~~~c
 uint8_t checksum(const uint8_t *t, int n) {
@@ -495,7 +495,7 @@ uint8_t checksum(const uint8_t *t, int n) {
     return c;
 }
 ~~~
-c) Recalcul : 0x02 ^ 0x31 ^ 0x37 ^ 0x41 = 0x33 ^ 0x37 = 0x04 ; ^ 0x41 = **0x45 ≠ 0x47** → **trame erronée**, à rejeter.
+c) Recalcul : [[0x02 ^ 0x31 ^ 0x37 ^ 0x41]] : [[0x33 ^ 0x37 = 0x04]] ; [[0x04 ^ 0x41 = 0x45]] → **0x45 ≠ 0x47** → **trame erronée**, à rejeter.
 d) Deux erreurs sur le **même bit** de deux octets se compensent (non détectées) ; le **CRC 16 bits** de Modbus détecte beaucoup plus d’erreurs {{cours:Le bus RS485}}.`,5],
 [3,'Décoder un octet d’état','',R`Datasheet d’un capteur — registre STATUS (8 bits) :
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
@@ -680,5 +680,5 @@ printf("%d\n", 5 ^ 2);
 2. **55 7** : [['7']] vaut **55** en ASCII ; [['7' - '0']] = 55 − 48 = **7** (conversion caractère → chiffre) {{cours:2 - La table ASCII}}.
 3. **3.0** : [[x / y]] est une **division entière** (3) **avant** la conversion en float ; écrire [[(float)x / y]] → 3.5.
 4. **F0** : ~0000 1111 = 1111 0000.
-5. **7** : [[^]] est le **OU exclusif** (0101 ^ 0010 = 0111), pas la puissance.`,4]
+5. **7** : [[^]] est le **OU exclusif** ([[0101 ^ 0010 = 0111]]), pas la puissance.`,4]
 ]});

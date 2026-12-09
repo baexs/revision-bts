@@ -431,7 +431,7 @@ void Station::cycle() {
 ~~~
 - **loop** → [[for]] ; **alt** → [[if / else]] ; le **retour** [[t]] devient la valeur renvoyée par [[lireTemp()]].`,4],
 [3,'Déploiement + adressage IP','@depl',R`Le serveur est en **192.168.10.5/24**. Les passerelles sont dans le réseau **192.168.20.0/26**. Un routeur relie les deux réseaux (192.168.10.254 et 192.168.20.62).
-**Q.** a) Combien de passerelles peut-on adresser au maximum dans 192.168.20.0/26 (routeur compris) ? b) Quelle passerelle par défaut configurer sur une passerelle Raspberry ? c) Cela respecte-t-il la cardinalité du déploiement ?`,R`Calcule le nombre d’hôtes du /26, trouve la patte du routeur côté passerelles, compare à 1..6.`,R`/26 → 6 bits pour les hôtes.`,R`a) /26 → 32 − 26 = **6 bits** d’hôtes → 2⁶ − 2 = **62 adresses** utilisables (192.168.20.1 à .62). Le routeur en prend une (.62) → **61 passerelles** possibles.
+**Q.** a) Combien de passerelles peut-on adresser au maximum dans 192.168.20.0/26 (routeur compris) ? b) Quelle passerelle par défaut configurer sur une passerelle Raspberry ? c) Cela respecte-t-il la cardinalité du déploiement ?`,R`Calcule le nombre d’hôtes du /26, trouve la patte du routeur côté passerelles, compare à 1..6.`,R`/26 → 6 bits pour les hôtes.`,R`a) /26 → 32 − 26 = **6 bits** d’hôtes → \(2^{6} - 2\) = **62 adresses** utilisables (192.168.20.1 à .62). Le routeur en prend une (.62) → **61 passerelles** possibles.
 b) Passerelle par défaut = l’adresse du routeur **dans le même réseau** : **192.168.20.62** (et pas 192.168.10.254 qui est dans l’autre réseau).
 c) Oui : la cardinalité prévoit **1..6** passerelles, largement inférieur à 61.`,4],
 [3,'Diagramme de classes → classe C++','',R`| Capteur |

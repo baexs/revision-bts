@@ -11,7 +11,7 @@ Le Wi-Fi, c’est **une conversation par radio**. Il utilise deux « autoroutes 
 Un **canal**, c’est **une voie** sur l’autoroute : deux points d’accès proches sur la **même voie** ou sur des **voies qui se chevauchent** se brouillent.`,
 exam:R`- « **Justifier le choix de la bande** » → densité d’utilisateurs, débit, portée, interférences.
 - « **Proposer un plan de canaux** » → canaux non chevauchants (1/6/11 en 2,4 GHz), deux AP voisins jamais sur le même canal.
-- « **Calculer la fréquence centrale** du canal n » → 2,4 GHz : f = 2407 + 5 × n (MHz) ; 5 GHz : f = 5000 + 5 × n (MHz).`,
+- « **Calculer la fréquence centrale** du canal n » → 2,4 GHz : \(f = 2407 + 5n\) (MHz) ; 5 GHz : \(f = 5000 + 5n\) (MHz).`,
 memo:R`| | 2,4 GHz | 5 GHz |
 |---|---|---|
 | Portée / murs | ++ | + |
@@ -86,12 +86,12 @@ pieges:R`!! Mettre plus de puissance n’améliore pas tout : le **client** (sma
 {h:'Bilan de liaison radio',cov:'part',
 simple:R`Le bilan de liaison, c’est **un compte en banque de décibels** : on part de la **puissance émise** (dBm), on **ajoute les gains** des antennes (dBi) et on **retire les pertes** (distance, murs, câbles). Ce qui reste est la **puissance reçue**, qui doit être **au-dessus de la sensibilité** du récepteur. Le surplus s’appelle la **marge**. Voir aussi le thème Physique (dB, dBm) {{cours:Gain d’un système}}.`,
 memo:R`- **Prx (dBm) = Ptx + Gtx + Grx − Pertes (espace libre + murs + câbles)**
-- **Pertes en espace libre** : FSPL (dB) = 20·log(d en km) + 20·log(f en MHz) + 32,44
+- **Pertes en espace libre** : \(\text{FSPL}_{\text{dB}} = 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}}) + 32{,}44\)
 - Doubler la distance → **+6 dB** de pertes. Passer de 2,4 à 5 GHz → **≈ +6,4 dB**.
 - Marge = Prx − sensibilité (doit être > 0, idéalement ≥ 10 dB).`}
 ],
 docs:{
-lycee:['Dossier — Couverture Wi-Fi d’un lycée',R`- Bâtiment de 3 étages, chaque étage : couloir central de **80 m × 3 m**, 16 salles de **10 m × 8 m** (8 de chaque côté), murs en **brique** entre salles.
+lycee:['Dossier — Couverture Wi-Fi d’un lycée',R`- Bâtiment de 3 étages, chaque étage : couloir central de **\(80 \,\text{m} \times 3 \,\text{m}\)**, 16 salles de **\(10 \,\text{m} \times 8 \,\text{m}\)** (8 de chaque côté), murs en **brique** entre salles.
 - Jusqu’à **35 élèves** par salle, chacun avec un ordinateur portable bi-bande. Les enseignants utilisent des téléphones Wi-Fi (VoIP).
 - Le DSI veut : un SSID **« LYCEE-PERSO »** (personnels, authentification par compte AD), un SSID **« LYCEE-ELEVES »**, un SSID **« INVITES »** (Internet seulement).
 - Extrait de doc constructeur de l’AP retenu : *« Bi-bande 2,4/5 GHz 802.11ax, PoE+ 802.3at (consommation max 21 W), 2 radios, recommandé : 30 clients actifs par radio. Le contrôleur prend en charge le **band steering** (les clients bi-bandes sont orientés vers 5 GHz) et le **client load balancing** (au-delà d’un seuil de clients, l’AP retarde la réponse aux nouvelles demandes d’association pour qu’un AP voisin les accepte). »*`]
@@ -136,18 +136,18 @@ Deux AP sur le même canal (AP1 et AP4) sont séparés par deux autres AP : leur
 | INVITES | 30 | portail captif + **isolation des clients** |
 pfSense, interface INVITES : **Pass** TCP/UDP vers WAN ports **80, 443** (+ DNS 53) ; **aucune règle vers le LAN** ; tout le reste est bloqué par la règle implicite finale. Les invités sont isolés **parce qu’aucune règle** ne leur ouvre le LAN {{cours:CIEL2-U4-3-Pfsense §9}}.`,4],
 [2,'Pertes en espace libre','',R`Calculer les **pertes en espace libre** à **2,4 GHz** (2400 MHz) pour **50 m**.
-FSPL(dB) = 20·log(d_km) + 20·log(f_MHz) + 32,44`,R`Remplace d = 0,05 km et f = 2400 MHz.`,R`20·log(0,05) ≈ −26,02 ; 20·log(2400) ≈ 67,60.`,R`FSPL = 20·log(0,05) + 20·log(2400) + 32,44
+\(\text{FSPL}_{\text{dB}} = 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}}) + 32{,}44\)`,R`Remplace d = 0,05 km et f = 2400 MHz.`,R`\(20\log(0{,}05) \approx -26{,}02\) ; \(20\log(2400) \approx 67{,}60\).`,R`\(\text{FSPL} = 20\log(0{,}05) + 20\log(2400) + 32{,}44\)
 = −26,02 + 67,60 + 32,44 ≈ **74,0 dB**.`,2],
-[2,'Débit réel par élève','@lycee',R`**Q5.** La radio 5 GHz d’un AP affiche **1200 Mbit/s** (débit PHY). On estime le débit réel à **50 %** du débit PHY. Quel débit moyen par élève si **30** élèves téléchargent en même temps ? Est-ce suffisant pour une vidéo HD (5 Mbit/s) ?`,R`Le support radio est partagé entre tous.`,R`1200 × 0,5 / 30.`,R`Débit réel ≈ 1200 × 0,5 = **600 Mbit/s** partagés → 600 / 30 = **20 Mbit/s** par élève. **Oui**, suffisant pour une vidéo HD (5 Mbit/s).`,2],
+[2,'Débit réel par élève','@lycee',R`**Q5.** La radio 5 GHz d’un AP affiche **1200 Mbit/s** (débit PHY). On estime le débit réel à **50 %** du débit PHY. Quel débit moyen par élève si **30** élèves téléchargent en même temps ? Est-ce suffisant pour une vidéo HD (5 Mbit/s) ?`,R`Le support radio est partagé entre tous.`,R`\(1200 \times 0{,}5 / 30\).`,R`Débit réel ≈ \(1200 \times 0{,}5\) = **600 Mbit/s** partagés → 600 / 30 = **20 Mbit/s** par élève. **Oui**, suffisant pour une vidéo HD (5 Mbit/s).`,2],
 /* 🔴 10 */
 [3,'Bilan de liaison complet','',R`AP : puissance **20 dBm**, antenne **3 dBi**. Portable : antenne **2 dBi**, sensibilité **−82 dBm** à 54 Mbit/s. Distance **100 m** en 2,4 GHz (pertes en espace libre **80 dB**), **2 murs en brique** de 6 dB chacun.
-**Q.** a) Calculer la puissance reçue. b) Calculer la marge. c) La liaison respecte-t-elle l’objectif **−67 dBm** pour la VoIP ?`,R`Additionne les gains, retire toutes les pertes.`,R`Prx = 20 + 3 + 2 − 80 − 12.`,R`a) Prx = 20 + 3 + 2 − 80 − 2 × 6 = **−67 dBm**.
+**Q.** a) Calculer la puissance reçue. b) Calculer la marge. c) La liaison respecte-t-elle l’objectif **−67 dBm** pour la VoIP ?`,R`Additionne les gains, retire toutes les pertes.`,R`Prx = 20 + 3 + 2 − 80 − 12.`,R`a) \(P_{\text{rx}} = 20 + 3 + 2 - 80 - 2 \times 6\) = **−67 dBm**.
 b) Marge = −67 − (−82) = **15 dB** ✓ (≥ 10 dB).
 c) **Tout juste** (−67 dBm = la limite). Un mur de plus ou une personne devant et ce n’est plus le cas → ajouter un AP plus près ou éviter un mur.`,4],
-[3,'Pourquoi plus d’AP en 5 GHz ?','',R`a) Calculer les pertes en espace libre à **100 m** pour **2400 MHz** puis **5200 MHz**. b) De combien de dB la 5 GHz perd-elle en plus ? c) En déduire pourquoi un déploiement 5 GHz demande plus d’AP.`,R`Même formule, deux fréquences.`,R`20·log(0,1) = −20 ; 20·log(2400) ≈ 67,60 ; 20·log(5200) ≈ 74,32.`,R`a) 2,4 GHz : −20 + 67,60 + 32,44 ≈ **80,0 dB** ; 5,2 GHz : −20 + 74,32 + 32,44 ≈ **86,8 dB**.
-b) Écart ≈ **6,7 dB** (= 20·log(5200/2400)).
-c) À puissance égale, le signal 5 GHz est ≈ 4,7 fois plus faible (10^(6,7/10)) et traverse moins bien les murs → **cellules plus petites** → **plus d’AP**, mais aussi **plus de canaux** pour les placer sans interférence.`,4],
-[3,'Dimensionner un étage','@lycee',R`**Q6.** Dimensionner le nombre d’AP pour **un étage** : a) critère de **capacité** (35 élèves par salle, 2 radios × 30 clients par AP) ; b) critère de **couverture** (une cellule 5 GHz couvre ≈ 2 salles à cause des murs en brique) ; c) conclure et proposer un placement.`,R`Calcule les deux critères et garde le plus exigeant.`,R`16 salles × 35 = 560 clients.`,R`a) Capacité : 16 × 35 = **560 clients** ; un AP accepte 2 × 30 = 60 clients → 560 / 60 ≈ 9,3 → **10 AP minimum**.
+[3,'Pourquoi plus d’AP en 5 GHz ?','',R`a) Calculer les pertes en espace libre à **100 m** pour **2400 MHz** puis **5200 MHz**. b) De combien de dB la 5 GHz perd-elle en plus ? c) En déduire pourquoi un déploiement 5 GHz demande plus d’AP.`,R`Même formule, deux fréquences.`,R`\(20\log(0{,}1) = -20\) ; \(20\log(2400) \approx 67{,}60\) ; \(20\log(5200) \approx 74{,}32\).`,R`a) 2,4 GHz : −20 + 67,60 + 32,44 ≈ **80,0 dB** ; 5,2 GHz : −20 + 74,32 + 32,44 ≈ **86,8 dB**.
+b) Écart ≈ **6,7 dB** \((= 20\log(5200/2400))\).
+c) À puissance égale, le signal 5 GHz est ≈ 4,7 fois plus faible \((10^{6{,}7/10})\) et traverse moins bien les murs → **cellules plus petites** → **plus d’AP**, mais aussi **plus de canaux** pour les placer sans interférence.`,4],
+[3,'Dimensionner un étage','@lycee',R`**Q6.** Dimensionner le nombre d’AP pour **un étage** : a) critère de **capacité** (35 élèves par salle, 2 radios × 30 clients par AP) ; b) critère de **couverture** (une cellule 5 GHz couvre ≈ 2 salles à cause des murs en brique) ; c) conclure et proposer un placement.`,R`Calcule les deux critères et garde le plus exigeant.`,R`16 salles × 35 = 560 clients.`,R`a) Capacité : \(16 \times 35\) = **560 clients** ; un AP accepte \(2 \times 30 = 60\) clients → \(560 / 60 \approx 9{,}3\) → **10 AP minimum**.
 b) Couverture : 16 salles / 2 = **8 AP**.
 c) On retient le critère le plus contraignant : la **capacité** → mieux vaut **1 AP par salle (16 AP)**, au plafond, au centre des salles, en **5 GHz** prioritaire (band steering), puissance réduite pour limiter le recouvrement, canaux 5 GHz alternés. Les couloirs sont couverts par débordement des salles (≈ 15-20 % de recouvrement pour le roaming VoIP).
 > Plusieurs réponses justifiées sont acceptées : l’important est **le calcul de capacité** et sa **comparaison** avec la couverture.`,6],
@@ -170,13 +170,13 @@ c) 1) **WPA3-SAE** (résiste aux attaques hors ligne) ; 2) **WPA2/3-Entreprise**
 b) En 802.1X, le poste **vérifie le certificat du serveur RADIUS** (CA de confiance + nom attendu) : il **refuse** de s’authentifier auprès d’un faux réseau qui ne peut pas présenter ce certificat. Le profil WPA2-Personnel du faux AP ne correspond pas au profil Entreprise déployé.
 c) **Localiser et retirer** l’AP (WIPS du contrôleur, triangulation) ; **sensibiliser** les utilisateurs ; activer **PMF** ; contrôle d’accès **802.1X sur les prises filaires** pour empêcher le branchement d’AP pirates.`,4],
 [3,'Budget PoE d’un switch','',R`Un switch PoE+ 24 ports a un budget PoE de **370 W**. Les AP sont alimentés en **802.3at** (le switch réserve 30 W par port de classe 4) ; la doc indique une consommation max réelle de **21 W**.
-**Q.** a) Combien d’AP peut-on alimenter si le switch réserve la puissance de classe ? b) Et s’il alloue selon la consommation réelle (LLDP) ? c) Il faut 16 AP par étage : conclure.`,R`Divise le budget par la puissance par AP.`,R`370 / 30 et 370 / 21.`,R`a) 370 / 30 ≈ 12,3 → **12 AP**.
-b) 370 / 21 ≈ 17,6 → **17 AP**.
+**Q.** a) Combien d’AP peut-on alimenter si le switch réserve la puissance de classe ? b) Et s’il alloue selon la consommation réelle (LLDP) ? c) Il faut 16 AP par étage : conclure.`,R`Divise le budget par la puissance par AP.`,R`370 / 30 et 370 / 21.`,R`a) \(370 / 30 \approx 12{,}3\) → **12 AP**.
+b) \(370 / 21 \approx 17{,}6\) → **17 AP**.
 c) Avec réservation de classe, **un switch ne suffit pas** pour 16 AP : soit allocation dynamique (LLDP) → 17 ≥ 16 ✓ (mais peu de marge), soit **deux switchs** / un switch au budget supérieur.`,4],
 [3,'Rayon de cellule pour la VoIP','',R`AP 5 GHz (5200 MHz) : **Ptx = 17 dBm**, antenne **4 dBi** ; téléphone : antenne **0 dBi**. Objectif VoIP : **Prx ≥ −67 dBm**. On prévoit **12 dB** de pertes dues aux murs.
 **Q.** Calculer la distance maximale (en espace libre + murs).`,R`Trouve la perte en espace libre maximale autorisée, puis isole d.`,R`FSPL max = 17 + 4 + 0 − 12 + 67 = 76 dB.`,R`- Pertes totales max : 17 + 4 + 0 − (−67) = **88 dB** ; murs 12 dB → **FSPL max = 76 dB**.
-- 20·log(d) = 76 − 32,44 − 20·log(5200) = 76 − 32,44 − 74,32 = **−30,76**
-- d = 10^(−30,76/20) = 10^(−1,538) ≈ **0,029 km ≈ 29 m**.
+- \(20\log(d) = 76 - 32{,}44 - 20\log(5200) = 76 - 32{,}44 - 74{,}32\) = **−30,76**
+- \(d = 10^{-30{,}76/20} = 10^{-1{,}538}\) ≈ **0,029 km ≈ 29 m**.
 → Cellules VoIP d’environ **30 m** de rayon : il faut des AP rapprochés.`,5],
 [3,'Sécuriser trois usages','',R`Une usine veut : (1) Wi-Fi des **salariés** ; (2) **capteurs IoT** qui ne savent faire que WPA2-PSK ; (3) **visiteurs**.
 **Q.** Proposer pour chacun : mode de sécurité, VLAN/isolement, filtrage. Justifier.`,R`Le niveau de sécurité dépend de ce que l’appareil sait faire et de ce qu’il doit atteindre.`,R`Moindre privilège : chaque usage dans sa zone.`,R`| Usage | Sécurité | Réseau / filtrage |
@@ -186,7 +186,7 @@ c) Avec réservation de classe, **un switch ne suffit pas** pour 16 AP : soit al
 | Visiteurs | portail captif, **isolation des clients** | VLAN invité → **Internet seulement** (80/443/53), aucune règle vers le LAN |
 Justification : le PSK IoT est un point faible → on **limite ce qu’il peut atteindre** (segmentation, moindre privilège).`,4],
 [3,'Wi-Fi invités : sous-réseau + DHCP + règles','',R`Le Wi-Fi invités d’un hall d’exposition doit accueillir jusqu’à **400** appareils simultanés, qui restent en moyenne 2 h.
-**Q.** a) Choisir un sous-réseau privé et son masque. b) Proposer une durée de bail DHCP et justifier. c) Écrire les règles pfSense (interface INVITES) en liste blanche.`,R`2^n − 2 ≥ 400 (+ passerelle).`,R`2⁹ − 2 = 510.`,R`a) 400 + 1 (passerelle) → 9 bits → **/23** (510 hôtes), ex : **10.30.0.0/23** (10.30.0.1 → 10.30.1.254).
+**Q.** a) Choisir un sous-réseau privé et son masque. b) Proposer une durée de bail DHCP et justifier. c) Écrire les règles pfSense (interface INVITES) en liste blanche.`,R`\(2^{n} - 2 \geq 400\) (+ passerelle).`,R`\(2^{9} - 2 = 510\).`,R`a) 400 + 1 (passerelle) → 9 bits → **/23** (510 hôtes), ex : **10.30.0.0/23** (10.30.0.1 → 10.30.1.254).
 b) Bail **court (1 à 2 h)** : les visiteurs partent, les adresses doivent être **libérées vite** pour les nouveaux (avec un bail de 8 jours, l’étendue serait épuisée).
 c) Règles (ordre) :
 | N° | Action | Source | Destination | Port |

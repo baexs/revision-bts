@@ -43,7 +43,7 @@ api:['DT4 — Extrait de la documentation de l’API FroidSûr',R`Base : [[https
 | GET /chambres/{id}/mesures?depuis={ts} | Bearer (utilisateur) | historique | 200 |
 | PATCH /alertes/{id} | Bearer (rôle pharmacien) | body : [[{"fin": ts}]] = acquittement | 200 |
 Erreurs : 400 (JSON invalide), 401 (clé ou token absent/invalide), 403 (rôle insuffisant), 404, 409 (alerte déjà acquittée).`],
-capt:['DT5 — Chaîne de mesure de température',R`Transmetteur PT100 : **4 mA à −50 °C**, **20 mA à +50 °C** (linéaire). Le courant traverse une résistance de **250 Ω** ; la tension est lue par le CAN **10 bits** (Vref = 5 V, quantum q = 5/1024) de l’Arduino.
+capt:['DT5 — Chaîne de mesure de température',R`Transmetteur PT100 : **4 mA à −50 °C**, **20 mA à +50 °C** (linéaire). Le courant traverse une résistance de **250 Ω** ; la tension est lue par le CAN **10 bits** (\(V_{\text{réf}} = 5\,\text{V}\), quantum \(q = 5/1024\)) de l’Arduino.
 Exigence du cahier des charges : précision de lecture **≤ 0,5 °C**.
 Les pharmaciens utilisent une tablette Wi-Fi 5 GHz près des chambres (portes métalliques).`]
 },
@@ -71,8 +71,8 @@ end
 | Serveur — Passerelle | 1 — 1 | HTTPS (API REST) sur TCP/IP |
 | Passerelle — Boîtier | 1 — 1..6 (≤ 32 sur RS485) | Modbus RTU sur RS485 |
 | Serveur — Client | 1 — 0..* | HTTPS |`,2],
-['ip',1,'Les VLAN sont-ils assez grands ?','@res',R`**Q5.** Combien d’hôtes peut-on adresser dans les VLAN 30 et 40 ? Le VLAN 40 doit accueillir la passerelle, 8 caméras et le routeur : est-ce suffisant ?`,R`2^(32 − CIDR) − 2.`,R`/27 → 5 bits ; /28 → 4 bits.`,R`- VLAN 30 /27 : 2⁵ − 2 = **30** hôtes.
-- VLAN 40 /28 : 2⁴ − 2 = **14** hôtes. Besoin : 1 + 8 + 1 = **10 ≤ 14** → **suffisant** (4 adresses libres).`,1],
+['ip',1,'Les VLAN sont-ils assez grands ?','@res',R`**Q5.** Combien d’hôtes peut-on adresser dans les VLAN 30 et 40 ? Le VLAN 40 doit accueillir la passerelle, 8 caméras et le routeur : est-ce suffisant ?`,R`\(2^{32 - \text{CIDR}} - 2\).`,R`/27 → 5 bits ; /28 → 4 bits.`,R`- VLAN 30 /27 : \(2^{5} - 2\) = **30** hôtes.
+- VLAN 40 /28 : \(2^{4} - 2\) = **14** hôtes. Besoin : 1 + 8 + 1 = **10 ≤ 14** → **suffisant** (4 adresses libres).`,1],
 ['ip',2,'Plan du VLAN IOT','@res',R`**Q6.** Pour le VLAN 40, donner : adresse réseau, masque décimal, broadcast, plage utilisable. Vérifier que la passerelle FW est correcte.`,R`/28 → pas de 16.`,R`255.255.255.240.`,R`Réseau **172.16.40.0**, masque **255.255.255.240**, broadcast **172.16.40.15**, plage **172.16.40.1 → 172.16.40.14**. La passerelle **172.16.40.14** est la dernière adresse utilisable → **correcte**.`,2],
 ['ip',2,'Table de routage du pare-feu FW','@res',R`**Q7.** Compléter la table de routage de FW (destination, masque, passerelle, interface).`,R`Réseaux connectés sans passerelle + route par défaut.`,R`FW a une patte dans chaque VLAN et vers le FAI.`,R`| Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Démontrer que la session est en TLS 1.3 avec reprise par PSK et préciser l’i
 - Registre 30001 = **0xFFE2** : bit de poids fort à 1 → négatif : 65 506 − 65 536 = **−30** → **−3,0 °C**.
 - Registre 30002 = **1** → **porte ouverte**.
 - −3,0 °C < 2,0 °C → **alerte « température basse »** (risque de **congélation** des vaccins). La porte ouverte est aussi à signaler.`,4],
-['bus',2,'Durée d’une requête','@mb',R`**Q14.** Calculer la durée de transmission de la requête de Q12 (8 octets avec CRC) avec le format du DT2.`,R`8E1 = combien de bits par caractère ?`,R`1 start + 8 + 1 parité + 1 stop = 11.`,R`8E1 → **11 bits** par caractère. 8 × 11 = 88 bits ; 88 / 19 200 ≈ **4,58 ms**.`,2],
+['bus',2,'Durée d’une requête','@mb',R`**Q14.** Calculer la durée de transmission de la requête de Q12 (8 octets avec CRC) avec le format du DT2.`,R`8E1 = combien de bits par caractère ?`,R`1 start + 8 + 1 parité + 1 stop = 11.`,R`8E1 → **11 bits** par caractère. \(8 \times 11 = 88 \,\text{bits}\) ; 88 / 19 200 ≈ **4,58 ms**.`,2],
 ['prog',3,'Classe C++ du boîtier','@mb',R`**Q15.** Côté passerelle (C++), écrire la classe [[Chambre]] : attributs privés [[numero]] (int), [[temperature]] (float), [[seuilBas]], [[seuilHaut]] (float) ; constructeur (numéro, seuils) ; mutateur [[setTemperatureRegistre(int16_t reg)]] qui convertit les dixièmes en °C ; méthode [[bool horsSeuils()]].`,R`reg / 10.0 ; comparaison aux deux seuils.`,R`int16_t garde le signe.`,R`~~~cpp
 #include <cstdint>
 class Chambre {
@@ -130,7 +130,7 @@ class Chambre {
     }
 };
 ~~~`,4],
-['prog',3,'Conversion signée en Python','@mb',R`**Q16.** La passerelle est finalement codée en Python. Écrire la fonction [[registre_vers_celsius(octet_fort, octet_faible)]] et donner trois tests (dont −3,0 °C et +5,2 °C).`,R`int.from_bytes(..., "big", signed=True) / 10.`,R`+5,2 °C = 52 = 0x0034.`,R`~~~python
+['prog',3,'Conversion signée en Python','@mb',R`**Q16.** La passerelle est finalement codée en Python. Écrire la fonction [[registre_vers_celsius(octet_fort, octet_faible)]] et donner trois tests (dont −3,0 °C et +5,2 °C).`,R`[[int.from_bytes(..., "big", signed=True) / 10]].`,R`+5,2 °C = 52 = 0x0034.`,R`~~~python
 def registre_vers_celsius(fort, faible):
     brut = int.from_bytes(bytes([fort, faible]), "big", signed=True)
     return brut / 10
@@ -179,12 +179,12 @@ Réponse attendue : **201 Created**.`,3],
 - **Information** des agents et **minimisation** (seulement le numéro utile).
 - **Durée de conservation** : supprimer le numéro au départ de l’agent ; inscription au **registre des traitements**.
 - Mesure technique : **accès restreint** (moindre privilège), **chiffrement** en transit (TLS) et des sauvegardes, journalisation des accès.`,2],
-['phys',1,'Courant à 4 °C','@capt',R`**Q24.** Quel courant délivre le transmetteur lorsque la température vaut **+4 °C** ?`,R`I = 4 + (T − Tmin)/(Tmax − Tmin) × 16.`,R`(4 + 50)/100 × 16.`,R`I = 4 + (4 − (−50)) / (50 − (−50)) × 16 = 4 + 54/100 × 16 = 4 + 8,64 = **12,64 mA**.`,1],
-['phys',2,'Valeur lue par le CAN','@capt',R`**Q25.** Calculer la tension aux bornes de la résistance pour +4 °C, puis la valeur N renvoyée par le CAN.`,R`U = R × I ; N = U / q.`,R`q = 5/1024 ≈ 4,883 mV.`,R`U = 250 × 0,01264 = **3,16 V** ; N = 3,16 / (5/1024) = 3,16 × 204,8 ≈ **647**.`,2],
+['phys',1,'Courant à 4 °C','@capt',R`**Q24.** Quel courant délivre le transmetteur lorsque la température vaut **+4 °C** ?`,R`\(I = 4 + \dfrac{T - T_{\min}}{T_{\max} - T_{\min}} \times 16\).`,R`\((4 + 50)/100 \times 16\).`,R`\(I = 4 + (4 - (-50)) / (50 - (-50)) \times 16 = 4 + 54/100 \times 16 = 4 + 8{,}64\) = **12,64 mA**.`,1],
+['phys',2,'Valeur lue par le CAN','@capt',R`**Q25.** Calculer la tension aux bornes de la résistance pour +4 °C, puis la valeur N renvoyée par le CAN.`,R`\(U = R \times I\) ; \(N = U / q\).`,R`\(q = 5/1024 \approx 4{,}883 \,\text{mV}\).`,R`\(U = 250 \times 0{,}01264\) = **3,16 V** ; \(N = 3{,}16 / (5/1024) = 3{,}16 \times 204{,}8\) ≈ **647**.`,2],
 ['phys',3,'Précision suffisante ?','@capt',R`**Q26.** Calculer l’écart de température correspondant à **un pas** du CAN. L’exigence « ≤ 0,5 °C » est-elle respectée côté conversion ? Citer une autre source d’erreur.`,R`Plage de tension utile pour 100 °C : de 1 V à 5 V.`,R`4 V ↔ 100 °C ; q = 4,883 mV.`,R`- 4 mA → 1 V ; 20 mA → 5 V : **4 V pour 100 °C** → 40 mV/°C.
-- 1 pas = 4,883 mV / 40 mV/°C ≈ **0,12 °C** < 0,5 °C ✓ (résolution suffisante).
+- 1 pas \(= \dfrac{4{,}883\,\text{mV}}{40\,\text{mV/°C}} \approx 0{,}12\) °C < 0,5 °C ✓ (résolution suffisante).
 - Autres erreurs : **tolérance de la résistance** de 250 Ω (1 % → 0,04 V à 4 V), précision du **transmetteur** et de la **sonde**, dérive de **Vref** → étalonner la chaîne (la résolution n’est pas la précision).`,4],
-['wifi',3,'Couverture Wi-Fi près des chambres','@capt',R`**Q27.** L’AP (5180 MHz) émet **17 dBm** avec une antenne de **3 dBi** ; la tablette (0 dBi) est à **15 m**, derrière une porte métallique (**20 dB**). Calculer la puissance reçue (FSPL = 20·log(d_km) + 20·log(f_MHz) + 32,44) et conclure pour un objectif de **−67 dBm**.`,R`20·log(0,015) ≈ −36,48 ; 20·log(5180) ≈ 74,29.`,R`Prx = Ptx + G − FSPL − pertes.`,R`FSPL = −36,48 + 74,29 + 32,44 ≈ **70,25 dB**.
+['wifi',3,'Couverture Wi-Fi près des chambres','@capt',R`**Q27.** L’AP (5180 MHz) émet **17 dBm** avec une antenne de **3 dBi** ; la tablette (0 dBi) est à **15 m**, derrière une porte métallique (**20 dB**). Calculer la puissance reçue \((\text{FSPL} = 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}}) + 32{,}44)\) et conclure pour un objectif de **−67 dBm**.`,R`\(20\log(0{,}015) \approx -36{,}48\) ; \(20\log(5180) \approx 74{,}29\).`,R`Prx = Ptx + G − FSPL − pertes.`,R`FSPL = −36,48 + 74,29 + 32,44 ≈ **70,25 dB**.
 Prx = 17 + 3 + 0 − 70,25 − 20 ≈ **−70,3 dBm** < −67 dBm → **insuffisant**.
 Solutions : ajouter un **AP dans le couloir** des chambres froides (supprime l’obstacle métallique), ou utiliser la 2,4 GHz (moins de pertes) pour cette zone.`,4]
 ]});
@@ -235,7 +235,7 @@ q:[
 | Siège (400) | **192.168.64.0/23** | 255.255.254.0 | 192.168.64.1 → 192.168.65.254 | 192.168.65.255 |
 | Nord (120) | **192.168.66.0/25** | 255.255.255.128 | .66.1 → .66.126 | 192.168.66.127 |
 | Sud (60) | **192.168.66.128/26** | 255.255.255.192 | .66.129 → .66.190 | 192.168.66.191 |
-2⁹ − 2 = 510 ≥ 400 ; 2⁷ − 2 = 126 ≥ 120 ; 2⁶ − 2 = 62 ≥ 60. Reste libre : 192.168.66.192 → 192.168.67.255.`,6],
+\(2^{9} - 2 = 510 \geq 400\) ; \(2^{7} - 2 = 126 \geq 120\) ; \(2^{6} - 2 = 62 \geq 60\). Reste libre : 192.168.66.192 → 192.168.67.255.`,6],
 ['ip',3,'Table de routage du siège','@plan',R`**Q2.** Compléter la table de routage du routeur du siège (son LAN a l’adresse 192.168.64.1).`,R`3 réseaux connectés (LAN, 2 tunnels, WAN) + 2 routes vers les annexes + défaut.`,R`Passerelle vers Nord = 10.255.0.2.`,R`| Destination | Masque | Passerelle | Interface |
 |---|---|---|---|
 | 192.168.64.0 | /23 | Connected | lan0 (192.168.64.1) |
@@ -252,10 +252,10 @@ q:[
 - **Portail captif** (acceptation des CGU) + **isolation des clients** (pas de communication entre appareils).
 - Règles : **Pass** DNS (53) vers le résolveur, **Pass** 80/443 vers Internet ; **Block** vers les réseaux privés (192.168.64.0/22, 10.0.0.0/8…) ; **Block** par défaut.`,3],
 ['wifi',1,'Bande de fréquences en salle de lecture','',R`**Q5.** En salle de lecture (beaucoup d’usagers avec des smartphones récents), pourquoi activer le **band steering** vers 5 GHz ?`,R`Capacité et nombre de canaux.`,R`La 2,4 GHz n’a que 3 canaux sans chevauchement.`,R`La 5 GHz offre **plus de canaux sans chevauchement** et **plus de débit** ; le band steering y **oriente les appareils bi-bandes**, laissant la 2,4 GHz (3 canaux, interférences) aux anciens appareils → meilleure capacité pour tous.`,1],
-['ip',3,'Dimensionner le Wi-Fi public','@plan',R`**Q6.** a) Quel masque pour le sous-réseau du Wi-Fi public du siège ? b) Proposer une durée de bail DHCP et justifier.`,R`300 + 1 passerelle.`,R`2⁹ − 2 = 510.`,R`a) 301 adresses → 9 bits → **/23** (510 hôtes), ex : 10.90.0.0/23.
+['ip',3,'Dimensionner le Wi-Fi public','@plan',R`**Q6.** a) Quel masque pour le sous-réseau du Wi-Fi public du siège ? b) Proposer une durée de bail DHCP et justifier.`,R`300 + 1 passerelle.`,R`\(2^{9} - 2 = 510\).`,R`a) 301 adresses → 9 bits → **/23** (510 hôtes), ex : 10.90.0.0/23.
 b) Bail **court (≈ 2 h)**, proche de la durée de visite (1 h 30) : les adresses des visiteurs partis sont **libérées rapidement** ; un bail de 8 jours épuiserait l’étendue.`,3],
 ['proto',1,'Enregistrements DNS du catalogue','',R`**Q7.** Le catalogue est servi par le serveur **web01.lire-ensemble.fr** (IP publique 81.12.4.3). On veut que **catalogue.lire-ensemble.fr** y mène. Quels enregistrements créer ?`,R`Un A pour le serveur, un alias pour le nom public.`,R`CNAME → A.`,R`[[web01 IN A 81.12.4.3]] et [[catalogue IN CNAME web01.lire-ensemble.fr.]]`,1],
-['proto',2,'NAT du siège','@plan',R`**Q8.** Le siège dispose du bloc public **81.12.4.0/29**. a) Combien d’adresses publiques utilisables ? b) Quel type de NAT pour les postes ? Pour rendre web01 joignable ?`,R`/29 → 6 hôtes.`,R`PAT pour les postes, NAT statique pour le serveur.`,R`a) 2³ − 2 = **6** (81.12.4.1 → .6), dont le FAI (.1) et le routeur (.2).
+['proto',2,'NAT du siège','@plan',R`**Q8.** Le siège dispose du bloc public **81.12.4.0/29**. a) Combien d’adresses publiques utilisables ? b) Quel type de NAT pour les postes ? Pour rendre web01 joignable ?`,R`/29 → 6 hôtes.`,R`PAT pour les postes, NAT statique pour le serveur.`,R`a) \(2^{3} - 2\) = **6** (81.12.4.1 → .6), dont le FAI (.1) et le routeur (.2).
 b) Postes et Wi-Fi : **PAT** (une IP publique partagée) ; serveur web01 : **NAT statique** (81.12.4.3 ↔ son IP privée en DMZ) ou redirection du port 443.`,2],
 ['bus',2,'Lecture d’une pile de documents','@rfid',R`**Q9.** a) Pourquoi l’automate peut-il lire une **pile** de documents alors qu’un badge NFC de paiement ne se lit qu’à quelques cm ? b) Quel mécanisme évite que les réponses des étiquettes se mélangent ?`,R`Norme et portée ; anticollision.`,R`ISO 15693 « vicinity » ≈ 1 m.`,R`a) Les étiquettes sont en **ISO 15693** (cartes de « voisinage », lecture jusqu’à **≈ 1 m**), alors que le paiement utilise l’**ISO 14443/NFC** (≤ 10 cm) ; même fréquence **13,56 MHz**.
 b) L’**anticollision** : le lecteur interroge et **sélectionne les étiquettes une par une** grâce à leur UID.`,2],
@@ -268,7 +268,7 @@ FROM Document D
 JOIN Site S ON D.idSite = S.idSite
 WHERE D.uidRfid = 'E00401502B3C4D5E';
 ~~~`,3],
-['bus',1,'Message de la boîte de retour','@rfid',R`**Q11.** Calculer la durée d’envoi d’un message de 20 caractères en 9600 8N1, et le nombre maximal de messages par seconde.`,R`10 bits par caractère.`,R`20 × 10 / 9600.`,R`20 × 10 = 200 bits → 200 / 9600 ≈ **20,8 ms** ; 960 caractères/s → **48 messages/s** au maximum.`,1],
+['bus',1,'Message de la boîte de retour','@rfid',R`**Q11.** Calculer la durée d’envoi d’un message de 20 caractères en 9600 8N1, et le nombre maximal de messages par seconde.`,R`10 bits par caractère.`,R`\(20 \times 10 / 9600\).`,R`\(20 \times 10 = 200 \,\text{bits}\) → 200 / 9600 ≈ **20,8 ms** ; 960 caractères/s → **48 messages/s** au maximum.`,1],
 ['bus',1,'Conversion d’un octet d’UID','@rfid',R`**Q12.** Convertir en binaire et en décimal les deux premiers octets de l’UID [[E0 04]].`,R`E = 14, 0 = 0.`,R`Un chiffre hexa = 4 bits.`,R`0xE0 = **1110 0000** = **224** ; 0x04 = **0000 0100** = **4**. (0xE004 sur 16 bits = 57 348.) Le préfixe E0 identifie une étiquette ISO 15693.`,1],
 ['secu',2,'Le bit antivol','@rfid',R`**Q13.** L’étiquette contient un **bit antivol (EAS)** activé quand le document est en rayon et désactivé lors du prêt. Quel risque si n’importe quel lecteur peut écrire ce bit ? Proposer une parade.`,R`Écriture non protégée.`,R`Mot de passe d’écriture / verrouillage.`,R`Un voleur muni d’un lecteur (ou d’un smartphone compatible) pourrait **désactiver l’antivol** et sortir avec le document. Parade : **protéger l’écriture** du bit par **mot de passe/clé** (fonction de verrouillage de l’étiquette), ou vérifier côté **portique** l’état du prêt **en base** (UID lu → emprunt enregistré ?).`,2],
 ['uml',2,'Cas d’utilisation de l’automate','',R`**Q14.** « L’**adhérent** emprunte des documents ; emprunter **nécessite toujours** de l’identifier (carte). Il **peut** imprimer un ticket récapitulatif. Le **bibliothécaire** peut faire tout ce que fait un adhérent et en plus **prolonger** un prêt. » Écrire le diagramme.`,R`include, extend, héritage d’acteurs.`,R`Le triangle est côté Adhérent.`,R`~~~uml
@@ -353,9 +353,9 @@ def nb_retards(token, id_adh):
     return sum(1 for e in rep.json()
                if date.fromisoformat(e["retourPrevu"]) < aujourd_hui)
 ~~~`,4],
-['phys',2,'Débit du VPN','',R`**Q26.** L’annexe Sud télécharge chaque nuit une mise à jour du catalogue de **120 Mo** à travers un VPN dont le débit utile est de **20 Mbit/s**. Durée ?`,R`Convertir les Mo en Mbit.`,R`120 × 8.`,R`120 Mo × 8 = **960 Mbit** ; 960 / 20 = **48 s**.`,2],
-['phys',1,'Puissance d’un AP','',R`**Q27.** Un point d’accès émet **100 mW**. Exprimer cette puissance en dBm. Que devient-elle si on la divise par 2 ?`,R`10·log(100).`,R`÷ 2 = −3 dB.`,R`10·log(100 mW / 1 mW) = **20 dBm** ; divisée par 2 : **17 dBm** (50 mW).`,1],
-['phys',3,'Bilan optique FTTH','',R`**Q28.** L’annexe Nord est raccordée en fibre (FTTH). L’équipement du FAI émet **+3 dBm** ; un coupleur **1:32** introduit **17 dB** de pertes ; la fibre fait **12 km** à **0,35 dB/km** ; **4 connecteurs** à 0,5 dB. Sensibilité du boîtier : **−28 dBm**. Calculer la puissance reçue et la marge. Justifier l’ordre de grandeur de la perte du coupleur.`,R`Additionne toutes les pertes en dB.`,R`10·log(32) ≈ 15 dB.`,R`Pertes : 17 + 12 × 0,35 + 4 × 0,5 = 17 + 4,2 + 2 = **23,2 dB**.
+['phys',2,'Débit du VPN','',R`**Q26.** L’annexe Sud télécharge chaque nuit une mise à jour du catalogue de **120 Mo** à travers un VPN dont le débit utile est de **20 Mbit/s**. Durée ?`,R`Convertir les Mo en Mbit.`,R`\(120 \times 8\).`,R`\(120 \,\text{Mo} \times 8\) = **960 Mbit** ; 960 / 20 = **48 s**.`,2],
+['phys',1,'Puissance d’un AP','',R`**Q27.** Un point d’accès émet **100 mW**. Exprimer cette puissance en dBm. Que devient-elle si on la divise par 2 ?`,R`\(10\log(100)\).`,R`÷ 2 = −3 dB.`,R`\(10\log(100 \,\text{mW} / 1 \,\text{mW})\) = **20 dBm** ; divisée par 2 : **17 dBm** (50 mW).`,1],
+['phys',3,'Bilan optique FTTH','',R`**Q28.** L’annexe Nord est raccordée en fibre (FTTH). L’équipement du FAI émet **+3 dBm** ; un coupleur **1:32** introduit **17 dB** de pertes ; la fibre fait **12 km** à **0,35 dB/km** ; **4 connecteurs** à 0,5 dB. Sensibilité du boîtier : **−28 dBm**. Calculer la puissance reçue et la marge. Justifier l’ordre de grandeur de la perte du coupleur.`,R`Additionne toutes les pertes en dB.`,R`\(10\log(32) \approx 15 \,\text{dB}\).`,R`Pertes : \(17 + 12 \times 0{,}35 + 4 \times 0{,}5 = 17 + 4{,}2 + 2\) = **23,2 dB**.
 Prx = 3 − 23,2 = **−20,2 dBm** ; marge = −20,2 − (−28) = **7,8 dB** ✓.
-Un coupleur 1:32 partage la puissance en 32 : **10·log(32) ≈ 15 dB** de perte « théorique », + ≈ 2 dB de pertes d’insertion → ≈ 17 dB.`,4]
+Un coupleur 1:32 partage la puissance en 32 : **\(10\log(32) \approx 15 \,\text{dB}\)** de perte « théorique », + ≈ 2 dB de pertes d’insertion → ≈ 17 dB.`,4]
 ]});

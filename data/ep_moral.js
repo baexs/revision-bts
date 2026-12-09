@@ -74,7 +74,7 @@ Les trois conditions doivent être vraies **en même temps** pour valider le rou
 - **Contrôle** : \(u_5 = 53 < 60\) et \(u_6 = 60 \geq 60\). La suite est croissante (on ajoute 7 > 0), donc aucun rang avant 6 ne convient.
 - **Décision** : le premier cycle est **n = 6** (6 appartient bien à 0…10).
 À l’oral : « Le rang 5 échoue avec 53 paquets, le rang 6 atteint exactement 60 ; comme la suite augmente, 6 est le premier. »`,3],
-[2,'Seuil réel, réponse entière','Le calcul d’un nombre minimal de répéteurs donne \(k \geq 2{,}35\).',R`Quelle réponse donner ? Et si la question portait sur une durée réelle ?`,R`Un nombre de répéteurs est un entier.`,R`On ne peut pas installer 2,35 répéteurs.`,R`- k est un **entier** : le plus petit entier \(\geq 2{,}35\) est **3** (2 ne suffit pas, car 2 < 2,35).
+[2,'Seuil réel, réponse entière',R`Le calcul d’un nombre minimal de répéteurs donne \(k \geq 2{,}35\).`,R`Quelle réponse donner ? Et si la question portait sur une durée réelle ?`,R`Un nombre de répéteurs est un entier.`,R`On ne peut pas installer 2,35 répéteurs.`,R`- k est un **entier** : le plus petit entier \(\geq 2{,}35\) est **3** (2 ne suffit pas, car 2 < 2,35).
 - Si k était une **durée réelle** en secondes, la réponse serait l’intervalle \([2{,}35 \,;\, \ldots]\) limité au domaine du sujet.`,2],
 [3,'Présenter une partie inachevée','Ta partie « matrice » est construite (matrice et équations écrites) mais tu n’as pas fini de résoudre le système. L’autre partie est terminée.',R`Que dis-tu pendant l’exposé ?`,R`Dire ce qui est sûr, ce qui manque, et comment tu le finirais.`,R`Établi / à faire / comment vérifier.`,R`« J’ai **terminé** la partie statistique : la moyenne et l’écart type respectent les deux limites. Pour la partie codage, j’ai **construit** la matrice et écrit les deux équations, mais je n’ai **pas fini** la résolution. Je peux quand même **vérifier** n’importe quel couple candidat en l’injectant dans les deux équations. La décision finale dépend de ce résultat : si le couple est valide, je valide ; sinon je refuse. »
 Le prof voit que tu sais modéliser, choisir l’outil et contrôler, même sans le calcul final.`,3]
@@ -122,7 +122,7 @@ memo:R`| Opération | Formule pour \(M = \begin{pmatrix} a & b \\ c & d \end{pma
 | Produit | \(M\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}\) |
 | Déterminant | \(\det M = ad - bc\) |
 | Inverse (si det ≠ 0) | \(M^{-1} = \dfrac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\) |
-Exemple inventé : \(M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}\), sorties \(Y = \begin{pmatrix} 17 \\ 11 \end{pmatrix}\). det = 1 ≠ 0, \(M^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}\), \(X = \begin{pmatrix} 6 \\ 5 \end{pmatrix}\). **Contrôle** : 2×6 + 5 = 17 ✔ et 6 + 5 = 11 ✔.`,
+Exemple inventé : \(M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}\), sorties \(Y = \begin{pmatrix} 17 \\ 11 \end{pmatrix}\). det = 1 ≠ 0, \(M^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}\), \(X = \begin{pmatrix} 6 \\ 5 \end{pmatrix}\). **Contrôle** : \(2\times6 + 5 = 17\) ✔ et 6 + 5 = 11 ✔.`,
 pieges:R`!! Inverser chaque coefficient séparément (\(1/a\), \(1/b\)…) : c’est faux.
 !! Multiplier dans le mauvais ordre : \(MX\) et non \(XM\).
 !! Ne contrôler qu’**une** des deux sorties.`},
@@ -159,20 +159,20 @@ ex:[
 [1,'Arithmétique ou géométrique ?','a) Un disque se remplit de 25 Go par semaine. b) Le débit utile perd 15 % à chaque traversée de mur. c) Une pile de 9 V perd 0,3 V par mois.',R`Pour chaque cas, donner le type de suite et la relation de récurrence.`,R`Ajout constant ou multiplication constante ?`,R`Perdre 15 %, c’est garder 85 %.`,R`a) Arithmétique : \(u_{n+1} = u_n + 25\).
 b) Géométrique : \(u_{n+1} = 0{,}85\,u_n\).
 c) Arithmétique : \(u_{n+1} = u_n - 0{,}3\) (raison négative).`,2],
-[2,'Minimum par un carré','Le temps de réponse d’un service, en ms, vaut \(g(t) = t^2 - 10t + 32\) pour une charge t dans [0 ; 8].',R`Déterminer le minimum et la charge correspondante, en justifiant.`,R`Écris g sous la forme (t − h)² + k.`,R`\(t^2 - 10t = (t-5)^2 - 25\).`,R`\(g(t) = (t-5)^2 - 25 + 32 = (t-5)^2 + 7\).
+[2,'Minimum par un carré',R`Le temps de réponse d’un service, en ms, vaut \(g(t) = t^2 - 10t + 32\) pour une charge t dans [0 ; 8].`,R`Déterminer le minimum et la charge correspondante, en justifiant.`,R`Écris g sous la forme \((t - h)^{2} + k\).`,R`\(t^2 - 10t = (t-5)^2 - 25\).`,R`\(g(t) = (t-5)^2 - 25 + 32 = (t-5)^2 + 7\).
 Un carré n’est jamais négatif, donc \(g(t) \geq 7\), avec égalité pour t = 5, qui appartient à [0 ; 8].
 **Minimum : 7 ms, atteint pour une charge de 5.**
 Contrôle par la dérivée : \(g'(t) = 2t - 10\), négative avant 5 et positive après.`,3],
-[2,'Retrouver les entrées','Deux capteurs envoient x et y ; on transmet \(Y = MX\) avec \(M = \begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}\). On reçoit \(Y = \begin{pmatrix} 26 \\ 12 \end{pmatrix}\).',R`Retrouver x et y, puis contrôler.`,R`Déterminant, inverse, produit, puis remultiplication.`,R`det = 3 × 1 − 1 × 1.`,R`det M = 3 − 1 = 2 ≠ 0, donc M est inversible.
+[2,'Retrouver les entrées',R`Deux capteurs envoient x et y ; on transmet \(Y = MX\) avec \(M = \begin{pmatrix} 3 & 1 \ 1 & 1 \end{pmatrix}\). On reçoit \(Y = \begin{pmatrix} 26 \ 12 \end{pmatrix}\).`,R`Retrouver x et y, puis contrôler.`,R`Déterminant, inverse, produit, puis remultiplication.`,R`det = \(3 \times 1 - 1 \times 1\).`,R`det M = 3 − 1 = 2 ≠ 0, donc M est inversible.
 \(M^{-1} = \dfrac{1}{2}\begin{pmatrix} 1 & -1 \\ -1 & 3 \end{pmatrix}\), d’où \(X = \dfrac{1}{2}\begin{pmatrix} 26 - 12 \\ -26 + 36 \end{pmatrix} = \begin{pmatrix} 7 \\ 5 \end{pmatrix}\).
-**Contrôle** : 3×7 + 5 = 26 ✔ ; 7 + 5 = 12 ✔. Donc x = 7 et y = 5.`,3],
+**Contrôle** : \(3\times7 + 5 = 26\) ✔ ; 7 + 5 = 12 ✔. Donc x = 7 et y = 5.`,3],
 [2,'σx ou sx ?','Série de 4 mesures : 20 ; 22 ; 22 ; 24 (en °C). Critère : écart type au plus 1,5 °C.',R`Calculer l’écart type de population et conclure. Que se passerait-il avec sx ?`,R`Moyenne, écarts, carrés, division par N.`,R`Les écarts valent −2 ; 0 ; 0 ; 2.`,R`Moyenne 22 °C. Variance de population \(\dfrac{4 + 0 + 0 + 4}{4} = 2\), \(\sigma = \sqrt{2} \approx 1{,}414\) °C ≤ 1,5 → **critère respecté**.
 Avec sx (division par 3) : \(\sqrt{8/3} \approx 1{,}633\) > 1,5 → on refuserait **à tort**. D’où l’importance de σx.`,2],
 [2,'Combien d’envois ?','Une trame arrive avec une probabilité 0,6 ; les envois sont indépendants. On veut une probabilité d’au moins une arrivée d’au moins 0,95.',R`Trouver le nombre minimal d’envois n.`,R`\(1 - 0{,}4^n \geq 0{,}95\).`,R`Calcule \(0{,}4^n\) pour n = 2, 3, 4.`,R`On veut \(0{,}4^n \leq 0{,}05\).
 - n = 3 : \(0{,}4^3 = 0{,}064\) > 0,05 → 1 − 0,064 = 0,936 < 0,95 ✘
 - n = 4 : \(0{,}4^4 = 0{,}0256\) ≤ 0,05 → 0,9744 ≥ 0,95 ✔
 La probabilité augmente avec n, donc **n = 4** envois minimum (et le rang 3 échoue, ce qui le confirme).`,3],
-[1,'Puissances de j','Calculer \(j^6\), \(j^{11}\) et le module de \(z = 5 - 12j\).',R`Utiliser le cycle des puissances de j.`,R`Le cycle est de longueur 4.`,R`6 = 4 + 2 ; 11 = 8 + 3.`,R`\(j^6 = j^2 = -1\) ; \(j^{11} = j^3 = -j\) ; \(|5 - 12j| = \sqrt{25 + 144} = \sqrt{169} = 13\).`,2]
+[1,'Puissances de j',R`Calculer \(j^6\), \(j^{11}\) et le module de \(z = 5 - 12j\).`,R`Utiliser le cycle des puissances de j.`,R`Le cycle est de longueur 4.`,R`6 = 4 + 2 ; 11 = 8 + 3.`,R`\(j^6 = j^2 = -1\) ; \(j^{11} = j^3 = -j\) ; \(|5 - 12j| = \sqrt{25 + 144} = \sqrt{169} = 13\).`,2]
 ],
 });
 REV.ep('m-prof',{ep:'u3',group:'oral',name:'Oral de maths : les questions du prof',abbr:'ENTRETIEN',color:'#3d8be0',icon:'bulb',cov:'hors',
@@ -213,7 +213,7 @@ pieges:R`!! Défendre un calcul faux par principe.
 !! Tout recommencer depuis le début : corrige la ligne concernée et propage.`}
 ],
 ex:[
-[2,'Répondre à « Pourquoi ce rang ? »','Tu as annoncé que le premier rang est 7 pour \(u_n = 40 + 9n \geq 100\).',R`Préparer la réponse à « Comment être sûr que 7 est le premier ? ».`,R`Variation de la suite + rang précédent.`,R`Calcule \(u_6\) et \(u_7\).`,R`« La suite est croissante, car on ajoute 9, qui est positif. \(u_6 = 94 < 100\) : le rang 6 ne suffit pas ; \(u_7 = 103 \geq 100\). Donc 7 est bien le **premier** rang qui convient. »`,2],
+[2,'Répondre à « Pourquoi ce rang ? »',R`Tu as annoncé que le premier rang est 7 pour \(u_n = 40 + 9n \geq 100\).`,R`Préparer la réponse à « Comment être sûr que 7 est le premier ? ».`,R`Variation de la suite + rang précédent.`,R`Calcule \(u_6\) et \(u_7\).`,R`« La suite est croissante, car on ajoute 9, qui est positif. \(u_6 = 94 < 100\) : le rang 6 ne suffit pas ; \(u_7 = 103 \geq 100\). Donc 7 est bien le **premier** rang qui convient. »`,2],
 [3,'Une erreur repérée','Pendant l’entretien, le prof te fait remarquer que tu as calculé « au moins un succès sur 2 essais (p = 0,7) » par 0,7 + 0,7.',R`Que réponds-tu ?`,R`Reconnaître, corriger, propager à la décision.`,R`Passe par l’événement contraire.`,R`« Vous avez raison : additionner donne 1,4, ce qui est impossible pour une probabilité. Les essais sont indépendants, donc la probabilité qu’aucun ne réussisse est \(0{,}3^2 = 0{,}09\), et celle d’au moins un succès est \(1 - 0{,}09 = 0{,}91\). Le seuil demandé était 0,9 : **la décision reste : je valide**, mais maintenant elle est justifiée. »`,3]
 ],
 });
@@ -279,9 +279,9 @@ REV.quiz.push(
 ['m-oral','« Le délai doit être au plus de 40 ms. » Un délai de 40 ms est…',['refusé','accepté','à arrondir','hors sujet'],1,'« Au plus » se traduit par ≤ : la borne est comprise.'],
 ['m-oral','Le calcul donne n ≥ 6,1 avec n entier. Le premier rang est…',['6','6,1','7','5'],2,'Le plus petit entier supérieur ou égal à 6,1 est 7.'],
 ['m-outils','Sur la calculatrice, l’écart type de population est…',['sx','σx','x̄','Σx'],1,'σx divise par N ; sx divise par N − 1.'],
-['m-outils','Deux essais indépendants réussissent chacun avec p = 0,5. P(au moins un succès) =',['1','0,25','0,75','0,5'],2,'1 − 0,5² = 0,75.'],
+['m-outils','Deux essais indépendants réussissent chacun avec p = 0,5. P(au moins un succès) =',['1','0,25','0,75','0,5'],2,'\\(1 - 0{,}5^{2} = 0{,}75\\).'],
 ['m-outils','\\(|3 + 4j|\\) vaut…',['7','5','25','1'],1,'\\(\\sqrt{9 + 16} = 5\\).'],
-['m-outils','Une matrice 2×2 est inversible si…',['ad + bc ≠ 0','ad − bc ≠ 0','a ≠ 0','tous ses coefficients sont non nuls'],1,'Le déterminant ad − bc doit être non nul.']
+['m-outils','Une matrice \\(2\\times2\\) est inversible si…',['ad + bc ≠ 0','ad − bc ≠ 0','a ≠ 0','tous ses coefficients sont non nuls'],1,'Le déterminant ad − bc doit être non nul.']
 );
 /* mise en avant dans l'espace U3 */
 (function () {

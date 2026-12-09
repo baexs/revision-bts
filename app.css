@@ -591,3 +591,12 @@ table.vocab td:last-child{text-align:right;width:1%}
 .meprow.past{opacity:.6}
 @media (max-width:900px){.mepform{grid-template-columns:1fr 1fr}.mepform .mewide{grid-column:1/-1}}
 @media (max-width:560px){.mepform{grid-template-columns:1fr}.meprow{flex-wrap:wrap}}
+/* ===================== formules KaTeX (1.7) ===================== */
+.mx{display:inline-block;max-width:100%;vertical-align:baseline}
+.mx .katex{font-size:1.06em;color:inherit;line-height:1.25}
+.mblock{scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.mblock .mx{display:block}
+.mblock .katex-display{margin:.2em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.mblock .katex{font-size:1.26em}
+.reveal .katex,.simplebox .katex{color:inherit}
+@media (max-width:560px){.mblock .katex{font-size:1.12em}}

@@ -282,7 +282,7 @@ c) **MD5** (et SHA-1) est **cassé** : on sait fabriquer deux fichiers différen
 [2,'Stocker des mots de passe','',R`Un développeur stocke : [[hash = SHA256(mot_de_passe)]].
 **Q.** a) Deux utilisateurs ont le même mot de passe : que voit-on dans la base ? b) Qu’apporte un **sel** ? c) Pourquoi le cours recommande-t-il **bcrypt** plutôt que SHA-256 ?`,R`Même entrée → même sortie.`,R`Un GPU calcule ~10 milliards de SHA-256/s.`,R`a) **Deux empreintes identiques** → l’attaquant sait qu’ils ont le même mot de passe (et peut utiliser des tables précalculées).
 b) Le **sel** (aléatoire, différent pour chaque compte, conservé à côté de l’empreinte sans être secret) rend les empreintes **différentes** même pour des mots de passe identiques et inutilise les tables précalculées.
-c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontairement lent** (2^coût itérations, beaucoup de RAM) → ~2 500 essais/s : facteur de ralentissement ≈ **4 millions** {{cours:CIEL2-U4-2-PKI §10.11}}.`,3],
+c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontairement lent** (\(2^{\text{coût}}\) itérations, beaucoup de RAM) → ~2 500 essais/s : facteur de ralentissement ≈ **4 millions** {{cours:CIEL2-U4-2-PKI §10.11}}.`,3],
 [2,'Choisir le bon mécanisme','',R`Associer **symétrique / asymétrique / hachage / HMAC** :
 1. Chiffrer la base de données sur le disque d’un serveur.
 2. Une API vérifie que chaque requête vient bien d’un partenaire qui connaît la clé secrète commune.
@@ -398,13 +398,13 @@ c) **Bloquer** temporairement le service (règle de pare-feu), **créer** une no
 b) **Non** : le VPN chiffre seulement le **tunnel** ; les **ACL** / règles de pare-feu sur l’interface VPN limitent ce qu’il peut atteindre.
 c) Phase 1 (IKE) : **PSK ou certificats différents** des deux côtés, **paramètres de chiffrement incompatibles** (algorithme, groupe DH, durée de vie), **identifiant/adresse du pair** erronés, port **UDP 500/4500** bloqué.`,4],
 [3,'Entropie et politique ANSSI','',R`Entropie ≈ longueur × log₂(taille de l’alphabet).
-**Q.** a) Calculer l’entropie de : (1) 8 minuscules ; (2) 12 caractères parmi 94 imprimables ; (3) une phrase de 5 mots tirés au hasard dans 7776 mots. b) Lequel atteint la recommandation « ≈ 80 bits » ? c) Conclusion du cours sur longueur vs complexité.`,R`log₂(26) ≈ 4,70 ; log₂(94) ≈ 6,55 ; log₂(7776) ≈ 12,92.`,R`Multiplie.`,R`a) (1) 8 × 4,70 ≈ **37,6 bits** ; (2) 12 × 6,55 ≈ **78,7 bits** ; (3) 5 × 12,92 ≈ **64,6 bits**.
+**Q.** a) Calculer l’entropie de : (1) 8 minuscules ; (2) 12 caractères parmi 94 imprimables ; (3) une phrase de 5 mots tirés au hasard dans 7776 mots. b) Lequel atteint la recommandation « ≈ 80 bits » ? c) Conclusion du cours sur longueur vs complexité.`,R`\(\log_2(26) \approx 4{,}70\) ; \(\log_2(94) \approx 6{,}55\) ; \(\log_2(7776) \approx 12{,}92\).`,R`Multiplie.`,R`a) (1) \(8 \times 4{,}70\) ≈ **37,6 bits** ; (2) \(12 \times 6{,}55\) ≈ **78,7 bits** ; (3) \(5 \times 12{,}92\) ≈ **64,6 bits**.
 b) Le (2) s’approche des **80 bits** ; la phrase de **6 mots** (≈ 77,5 bits) serait équivalente et plus facile à retenir.
 c) « **La longueur prime sur la complexité** » : un mot de passe long (ou une phrase de passe tirée au hasard) est plus robuste qu’un mot court « complexe » mais prévisible (ex : P@ssw0rd!) {{cours:CIEL2-U4-4 Chiffrage}}.`,4],
 [3,'Temps de cassage : SHA-256 vs bcrypt','',R`Un attaquant récupère la base de mots de passe et teste un dictionnaire de **100 millions** de candidats sur un GPU qui calcule **10 milliards de SHA-256/s** ou **2 500 bcrypt (coût 12)/s**.
-**Q.** a) Temps pour tester tout le dictionnaire dans chaque cas ? b) Facteur de ralentissement ? c) Que se passe-t-il si on passe bcrypt au coût 14 ?`,R`Temps = nombre d’essais / vitesse.`,R`10⁸ / 10¹⁰ et 10⁸ / 2500.`,R`a) SHA-256 : 10⁸ / 10¹⁰ = **0,01 s**. bcrypt : 10⁸ / 2 500 = **40 000 s ≈ 11 h**.
-b) 10¹⁰ / 2 500 = **4 000 000** (4 millions de fois plus lent).
-c) Coût 14 = 2¹⁴ itérations au lieu de 2¹² → **4 fois plus lent** : ≈ 625 essais/s → ≈ **44 h**.
+**Q.** a) Temps pour tester tout le dictionnaire dans chaque cas ? b) Facteur de ralentissement ? c) Que se passe-t-il si on passe bcrypt au coût 14 ?`,R`\(t = \dfrac{\text{nombre d’essais}}{\text{vitesse}}\).`,R`\(10^{8} / 10^{10}\) et \(10^{8} / 2500\).`,R`a) SHA-256 : \(10^{8} / 10^{10}\) = **0,01 s**. bcrypt : \(10^{8} / 2\,500\) = **40 000 s ≈ 11 h**.
+b) \(10^{10} / 2\,500\) = **4 000 000** (4 millions de fois plus lent).
+c) Coût \(14 = 2^{14}\) itérations au lieu de \(2^{12}\) → **4 fois plus lent** : ≈ 625 essais/s → ≈ **44 h**.
 {{cours:CIEL2-U4-2-PKI}}`,3],
 [3,'Violation de données et sauvegardes','',R`Un rançongiciel chiffre le serveur de fichiers d’une PME et les attaquants affirment avoir **copié** le fichier clients (noms, adresses, IBAN). Les sauvegardes étaient sur un NAS **connecté en permanence**… également chiffré.
 **Q.** a) Obligations RGPD (délais, à qui) ? b) Pourquoi la règle 3-2-1 n’a pas suffi ? c) Proposer la stratégie recommandée par l’ANSSI et expliquer chaque chiffre. d) Définir RPO et RTO.`,R`72 h ; copie hors ligne ; tests de restauration.`,R`3-2-1-1-0.`,R`a) Violation de données personnelles : **notifier la CNIL sous 72 h**, **informer les clients** (risque élevé : IBAN), documenter l’incident dans le **registre des violations**.
