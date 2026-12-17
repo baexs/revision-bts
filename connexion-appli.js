@@ -16,8 +16,13 @@
   document.getElementById('wait').hidden = true;
   document.getElementById(failed ? 'ko' : 'ok').hidden = false;
   document.getElementById(failed ? 'again-ko' : 'again').setAttribute('href', target);
+  // « Fermer cet onglet » : la plupart des navigateurs refusent de fermer un onglet qu'ils n'ont pas
+  // ouvert par script ; dans ce cas, on affiche le raccourci clavier au lieu de ne rien faire
   ['close', 'close-ko'].forEach(function (id) {
-    document.getElementById(id).addEventListener('click', function () { window.close(); });
+    document.getElementById(id).addEventListener('click', function () {
+      try { window.close(); } catch (e) { /* refusé */ }
+      setTimeout(function () { if (!window.closed) document.getElementById(id + '-hint').hidden = false; }, 300);
+    });
   });
 
   // ouvre l'appli (le navigateur peut demander « Ouvrir Révision E4 ? »)
