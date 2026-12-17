@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.0.1",
+    "date": "2026-12-17",
+    "notes": [
+      "iPhone et iPad : la connexion fonctionne depuis l’appli ajoutée à l’écran d’accueil (elle affichait à tort « la connexion n’est possible que depuis l’adresse officielle »).",
+      "Sur l’appli de l’écran d’accueil d’un iPhone, la connexion Google ou GitHub s’ouvre dans une fenêtre de l’appli, puis te ramène connecté. Si iOS la termine quand même dans Safari, un message clair explique quoi faire.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-17",
     "notes": [

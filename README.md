@@ -461,6 +461,11 @@ vide, la connexion est masquée.
 - **Fusion** (`sync-core.js`) : par élément (exercice, carte, note…), la modification la plus récente gagne ; les
   historiques sont réunis et les compteurs gardent le maximum ; une suppression récente est mémorisée. Écran de
   confirmation si les deux progressions sont remplies et très différentes (les deux versions sont sauvegardées avant).
+- **iPhone / iPad, appli ajoutée à l’écran d’accueil** : iOS n’y partage pas le stockage avec Safari, et une
+  redirection vers Google partirait dans une vue Safari sans le secret PKCE. La connexion s’ouvre donc dans une
+  fenêtre de l’appli (ouverte pendant le toucher), qui termine l’échange, prévient l’appli et se ferme. Si le
+  retour arrive malgré tout dans un contexte sans secret, un message explique quoi faire. L’adresse de démarrage
+  de la PWA (`…/index.html`) est ramenée à l’adresse exacte de la liste blanche (`…/`), sans joker.
 - **Envoi** (`sync-cloud.js`) : regroupé quelques secondes après les changements, au passage en arrière-plan et au
   retour du réseau ; hors ligne, les changements attendent.
 - **Sécurité** : seule la clé publique est dans le code (jamais `service_role`, `sb_secret_…` ni secret OAuth : un

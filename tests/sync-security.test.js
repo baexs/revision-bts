@@ -93,7 +93,7 @@ test('CSP stricte : pas de script externe ni inline non autorisé, connexions li
 
 test('redirections : liste blanche stricte (égalité exacte), jamais d’adresse fournie par l’URL', () => {
   const cloud = read('sync-cloud.js');
-  assert.match(cloud, /var here = location\.origin \+ location\.pathname;\s*return \(CFG\.redirects \|\| \[\]\)\.indexOf\(here\) >= 0 \? here : null;/);
+  assert.match(cloud, /var here = location\.origin \+ location\.pathname\.replace\(\/\\\/index\\\.html\$\/, '\/'\);\s*return \(CFG\.redirects \|\| \[\]\)\.indexOf\(here\) >= 0 \? here : null;/);
   assert.match(cloud, /flowType: 'pkce'/);
   // le fournisseur est vérifié avant de quitter l'appli (pas de page d'erreur brute), sans cookie envoyé
   assert.match(cloud, /return providerEnabled\(provider\)\.then\(function \(\) \{\s*return client\.auth\.signInWithOAuth/);
@@ -109,7 +109,14 @@ test('redirections : liste blanche stricte (égalité exacte), jamais d’adress
   };
   assert.equal(run('https://baexs.github.io/revision-bts/'), 'https://baexs.github.io/revision-bts/');
   assert.equal(run('https://baexs.github.io/revision-bts/#t/ip'), 'https://baexs.github.io/revision-bts/');
-  assert.equal(run('https://baexs.github.io/revision-bts/index.html'), null);
+  // appli installée (PWA) : start_url …/index.html → normalisée vers l'adresse EXACTE de la liste blanche
+  assert.equal(run('https://baexs.github.io/revision-bts/index.html'), 'https://baexs.github.io/revision-bts/');
+  assert.equal(run('https://baexs.github.io/revision-bts/index.html?source=pwa#t/ip'), 'https://baexs.github.io/revision-bts/');
+  assert.equal(run('http://localhost:8765/index.html'), 'http://localhost:8765/');
+  for (const bad of ['https://baexs.github.io/revision-bts/index.htm', 'https://baexs.github.io/revision-bts/autre.html', 'https://baexs.github.io/revision-bts/index.html/',
+    'https://baexs.github.io/revision-bts//index.html', 'https://baexs.github.io/index.html', 'https://baexs.github.io/revision-bts/x/index.html', 'https://baexs.github.io/revision-btsx/index.html',
+    'https://evil.github.io/revision-bts/index.html', 'https://baexs.github.io.evil.example/revision-bts/index.html', 'http://baexs.github.io/revision-bts/index.html',
+    'https://baexs.github.io/REVISION-BTS/index.html', 'https://baexs.github.io/revision-bts/connexion-appli.html']) assert.equal(run(bad), null, bad);
   assert.equal(run('https://evil.example/revision-bts/'), null);
   assert.equal(run('https://baexs.github.io.evil.example/revision-bts/'), null);
   assert.equal(run('http://baexs.github.io/revision-bts/'), null);
