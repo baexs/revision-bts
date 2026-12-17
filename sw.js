@@ -7,7 +7,7 @@
      plus mélanger l'ancien app.js avec le nouveau version.js ;
    - activation : suppression des anciens caches, sauf celui des moteurs du Labo.
    VERSION est réécrit par scripts/sync-version.js (ne pas modifier à la main). */
-const VERSION = 'e4-v1.7.0';
+const VERSION = 'e4-v2.0.0';
 const ASSETS = [
   './', './index.html', './app.css', './app.js', './version.js', './changelog.json', './manifest.webmanifest',
   './fonts/barlow-400.woff2', './fonts/barlow-600.woff2', './fonts/barlow-condensed-600.woff2', './fonts/barlow-condensed-700.woff2', './fonts/jetbrains-mono-400.woff2', './fonts/jetbrains-mono-700.woff2',
@@ -18,7 +18,7 @@ const ASSETS = [
   './data/t_sys.js', './data/ext_a.js', './data/ext_b.js', './data/ext_c.js', './data/ext_d.js', './data/ext_e.js', './data/t_phys2.js', './data/blancs1.js', './data/blancs2.js', './data/blancs3.js', './data/quiz.js', './data/prio.js',
   './data/diagrams.js', './data/planner.js',
   './data/ep_meta.js', './data/ep_math.js', './data/ep_gen.js', './data/ep_eng.js', './data/ep_oral.js','./data/ep_moral.js','./data/ep_msujet.js','./data/ep_cge.js', './math.js',
-  './vendor/katex/katex.min.js', './vendor/katex/katex.min.css',
+  './vendor/katex/katex.min.js', './vendor/supabase/supabase.js', './sync-config.js', './sync-core.js', './sync-cloud.js', './vendor/katex/katex.min.css',
   './vendor/katex/fonts/KaTeX_AMS-Regular.woff2', './vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2', './vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2', './vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2', './vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2', './vendor/katex/fonts/KaTeX_Main-Bold.woff2', './vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2', './vendor/katex/fonts/KaTeX_Main-Italic.woff2', './vendor/katex/fonts/KaTeX_Main-Regular.woff2', './vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2', './vendor/katex/fonts/KaTeX_Math-Italic.woff2', './vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2', './vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2', './vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2', './vendor/katex/fonts/KaTeX_Script-Regular.woff2', './vendor/katex/fonts/KaTeX_Size1-Regular.woff2', './vendor/katex/fonts/KaTeX_Size2-Regular.woff2', './vendor/katex/fonts/KaTeX_Size3-Regular.woff2', './vendor/katex/fonts/KaTeX_Size4-Regular.woff2', './vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2'
 ];
 

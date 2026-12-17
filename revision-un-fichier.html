@@ -8,10 +8,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#1d2125">
 <script>/* thème choisi (sombre, clair ou automatique) appliqué avant le premier affichage */(function(){try{var m=localStorage.getItem('btsE4theme')||'auto',d=m==='light'||m==='dark'?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',d);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
-
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4NCiAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0iIzFkMjEyNSIvPg0KICA8cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iIzJhMmYzNSIvPg0KICA8ZyBmaWxsPSIjZTdlYWVkIj4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIzOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI1NCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSI2Mi41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSI0OC41IiB5PSI0NyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIHJ4PSIzIi8+DQogICAgPHBvbHlnb24gcG9pbnRzPSI2My4yLDI0IDcxLDI0IDU3LjUsNTEuNSA0OS4zLDUxLjUiLz4NCiAgPC9nPg0KICA8Y2lyY2xlIGN4PSI3Ny41IiBjeT0iMTkiIHI9IjQuMiIgZmlsbD0iIzRjYzU2ZiIvPg0KICA8ZyBmaWxsPSIjMTIxNDE3Ij4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iMjUiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICAgIDxyZWN0IHg9IjM2LjUiIHk9IjcwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTAiIHJ4PSIxLjIiLz48cmVjdCB4PSI0MCIgeT0iNjcuOCIgd2lkdGg9IjUiIGhlaWdodD0iMy4yIiByeD0iMC42Ii8+DQogICAgPHJlY3QgeD0iNTEuNSIgeT0iNzAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMCIgcng9IjEuMiIvPjxyZWN0IHg9IjU1IiB5PSI2Ny44IiB3aWR0aD0iNSIgaGVpZ2h0PSIzLjIiIHJ4PSIwLjYiLz4NCiAgICA8cmVjdCB4PSI2Ni41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iNzAiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICA8L2c+DQo8L3N2Zz4NCg==" type="image/svg+xml">
-
-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -620,6 +617,20 @@ table.vocab td:last-child{text-align:right;width:1%}
 .mblock .katex{font-size:1.26em}
 .reveal .katex,.simplebox .katex{color:inherit}
 @media (max-width:560px){.mblock .katex{font-size:1.12em}}
+/* ===================== compte et synchronisation (2.0) ===================== */
+.syncchip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;margin:0 0 12px;border-radius:999px;border:1px solid var(--l2);background:var(--bg2);color:var(--mut);font-size:12.5px;font-weight:600;text-decoration:none;max-width:100%}
+.syncchip i,.syncdot{width:9px;height:9px;border-radius:50%;background:var(--mut2);flex:none;display:inline-block}
+.syncdot{margin:0 4px;border:2px solid var(--bg);box-sizing:content-box}
+.s-ok i,.syncdot.s-ok{background:var(--ok)}
+.s-syncing i,.syncdot.s-syncing{background:var(--infot)}
+.s-offline i,.syncdot.s-offline{background:var(--amber)}
+.s-error i,.syncdot.s-error{background:var(--bad)}
+.s-out i,.syncdot.s-out{background:transparent;border:2px solid var(--mut2);width:7px;height:7px}
+.syncchip:hover{border-color:var(--l3);color:var(--tx)}
+.askbox{max-width:560px;padding:22px}
+.askopts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.dangerzone{margin-top:14px;border-color:color-mix(in srgb,var(--bad) 45%,var(--l2))}
+@media (prefers-reduced-motion:no-preference){.s-syncing i,.syncdot.s-syncing{animation:pulse 1.2s ease-in-out infinite}}
 
 </style>
 <style>
@@ -701,6 +712,7 @@ table.vocab td:last-child{text-align:right;width:1%}
     </a>
     <div id="hud"></div>
     <button class="searchbox" id="openSearch" type="button"><svg class="i"><use href="#i-search"/></svg><span>Rechercher…</span><kbd>/</kbd></button>
+    <a class="syncchip" id="sideSync" href="#compte" hidden></a>
     <nav id="nav"></nav>
     <div class="side-foot" id="sideFoot"></div>
   </aside>
@@ -708,6 +720,7 @@ table.vocab td:last-child{text-align:right;width:1%}
   <header class="topbar">
     <a class="tb-brand" href="#home" aria-label="Accueil"><img src="data:image/png;base64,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" width="30" height="30" alt=""></a>
     <b id="topTitle">Révision E4</b>
+    <a class="syncdot" id="tbSync" href="#compte" hidden></a>
     <a class="flame" id="tbStreak" href="#badges" aria-label="Série de jours"></a>
     <button class="iconbtn" id="tbInstall" type="button" aria-label="Installer l’appli" data-install hidden><svg class="i"><use href="#i-install"/></svg></button>
     <button class="iconbtn" id="openSearch2" type="button" aria-label="Rechercher"><svg class="i"><use href="#i-search"/></svg></button>
@@ -740,7 +753,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '1.7.0';
+window.APP_VERSION = '2.0.0';
 
 </script>
 <script>
@@ -12487,6 +12500,389 @@ REV.quiz.push(
 
 </script>
 <script>
+/* Connexion facultative (Supabase). Ce fichier ne contient QUE des informations publiques :
+   - url : adresse du projet Supabase (https://<identifiant>.supabase.co)
+   - key : clé publique « anon » ou « publishable » (sb_publishable_…), protégée par les règles RLS.
+   JAMAIS de clé « service_role », « sb_secret_… » ni de secret OAuth ici (un test le vérifie).
+   Tant que url et key sont vides, la connexion est masquée et l'appli fonctionne comme avant.
+   Le contenu entre accolades doit rester du JSON valide (relu par l'appli Windows et par les scripts). */
+window.SYNC_CONFIG = {
+  "url": "https://amkjspiktbgmnnabyuln.supabase.co",
+  "key": "sb_publishable_iDrSeqGrtGt_CwV0yw84dQ_6n5Dd4Pm",
+  "redirects": ["https://baexs.github.io/revision-bts/", "http://localhost:8765/"],
+  "desktopRedirect": "https://baexs.github.io/revision-bts/connexion-appli.html",
+  "providers": ["google", "github"]
+};
+
+</script>
+<script>
+/* =====================================================================
+   Synchronisation : moteur de fusion (sans réseau, testable sous Node)
+   - La progression est découpée en « éléments » (un exercice, une flashcard,
+     une note de thème, un réglage…). Chaque élément a une date de modification.
+   - Fusion : élément par élément, la version la plus récente gagne ; une
+     suppression récente gagne sur une ancienne valeur ; les compteurs gardent
+     le maximum ; les historiques (listes datées) sont réunis : rien n'est perdu.
+   ===================================================================== */
+(function (root) {
+  'use strict';
+  var APP = 'btsE4rev', V = 2, MAX_BYTES = 512 * 1024;
+  // sous-objets découpés un niveau plus loin (beaucoup d'entrées indépendantes)
+  var DEEP = { 'state/fc/cards': 1, 'state/gen/by': 1, 'state/lab/done': 1, 'state/lab/att': 1, 'state/lab/fails': 1, 'state/chr': 1 };
+  // compteurs qui ne font qu'augmenter : on garde le maximum
+  var COUNTERS = { 'state/g/xp': 1, 'state/g/errOut': 1, 'state/g/quizDone': 1, 'state/g/quizPerfect': 1, 'state/g/fcRev': 1, 'state/g/pomoDone': 1,
+    'state/gen/n': 1, 'state/gen/ok': 1, 'state/msujet/n': 1, 'state/msujet/ok': 1 };
+
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function safeKey(k) { return typeof k === 'string' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; }   // pas de pollution de prototype
+  function key(parts) { return parts.join('/'); }
+  function json(v) { return JSON.stringify(v); }
+
+  // { state, lab } → { chemin : valeur }
+  function flatten(doc) {
+    var out = {};
+    ['state', 'lab'].forEach(function (ns) {
+      var o = doc && doc[ns];
+      if (!isObj(o)) return;
+      Object.keys(o).forEach(function (k) {
+        if (!safeKey(k)) return;
+        var v = o[k], p1 = [ns, k];
+        if (isObj(v) && Object.keys(v).length) {
+          Object.keys(v).forEach(function (c) {
+            if (!safeKey(c)) return;
+            var w = v[c], p2 = p1.concat(c), k2 = key(p2);
+            if (DEEP[k2] && isObj(w) && Object.keys(w).length) {
+              Object.keys(w).forEach(function (d) { if (safeKey(d)) out[key(p2.concat(d))] = w[d]; });
+            } else out[k2] = w;
+          });
+        } else out[key(p1)] = v;
+      });
+    });
+    return out;
+  }
+  // { chemin : valeur } → { state, lab }
+  function unflatten(flat) {
+    var doc = { state: {}, lab: {} };
+    var paths = Object.keys(flat).sort(function (a, b) { return a.split('/').length - b.split('/').length; });
+    paths.forEach(function (p) {
+      var parts = p.split('/');
+      if (!parts.every(safeKey) || (parts[0] !== 'state' && parts[0] !== 'lab')) return;
+      var cur = doc;
+      for (var i = 0; i < parts.length - 1; i++) {
+        if (!isObj(cur[parts[i]])) cur[parts[i]] = {};
+        cur = cur[parts[i]];
+      }
+      var last = parts[parts.length - 1];
+      if (isObj(cur[last]) && isObj(flat[p]) && !Object.keys(flat[p]).length) return;   // objet vide déjà rempli par ses enfants
+      cur[last] = flat[p];
+    });
+    return doc;
+  }
+  // date « interne » d'un élément quand on n'a jamais suivi ses modifications
+  function innerTime(v) {
+    if (!isObj(v)) return 0;
+    var best = 0;
+    ['at', 't', 'd', 'ts', 'due', 'rev', 'last'].forEach(function (k) { var x = v[k]; if (typeof x === 'number' && x > 1e12 && x < 1e13 && x > best) best = x; });
+    return best;
+  }
+  function timeOf(meta, p, v) { var m = meta && meta[p]; return typeof m === 'number' ? Math.abs(m) : innerTime(v); }
+  function isDead(meta, p) { return !!(meta && typeof meta[p] === 'number' && meta[p] < 0); }
+
+  // liste de « fiches » datées ou identifiées (historiques) → union sans doublon
+  function recId(x) { return isObj(x) ? (x.id != null ? 'i' + x.id : x.d != null ? 'd' + x.d : x.at != null ? 'a' + x.at : null) : null; }
+  function isRecList(a) { return Array.isArray(a) && a.every(function (x) { return recId(x) !== null; }); }
+  function unionRecs(a, b) {
+    var m = {}, order = [];
+    a.concat(b).forEach(function (x) { var id = recId(x); if (!(id in m)) order.push(id); m[id] = x; });
+    var out = order.map(function (id) { return m[id]; });
+    out.sort(function (x, y) { var tx = x.d || x.at || 0, ty = y.d || y.at || 0; return tx - ty; });
+    return out;
+  }
+  // objet « plat » (réglages, statistiques d'un exercice) : union des clés, la plus récente l'emporte
+  function unionObj(older, newer) { var o = {}; Object.keys(older).forEach(function (k) { if (safeKey(k)) o[k] = older[k]; }); Object.keys(newer).forEach(function (k) { if (safeKey(k)) o[k] = newer[k]; }); return o; }
+
+  /* Fusion de deux documents { state, lab, meta } (A = cet appareil, B = le compte). */
+  function merge(A, B) {
+    var fa = flatten(A), fb = flatten(B), ma = (A && A.meta) || {}, mb = (B && B.meta) || {};
+    var all = {}; [fa, fb, ma, mb].forEach(function (o) { Object.keys(o).forEach(function (p) { all[p] = 1; }); });
+    var out = {}, meta = {}, st = { onlyA: 0, onlyB: 0, conflicts: 0, same: 0, fromA: 0, fromB: 0, total: 0 };
+    Object.keys(all).forEach(function (p) {
+      var aLive = p in fa && !isDead(ma, p), bLive = p in fb && !isDead(mb, p);
+      var ta = timeOf(ma, p, fa[p]), tb = timeOf(mb, p, fb[p]);
+      if (!aLive && !bLive) {                               // supprimé des deux côtés (ou jamais vu)
+        var td = Math.max(ta, tb); if (td) meta[p] = -td; return;
+      }
+      st.total++;
+      if (aLive && bLive) {
+        var a = fa[p], b = fb[p];
+        if (json(a) === json(b)) { out[p] = a; meta[p] = Math.max(ta, tb) || 1; st.same++; return; }
+        st.conflicts++;
+        if (COUNTERS[p] && typeof a === 'number' && typeof b === 'number') { out[p] = Math.max(a, b); }
+        else if (isRecList(a) && isRecList(b)) { out[p] = unionRecs(a, b); }
+        else if (isObj(a) && isObj(b)) { out[p] = tb > ta ? unionObj(a, b) : unionObj(b, a); }
+        else { out[p] = tb > ta ? b : a; }
+        if (tb > ta) st.fromB++; else st.fromA++;
+        meta[p] = Math.max(ta, tb) || 1;
+        return;
+      }
+      if (aLive) {                                          // seulement ici : on garde, sauf suppression plus récente là-bas
+        if (isDead(mb, p) && tb > ta) { meta[p] = -tb; st.total--; return; }
+        out[p] = fa[p]; meta[p] = ta || 1; st.onlyA++; return;
+      }
+      if (isDead(ma, p) && ta > tb) { meta[p] = -ta; st.total--; return; }
+      out[p] = fb[p]; meta[p] = tb || 1; st.onlyB++;
+    });
+    var doc = unflatten(out);
+    return { doc: { app: APP, v: V, at: Date.now(), state: doc.state, lab: doc.lab, meta: meta }, stats: st };
+  }
+  // Faut-il demander confirmation ? (deux progressions bien remplies et très différentes)
+  function needsConfirm(A, B, stats) {
+    var na = Object.keys(flatten(A)).length, nb = Object.keys(flatten(B)).length;
+    if (na < 15 || nb < 15) return false;
+    var diff = stats.onlyA + stats.onlyB + stats.conflicts;
+    return diff / Math.max(1, stats.total) > 0.3;
+  }
+
+  /* Suivi des modifications locales : empreinte par élément → date de modification. */
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  function track(doc, prev, meta, now) {
+    var flat = flatten(doc), snap = {}, changed = false;
+    meta = meta || {}; prev = prev || null;
+    Object.keys(flat).forEach(function (p) {
+      var h = hash(json(flat[p])); snap[p] = h;
+      if (!prev) { if (!(p in meta) || meta[p] < 0) meta[p] = innerTime(flat[p]) || 1; return; }
+      if (prev[p] !== h) { meta[p] = now; changed = true; }
+    });
+    if (prev) Object.keys(prev).forEach(function (p) { if (!(p in snap)) { meta[p] = -now; changed = true; } });
+    return { snap: snap, meta: meta, changed: changed };
+  }
+
+  /* Validation d'un document avant envoi ou après réception. */
+  function byteSize(s) { if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length; return unescape(encodeURIComponent(s)).length; }
+  function validate(doc) {
+    if (!isObj(doc)) return { ok: false, reason: 'format' };
+    if (doc.app !== APP || doc.v !== V) return { ok: false, reason: 'version' };
+    if (!isObj(doc.state) || !isObj(doc.meta) || (doc.lab != null && !isObj(doc.lab))) return { ok: false, reason: 'format' };
+    for (var p in doc.meta) if (typeof doc.meta[p] !== 'number' || !isFinite(doc.meta[p])) return { ok: false, reason: 'format' };
+    var n = byteSize(JSON.stringify(doc));
+    if (n > MAX_BYTES) return { ok: false, reason: 'taille', bytes: n };
+    return { ok: true, bytes: n };
+  }
+  function makeDoc(state, lab, meta) { return { app: APP, v: V, at: Date.now(), state: state || {}, lab: lab || {}, meta: meta || {} }; }
+  function sameContent(a, b) { return json(flatten(a)) === json(flatten(b)); }
+
+  var API = { APP: APP, V: V, MAX_BYTES: MAX_BYTES, flatten: flatten, unflatten: unflatten, merge: merge, needsConfirm: needsConfirm, track: track, validate: validate, makeDoc: makeDoc, sameContent: sameContent, hash: hash };
+  if (typeof module === 'object' && module.exports) module.exports = API; else root.SyncCore = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* =====================================================================
+   Connexion facultative et synchronisation (Supabase Auth + table « progress »)
+   - Sans configuration (sync-config.js vide) ou sans connexion : rien ne change,
+     la progression reste dans le localStorage « btsE4rev.v1 ».
+   - Connexion Google ou GitHub en PKCE. Site : retour uniquement vers une adresse
+     de la liste blanche. Appli Windows : navigateur du système + protocole revision-e4://.
+   - Envoi automatique regroupé, hors ligne pris en charge, fusion par élément.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var CFG = window.SYNC_CONFIG || {}, Core = window.SyncCore;
+  var K = { meta: 'btsE4sync.meta', snap: 'btsE4sync.snap', linked: 'btsE4sync.linked', backup: 'btsE4sync.backup', last: 'btsE4sync.last' };
+  var DESK = !!(window.desktop && window.desktop.auth && location.protocol === 'app:');
+  var DESK_RETURN = 'https://baexs.github.io/revision-bts/connexion-appli.html';   // page de retour (transmet le code par revision-e4://)
+  var DELAY = 6000, RETRY = 60000, REFRESH = 120000;
+  var SYNC = window.SYNC = { status: 'off', user: null, configured: false, last: 0, error: '', desktop: DESK };
+  var listeners = [], app = null, client = null, tPush = null, tRetry = null, running = false, dirty = false, meta = {}, snap = null;
+
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function lsJSON(k) { try { return JSON.parse(ls(k) || 'null'); } catch (e) { return null; } }
+
+  /* ---------- la configuration ne doit contenir QUE des éléments publics ---------- */
+  function jwtRole(k) { try { var p = k.split('.')[1]; return JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/'))).role; } catch (e) { return null; } }
+  function publicKey(k) {
+    if (typeof k !== 'string' || !k) return false;
+    if (/^sb_secret_/.test(k)) return false;
+    if (/^sb_publishable_[\w-]+$/.test(k)) return true;
+    return jwtRole(k) === 'anon';
+  }
+  function projectUrl(u) { try { var x = new URL(u); return x.protocol === 'https:' && (x.pathname === '/' || x.pathname === '') && !x.search && !x.hash ? x.origin : null; } catch (e) { return null; } }
+  var ORIGIN = projectUrl(CFG.url);
+  SYNC.configured = !!(ORIGIN && publicKey(CFG.key) && window.supabase && Core && location.protocol !== 'file:');
+  if (CFG.key && !publicKey(CFG.key)) { console.error('sync-config.js : la clé fournie n’est pas une clé publique (anon / publishable). Connexion désactivée.'); }
+
+  /* ---------- adresse de retour : liste blanche stricte ---------- */
+  function redirectTo() {
+    if (DESK) return CFG.desktopRedirect === DESK_RETURN ? DESK_RETURN : null;
+    var here = location.origin + location.pathname;
+    return (CFG.redirects || []).indexOf(here) >= 0 ? here : null;
+  }
+  SYNC.redirectTo = redirectTo;
+
+  function setStatus(s, err) { SYNC.status = s; SYNC.error = err || ''; listeners.forEach(function (fn) { try { fn(s); } catch (e) { /* ignoré */ } }); }
+  SYNC.onStatus = function (fn) { listeners.push(fn); fn(SYNC.status); };
+
+  /* ---------- document local (progression + labo) et suivi des modifications ---------- */
+  function localDoc() { var d = app.get(); return Core.makeDoc(d.state, d.lab, meta); }
+  function retrack(doc) { var r = Core.track(doc, null, Object.assign({}, doc.meta || meta), Date.now()); meta = r.meta; snap = r.snap; ls(K.meta, JSON.stringify(meta)); ls(K.snap, JSON.stringify(snap)); }
+  SYNC.changed = function () {
+    if (!SYNC.configured || !app) return;
+    var r = Core.track(localDoc(), snap, meta, Date.now());
+    meta = r.meta; snap = r.snap;
+    if (r.changed) { ls(K.meta, JSON.stringify(meta)); ls(K.snap, JSON.stringify(snap)); if (SYNC.user) { dirty = true; schedule(DELAY); } }
+  };
+  function schedule(ms) { clearTimeout(tPush); tPush = setTimeout(function () { SYNC.syncNow(); }, ms); }
+
+  /* ---------- démarrage ---------- */
+  SYNC.attach = function (hooks) {
+    app = hooks;
+    if (!SYNC.configured) { setStatus('off'); return; }
+    meta = lsJSON(K.meta) || {}; snap = lsJSON(K.snap);
+    var r = Core.track(localDoc(), snap, meta, Date.now()); meta = r.meta; snap = r.snap;
+    ls(K.meta, JSON.stringify(meta)); ls(K.snap, JSON.stringify(snap));
+    SYNC.last = +ls(K.last) || 0;
+    client = window.supabase.createClient(ORIGIN, CFG.key, {
+      auth: { flowType: 'pkce', detectSessionInUrl: !DESK, persistSession: true, autoRefreshToken: true, storageKey: 'btsE4auth' }
+    });
+    setStatus('out');
+    client.auth.onAuthStateChange(function (event, session) {
+      // pas d'appel réseau directement dans ce rappel (recommandation Supabase) : on diffère
+      setTimeout(function () { onSession(event, session); }, 0);
+    });
+    if (DESK) window.desktop.auth.onCallback(function (r) {
+      if (!r || r.error) { app.toast('Connexion annulée ou refusée'); return; }
+      client.auth.exchangeCodeForSession(r.code).then(function (res) { if (res.error) app.toast('Connexion impossible : ' + res.error.message); });
+    });
+    window.addEventListener('online', function () { if (SYNC.user) SYNC.syncNow(); });
+    window.addEventListener('offline', function () { if (SYNC.user) setStatus('offline'); });
+    document.addEventListener('visibilitychange', function () {
+      if (!SYNC.user) return;
+      if (document.visibilityState === 'hidden') { SYNC.changed(); if (dirty) SYNC.syncNow(); }   // y compris les labos, enregistrés à part
+      if (document.visibilityState === 'visible' && Date.now() - SYNC.last > REFRESH) SYNC.syncNow();
+    });
+    var q = new URLSearchParams(location.search);
+    if (q.get('error')) { app.toast('Connexion refusée'); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignoré */ } }
+  };
+
+  function onSession(event, session) {
+    var u = session && session.user;
+    if (!u) { SYNC.user = null; setStatus('out'); return; }
+    var first = !SYNC.user || SYNC.user.id !== u.id;
+    SYNC.user = { id: u.id, email: u.email || '', provider: (u.app_metadata && u.app_metadata.provider) || '' };
+    if (first) SYNC.syncNow({ first: ls(K.linked) !== u.id });
+  }
+
+  /* ---------- synchronisation : récupérer, fusionner, renvoyer ---------- */
+  function uid() { return SYNC.user && SYNC.user.id; }
+  function fetchRemote() {
+    return client.from('progress').select('data, updated_at').eq('user_id', uid()).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data) return null;
+      var v = Core.validate(r.data.data);
+      if (!v.ok) { var e = new Error('Données du compte illisibles (' + v.reason + ')'); e.fatal = true; throw e; }
+      return r.data.data;
+    });
+  }
+  function upload(doc) {
+    var v = Core.validate(doc);
+    if (!v.ok) { var e = new Error(v.reason === 'taille' ? 'Progression trop volumineuse pour être synchronisée (512 Ko au plus)' : 'Format invalide'); e.fatal = true; return Promise.reject(e); }
+    return client.from('progress').upsert({ user_id: uid(), data: doc }, { onConflict: 'user_id' }).then(function (r) { if (r.error) throw r.error; });
+  }
+  SYNC.syncNow = function (opt) {
+    opt = opt || {};
+    if (!SYNC.configured || !uid()) return Promise.resolve(false);
+    if (running) { dirty = true; return Promise.resolve(false); }
+    clearTimeout(tPush); clearTimeout(tRetry);
+    if (navigator.onLine === false) { setStatus('offline'); dirty = true; return Promise.resolve(false); }
+    running = true; setStatus('syncing');
+    var local = localDoc(), remote = null;
+    return fetchRemote().then(function (rd) {
+      remote = rd;
+      if (!remote) return { doc: local };
+      var res = Core.merge(local, remote);
+      if (opt.first && Core.needsConfirm(local, remote, res.stats)) {
+        return app.ask(res.stats).then(function (choice) {
+          ls(K.backup, JSON.stringify({ at: Date.now(), device: local, account: remote }));
+          if (choice === 'local') return { doc: Core.makeDoc(local.state, local.lab, bump(local.meta)) };
+          if (choice === 'remote') return { doc: Core.merge(Core.makeDoc({}, {}, {}), remote).doc };   // copie nettoyée (clés interdites retirées)
+          if (choice === 'merge') return res;
+          return { cancel: true };
+        });
+      }
+      return res;
+    }).then(function (res) {
+      if (res.cancel) { running = false; return SYNC.logout().then(function () { return false; }); }
+      var doc = res.doc;
+      if (!Core.sameContent(doc, local)) { app.set(doc); }
+      retrack(doc);
+      var p = (!remote || !Core.sameContent(doc, remote) || opt.force) ? upload(doc) : Promise.resolve();
+      return p.then(function () {
+        dirty = false; SYNC.last = Date.now(); ls(K.last, String(SYNC.last)); ls(K.linked, uid());
+        running = false; setStatus('ok');
+        if (dirty) schedule(DELAY);
+        return true;
+      });
+    }).catch(function (e) {
+      running = false; dirty = true;
+      var offline = navigator.onLine === false || /fetch|network|Failed/i.test(String(e && e.message));
+      setStatus(offline ? 'offline' : 'error', e && e.fatal ? e.message : (offline ? '' : 'Synchronisation impossible pour le moment'));
+      if (!(e && e.fatal)) tRetry = setTimeout(function () { SYNC.syncNow(); }, RETRY);
+      return false;
+    });
+  };
+  // « garder cet appareil » : ses éléments deviennent les plus récents
+  function bump(m) { var o = {}, now = Date.now(); Object.keys(m || {}).forEach(function (p) { o[p] = m[p] < 0 ? -now : now; }); return o; }
+
+  /* ---------- connexion / déconnexion ---------- */
+  var NAMES = { google: 'Google', github: 'GitHub' };
+  function providerEnabled(provider) {
+    if (navigator.onLine === false) return Promise.reject(new Error('Hors ligne : connecte-toi à Internet pour te connecter'));
+    return fetch(ORIGIN + '/auth/v1/settings', { headers: { apikey: CFG.key }, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .catch(function () { throw new Error('Service de connexion injoignable pour le moment, réessaie plus tard'); })
+      .then(function (s) {
+        if (!(s && s.external && s.external[provider] === true)) throw new Error('La connexion avec ' + NAMES[provider] + ' n’est pas encore activée');
+      });
+  }
+  SYNC.login = function (provider) {
+    if (!SYNC.configured) return Promise.reject(new Error('Connexion non activée'));
+    if ((CFG.providers || []).indexOf(provider) < 0 || ['google', 'github'].indexOf(provider) < 0) return Promise.reject(new Error('Fournisseur non autorisé'));
+    var to = redirectTo();
+    if (!to) return Promise.reject(new Error('Cette adresse n’est pas autorisée pour la connexion'));
+    if (app && app.flush) app.flush();
+    var opts = { redirectTo: to };
+    if (DESK) opts.skipBrowserRedirect = true;
+    // avant de quitter l'appli : le fournisseur est-il activé dans le projet ? (évite une page d'erreur brute)
+    return providerEnabled(provider).then(function () {
+      return client.auth.signInWithOAuth({ provider: provider, options: opts });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (DESK) return window.desktop.auth.open(r.data.url).then(function (ok) { if (!ok) throw new Error('Ouverture du navigateur refusée'); });
+    });
+  };
+  SYNC.logout = function () {
+    if (!client) return Promise.resolve();
+    clearTimeout(tPush); clearTimeout(tRetry);
+    return client.auth.signOut({ scope: 'local' }).catch(function () { /* déjà déconnecté */ }).then(function () {
+      SYNC.user = null; ls(K.linked, null); setStatus('out');
+    });
+  };
+  SYNC.deleteAccount = function () {
+    if (!uid()) return Promise.reject(new Error('Non connecté'));
+    return client.rpc('delete_my_account').then(function (r) {
+      if (r.error) throw r.error;
+      return SYNC.logout();
+    });
+  };
+  SYNC.exportData = function () {
+    var out = { app: 'btsE4rev', exportedAt: new Date().toISOString(), account: SYNC.user ? { id: SYNC.user.id, email: SYNC.user.email, provider: SYNC.user.provider } : null, device: localDoc(), cloud: null };
+    if (!uid()) return Promise.resolve(out);
+    return fetchRemote().then(function (r) { out.cloud = r; return out; }, function () { return out; });
+  };
+})();
+
+</script>
+<script>
 /* ==========================================================
    Révision E4 — moteur de l'application (PWA)
    Progression : localStorage « btsE4rev.v1 » (compatible v1)
@@ -12527,7 +12923,7 @@ try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in
 fixState();
 var saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
-function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}}
+function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));if(window.SYNC&&SYNC.changed)SYNC.changed();}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}}
 window.addEventListener('pagehide',saveNow);
 function ex(id){return S.ex[id]||(S.ex[id]={})}
 
@@ -12642,7 +13038,7 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={compte:'more',confidentialite:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
@@ -12676,7 +13072,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -12841,6 +13237,8 @@ function vTrain(){var errN=Object.keys(S.err).length;
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
     modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mon examen blanc','Dates, heures et salles de tes épreuves, compte à rebours')+
+    modeCard('#compte','sync','#7dd3fc','#0369a1','Compte (facultatif)','Retrouver ta progression sur tous tes appareils')+
+    modeCard('#confidentialite','eye','#a5b4fc','#4f46e5','Confidentialité','Ce qui est stocké, où, pourquoi, comment tout supprimer')+
     modeCard('#settings','gear','#94a3b8','#475569','Paramètres','Version '+VERSION+', mises à jour, réglages')+
     modeCard('#badges','trophy','#fcd34d','#d97706','Badges & niveau','XP, série de jours, objectif du jour')+
     modeCard('#notes','book','#a78bfa','#7c3aed','Mes notes','Tes notes personnelles par thème')+
@@ -13017,7 +13415,7 @@ function vSave(){
   setView(h,'Sauvegarde');
   $('#exp').onclick=function(){var blob=new Blob([JSON.stringify({app:'btsE4rev',v:1,date:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='progression-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);toast('Progression exportée');};
   $('#imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data||o;if(typeof d!=='object'||!d.ex)throw new Error('format');S=Object.assign(blank(),d);fixState();save();renderNav();toast('Progression importée');}catch(e){toast('Fichier invalide');}};r.readAsText(f);};
-  $('#rst').onclick=function(){if(confirm('Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
+  $('#rst').onclick=function(){if(confirm(window.SYNC&&SYNC.user?'Effacer toute ta progression, sur cet appareil ET sur ton compte (synchronisé) ? (action définitive)':'Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
 
 /* ================= AUTRES ÉPREUVES : U3 maths, U2 anglais, oraux E5/E6 ================= */
 var EPS=REV.epreuves||[];
@@ -13211,6 +13609,63 @@ function vMesEp(){var L=mepList(),n=mepNext(),now=Date.now();
     el.innerHTML=[[Math.floor(s/86400),'jours'],[Math.floor(s%86400/3600),'heures'],[Math.floor(s%3600/60),'min'],[s%60,'sec']].map(function(p){return '<div><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join('');}
   tk();clearInterval(meTimer);meTimer=setInterval(function(){if($('#mecd'))tk();else clearInterval(meTimer);},1000);}
 
+/* ================= COMPTE FACULTATIF ET SYNCHRONISATION ================= */
+var SYNC_TXT={off:'',out:'Non connecté',syncing:'Synchronisation…',ok:'Synchronisé',offline:'Hors ligne',error:'Erreur de synchro'};
+function readLab(){try{return JSON.parse(localStorage.getItem('btsE4lab.v1')||'{}')||{};}catch(e){return {};}}
+function writeLab(o){try{var s=JSON.stringify(o||{});if(s!==localStorage.getItem('btsE4lab.v1')){localStorage.setItem('btsE4lab.v1',s);if(window.LAB)toast('Labos mis à jour : ils seront à jour au prochain démarrage');}}catch(e){}}
+function syncPaint(st){var t=SYNC_TXT[st]||'';['tbSync','sideSync'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.hidden=!t;el.className=(id==='tbSync'?'syncdot':'syncchip')+' s-'+st;el.setAttribute('aria-label','Compte : '+t);el.title=t;if(id==='sideSync')el.innerHTML='<i aria-hidden="true"></i><span>'+esc(t)+'</span>';});
+  if(curRoute()==='compte'&&!document.querySelector('#acct [data-busy]'))vCompte();}
+function syncAsk(st){return new Promise(function(res){var d=document.createElement('div');d.className='palette';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Fusion des progressions');
+  d.innerHTML='<div class="pal-box askbox"><h2 style="margin-top:0">Deux progressions différentes</h2><p>Cet appareil et ton compte ont chacun une progression, et elles sont assez différentes : <b>'+st.onlyA+'</b> élément(s) seulement ici, <b>'+st.onlyB+'</b> seulement sur le compte, <b>'+st.conflicts+'</b> modifié(s) des deux côtés.</p><p class="muted small">Quel que soit ton choix, une copie des deux est gardée sur cet appareil (Sauvegarde → Exporter).</p><div class="askopts"><button type="button" class="btn pri" data-c="merge">Tout réunir (recommandé)</button><button type="button" class="btn" data-c="local">Garder cet appareil</button><button type="button" class="btn" data-c="remote">Garder le compte</button><button type="button" class="btn ghost" data-c="cancel">Annuler la connexion</button></div><p class="muted small">« Tout réunir » garde, pour chaque exercice, carte ou réglage, la version la plus récente : rien n’est perdu.</p></div>';
+  document.body.appendChild(d);d.hidden=false;var f=d.querySelector('[data-c=merge]');if(f)f.focus();
+  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-c]');if(!b)return;var c=b.getAttribute('data-c');d.remove();res(c);});
+  d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.stopPropagation();d.remove();res('cancel');}});});}
+function syncInit(){if(!window.SYNC)return;
+  SYNC.attach({get:function(){return {state:S,lab:readLab()};},
+    set:function(doc){S=Object.assign(blank(),doc.state||{});fixState();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}writeLab(doc.lab);renderNav();route();toast('Progression synchronisée');},
+    flush:function(){saveNow();},toast:toast,ask:syncAsk});
+  SYNC.onStatus(syncPaint);}
+function vCompte(){var Y=window.SYNC||{status:'off'},h='<div class="eyebrow">'+ico('sync','sm')+'Facultatif</div><h1>Compte et synchronisation</h1><p class="lead">Sans compte, l’appli marche exactement pareil : ta progression reste sur cet appareil. Avec un compte, tu la retrouves sur ton téléphone, ton PC et l’appli Windows.</p><div id="acct">';
+  if(!Y.configured){h+='<div class="card"><p>La connexion n’est pas encore activée dans cette version de l’appli.'+(location.protocol==='file:'?' Elle n’existe pas dans la version « un seul fichier ».':'')+'</p><p class="muted small">Ta progression est enregistrée sur cet appareil ; tu peux l’exporter depuis Plus → Sauvegarde.</p></div>';}
+  else if(!Y.user){var can=!!Y.redirectTo();
+    h+='<div class="card"><h2 style="margin-top:0">Se connecter</h2><p class="muted">Avec un compte Google ou GitHub que tu as déjà : <b>aucun mot de passe</b> n’est créé ni stocké par l’appli.</p>'+(can?'<div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="login" data-p="google">'+ico('sync')+'Continuer avec Google</button><button type="button" class="btn" data-act="login" data-p="github">'+ico('sync')+'Continuer avec GitHub</button></div>':'<p class="call warn">La connexion n’est possible que depuis l’adresse officielle de l’appli ou l’appli Windows.</p>')+
+      '<p class="muted small" style="margin-top:12px">'+(Y.desktop?'La connexion s’ouvre dans ton navigateur habituel, puis te ramène dans l’appli.':'Tu reviens automatiquement ici après la connexion.')+' Seuls ton identifiant de compte et ta progression sont enregistrés. <a href="#confidentialite">Tout savoir sur tes données</a>.</p></div>';}
+  else{var last=Y.last?new Date(Y.last).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'jamais';
+    h+='<div class="card"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="syncchip s-'+esc(Y.status)+'"><i aria-hidden="true"></i><span>'+esc(SYNC_TXT[Y.status]||'')+'</span></span><span class="muted small">Dernière synchronisation : '+esc(last)+'</span></div>'+
+      '<p style="margin:14px 0 4px">Connecté avec <b>'+esc(Y.user.provider==='github'?'GitHub':Y.user.provider==='google'?'Google':Y.user.provider||'—')+'</b>'+(Y.user.email?' : <b>'+esc(Y.user.email)+'</b>':'')+'</p>'+(Y.error?'<p class="call warn">'+esc(Y.error)+'</p>':'')+
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn pri" data-act="syncnow">'+ico('sync')+'Synchroniser maintenant</button><button type="button" class="btn" data-act="acctexport">'+ico('install')+'Exporter mes données</button><button type="button" class="btn" data-act="logout">Se déconnecter</button></div></div>'+
+      '<div class="card dangerzone"><h3 style="margin-top:0">Supprimer mon compte et mes données</h3><p class="muted small">Efface définitivement ton compte et ta progression enregistrée en ligne. La progression de <b>cet appareil</b> est conservée (tu peux la remettre à zéro dans Plus → Sauvegarde).</p><button type="button" class="btn bad" data-act="acctdelete">Supprimer mon compte et mes données</button></div>';}
+  h+='</div><p class="muted small" style="margin-top:16px"><a href="#confidentialite">Confidentialité : ce qui est stocké, où, pourquoi, comment tout supprimer</a></p>';
+  setView(h,'Compte');}
+function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</div><h1>Confidentialité</h1><p class="lead">En mots simples : ce que l’appli garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.</p>'+
+  '<div class="card rt">'+md(R`## Sans compte (par défaut)
+- Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
+- Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.
+- Ces données restent sur ton appareil tant que tu ne les effaces pas.
+- Pour tout effacer : Plus → Sauvegarde → Réinitialiser (ou efface les données du site dans ton navigateur, ou désinstalle l’appli Windows).
+
+## Avec un compte (facultatif)
+| Ce qui est stocké | Où | Pourquoi | Combien de temps |
+|---|---|---|---|
+| L’**identifiant de ton compte**, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion | Supabase (authentification et base de données), serveurs en **Irlande (Union européenne)** | Te reconnaître quand tu te connectes (l’appli n’affiche que ton e-mail, ici) | Jusqu’à la suppression de ton compte |
+| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans la base Supabase (Irlande, Union européenne), liée à ton identifiant | La retrouver sur tes autres appareils | Jusqu’à la suppression de ton compte |
+| Pour chaque appareil connecté : adresse IP et type de navigateur de la session | Supabase | Garder ta session ouverte et la sécuriser | Jusqu’à la déconnexion ou la suppression du compte |
+| Journaux techniques du service | Supabase | Faire fonctionner et protéger le service | 1 jour |
+- **Aucun mot de passe** n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base au profil et à l’e-mail, **jamais** à tes dépôts GitHub, à ton Drive ou à tes contacts.
+- Les données du compte sont hébergées **dans l’Union européenne** (Irlande, région « West EU » de Supabase) : elles restent protégées par le RGPD.
+- Une règle de sécurité dans la base (« Row Level Security ») garantit que **chaque compte ne peut lire, modifier ou supprimer que sa propre ligne**.
+- Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur ni statistique d’usage.
+- Si l’application s’arrête un jour, le projet Supabase et toutes ses données seront supprimés.
+
+## Tes droits (RGPD)
+- **Voir et récupérer** tes données : Compte → Exporter mes données (fichier JSON). Sans compte : Plus → Sauvegarde → Exporter.
+- **Tout supprimer** : Compte → Supprimer mon compte et mes données. La suppression est **réelle et immédiate** sur le serveur (compte et progression).
+- **Arrêter** : Se déconnecter coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais Plus → Sauvegarde → Réinitialiser.
+- Tu peux aussi retirer l’accès de l’appli depuis ton compte Google (Sécurité → Applications tierces) ou GitHub (Settings → Applications → Authorized OAuth Apps).
+- Si tu penses que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL.`)+'</div>'+
+  '<div class="card rt" style="margin-top:16px"><h2 style="margin-top:0">Contact</h2><p>Pour toute question sur tes données : rejoins le serveur Discord <a href="https://discord.gg/s5RPFCD8uy" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Révision E4</a> et envoie un <strong>message privé</strong> à l’administrateur. N’écris jamais d’informations personnelles dans un salon public.</p><p class="muted small">Version publique de cette page : <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">baexs.github.io/revision-bts/confidentialite.html</a></p></div>';
+  setView(h,'Confidentialité');}
+
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
@@ -13244,6 +13699,11 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
   else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
   else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='login'){b.setAttribute('data-busy','1');SYNC.login(b.getAttribute('data-p')).catch(function(e){b.removeAttribute('data-busy');toast(e.message||'Connexion impossible');});}
+  else if(act==='logout'){SYNC.logout().then(function(){toast('Déconnecté : ta progression reste sur cet appareil');vCompte();});}
+  else if(act==='syncnow'){SYNC.syncNow({force:true}).then(function(ok){toast(ok?'Synchronisé':'Synchronisation impossible pour le moment');});}
+  else if(act==='acctexport'){SYNC.exportData().then(function(o){var blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mes-donnees-revision-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},50);});}
+  else if(act==='acctdelete'){if(confirm('Supprimer définitivement ton compte et ta progression enregistrée en ligne ?\n\nLa progression de cet appareil est conservée.')&&confirm('Dernière confirmation : la suppression est immédiate et ne peut pas être annulée.')){b.disabled=true;SYNC.deleteAccount().then(function(){toast('Compte et données en ligne supprimés');vCompte();},function(e){b.disabled=false;toast('Suppression impossible : '+(e.message||'erreur'));});}}
   else if(act==='medel'){var mid=b.getAttribute('data-id');S.mesep=(S.mesep||[]).filter(function(x){return String(x.id)!==mid});save();toast('Épreuve supprimée');vMesEp();}
   else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
@@ -13590,7 +14050,7 @@ document.addEventListener('click',function(ev){if(ev.target.closest('[data-help]
 $('#pomoFab').onclick=function(){location.hash='#pomo';};
 setInterval(pomoTick,1000);
 document.addEventListener('fullscreenchange',function(){var b=$('[data-act=efs]');if(b)b.innerHTML=ico('expand','sm')+(document.fullscreenElement?'Quitter le plein écran':'Plein écran');});
-renderNav();route();checkBadges();checkWhatsNew();
+renderNav();route();checkBadges();checkWhatsNew();syncInit();
 var sp=$('#splash');if(sp){requestAnimationFrame(function(){setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},450);},RM?0:350);});}
 window.__REV_CHECK=function(){return {epreuves:EPS.length,epThemes:EPT.length,epEx:EPX.length,vocab:(REV.vocab||[]).length,gens:GENS.length,themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
 })();

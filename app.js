@@ -38,7 +38,7 @@ try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in
 fixState();
 var saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
-function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}}
+function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));if(window.SYNC&&SYNC.changed)SYNC.changed();}catch(e){if(storageOK){storageOK=false;toast('Sauvegarde locale impossible : exporte ta progression');}}}
 window.addEventListener('pagehide',saveNow);
 function ex(id){return S.ex[id]||(S.ex[id]={})}
 
@@ -153,7 +153,7 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={compte:'more',confidentialite:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
@@ -187,7 +187,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -352,6 +352,8 @@ function vTrain(){var errN=Object.keys(S.err).length;
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
     modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mon examen blanc','Dates, heures et salles de tes épreuves, compte à rebours')+
+    modeCard('#compte','sync','#7dd3fc','#0369a1','Compte (facultatif)','Retrouver ta progression sur tous tes appareils')+
+    modeCard('#confidentialite','eye','#a5b4fc','#4f46e5','Confidentialité','Ce qui est stocké, où, pourquoi, comment tout supprimer')+
     modeCard('#settings','gear','#94a3b8','#475569','Paramètres','Version '+VERSION+', mises à jour, réglages')+
     modeCard('#badges','trophy','#fcd34d','#d97706','Badges & niveau','XP, série de jours, objectif du jour')+
     modeCard('#notes','book','#a78bfa','#7c3aed','Mes notes','Tes notes personnelles par thème')+
@@ -528,7 +530,7 @@ function vSave(){
   setView(h,'Sauvegarde');
   $('#exp').onclick=function(){var blob=new Blob([JSON.stringify({app:'btsE4rev',v:1,date:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='progression-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);toast('Progression exportée');};
   $('#imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data||o;if(typeof d!=='object'||!d.ex)throw new Error('format');S=Object.assign(blank(),d);fixState();save();renderNav();toast('Progression importée');}catch(e){toast('Fichier invalide');}};r.readAsText(f);};
-  $('#rst').onclick=function(){if(confirm('Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
+  $('#rst').onclick=function(){if(confirm(window.SYNC&&SYNC.user?'Effacer toute ta progression, sur cet appareil ET sur ton compte (synchronisé) ? (action définitive)':'Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
 
 /* ================= AUTRES ÉPREUVES : U3 maths, U2 anglais, oraux E5/E6 ================= */
 var EPS=REV.epreuves||[];
@@ -722,6 +724,63 @@ function vMesEp(){var L=mepList(),n=mepNext(),now=Date.now();
     el.innerHTML=[[Math.floor(s/86400),'jours'],[Math.floor(s%86400/3600),'heures'],[Math.floor(s%3600/60),'min'],[s%60,'sec']].map(function(p){return '<div><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join('');}
   tk();clearInterval(meTimer);meTimer=setInterval(function(){if($('#mecd'))tk();else clearInterval(meTimer);},1000);}
 
+/* ================= COMPTE FACULTATIF ET SYNCHRONISATION ================= */
+var SYNC_TXT={off:'',out:'Non connecté',syncing:'Synchronisation…',ok:'Synchronisé',offline:'Hors ligne',error:'Erreur de synchro'};
+function readLab(){try{return JSON.parse(localStorage.getItem('btsE4lab.v1')||'{}')||{};}catch(e){return {};}}
+function writeLab(o){try{var s=JSON.stringify(o||{});if(s!==localStorage.getItem('btsE4lab.v1')){localStorage.setItem('btsE4lab.v1',s);if(window.LAB)toast('Labos mis à jour : ils seront à jour au prochain démarrage');}}catch(e){}}
+function syncPaint(st){var t=SYNC_TXT[st]||'';['tbSync','sideSync'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.hidden=!t;el.className=(id==='tbSync'?'syncdot':'syncchip')+' s-'+st;el.setAttribute('aria-label','Compte : '+t);el.title=t;if(id==='sideSync')el.innerHTML='<i aria-hidden="true"></i><span>'+esc(t)+'</span>';});
+  if(curRoute()==='compte'&&!document.querySelector('#acct [data-busy]'))vCompte();}
+function syncAsk(st){return new Promise(function(res){var d=document.createElement('div');d.className='palette';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Fusion des progressions');
+  d.innerHTML='<div class="pal-box askbox"><h2 style="margin-top:0">Deux progressions différentes</h2><p>Cet appareil et ton compte ont chacun une progression, et elles sont assez différentes : <b>'+st.onlyA+'</b> élément(s) seulement ici, <b>'+st.onlyB+'</b> seulement sur le compte, <b>'+st.conflicts+'</b> modifié(s) des deux côtés.</p><p class="muted small">Quel que soit ton choix, une copie des deux est gardée sur cet appareil (Sauvegarde → Exporter).</p><div class="askopts"><button type="button" class="btn pri" data-c="merge">Tout réunir (recommandé)</button><button type="button" class="btn" data-c="local">Garder cet appareil</button><button type="button" class="btn" data-c="remote">Garder le compte</button><button type="button" class="btn ghost" data-c="cancel">Annuler la connexion</button></div><p class="muted small">« Tout réunir » garde, pour chaque exercice, carte ou réglage, la version la plus récente : rien n’est perdu.</p></div>';
+  document.body.appendChild(d);d.hidden=false;var f=d.querySelector('[data-c=merge]');if(f)f.focus();
+  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-c]');if(!b)return;var c=b.getAttribute('data-c');d.remove();res(c);});
+  d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.stopPropagation();d.remove();res('cancel');}});});}
+function syncInit(){if(!window.SYNC)return;
+  SYNC.attach({get:function(){return {state:S,lab:readLab()};},
+    set:function(doc){S=Object.assign(blank(),doc.state||{});fixState();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}writeLab(doc.lab);renderNav();route();toast('Progression synchronisée');},
+    flush:function(){saveNow();},toast:toast,ask:syncAsk});
+  SYNC.onStatus(syncPaint);}
+function vCompte(){var Y=window.SYNC||{status:'off'},h='<div class="eyebrow">'+ico('sync','sm')+'Facultatif</div><h1>Compte et synchronisation</h1><p class="lead">Sans compte, l’appli marche exactement pareil : ta progression reste sur cet appareil. Avec un compte, tu la retrouves sur ton téléphone, ton PC et l’appli Windows.</p><div id="acct">';
+  if(!Y.configured){h+='<div class="card"><p>La connexion n’est pas encore activée dans cette version de l’appli.'+(location.protocol==='file:'?' Elle n’existe pas dans la version « un seul fichier ».':'')+'</p><p class="muted small">Ta progression est enregistrée sur cet appareil ; tu peux l’exporter depuis Plus → Sauvegarde.</p></div>';}
+  else if(!Y.user){var can=!!Y.redirectTo();
+    h+='<div class="card"><h2 style="margin-top:0">Se connecter</h2><p class="muted">Avec un compte Google ou GitHub que tu as déjà : <b>aucun mot de passe</b> n’est créé ni stocké par l’appli.</p>'+(can?'<div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="login" data-p="google">'+ico('sync')+'Continuer avec Google</button><button type="button" class="btn" data-act="login" data-p="github">'+ico('sync')+'Continuer avec GitHub</button></div>':'<p class="call warn">La connexion n’est possible que depuis l’adresse officielle de l’appli ou l’appli Windows.</p>')+
+      '<p class="muted small" style="margin-top:12px">'+(Y.desktop?'La connexion s’ouvre dans ton navigateur habituel, puis te ramène dans l’appli.':'Tu reviens automatiquement ici après la connexion.')+' Seuls ton identifiant de compte et ta progression sont enregistrés. <a href="#confidentialite">Tout savoir sur tes données</a>.</p></div>';}
+  else{var last=Y.last?new Date(Y.last).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'jamais';
+    h+='<div class="card"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="syncchip s-'+esc(Y.status)+'"><i aria-hidden="true"></i><span>'+esc(SYNC_TXT[Y.status]||'')+'</span></span><span class="muted small">Dernière synchronisation : '+esc(last)+'</span></div>'+
+      '<p style="margin:14px 0 4px">Connecté avec <b>'+esc(Y.user.provider==='github'?'GitHub':Y.user.provider==='google'?'Google':Y.user.provider||'—')+'</b>'+(Y.user.email?' : <b>'+esc(Y.user.email)+'</b>':'')+'</p>'+(Y.error?'<p class="call warn">'+esc(Y.error)+'</p>':'')+
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn pri" data-act="syncnow">'+ico('sync')+'Synchroniser maintenant</button><button type="button" class="btn" data-act="acctexport">'+ico('install')+'Exporter mes données</button><button type="button" class="btn" data-act="logout">Se déconnecter</button></div></div>'+
+      '<div class="card dangerzone"><h3 style="margin-top:0">Supprimer mon compte et mes données</h3><p class="muted small">Efface définitivement ton compte et ta progression enregistrée en ligne. La progression de <b>cet appareil</b> est conservée (tu peux la remettre à zéro dans Plus → Sauvegarde).</p><button type="button" class="btn bad" data-act="acctdelete">Supprimer mon compte et mes données</button></div>';}
+  h+='</div><p class="muted small" style="margin-top:16px"><a href="#confidentialite">Confidentialité : ce qui est stocké, où, pourquoi, comment tout supprimer</a></p>';
+  setView(h,'Compte');}
+function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</div><h1>Confidentialité</h1><p class="lead">En mots simples : ce que l’appli garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.</p>'+
+  '<div class="card rt">'+md(R`## Sans compte (par défaut)
+- Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
+- Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.
+- Ces données restent sur ton appareil tant que tu ne les effaces pas.
+- Pour tout effacer : Plus → Sauvegarde → Réinitialiser (ou efface les données du site dans ton navigateur, ou désinstalle l’appli Windows).
+
+## Avec un compte (facultatif)
+| Ce qui est stocké | Où | Pourquoi | Combien de temps |
+|---|---|---|---|
+| L’**identifiant de ton compte**, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion | Supabase (authentification et base de données), serveurs en **Irlande (Union européenne)** | Te reconnaître quand tu te connectes (l’appli n’affiche que ton e-mail, ici) | Jusqu’à la suppression de ton compte |
+| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans la base Supabase (Irlande, Union européenne), liée à ton identifiant | La retrouver sur tes autres appareils | Jusqu’à la suppression de ton compte |
+| Pour chaque appareil connecté : adresse IP et type de navigateur de la session | Supabase | Garder ta session ouverte et la sécuriser | Jusqu’à la déconnexion ou la suppression du compte |
+| Journaux techniques du service | Supabase | Faire fonctionner et protéger le service | 1 jour |
+- **Aucun mot de passe** n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base au profil et à l’e-mail, **jamais** à tes dépôts GitHub, à ton Drive ou à tes contacts.
+- Les données du compte sont hébergées **dans l’Union européenne** (Irlande, région « West EU » de Supabase) : elles restent protégées par le RGPD.
+- Une règle de sécurité dans la base (« Row Level Security ») garantit que **chaque compte ne peut lire, modifier ou supprimer que sa propre ligne**.
+- Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur ni statistique d’usage.
+- Si l’application s’arrête un jour, le projet Supabase et toutes ses données seront supprimés.
+
+## Tes droits (RGPD)
+- **Voir et récupérer** tes données : Compte → Exporter mes données (fichier JSON). Sans compte : Plus → Sauvegarde → Exporter.
+- **Tout supprimer** : Compte → Supprimer mon compte et mes données. La suppression est **réelle et immédiate** sur le serveur (compte et progression).
+- **Arrêter** : Se déconnecter coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais Plus → Sauvegarde → Réinitialiser.
+- Tu peux aussi retirer l’accès de l’appli depuis ton compte Google (Sécurité → Applications tierces) ou GitHub (Settings → Applications → Authorized OAuth Apps).
+- Si tu penses que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL.`)+'</div>'+
+  '<div class="card rt" style="margin-top:16px"><h2 style="margin-top:0">Contact</h2><p>Pour toute question sur tes données : rejoins le serveur Discord <a href="https://discord.gg/s5RPFCD8uy" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Révision E4</a> et envoie un <strong>message privé</strong> à l’administrateur. N’écris jamais d’informations personnelles dans un salon public.</p><p class="muted small">Version publique de cette page : <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">baexs.github.io/revision-bts/confidentialite.html</a></p></div>';
+  setView(h,'Confidentialité');}
+
 /* ================= événements ================= */
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
@@ -755,6 +814,11 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='mscheck'){if(MS.chosen==null){toast('Choisis d’abord une décision');return;}if(!MS.done){MS.done=true;S.msujet.n++;var okm=MS.cur.options[MS.chosen].ok;if(okm){S.msujet.ok++;addXP(10,b);var cm=centerOf(b);confetti(cm[0],cm[1],30);}save();}route();}
   else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
   else if(act==='msall'){MS.shown=7;msPaint();}
+  else if(act==='login'){b.setAttribute('data-busy','1');SYNC.login(b.getAttribute('data-p')).catch(function(e){b.removeAttribute('data-busy');toast(e.message||'Connexion impossible');});}
+  else if(act==='logout'){SYNC.logout().then(function(){toast('Déconnecté : ta progression reste sur cet appareil');vCompte();});}
+  else if(act==='syncnow'){SYNC.syncNow({force:true}).then(function(ok){toast(ok?'Synchronisé':'Synchronisation impossible pour le moment');});}
+  else if(act==='acctexport'){SYNC.exportData().then(function(o){var blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mes-donnees-revision-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},50);});}
+  else if(act==='acctdelete'){if(confirm('Supprimer définitivement ton compte et ta progression enregistrée en ligne ?\n\nLa progression de cet appareil est conservée.')&&confirm('Dernière confirmation : la suppression est immédiate et ne peut pas être annulée.')){b.disabled=true;SYNC.deleteAccount().then(function(){toast('Compte et données en ligne supprimés');vCompte();},function(e){b.disabled=false;toast('Suppression impossible : '+(e.message||'erreur'));});}}
   else if(act==='medel'){var mid=b.getAttribute('data-id');S.mesep=(S.mesep||[]).filter(function(x){return String(x.id)!==mid});save();toast('Épreuve supprimée');vMesEp();}
   else if(act==='chkclear'){var Xc=grCtx(b.getAttribute('data-k'));Xc.st.chk={};save();route();}
   else if(act==='vflash'){ev.preventDefault();FCS={th:b.getAttribute('data-th')};location.hash='#flash';}
@@ -1101,7 +1165,7 @@ document.addEventListener('click',function(ev){if(ev.target.closest('[data-help]
 $('#pomoFab').onclick=function(){location.hash='#pomo';};
 setInterval(pomoTick,1000);
 document.addEventListener('fullscreenchange',function(){var b=$('[data-act=efs]');if(b)b.innerHTML=ico('expand','sm')+(document.fullscreenElement?'Quitter le plein écran':'Plein écran');});
-renderNav();route();checkBadges();checkWhatsNew();
+renderNav();route();checkBadges();checkWhatsNew();syncInit();
 var sp=$('#splash');if(sp){requestAnimationFrame(function(){setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},450);},RM?0:350);});}
 window.__REV_CHECK=function(){return {epreuves:EPS.length,epThemes:EPT.length,epEx:EPX.length,vocab:(REV.vocab||[]).length,gens:GENS.length,themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
 })();

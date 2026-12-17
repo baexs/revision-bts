@@ -440,6 +440,38 @@ jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direc
 - **Modalités** (durées, coefficients, CCF ou ponctuel) : les durées proposées par le chrono sont **indicatives** ;
   celles de ta convocation font foi.
 
+## 8. Compte et synchronisation (v2.0, facultatif)
+
+Sans compte, l’appli marche **exactement comme avant** : la progression reste dans le navigateur
+(`localStorage` « btsE4rev.v1 ») ou l’appli Windows. Avec un compte **Google ou GitHub** (rien d’autre, aucun mot de
+passe chez nous), la progression est synchronisée entre appareils via **Supabase**. Tant que `sync-config.js` est
+vide, la connexion est masquée.
+
+- **Mise en service** : suivre pas à pas `docs/configuration-connexion.md` (projet Supabase, applications OAuth
+  Google et GitHub, URL de redirection exactes, script SQL `supabase/schema.sql`), puis recopier **uniquement** l’URL
+  du projet et la clé publique (`sb_publishable_…` ou « anon ») dans `sync-config.js` et lancer
+  `node scripts/sync-version.js` (régénère la CSP avec le domaine Supabase).
+- **Coût : 0 €**, uniquement des offres gratuites et sans carte bancaire (Supabase *Free* : 50 000 comptes
+  actifs par mois, base de 500 Mo ; Google et GitHub OAuth gratuits). Un projet Supabase gratuit **se met en
+  pause après une semaine sans utilisation** : la progression reste sur les appareils, et il suffit de cliquer
+  sur *Restore project* dans le tableau de bord pour que tout se resynchronise.
+- **Ce qui est stocké** : une ligne par compte dans la table `progress` (identifiant du compte, progression JSON
+  ≤ 512 Ko, date). **Row Level Security** : chacun ne lit, crée, modifie et supprime **que sa ligne** ; sans compte,
+  rien n’est accessible. « Supprimer mon compte » appelle `delete_my_account()` (supprime la ligne et le compte).
+- **Fusion** (`sync-core.js`) : par élément (exercice, carte, note…), la modification la plus récente gagne ; les
+  historiques sont réunis et les compteurs gardent le maximum ; une suppression récente est mémorisée. Écran de
+  confirmation si les deux progressions sont remplies et très différentes (les deux versions sont sauvegardées avant).
+- **Envoi** (`sync-cloud.js`) : regroupé quelques secondes après les changements, au passage en arrière-plan et au
+  retour du réseau ; hors ligne, les changements attendent.
+- **Sécurité** : seule la clé publique est dans le code (jamais `service_role`, `sb_secret_…` ni secret OAuth : un
+  test fait échouer `npm test` sinon) ; connexion **PKCE** ; redirection uniquement vers une adresse de la liste
+  blanche ; **CSP** stricte générée par `scripts/csp.js` (scripts locaux uniquement, `connect-src` limité au projet) ;
+  appli Windows : connexion dans le **navigateur du système**, retour par la page `connexion-appli.html` (GitHub Pages), qui rouvre l’appli par `revision-e4://auth/callback`
+  vérifié par le processus principal. La version « un fichier » n’a pas de connexion.
+- **Tests** : `tests/sync-merge.test.js` (fusion : appareil vide, compte vide, conflits, hors ligne, suppressions),
+  `tests/sync-rls.test.js` (règles RLS rejouées dans un vrai PostgreSQL avec PGlite : deux comptes, sans compte,
+  taille et format), `tests/sync-security.test.js` (secrets, CSP, redirections, pont Windows, échappement).
+
 ## Confidentialité
 
 Règles de confidentialité publiques (données stockées, où, pourquoi, durée, export, suppression, contact) :
@@ -461,6 +493,12 @@ consentement OAuth.
 | `docs/couverture-physique-E4.md` | tableau de couverture des capacités de physique de l’E4 (option A) |
 | `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
+| `sync-config.js` | configuration **publique** de la connexion (URL du projet Supabase et clé publique ; vide = connexion masquée) |
+| `sync-core.js`, `sync-cloud.js` | fusion de la progression (sans réseau, testée) et connexion / synchronisation Supabase |
+| `vendor/supabase/` | supabase-js 2.120.0 (licence MIT) copié en local : aucun script externe |
+| `supabase/schema.sql` | table `progress`, règles RLS et fonction de suppression du compte, à coller dans Supabase |
+| `docs/configuration-connexion.md` | mise en service pas à pas de la connexion (Supabase, Google, GitHub) |
+| `scripts/csp.js` | génère la politique de sécurité du contenu de `index.html` (aussi appliquée par l’appli Windows) |
 | `confidentialite.html` | règles de confidentialité publiques (page statique, sans JavaScript) |
 | `connexion-appli.html`, `connexion-appli.js` | page de retour de la connexion depuis l’appli Windows : transmet le code à l’appli (revision-e4://), l’efface de l’adresse et affiche « Connexion réussie » |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
