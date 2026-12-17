@@ -145,6 +145,15 @@ Supabase ne demande à GitHub que l’adresse e-mail et le profil public : **auc
 
    Supabase refusera tout retour vers une autre adresse.
 
+> **Après la connexion, tu arrives sur `localhost:3000` (« Rien ne s’exécute sur localhost:3000 ») ?**
+> C’est l’adresse par défaut de Supabase : la *Site URL* ou les *Redirect URLs* ci-dessus ne sont pas
+> enregistrées. Vérifie-les, clique sur **Save**, puis relance la connexion depuis l’appli.
+>
+> **Avec GitHub, tu restes sur ton tableau de bord GitHub au lieu de revenir dans l’appli ?**
+> Ça arrive quand on se connecte à GitHub par une étape intermédiaire (« Continue with Google »,
+> double authentification). Tu es maintenant connecté à GitHub : retourne dans l’appli et clique de
+> nouveau sur *Continuer avec GitHub*, puis sur **Authorize**.
+
 ## Étape 6 — Me donner les deux informations publiques
 
 *Project Settings → API Keys* (ou *Data API*) :
@@ -159,14 +168,54 @@ domaine Supabase.
 
 ## Étape 7 — Vérifications après mise en service
 
-- **Supabase → Advisors → Security Advisor** : aucun problème sur la table `progress`. Un
-  avertissement sur `delete_my_account` (fonction *security definer* exécutable par les comptes
-  connectés) est **attendu** : c’est voulu, elle ne supprime que le compte de la personne connectée.
+- **Supabase → Advisors → Security Advisor** : aucun problème sur la table `progress`. Une seule
+  alerte est **attendue et acceptée** : `authenticated_security_definer_function_executable` sur
+  `public.delete_my_account()` (voir l’encadré ci-dessous).
 - Connexion avec Google puis avec GitHub, sur le site **et** dans l’appli Windows.
 - Deux comptes de test : le compte A ne doit voir que sa propre progression (la base le garantit, les
   tests automatiques le vérifient aussi).
 - *Supprimer mon compte et mes données* : le compte disparaît de **Authentication → Users** et sa
   ligne de la table `progress`.
+
+### Pourquoi l’alerte du linter sur `delete_my_account` est acceptée
+
+Le linter de Supabase signale toute fonction *security definer* (qui s’exécute avec les droits de son
+propriétaire) appelable par un compte connecté, parce qu’une telle fonction **mal écrite** pourrait
+laisser quelqu’un agir sur les données des autres. Ici c’est **voulu** : le bouton *Supprimer mon compte
+et mes données* doit pouvoir effacer le compte dans `auth.users`, ce qu’un compte connecté n’a pas le
+droit de faire lui-même. La seule autre solution serait un serveur ou une *Edge Function* utilisant la
+clé `service_role`, donc un secret de plus à protéger.
+
+La fonction reste sûre parce que :
+
+1. elle **ne prend aucun argument** : impossible de lui donner l’identifiant de quelqu’un d’autre ;
+2. elle ne supprime **que `auth.uid()`**, c’est-à-dire le compte de la personne connectée (et refuse si
+   personne n’est connecté) ;
+3. son `search_path` est **vide** (`''`) et tous les noms sont écrits en entier (`public.progress`,
+   `auth.users`) : on ne peut pas la détourner avec une table ou une fonction piège ;
+4. le droit de l’exécuter est **retiré à `public` et `anon`** et donné **seulement à `authenticated`**.
+
+Pour le vérifier dans le projet : **SQL Editor** → *New query*, colle cette requête (elle ne modifie
+rien) puis **Run**. Toutes les colonnes `ok_…` doivent valoir `true`.
+
+```sql
+select
+  p.oid::regprocedure                                          as fonction,
+  p.pronargs = 0                                               as ok_sans_argument,
+  p.prosecdef                                                  as security_definer,
+  coalesce(p.proconfig, '{}') = array['search_path=""']        as ok_search_path_vide,
+  p.proacl is not null and not exists (
+    select 1 from aclexplode(p.proacl) a
+    where a.grantee = 0 and a.privilege_type = 'EXECUTE')      as ok_revoque_public,
+  not has_function_privilege('anon', p.oid, 'EXECUTE')         as ok_refuse_anon,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE')    as ok_autorise_authenticated,
+  regexp_replace(pg_get_functiondef(p.oid), '\s+', ' ', 'g')
+    ~ 'uid uuid := auth\.uid\(\);.*delete from public\.progress where user_id = uid; delete from auth\.users where id = uid;'
+                                                               as ok_supprime_seulement_auth_uid,
+  p.proacl::text                                               as droits
+from pg_proc p
+where p.oid = 'public.delete_my_account()'::regprocedure;
+```
 
 ## En cas de fuite d’un secret
 
