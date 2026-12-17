@@ -14,13 +14,14 @@ const AUTH_URL = 'https://projet.supabase.co/auth/v1/authorize?provider=google&c
 
 function browser({ href, standalone, popupBlocked, initError, store, session }) {
   const u = new URL(href);
-  const log = { opened: [], oauth: [], replaced: [], closed: 0, toasts: [], waits: [], appended: [] };
+  const log = { opened: [], oauth: [], replaced: [], closed: 0, toasts: [], waits: [], appended: [], events: [] };
   const mem = store || {};
   const popup = { location: { href: 'about:blank' }, closed: false, close() { this.closed = true; } };
   const fakeClient = {
     auth: {
       onAuthStateChange() {},
-      signInWithOAuth: (a) => { log.oauth.push(JSON.parse(JSON.stringify(a))); return Promise.resolve({ data: { url: AUTH_URL }, error: null }); },
+      signOut: () => { log.events.push('signOut'); return Promise.resolve({ error: null }); },
+      signInWithOAuth: (a) => { log.events.push('signIn'); log.oauth.push(JSON.parse(JSON.stringify(a))); return Promise.resolve({ data: { url: AUTH_URL }, error: null }); },
       initialize: () => Promise.resolve(initError ? { error: initError } : { error: null }),
       getSession: () => Promise.resolve({ data: { session: session ? { user: { id: 'u1' } } : null } }),
     },
@@ -29,7 +30,7 @@ function browser({ href, standalone, popupBlocked, initError, store, session }) 
   const win = {
     SYNC_CONFIG: CFG, navigator: { standalone: !!standalone },
     supabase: { createClient: () => fakeClient },
-    open: (url, target) => { log.opened.push([url, target]); return popupBlocked ? null : popup; },
+    open: (url, target) => { log.events.push('open'); log.opened.push([url, target]); return popupBlocked ? null : popup; },
     close: () => { log.closed++; },
     addEventListener() {},
   };
@@ -120,4 +121,33 @@ test('marqueur périmé (> 10 min) : la fenêtre n’est pas prise pour une fen�
   const b = browser({ href: 'https://baexs.github.io/revision-bts/?code=abcdefgh12345678', standalone: true, store: { 'btsE4sync.popup': String(Date.now() - 11 * 60000) } });
   await tick();
   assert.equal(b.SYNC.popupReturn, false);
+});
+
+test('sélecteur de compte demandé à chaque connexion (Google et GitHub, web, iPhone)', async () => {
+  for (const [p, standalone] of [['google', false], ['github', false], ['google', true], ['github', true]]) {
+    const b = browser({ href: 'https://baexs.github.io/revision-bts/', standalone });
+    await b.SYNC.login(p);
+    assert.deepEqual(b.log.oauth[0].options.queryParams, { prompt: 'select_account' }, p + (standalone ? ' iPhone' : ''));
+  }
+});
+
+test('« Changer de compte » : fenêtre iPhone ouverte pendant le toucher, puis déconnexion, puis connexion avec sélecteur', async () => {
+  const b = browser({ href: 'https://baexs.github.io/revision-bts/index.html', standalone: true });
+  const p = b.SYNC.switchAccount('github');
+  const early = b.log.events.slice();                                   // instantané, avant toute attente
+  assert.equal(early[0], 'open', 'fenêtre ouverte en premier, pendant le geste');
+  assert.ok(!early.includes('signIn'), 'la connexion ne commence qu’après la déconnexion');
+  await p;
+  assert.deepEqual(b.log.events, ['open', 'signOut', 'signIn'], 'déconnexion puis connexion');
+  assert.equal(b.log.oauth[0].provider, 'github');
+  assert.deepEqual(b.log.oauth[0].options.queryParams, { prompt: 'select_account' });
+  assert.equal(b.popup.location.href, AUTH_URL);
+  // web : pas de fenêtre, redirection normale après la déconnexion
+  const w = browser({ href: 'https://baexs.github.io/revision-bts/' });
+  await w.SYNC.switchAccount('google');
+  assert.deepEqual(w.log.events, ['signOut', 'signIn']);
+  // fournisseur inconnu : refusé avant d'ouvrir quoi que ce soit
+  const x = browser({ href: 'https://baexs.github.io/revision-bts/', standalone: true });
+  await assert.rejects(() => x.SYNC.switchAccount('facebook'), /Fournisseur non autorisé/);
+  assert.deepEqual(x.log.events, [], 'ni fenêtre ni déconnexion');
 });

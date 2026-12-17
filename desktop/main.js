@@ -89,7 +89,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|sync-config\.js|sync-core\.js|sync-cloud\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|sync-config\.js|sync-core\.js|sync-cloud\.js|welcome\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
 
 // CSP : la même que celle écrite dans index.html par scripts/sync-version.js (source unique),
 // plus frame-ancestors (sans effet dans une balise meta). 'wasm-unsafe-eval' autorise seulement la

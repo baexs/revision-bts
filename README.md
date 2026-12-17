@@ -466,6 +466,13 @@ vide, la connexion est masquée.
   fenêtre de l’appli (ouverte pendant le toucher), qui termine l’échange, prévient l’appli et se ferme. Si le
   retour arrive malgré tout dans un contexte sans secret, un message explique quoi faire. L’adresse de démarrage
   de la PWA (`…/index.html`) est ramenée à l’adresse exacte de la liste blanche (`…/`), sans joker.
+- **Choix du compte (v2.1)** : chaque connexion demande le compte (`prompt=select_account`, transmis par Supabase à
+  Google et à GitHub) ; « Changer de compte » déconnecte puis relance la connexion avec le sélecteur. Le compte est
+  affiché avec le logo du fournisseur (SVG intégré, aucune image externe), l’e-mail ou le pseudo et l’heure de
+  la dernière synchronisation.
+- **Écran de bienvenue 2.x** (`welcome.js`) : une seule fois par appareil (clé `btsE4welcome.v2`), jamais si
+  l’appareil est connecté ; « Continuer sans compte » a la même taille que Google / GitHub et ne contacte aucun
+  serveur ; Échap ou « Passer » à tout moment ; à revoir depuis *Plus*.
 - **Envoi** (`sync-cloud.js`) : regroupé quelques secondes après les changements, au passage en arrière-plan et au
   retour du réseau ; hors ligne, les changements attendent.
 - **Sécurité** : seule la clé publique est dans le code (jamais `service_role`, `sb_secret_…` ni secret OAuth : un
@@ -499,6 +506,7 @@ consentement OAuth.
 | `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `sync-config.js` | configuration **publique** de la connexion (URL du projet Supabase et clé publique ; vide = connexion masquée) |
+| `welcome.js` | écran de bienvenue 2.x (logique testée, logos Google / GitHub intégrés) |
 | `sync-core.js`, `sync-cloud.js` | fusion de la progression (sans réseau, testée) et connexion / synchronisation Supabase |
 | `vendor/supabase/` | supabase-js 2.120.0 (licence MIT) copié en local : aucun script externe |
 | `supabase/schema.sql` | table `progress`, règles RLS et fonction de suppression du compte, à coller dans Supabase |

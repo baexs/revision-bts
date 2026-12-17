@@ -27,7 +27,7 @@ fs.writeFileSync(swPath, swNew);
 const idxPath = path.join(root, 'index.html');
 const idx = fs.readFileSync(idxPath, 'utf8');
 let n = 0;
-const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|vendor\/katex\/katex\.min|vendor\/supabase\/supabase|app|version|math|sync-config|sync-core|sync-cloud)\.(?:js|css))(?:\?v=[^"]*)?"/g,
+const idxNew = idx.replace(/(<script defer src="|<link rel="stylesheet" href=")((?:data\/[\w.-]+|vendor\/katex\/katex\.min|vendor\/supabase\/supabase|app|version|math|sync-config|sync-core|sync-cloud|welcome)\.(?:js|css))(?:\?v=[^"]*)?"/g,
   (m, pre, file) => { n++; return pre + file + '?v=' + version + '"'; });
 if (!n) { console.error('sync-version : aucun script à versionner dans index.html'); process.exit(1); }
 const csp = require('./csp.js').build(idxNew, fs.readFileSync(path.join(root, 'sync-config.js'), 'utf8'));

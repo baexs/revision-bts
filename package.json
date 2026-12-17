@@ -70,6 +70,7 @@
       "sync-config.js",
       "sync-core.js",
       "sync-cloud.js",
+      "welcome.js",
       "version.js",
       "manifest.webmanifest",
       "changelog.json",

@@ -153,7 +153,7 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={compte:'more',confidentialite:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={compte:'more',confidentialite:'more',bienvenue:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
   h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mon examen blanc');
@@ -187,7 +187,7 @@ function route(){
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
-      case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
+      case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
       case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
@@ -354,6 +354,7 @@ function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1
     modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mon examen blanc','Dates, heures et salles de tes épreuves, compte à rebours')+
     modeCard('#compte','sync','#7dd3fc','#0369a1','Compte (facultatif)','Retrouver ta progression sur tous tes appareils')+
     modeCard('#confidentialite','eye','#a5b4fc','#4f46e5','Confidentialité','Ce qui est stocké, où, pourquoi, comment tout supprimer')+
+    modeCard('#bienvenue','sparkle','#fcd34d','#d97706','Bienvenue dans la 2.x','Revoir la présentation des nouveautés')+
     modeCard('#settings','gear','#94a3b8','#475569','Paramètres','Version '+VERSION+', mises à jour, réglages')+
     modeCard('#badges','trophy','#fcd34d','#d97706','Badges & niveau','XP, série de jours, objectif du jour')+
     modeCard('#notes','book','#a78bfa','#7c3aed','Mes notes','Tes notes personnelles par thème')+
@@ -728,7 +729,19 @@ function vMesEp(){var L=mepList(),n=mepNext(),now=Date.now();
 var SYNC_TXT={off:'',out:'Non connecté',syncing:'Synchronisation…',ok:'Synchronisé',offline:'Hors ligne',error:'Erreur de synchro'};
 function readLab(){try{return JSON.parse(localStorage.getItem('btsE4lab.v1')||'{}')||{};}catch(e){return {};}}
 function writeLab(o){try{var s=JSON.stringify(o||{});if(s!==localStorage.getItem('btsE4lab.v1')){localStorage.setItem('btsE4lab.v1',s);if(window.LAB)toast('Labos mis à jour : ils seront à jour au prochain démarrage');}}catch(e){}}
-function syncPaint(st){var t=SYNC_TXT[st]||'';['tbSync','sideSync'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.hidden=!t;el.className=(id==='tbSync'?'syncdot':'syncchip')+' s-'+st;el.setAttribute('aria-label','Compte : '+t);el.title=t;if(id==='sideSync')el.innerHTML='<i aria-hidden="true"></i><span>'+esc(t)+'</span>';});
+// compte affiché : logo du fournisseur (SVG intégré), e-mail ou pseudo GitHub, heure de la dernière synchro
+function provName(p){return p==='github'?'GitHub':p==='google'?'Google':'';}
+function provLogo(p){return window.Welcome&&Welcome.LOGO[p]?Welcome.LOGO[p]:ico('sync','sm');}
+function acctLabel(u){return u?(u.email||(u.name?'@'+u.name:'')||'Compte connecté'):'';}
+function syncWhen(ms){if(!ms)return 'jamais';var d=new Date(ms),n=new Date(),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===n.toDateString()?'à '+hm:'le '+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+hm;}
+function syncLine(st){var Y=window.SYNC||{},t=SYNC_TXT[st]||'';return st==='ok'&&Y.last?t+' '+syncWhen(Y.last):t;}
+function syncPaint(st){var t=SYNC_TXT[st]||'',Y=window.SYNC||{},u=Y.user;
+  var full=u?'Compte '+provName(u.provider)+' : '+acctLabel(u)+' · '+syncLine(st):'Compte : '+t;
+  ['tbSync','sideSync'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.hidden=!t;el.setAttribute('aria-label',full);el.title=full;
+    if(id==='tbSync'){el.className=(u?'syncav':'syncdot')+' s-'+st;el.innerHTML=u?provLogo(u.provider)+'<i aria-hidden="true"></i>':'';}
+    else{el.className='syncchip'+(u?' acct':'')+' s-'+st;
+      el.innerHTML=u?provLogo(u.provider)+'<span class="sc-t"><b>'+esc(acctLabel(u))+'</b><small><i aria-hidden="true"></i>'+esc(syncLine(st))+'</small></span>':'<i aria-hidden="true"></i><span>'+esc(t)+'</span>';}});
   if(curRoute()==='compte'&&!document.querySelector('#acct [data-busy]'))vCompte();}
 function syncAsk(st){return new Promise(function(res){var d=document.createElement('div');d.className='palette';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Fusion des progressions');
   d.innerHTML='<div class="pal-box askbox"><h2 style="margin-top:0">Deux progressions différentes</h2><p>Cet appareil et ton compte ont chacun une progression, et elles sont assez différentes : <b>'+st.onlyA+'</b> élément(s) seulement ici, <b>'+st.onlyB+'</b> seulement sur le compte, <b>'+st.conflicts+'</b> modifié(s) des deux côtés.</p><p class="muted small">Quel que soit ton choix, une copie des deux est gardée sur cet appareil (Sauvegarde → Exporter).</p><div class="askopts"><button type="button" class="btn pri" data-c="merge">Tout réunir (recommandé)</button><button type="button" class="btn" data-c="local">Garder cet appareil</button><button type="button" class="btn" data-c="remote">Garder le compte</button><button type="button" class="btn ghost" data-c="cancel">Annuler la connexion</button></div><p class="muted small">« Tout réunir » garde, pour chaque exercice, carte ou réglage, la version la plus récente : rien n’est perdu.</p></div>';
@@ -740,6 +753,23 @@ function syncWait(on){if(WAITBOX){WAITBOX.remove();WAITBOX=null;}if(!on)return;v
   d.innerHTML='<div class="pal-box askbox"><h2 style="margin-top:0">Connexion en cours</h2><p>Termine la connexion dans la fenêtre qui vient de s’ouvrir : cette page se mettra à jour toute seule.</p><p class="muted small">Si la connexion se termine dans Safari au lieu de l’appli : sur iPhone, Safari et l’appli de l’écran d’accueil ne partagent pas leurs données. Recommence alors depuis cette page, ou utilise ton compte dans Safari (l’appli de l’écran d’accueil restera sans compte).</p><div class="askopts"><button type="button" class="btn" data-c="close">Fermer</button></div></div>';
   d.addEventListener('click',function(ev){if(ev.target.closest('[data-c=close]'))syncWait(false);});d.addEventListener('keydown',function(ev){if(ev.key==='Escape')syncWait(false);});
   document.body.appendChild(d);d.hidden=false;WAITBOX=d;var f=d.querySelector('button');if(f)f.focus();}
+var WEL=null;
+function welcomeOpen(manual){if(!window.Welcome||WEL)return;var prev=document.activeElement,st={step:0};
+  Welcome.markSeen(function(k,v){localStorage.setItem(k,v);});            // une seule fois par appareil, même si l'onglet est fermé en route
+  var d=document.createElement('div');d.className='palette wel';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','welT');
+  function render(){var Y=window.SYNC||{};d.innerHTML='<div class="pal-box wb">'+Welcome.html(st.step,{ico:ico,configured:!!(Y.configured&&Y.redirectTo&&Y.redirectTo()),desktop:!!Y.desktop})+'</div>';
+    var f=d.querySelector('[data-autofocus]')||d.querySelector('.wb-choice')||d.querySelector('button');if(f)f.focus();}
+  function close(){if(!WEL)return;d.remove();WEL=null;if(manual&&curRoute()==='bienvenue')location.hash='#more';else if(prev&&prev.focus&&document.contains(prev)){try{prev.focus();}catch(e){}}}
+  var deps={render:render,close:close,seen:function(){Welcome.markSeen(function(k,v){localStorage.setItem(k,v);});},
+    login:function(p){SYNC.login(p).catch(function(e){toast(e.message||'Connexion impossible');});},go:function(h){location.hash=h;}};
+  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-w]');if(!b||!d.contains(b))return;ev.preventDefault();Welcome.act(b.getAttribute('data-w'),st,deps);});
+  d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();Welcome.act('skip',st,deps);return;}
+    if(ev.key==='Tab'){var f=[].slice.call(d.querySelectorAll('button,a[href]'));if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}});
+  document.body.appendChild(d);d.hidden=false;WEL=d;render();}
+// première ouverture depuis la 2.x : une fois par appareil, jamais si l'appareil est déjà connecté
+function checkWelcome(){if(!window.Welcome)return false;var connected=false;try{connected=!!localStorage.getItem('btsE4auth');}catch(e){}
+  if(!Welcome.shouldShow(function(k){return localStorage.getItem(k);},connected))return false;welcomeOpen(false);return true;}
 function syncInit(){if(!window.SYNC)return;
   SYNC.attach({get:function(){return {state:S,lab:readLab()};},
     set:function(doc){S=Object.assign(blank(),doc.state||{});fixState();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}writeLab(doc.lab);renderNav();route();toast('Progression synchronisée');},
@@ -748,12 +778,13 @@ function syncInit(){if(!window.SYNC)return;
 function vCompte(){var Y=window.SYNC||{status:'off'},h='<div class="eyebrow">'+ico('sync','sm')+'Facultatif</div><h1>Compte et synchronisation</h1><p class="lead">Sans compte, l’appli marche exactement pareil : ta progression reste sur cet appareil. Avec un compte, tu la retrouves sur ton téléphone, ton PC et l’appli Windows.</p><div id="acct">';
   if(!Y.configured){h+='<div class="card"><p>La connexion n’est pas encore activée dans cette version de l’appli.'+(location.protocol==='file:'?' Elle n’existe pas dans la version « un seul fichier ».':'')+'</p><p class="muted small">Ta progression est enregistrée sur cet appareil ; tu peux l’exporter depuis Plus → Sauvegarde.</p></div>';}
   else if(!Y.user){var can=!!Y.redirectTo();
-    h+=(Y.notice?'<p class="call warn" role="status">'+esc(Y.notice)+'</p>':'')+'<div class="card"><h2 style="margin-top:0">Se connecter</h2><p class="muted">Avec un compte Google ou GitHub que tu as déjà : <b>aucun mot de passe</b> n’est créé ni stocké par l’appli.</p>'+(can?'<div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="login" data-p="google">'+ico('sync')+'Continuer avec Google</button><button type="button" class="btn" data-act="login" data-p="github">'+ico('sync')+'Continuer avec GitHub</button></div>':'<p class="call warn">La connexion n’est possible que depuis l’adresse officielle de l’appli ou l’appli Windows.</p>')+
+    h+=(Y.notice?'<p class="call warn" role="status">'+esc(Y.notice)+'</p>':'')+'<div class="card"><h2 style="margin-top:0">Se connecter</h2><p class="muted">Avec un compte Google ou GitHub que tu as déjà : <b>aucun mot de passe</b> n’est créé ni stocké par l’appli.</p>'+(can?'<div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn prov" data-act="login" data-p="google">'+provLogo('google')+'Continuer avec Google</button><button type="button" class="btn prov" data-act="login" data-p="github">'+provLogo('github')+'Continuer avec GitHub</button></div>':'<p class="call warn">La connexion n’est possible que depuis l’adresse officielle de l’appli ou l’appli Windows.</p>')+
       '<p class="muted small" style="margin-top:12px">'+(Y.desktop?'La connexion s’ouvre dans ton navigateur habituel, puis te ramène dans l’appli.':'Tu reviens automatiquement ici après la connexion.')+' Seuls ton identifiant de compte et ta progression sont enregistrés. <a href="#confidentialite">Tout savoir sur tes données</a>.</p></div>';}
-  else{var last=Y.last?new Date(Y.last).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'jamais';
-    h+='<div class="card"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="syncchip s-'+esc(Y.status)+'"><i aria-hidden="true"></i><span>'+esc(SYNC_TXT[Y.status]||'')+'</span></span><span class="muted small">Dernière synchronisation : '+esc(last)+'</span></div>'+
-      '<p style="margin:14px 0 4px">Connecté avec <b>'+esc(Y.user.provider==='github'?'GitHub':Y.user.provider==='google'?'Google':Y.user.provider||'—')+'</b>'+(Y.user.email?' : <b>'+esc(Y.user.email)+'</b>':'')+'</p>'+(Y.error?'<p class="call warn">'+esc(Y.error)+'</p>':'')+
-      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn pri" data-act="syncnow">'+ico('sync')+'Synchroniser maintenant</button><button type="button" class="btn" data-act="acctexport">'+ico('install')+'Exporter mes données</button><button type="button" class="btn" data-act="logout">Se déconnecter</button></div></div>'+
+  else{var u=Y.user,pn=provName(u.provider)||esc(u.provider||'—');
+    h+='<div class="card"><div class="acct-id">'+provLogo(u.provider)+'<div><span class="muted small">Connecté avec '+pn+'</span><b>'+esc(acctLabel(u))+'</b>'+(u.provider==='github'&&u.name&&u.email?'<span class="muted small">@'+esc(u.name)+'</span>':'')+'</div></div>'+
+      '<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:12px"><span class="syncchip s-'+esc(Y.status)+'"><i aria-hidden="true"></i><span>'+esc(SYNC_TXT[Y.status]||'')+'</span></span><span class="muted small">Dernière synchronisation : '+esc(syncWhen(Y.last))+'</span></div>'+(Y.error?'<p class="call warn">'+esc(Y.error)+'</p>':'')+
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn pri" data-act="syncnow">'+ico('sync')+'Synchroniser maintenant</button><button type="button" class="btn" data-act="acctexport">'+ico('install')+'Exporter mes données</button><button type="button" class="btn" data-act="acctswitch" data-p="'+esc(u.provider)+'">Changer de compte</button><button type="button" class="btn" data-act="logout">Se déconnecter</button></div>'+
+      '<p class="muted small" style="margin-top:10px">« Changer de compte » te déconnecte puis te laisse choisir un autre compte '+pn+'. Pour passer à '+(u.provider==='github'?'Google':'GitHub')+', déconnecte-toi puis choisis l’autre bouton.</p></div>'+
       '<div class="card dangerzone"><h3 style="margin-top:0">Supprimer mon compte et mes données</h3><p class="muted small">Efface définitivement ton compte et ta progression enregistrée en ligne. La progression de <b>cet appareil</b> est conservée (tu peux la remettre à zéro dans Plus → Sauvegarde).</p><button type="button" class="btn bad" data-act="acctdelete">Supprimer mon compte et mes données</button></div>';}
   h+='</div><p class="muted small" style="margin-top:16px"><a href="#confidentialite">Confidentialité : ce qui est stocké, où, pourquoi, comment tout supprimer</a></p>';
   setView(h,'Compte');}
@@ -820,6 +851,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='msstep'){if(MS.shown<7){MS.shown++;msPaint();var st7=$$('.msstep',V);if(st7.length)st7[st7.length-1].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});}}
   else if(act==='msall'){MS.shown=7;msPaint();}
   else if(act==='login'){b.setAttribute('data-busy','1');SYNC.login(b.getAttribute('data-p')).catch(function(e){b.removeAttribute('data-busy');toast(e.message||'Connexion impossible');});}
+  else if(act==='acctswitch'){b.setAttribute('data-busy','1');SYNC.switchAccount(b.getAttribute('data-p')).catch(function(e){b.removeAttribute('data-busy');toast(e.message||'Connexion impossible');});}
   else if(act==='logout'){SYNC.logout().then(function(){toast('Déconnecté : ta progression reste sur cet appareil');vCompte();});}
   else if(act==='syncnow'){SYNC.syncNow({force:true}).then(function(ok){toast(ok?'Synchronisé':'Synchronisation impossible pour le moment');});}
   else if(act==='acctexport'){SYNC.exportData().then(function(o){var blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mes-donnees-revision-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},50);});}
@@ -1170,7 +1202,7 @@ document.addEventListener('click',function(ev){if(ev.target.closest('[data-help]
 $('#pomoFab').onclick=function(){location.hash='#pomo';};
 setInterval(pomoTick,1000);
 document.addEventListener('fullscreenchange',function(){var b=$('[data-act=efs]');if(b)b.innerHTML=ico('expand','sm')+(document.fullscreenElement?'Quitter le plein écran':'Plein écran');});
-renderNav();route();checkBadges();checkWhatsNew();syncInit();
+renderNav();route();checkBadges();if(checkWelcome()){S.ver=VERSION;save();}else checkWhatsNew();syncInit();
 var sp=$('#splash');if(sp){requestAnimationFrame(function(){setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},450);},RM?0:350);});}
 window.__REV_CHECK=function(){return {epreuves:EPS.length,epThemes:EPT.length,epEx:EPX.length,vocab:(REV.vocab||[]).length,gens:GENS.length,themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
 })();

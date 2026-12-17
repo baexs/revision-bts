@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-17",
+    "notes": [
+      "Choix du compte à chaque connexion : Google et GitHub te demandent quel compte utiliser, au lieu de te reconnecter automatiquement au dernier. Nouveau bouton « Changer de compte » sur la page Compte (aussi dans l’appli Windows et sur iPhone).",
+      "Ton compte est affiché clairement : logo Google ou GitHub, adresse e-mail (ou pseudo GitHub) et heure de la dernière synchronisation, dans la barre latérale, en haut de l’écran sur mobile et sur la page Compte.",
+      "Écran de bienvenue de la version 2 (une seule fois par appareil) : les nouveautés en un coup d’œil, puis la connexion proposée… ou « Continuer sans compte », au choix. À revoir quand tu veux depuis Plus.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.0.1",
     "date": "2026-12-17",
     "notes": [

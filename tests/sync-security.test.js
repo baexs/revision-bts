@@ -136,6 +136,7 @@ test('appli Windows : connexion dans le navigateur du système, seule l’adress
   vm.createContext(ctx); vm.runInContext(body + '; this.isAllowedAuthUrl = isAllowedAuthUrl; this.handleAuthUrl = handleAuthUrl; this.arm = () => { authPendingUntil = Date.now() + 60000; };', ctx);
   const ok = 'https://abcdefghij.supabase.co/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent('https://baexs.github.io/revision-bts/connexion-appli.html') + '&code_challenge=abc&code_challenge_method=s256';
   assert.equal(ctx.isAllowedAuthUrl(ok), true);
+  assert.equal(ctx.isAllowedAuthUrl(ok + '&prompt=select_account'), true, 'sélecteur de compte accepté (Google et GitHub)');
   assert.equal(ctx.isAllowedAuthUrl(ok.replace('abcdefghij.supabase.co', 'evil.example')), false);
   assert.equal(ctx.isAllowedAuthUrl(ok.replace('provider=github', 'provider=facebook')), false);
   assert.equal(ctx.isAllowedAuthUrl(ok.replace(encodeURIComponent('https://baexs.github.io/revision-bts/connexion-appli.html'), 'https%3A%2F%2Fevil.example')), false);
@@ -155,7 +156,9 @@ test('appli Windows : connexion dans le navigateur du système, seule l’adress
 test('pages Compte et Confidentialité : données affichées échappées, aucun jeton exposé', () => {
   const js = read('app.js');
   const acct = js.slice(js.indexOf('function vCompte()'), js.indexOf('function vConfid()'));
-  assert.match(acct, /esc\(Y\.user\.email\)/);
+  assert.match(acct, /<b>'\+esc\(acctLabel\(u\)\)\+'<\/b>/, 'e-mail ou pseudo échappé');
+  assert.match(acct, /'<span class="muted small">@'\+esc\(u\.name\)\+'<\/span>'/, 'pseudo GitHub échappé');
+  assert.match(js, /el\.innerHTML=u\?provLogo\(u\.provider\)\+'<span class="sc-t"><b>'\+esc\(acctLabel\(u\)\)\+'<\/b><small><i aria-hidden="true"><\/i>'\+esc\(syncLine\(st\)\)/, 'indicateur échappé');
   assert.match(acct, /esc\(Y\.error\)/);
   assert.doesNotMatch(acct, /access_token|refresh_token/);
   assert.match(js, /function syncPaint\(st\)[\s\S]*?esc\(t\)/);

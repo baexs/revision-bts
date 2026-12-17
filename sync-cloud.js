@@ -133,7 +133,8 @@
     var u = session && session.user;
     if (!u) { SYNC.user = null; setStatus('out'); return; }
     var first = !SYNC.user || SYNC.user.id !== u.id;
-    SYNC.user = { id: u.id, email: u.email || '', provider: (u.app_metadata && u.app_metadata.provider) || '' };
+    var um = u.user_metadata || {};
+    SYNC.user = { id: u.id, email: u.email || '', provider: (u.app_metadata && u.app_metadata.provider) || '', name: String(um.user_name || um.preferred_username || '') };
     SYNC.notice = '';
     if (app && app.wait) app.wait(false);
     if (SYNC.popupReturn) { setStatus('ok'); return; }                  // la fenêtre principale s'en charge
@@ -212,19 +213,27 @@
         if (!(s && s.external && s.external[provider] === true)) throw new Error('La connexion avec ' + NAMES[provider] + ' n’est pas encore activée');
       });
   }
-  SYNC.login = function (provider) {
-    if (!SYNC.configured) return Promise.reject(new Error('Connexion non activée'));
-    if ((CFG.providers || []).indexOf(provider) < 0 || ['google', 'github'].indexOf(provider) < 0) return Promise.reject(new Error('Fournisseur non autorisé'));
+  // Vérifications communes (aucune fenêtre n'est ouverte si elles échouent)
+  function prepare(provider) {
+    if (!SYNC.configured) throw new Error('Connexion non activée');
+    if ((CFG.providers || []).indexOf(provider) < 0 || ['google', 'github'].indexOf(provider) < 0) throw new Error('Fournisseur non autorisé');
     var to = redirectTo();
-    if (!to) return Promise.reject(new Error('Cette adresse n’est pas autorisée pour la connexion'));
-    if (app && app.flush) app.flush();
-    var opts = { redirectTo: to };
-    // iPhone, appli de l'écran d'accueil : une redirection normale partirait dans une vue Safari qui
-    // n'a pas le secret PKCE. On ouvre donc, PENDANT le toucher (avant toute attente), une fenêtre de
-    // l'appli ; la connexion s'y déroule et y revient, avec le même stockage que l'appli.
+    if (!to) throw new Error('Cette adresse n’est pas autorisée pour la connexion');
+    return to;
+  }
+  // iPhone, appli de l'écran d'accueil : une redirection normale partirait dans une vue Safari qui
+  // n'a pas le secret PKCE. On ouvre donc, PENDANT le toucher (avant toute attente), une fenêtre de
+  // l'appli ; la connexion s'y déroule et y revient, avec le même stockage que l'appli.
+  function openPopup() {
     var popup = null;
     if (IOS_HOME) { try { popup = window.open('about:blank', '_blank'); } catch (e) { popup = null; } }
     if (popup) ls(K.popup, String(Date.now()));
+    return popup;
+  }
+  function startLogin(provider, to, popup) {
+    // sélecteur de compte à chaque connexion (Google et GitHub acceptent prompt=select_account) :
+    // après une déconnexion, on ne se reconnecte jamais au même compte sans le choisir
+    var opts = { redirectTo: to, queryParams: { prompt: 'select_account' } };
     if (DESK || popup) opts.skipBrowserRedirect = true;
     // avant de quitter l'appli : le fournisseur est-il activé dans le projet ? (évite une page d'erreur brute)
     return providerEnabled(provider).then(function () {
@@ -237,6 +246,18 @@
       if (popup) { try { popup.close(); } catch (x) { /* ignoré */ } ls(K.popup, null); }
       throw e;
     });
+  }
+  SYNC.login = function (provider) {
+    var to; try { to = prepare(provider); } catch (e) { return Promise.reject(e); }
+    if (app && app.flush) app.flush();
+    return startLogin(provider, to, openPopup());
+  };
+  // « Changer de compte » : déconnexion de cet appareil puis nouvelle connexion avec le sélecteur
+  SYNC.switchAccount = function (provider) {
+    var to; try { to = prepare(provider); } catch (e) { return Promise.reject(e); }
+    if (app && app.flush) app.flush();
+    var popup = openPopup();                                             // pendant le toucher (iPhone)
+    return SYNC.logout().then(function () { return startLogin(provider, to, popup); });
   };
   SYNC.logout = function () {
     if (!client) return Promise.resolve();
