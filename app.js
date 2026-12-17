@@ -762,11 +762,12 @@ function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</
 ## Avec un compte (facultatif)
 | Ce qui est stocké | Où | Pourquoi | Combien de temps |
 |---|---|---|---|
-| L’**identifiant de ton compte**, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion | Supabase (authentification et base de données) | Te reconnaître quand tu te connectes (l’appli n’affiche que ton e-mail, ici) | Jusqu’à la suppression de ton compte |
-| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans la base Supabase, liée à ton identifiant | La retrouver sur tes autres appareils | Jusqu’à la suppression de ton compte |
+| L’**identifiant de ton compte**, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion | Supabase (authentification et base de données), serveurs en **Irlande (Union européenne)** | Te reconnaître quand tu te connectes (l’appli n’affiche que ton e-mail, ici) | Jusqu’à la suppression de ton compte |
+| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans la base Supabase (Irlande, Union européenne), liée à ton identifiant | La retrouver sur tes autres appareils | Jusqu’à la suppression de ton compte |
 | Pour chaque appareil connecté : adresse IP et type de navigateur de la session | Supabase | Garder ta session ouverte et la sécuriser | Jusqu’à la déconnexion ou la suppression du compte |
 | Journaux techniques du service | Supabase | Faire fonctionner et protéger le service | 1 jour |
 - **Aucun mot de passe** n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base au profil et à l’e-mail, **jamais** à tes dépôts GitHub, à ton Drive ou à tes contacts.
+- Les données du compte sont hébergées **dans l’Union européenne** (Irlande, région « West EU » de Supabase) : elles restent protégées par le RGPD.
 - Une règle de sécurité dans la base (« Row Level Security ») garantit que **chaque compte ne peut lire, modifier ou supprimer que sa propre ligne**.
 - Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur ni statistique d’usage.
 - Si l’application s’arrête un jour, le projet Supabase et toutes ses données seront supprimés.
