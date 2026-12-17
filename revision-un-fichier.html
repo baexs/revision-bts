@@ -12803,7 +12803,7 @@ window.SYNC_CONFIG = {
         return app.ask(res.stats).then(function (choice) {
           ls(K.backup, JSON.stringify({ at: Date.now(), device: local, account: remote }));
           if (choice === 'local') return { doc: Core.makeDoc(local.state, local.lab, bump(local.meta)) };
-          if (choice === 'remote') return { doc: remote };
+          if (choice === 'remote') return { doc: Core.merge(Core.makeDoc({}, {}, {}), remote).doc };   // copie nettoyée (clés interdites retirées)
           if (choice === 'merge') return res;
           return { cancel: true };
         });
@@ -13232,7 +13232,7 @@ function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1
     '<button type="button" class="mode rv" data-help style="text-align:left;width:100%;font:inherit;color:inherit">'+gico('keyboard','#94a3b8','#475569',52)+'<div style="flex:1"><h3>Raccourcis clavier</h3><p>Pour aller plus vite sur PC</p></div>'+ico('arrow')+'</button>'+
     modeCard('#save','sync','#7dd3fc','#0369a1','Sauvegarde','Exporter / importer ta progression')+
     modeCard('#prio','star','#f472b6','#be185d','Priorités','Tes points faibles')+
-    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion.</p>','Plus');}
+    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion · <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Confidentialité</a></p>','Plus');}
 
 /* ================= PRIORITÉS ================= */
 function vPrio(){
@@ -13401,7 +13401,7 @@ function vSave(){
   setView(h,'Sauvegarde');
   $('#exp').onclick=function(){var blob=new Blob([JSON.stringify({app:'btsE4rev',v:1,date:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='progression-E4-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);toast('Progression exportée');};
   $('#imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data||o;if(typeof d!=='object'||!d.ex)throw new Error('format');S=Object.assign(blank(),d);fixState();save();renderNav();toast('Progression importée');}catch(e){toast('Fichier invalide');}};r.readAsText(f);};
-  $('#rst').onclick=function(){if(confirm('Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
+  $('#rst').onclick=function(){if(confirm(window.SYNC&&SYNC.user?'Effacer toute ta progression, sur cet appareil ET sur ton compte (synchronisé) ? (action définitive)':'Effacer toute ta progression ? (action définitive)')){S=blank();fixState();save();renderNav();toast('Progression effacée');}};}
 
 /* ================= AUTRES ÉPREUVES : U3 maths, U2 anglais, oraux E5/E6 ================= */
 var EPS=REV.epreuves||[];
@@ -13604,7 +13604,8 @@ function syncPaint(st){var t=SYNC_TXT[st]||'';['tbSync','sideSync'].forEach(func
 function syncAsk(st){return new Promise(function(res){var d=document.createElement('div');d.className='palette';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Fusion des progressions');
   d.innerHTML='<div class="pal-box askbox"><h2 style="margin-top:0">Deux progressions différentes</h2><p>Cet appareil et ton compte ont chacun une progression, et elles sont assez différentes : <b>'+st.onlyA+'</b> élément(s) seulement ici, <b>'+st.onlyB+'</b> seulement sur le compte, <b>'+st.conflicts+'</b> modifié(s) des deux côtés.</p><p class="muted small">Quel que soit ton choix, une copie des deux est gardée sur cet appareil (Sauvegarde → Exporter).</p><div class="askopts"><button type="button" class="btn pri" data-c="merge">Tout réunir (recommandé)</button><button type="button" class="btn" data-c="local">Garder cet appareil</button><button type="button" class="btn" data-c="remote">Garder le compte</button><button type="button" class="btn ghost" data-c="cancel">Annuler la connexion</button></div><p class="muted small">« Tout réunir » garde, pour chaque exercice, carte ou réglage, la version la plus récente : rien n’est perdu.</p></div>';
   document.body.appendChild(d);d.hidden=false;var f=d.querySelector('[data-c=merge]');if(f)f.focus();
-  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-c]');if(!b)return;var c=b.getAttribute('data-c');d.remove();res(c);});});}
+  d.addEventListener('click',function(ev){var b=ev.target.closest('[data-c]');if(!b)return;var c=b.getAttribute('data-c');d.remove();res(c);});
+  d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.stopPropagation();d.remove();res('cancel');}});});}
 function syncInit(){if(!window.SYNC)return;
   SYNC.attach({get:function(){return {state:S,lab:readLab()};},
     set:function(doc){S=Object.assign(blank(),doc.state||{});fixState();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}writeLab(doc.lab);renderNav();route();toast('Progression synchronisée');},
@@ -13640,7 +13641,7 @@ function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</
 ## Tes droits (RGPD)
 - **Voir et récupérer** tes données : Compte → *Exporter mes données* (fichier JSON).
 - **Tout supprimer** : Compte → *Supprimer mon compte et mes données*. La suppression est **réelle et immédiate** sur le serveur (compte et progression).
-- **Arrêter** : *Se déconnecter* coupe la synchronisation ; ta progression reste sur l’appareil.
+- **Arrêter** : *Se déconnecter* coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais *Plus → Sauvegarde → Réinitialiser*.
 - Pour toute question, contacte la personne qui a partagé l’appli avec ta classe.`)+'</div>';
   setView(h,'Confidentialité');}
 

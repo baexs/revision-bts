@@ -468,6 +468,13 @@ vide, la connexion est masquée.
   `tests/sync-rls.test.js` (règles RLS rejouées dans un vrai PostgreSQL avec PGlite : deux comptes, sans compte,
   taille et format), `tests/sync-security.test.js` (secrets, CSP, redirections, pont Windows, échappement).
 
+## Confidentialité
+
+Règles de confidentialité publiques (données stockées, où, pourquoi, durée, export, suppression, contact) :
+<https://baexs.github.io/revision-bts/confidentialite.html> — fichier `confidentialite.html`, page statique sans
+JavaScript, aussi liée depuis l’appli (*Plus*, en bas de page). C’est l’adresse à donner à Google pour l’écran de
+consentement OAuth.
+
 ## Contenu du dossier
 
 | Fichier / dossier | Rôle |
@@ -488,6 +495,7 @@ vide, la connexion est masquée.
 | `supabase/schema.sql` | table `progress`, règles RLS et fonction de suppression du compte, à coller dans Supabase |
 | `docs/configuration-connexion.md` | mise en service pas à pas de la connexion (Supabase, Google, GitHub) |
 | `scripts/csp.js` | génère la politique de sécurité du contenu de `index.html` (aussi appliquée par l’appli Windows) |
+| `confidentialite.html` | règles de confidentialité publiques (page statique, sans JavaScript) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |
