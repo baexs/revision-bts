@@ -88,8 +88,8 @@ tr:last-child td{border-bottom:0}
       <table>
         <thead><tr><th scope="col">Ce qui est stocké</th><th scope="col">Où</th><th scope="col">Pourquoi</th><th scope="col">Combien de temps</th></tr></thead>
         <tbody>
-          <tr><td data-label="Ce qui est stocké">L’<strong>identifiant de ton compte</strong>, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion</td><td data-label="Où">Supabase, le service d’authentification et de base de données utilisé par l’appli</td><td data-label="Pourquoi">Te reconnaître quand tu te connectes (l’appli n’affiche que ton adresse e-mail, sur la page Compte)</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
-          <tr><td data-label="Ce qui est stocké">Ta <strong>progression</strong> (le même contenu que sur l’appareil)</td><td data-label="Où">Une seule ligne dans la base de données Supabase, liée à ton identifiant</td><td data-label="Pourquoi">La retrouver sur tes autres appareils</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
+          <tr><td data-label="Ce qui est stocké">L’<strong>identifiant de ton compte</strong>, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion</td><td data-label="Où">Supabase, le service d’authentification et de base de données utilisé par l’appli, sur des serveurs en <strong>Irlande (Union européenne)</strong></td><td data-label="Pourquoi">Te reconnaître quand tu te connectes (l’appli n’affiche que ton adresse e-mail, sur la page Compte)</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
+          <tr><td data-label="Ce qui est stocké">Ta <strong>progression</strong> (le même contenu que sur l’appareil)</td><td data-label="Où">Une seule ligne dans la base de données Supabase (Irlande, Union européenne), liée à ton identifiant</td><td data-label="Pourquoi">La retrouver sur tes autres appareils</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
           <tr><td data-label="Ce qui est stocké">Pour chaque appareil connecté : l’adresse IP et le type de navigateur de la session</td><td data-label="Où">Supabase</td><td data-label="Pourquoi">Garder ta session ouverte et la sécuriser</td><td data-label="Combien de temps">Jusqu’à la déconnexion ou la suppression du compte</td></tr>
           <tr><td data-label="Ce qui est stocké">Journaux techniques du service (requêtes reçues)</td><td data-label="Où">Supabase</td><td data-label="Pourquoi">Faire fonctionner et protéger le service</td><td data-label="Combien de temps">1 jour</td></tr>
         </tbody>
@@ -97,6 +97,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <ul>
       <li><strong>Aucun mot de passe</strong> n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base à ton profil et à ton e-mail, <strong>jamais</strong> à tes dépôts GitHub, à ton Drive ou à tes contacts.</li>
+      <li>Les données du compte sont hébergées <strong>dans l’Union européenne</strong> (Irlande, région « West EU » de Supabase) : elles restent protégées par le RGPD.</li>
       <li>Une règle de sécurité dans la base de données (« Row Level Security ») garantit que <strong>chaque compte ne peut lire, modifier ou supprimer que sa propre ligne</strong>.</li>
       <li>Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur, ni cookie publicitaire, ni statistique d’usage.</li>
       <li>Si l’application s’arrête un jour, le projet Supabase et toutes les données qu’il contient seront supprimés.</li>
