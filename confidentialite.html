@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Règles de confidentialité de l’application Révision E4 (BTS CIEL) : données stockées, où, pourquoi, combien de temps, et comment les exporter ou tout supprimer.">
+<title>Confidentialité · Révision E4</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Barlow";src:url(fonts/barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#1d2125; --bg2:#16191c; --s1:#2a2f35; --s3:#3b424a; --l1:#363c43; --l2:#454d56;
+  --tx:#e7eaed; --tx2:#c9cfd5; --mut:#a9b2bb; --hi:#fff; --blue:#6aa8ee; --amber:#f0a92c;
+  --disp:"Barlow Condensed","Bahnschrift","Arial Narrow",system-ui,sans-serif;
+  --sans:"Barlow","Bahnschrift","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:light){:root{
+  color-scheme:light;
+  --bg:#cfd4d9; --bg2:#f6f7f8; --s1:#e8ebee; --s3:#cdd3d9; --l1:#c3c9cf; --l2:#a9b1b9;
+  --tx:#1b2026; --tx2:#2e353d; --mut:#454e58; --hi:#0d1014; --blue:#1a5599; --amber:#714800;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(40px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:26px}
+.logo{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;background:var(--s3);border:1px solid var(--l2);font:700 18px var(--disp);color:var(--hi)}
+.brand b{display:block;font:700 22px/1.05 var(--disp)}
+.brand small{color:var(--mut);font-size:13px}
+.eyebrow{font:600 15px var(--disp);letter-spacing:.3px;color:var(--blue);margin:0 0 6px}
+h1,h2{font-family:var(--disp);font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,7vw,46px)}
+h2{font-size:24px;margin:0 0 10px}
+.lead{color:var(--tx2);font-size:17px;margin:10px 0 22px}
+.card{background:var(--s1);border:1px solid var(--l1);border-radius:8px;padding:18px 20px;margin:0 0 16px}
+ul{padding-left:1.2em;margin:8px 0}
+li{margin:4px 0}
+li::marker{color:var(--mut)}
+p{margin:8px 0}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.tbl{overflow-x:auto;margin:10px 0;border:1px solid var(--l1);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--l1)}
+th{background:var(--s3);font-weight:600;color:var(--hi)}
+tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  .tbl{overflow:visible;border:0}
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table,tbody,tr,td{display:block}
+  tr{border:1px solid var(--l1);border-radius:6px;margin:0 0 10px;background:var(--bg2)}
+  td{border-bottom:1px solid var(--l1);padding:8px 12px}
+  td::before{content:attr(data-label);display:block;font:600 13px var(--disp);letter-spacing:.3px;color:var(--mut);text-transform:uppercase}
+  tr td:last-child{border-bottom:0}
+}
+.note{border-left:3px solid var(--amber);padding:4px 0 4px 12px;color:var(--tx2)}
+.muted{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="logo" aria-hidden="true">E4</span><div><b>Révision E4</b><small>BTS CIEL · option A</small></div></div>
+
+  <p class="eyebrow">Tes données</p>
+  <h1>Confidentialité</h1>
+  <p class="lead">En mots simples : ce que l’application Révision E4 garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.</p>
+
+  <section class="card">
+    <h2>Sans compte (par défaut)</h2>
+    <ul>
+      <li>Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée <strong>uniquement dans ton navigateur ou dans l’appli Windows</strong>, sur ton appareil.</li>
+      <li>Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.</li>
+      <li>Ces données restent sur ton appareil tant que tu ne les effaces pas.</li>
+      <li>Pour tout effacer : dans l’appli, <em>Plus → Sauvegarde → Réinitialiser</em> (ou efface les données du site dans les réglages de ton navigateur, ou désinstalle l’appli Windows).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Avec un compte (facultatif)</h2>
+    <p>Tu peux te connecter avec Google ou GitHub pour retrouver ta progression sur plusieurs appareils. Si ta version de l’appli ne propose pas encore de compte, seule la partie « Sans compte » te concerne.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th scope="col">Ce qui est stocké</th><th scope="col">Où</th><th scope="col">Pourquoi</th><th scope="col">Combien de temps</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Ce qui est stocké">L’<strong>identifiant de ton compte</strong>, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion</td><td data-label="Où">Supabase, le service d’authentification et de base de données utilisé par l’appli</td><td data-label="Pourquoi">Te reconnaître quand tu te connectes (l’appli n’affiche que ton adresse e-mail, sur la page Compte)</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
+          <tr><td data-label="Ce qui est stocké">Ta <strong>progression</strong> (le même contenu que sur l’appareil)</td><td data-label="Où">Une seule ligne dans la base de données Supabase, liée à ton identifiant</td><td data-label="Pourquoi">La retrouver sur tes autres appareils</td><td data-label="Combien de temps">Jusqu’à ce que tu supprimes ton compte</td></tr>
+          <tr><td data-label="Ce qui est stocké">Pour chaque appareil connecté : l’adresse IP et le type de navigateur de la session</td><td data-label="Où">Supabase</td><td data-label="Pourquoi">Garder ta session ouverte et la sécuriser</td><td data-label="Combien de temps">Jusqu’à la déconnexion ou la suppression du compte</td></tr>
+          <tr><td data-label="Ce qui est stocké">Journaux techniques du service (requêtes reçues)</td><td data-label="Où">Supabase</td><td data-label="Pourquoi">Faire fonctionner et protéger le service</td><td data-label="Combien de temps">1 jour</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Aucun mot de passe</strong> n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base à ton profil et à ton e-mail, <strong>jamais</strong> à tes dépôts GitHub, à ton Drive ou à tes contacts.</li>
+      <li>Une règle de sécurité dans la base de données (« Row Level Security ») garantit que <strong>chaque compte ne peut lire, modifier ou supprimer que sa propre ligne</strong>.</li>
+      <li>Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur, ni cookie publicitaire, ni statistique d’usage.</li>
+      <li>Si l’application s’arrête un jour, le projet Supabase et toutes les données qu’il contient seront supprimés.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Le site lui-même</h2>
+    <ul>
+      <li>Le site est hébergé par <strong>GitHub Pages</strong>. Comme pour tout site web, GitHub reçoit l’adresse IP des visiteurs pour envoyer les pages ; l’appli n’y ajoute aucun traceur.</li>
+      <li>Les polices et tous les fichiers de l’appli sont servis depuis le site : aucun service tiers n’est contacté pendant tes révisions (sauf Supabase si tu te connectes).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Tes droits (RGPD)</h2>
+    <ul>
+      <li><strong>Voir et récupérer</strong> tes données : dans l’appli, <em>Compte → Exporter mes données</em> (fichier JSON). Sans compte : <em>Plus → Sauvegarde → Exporter</em>.</li>
+      <li><strong>Tout supprimer</strong> : <em>Compte → Supprimer mon compte et mes données</em>. La suppression est <strong>réelle et immédiate</strong> sur le serveur (compte et progression).</li>
+      <li><strong>Arrêter</strong> : <em>Se déconnecter</em> coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais <em>Plus → Sauvegarde → Réinitialiser</em>.</li>
+      <li>Tu peux aussi retirer l’accès de l’appli depuis ton compte Google (<em>Sécurité → Applications tierces</em>) ou GitHub (<em>Settings → Applications → Authorized OAuth Apps</em>).</li>
+      <li>Si tu penses que tes droits ne sont pas respectés, tu peux adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer">CNIL</a>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Contact</h2>
+    <p>L’application est un projet d’élève, gratuit et sans publicité, partagé avec la classe. Pour toute question sur tes données, ou si tu ne peux pas utiliser les boutons de l’appli : rejoins le serveur Discord <a href="https://discord.gg/s5RPFCD8uy" rel="noopener noreferrer">Révision E4</a> et envoie un <strong>message privé</strong> à l’administrateur.</p>
+    <p class="note">N’écris jamais ton adresse e-mail ou d’autres informations personnelles dans un salon public du Discord.</p>
+  </section>
+
+  <p class="muted">Dernière mise à jour : 17 décembre 2026 · <a href="./">Ouvrir l’application</a></p>
+</main>
+</body>
+</html>

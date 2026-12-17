@@ -440,6 +440,13 @@ jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direc
 - **Modalités** (durées, coefficients, CCF ou ponctuel) : les durées proposées par le chrono sont **indicatives** ;
   celles de ta convocation font foi.
 
+## Confidentialité
+
+Règles de confidentialité publiques (données stockées, où, pourquoi, durée, export, suppression, contact) :
+<https://baexs.github.io/revision-bts/confidentialite.html> — fichier `confidentialite.html`, page statique sans
+JavaScript, aussi liée depuis l’appli (*Plus*, en bas de page). C’est l’adresse à donner à Google pour l’écran de
+consentement OAuth.
+
 ## Contenu du dossier
 
 | Fichier / dossier | Rôle |
@@ -454,6 +461,7 @@ jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direc
 | `docs/couverture-physique-E4.md` | tableau de couverture des capacités de physique de l’E4 (option A) |
 | `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
+| `confidentialite.html` | règles de confidentialité publiques (page statique, sans JavaScript) |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |

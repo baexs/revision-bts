@@ -8,7 +8,10 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#1d2125">
 <script>/* thème choisi (sombre, clair ou automatique) appliqué avant le premier affichage */(function(){try{var m=localStorage.getItem('btsE4theme')||'auto',d=m==='light'||m==='dark'?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',d);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4NCiAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0iIzFkMjEyNSIvPg0KICA8cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iIzJhMmYzNSIvPg0KICA8ZyBmaWxsPSIjZTdlYWVkIj4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSIzOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI1NCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICA8cmVjdCB4PSI2Mi41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICA8cmVjdCB4PSI0OC41IiB5PSI0NyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjgiIHJ4PSIzIi8+DQogICAgPHBvbHlnb24gcG9pbnRzPSI2My4yLDI0IDcxLDI0IDU3LjUsNTEuNSA0OS4zLDUxLjUiLz4NCiAgPC9nPg0KICA8Y2lyY2xlIGN4PSI3Ny41IiBjeT0iMTkiIHI9IjQuMiIgZmlsbD0iIzRjYzU2ZiIvPg0KICA8ZyBmaWxsPSIjMTIxNDE3Ij4NCiAgICA8cmVjdCB4PSIyMS41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iMjUiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICAgIDxyZWN0IHg9IjM2LjUiIHk9IjcwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTAiIHJ4PSIxLjIiLz48cmVjdCB4PSI0MCIgeT0iNjcuOCIgd2lkdGg9IjUiIGhlaWdodD0iMy4yIiByeD0iMC42Ii8+DQogICAgPHJlY3QgeD0iNTEuNSIgeT0iNzAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMCIgcng9IjEuMiIvPjxyZWN0IHg9IjU1IiB5PSI2Ny44IiB3aWR0aD0iNSIgaGVpZ2h0PSIzLjIiIHJ4PSIwLjYiLz4NCiAgICA8cmVjdCB4PSI2Ni41IiB5PSI3MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMS4yIi8+PHJlY3QgeD0iNzAiIHk9IjY3LjgiIHdpZHRoPSI1IiBoZWlnaHQ9IjMuMiIgcng9IjAuNiIvPg0KICA8L2c+DQo8L3N2Zz4NCg==" type="image/svg+xml">
+
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12845,7 +12848,7 @@ function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1
     '<button type="button" class="mode rv" data-help style="text-align:left;width:100%;font:inherit;color:inherit">'+gico('keyboard','#94a3b8','#475569',52)+'<div style="flex:1"><h3>Raccourcis clavier</h3><p>Pour aller plus vite sur PC</p></div>'+ico('arrow')+'</button>'+
     modeCard('#save','sync','#7dd3fc','#0369a1','Sauvegarde','Exporter / importer ta progression')+
     modeCard('#prio','star','#f472b6','#be185d','Priorités','Tes points faibles')+
-    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion.</p>','Plus');}
+    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion · <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Confidentialité</a></p>','Plus');}
 
 /* ================= PRIORITÉS ================= */
 function vPrio(){

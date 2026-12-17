@@ -359,7 +359,7 @@ function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1
     '<button type="button" class="mode rv" data-help style="text-align:left;width:100%;font:inherit;color:inherit">'+gico('keyboard','#94a3b8','#475569',52)+'<div style="flex:1"><h3>Raccourcis clavier</h3><p>Pour aller plus vite sur PC</p></div>'+ico('arrow')+'</button>'+
     modeCard('#save','sync','#7dd3fc','#0369a1','Sauvegarde','Exporter / importer ta progression')+
     modeCard('#prio','star','#f472b6','#be185d','Priorités','Tes points faibles')+
-    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion.</p>','Plus');}
+    '</div><p class="muted small" style="margin-top:26px">Révision E4 v'+VERSION+' · '+envName()+' · '+EXL.length+' exercices · '+REV.quiz.length+' questions de quiz · fonctionne hors connexion · <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Confidentialité</a></p>','Plus');}
 
 /* ================= PRIORITÉS ================= */
 function vPrio(){
