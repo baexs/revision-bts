@@ -462,6 +462,7 @@ consentement OAuth.
 | `scripts/anti-copie.js` | vérifie qu’aucun texte des supports de `cours/` n’est repris sur plus de 6 mots (aussi lancé par `npm test` quand `cours/` et `pdftotext` sont présents) |
 | `design-demo.html`, `design-demo/` | page de démonstration des trois directions visuelles proposées pour la v1.3 ; la direction A « baie de brassage » a été retenue (page non incluse dans l’appli) |
 | `confidentialite.html` | règles de confidentialité publiques (page statique, sans JavaScript) |
+| `connexion-appli.html`, `connexion-appli.js` | page de retour de la connexion depuis l’appli Windows : transmet le code à l’appli (revision-e4://), l’efface de l’adresse et affiche « Connexion réussie » |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |
