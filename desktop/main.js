@@ -16,6 +16,13 @@ const HOST = 'revision';
 const START_URL = 'app://' + HOST + '/index.html';
 const TITLE = 'Révision E4';
 
+// En-têtes HTTP en ASCII uniquement. Par défaut, Electron met le nom de l'appli (« Révision E4 »)
+// dans le User-Agent, et le « é » part en Latin-1 (octet 0xE9) : Supabase enregistre ce User-Agent
+// dans sa base (UTF-8) à la création de la session, qui échoue (« Database error granting user »).
+// Réglé avant tout usage du réseau, ce User-Agent vaut pour toutes les sessions (page, mises à jour).
+function asciiHeader(v) { return String(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, ''); }
+app.userAgentFallback = asciiHeader(app.userAgentFallback);
+
 // Le protocole app:// est déclaré « sécurisé » et « standard » : localStorage, fetch et
 // l'origine (app://revision) restent identiques d'une version à l'autre → la progression
 // est conservée après chaque mise à jour.

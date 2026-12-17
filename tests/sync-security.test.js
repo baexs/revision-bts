@@ -168,3 +168,19 @@ test('fichiers de la connexion : hors ligne, dans l’appli Windows, licence de 
   assert.ok(html.indexOf('src="sync-cloud.js') < html.indexOf('src="app.js'), 'chargés avant app.js');
   assert.ok(fs.existsSync(path.join(root, 'docs', 'configuration-connexion.md')));
 });
+
+test('appli Windows : en-têtes HTTP en ASCII (User-Agent sans « é », sinon Supabase refuse la session)', () => {
+  const main = read('desktop/main.js');
+  // réglé au démarrage, avant toute requête réseau (création de la fenêtre, mises à jour)
+  const set = main.indexOf('app.userAgentFallback = asciiHeader(app.userAgentFallback);');
+  assert.ok(set > 0 && set < main.indexOf('app.whenReady('), 'User-Agent corrigé avant le démarrage');
+  const fn = main.match(/function asciiHeader\(v\) \{[^\n]*\}/)[0];
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(fn + '; this.asciiHeader = asciiHeader;', ctx);
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) RévisionE4/2.0.0 Chrome/156.0 Electron/45.6.0 Safari/537.36';
+  const out = ctx.asciiHeader(ua);
+  assert.match(out, /^[\x20-\x7e]+$/, 'uniquement de l’ASCII imprimable');
+  assert.match(out, / RevisionE4\/2\.0\.0 /, 'accent retiré, nom lisible');
+  assert.equal(ctx.asciiHeader('Électron ç à ü\u0000 '), 'Electron c a u');
+  // les mises à jour (electron-updater) imposent leur propre User-Agent ASCII
+  assert.match(fs.readFileSync(path.join(root, 'node_modules', 'builder-util-runtime', 'out', 'httpExecutor.js'), 'utf8'), /headers\["User-Agent"\] = "electron-builder"/);
+});
