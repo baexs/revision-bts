@@ -752,26 +752,32 @@ function vCompte(){var Y=window.SYNC||{status:'off'},h='<div class="eyebrow">'+i
       '<div class="card dangerzone"><h3 style="margin-top:0">Supprimer mon compte et mes données</h3><p class="muted small">Efface définitivement ton compte et ta progression enregistrée en ligne. La progression de <b>cet appareil</b> est conservée (tu peux la remettre à zéro dans Plus → Sauvegarde).</p><button type="button" class="btn bad" data-act="acctdelete">Supprimer mon compte et mes données</button></div>';}
   h+='</div><p class="muted small" style="margin-top:16px"><a href="#confidentialite">Confidentialité : ce qui est stocké, où, pourquoi, comment tout supprimer</a></p>';
   setView(h,'Compte');}
-function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</div><h1>Confidentialité</h1><p class="lead">En mots simples : ce que l’appli garde sur toi, où, pourquoi, et comment tout effacer.</p>'+
+function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</div><h1>Confidentialité</h1><p class="lead">En mots simples : ce que l’appli garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.</p>'+
   '<div class="card rt">'+md(R`## Sans compte (par défaut)
 - Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
 - Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.
-- Pour tout effacer : Plus → Sauvegarde → Réinitialiser (ou effacer les données du site dans ton navigateur).
+- Ces données restent sur ton appareil tant que tu ne les effaces pas.
+- Pour tout effacer : Plus → Sauvegarde → Réinitialiser (ou efface les données du site dans ton navigateur, ou désinstalle l’appli Windows).
 
 ## Avec un compte (facultatif)
-| Ce qui est stocké | Où | Pourquoi |
-|---|---|---|
-| L’**identifiant de ton compte** et l’adresse e-mail fournie par Google ou GitHub | Supabase (service d’authentification), serveurs dans l’Union européenne si le projet y est créé | Te reconnaître quand tu te connectes |
-| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans une base de données Supabase, liée à ton identifiant | La retrouver sur tes autres appareils |
+| Ce qui est stocké | Où | Pourquoi | Combien de temps |
+|---|---|---|---|
+| L’**identifiant de ton compte**, l’adresse e-mail, le nom et le lien vers la photo de profil fournis par Google ou GitHub, le service utilisé et les dates de connexion | Supabase (authentification et base de données) | Te reconnaître quand tu te connectes (l’appli n’affiche que ton e-mail, ici) | Jusqu’à la suppression de ton compte |
+| Ta **progression** (le même contenu que sur l’appareil) | Une seule ligne dans la base Supabase, liée à ton identifiant | La retrouver sur tes autres appareils | Jusqu’à la suppression de ton compte |
+| Pour chaque appareil connecté : adresse IP et type de navigateur de la session | Supabase | Garder ta session ouverte et la sécuriser | Jusqu’à la déconnexion ou la suppression du compte |
+| Journaux techniques du service | Supabase | Faire fonctionner et protéger le service | 1 jour |
 - **Aucun mot de passe** n’est créé : la connexion passe par Google ou GitHub. L’appli ne demande que l’accès de base au profil et à l’e-mail, **jamais** à tes dépôts GitHub, à ton Drive ou à tes contacts.
 - Une règle de sécurité dans la base (« Row Level Security ») garantit que **chaque compte ne peut lire, modifier ou supprimer que sa propre ligne**.
 - Rien n’est vendu, partagé ou utilisé pour de la publicité. Il n’y a ni traceur ni statistique d’usage.
+- Si l’application s’arrête un jour, le projet Supabase et toutes ses données seront supprimés.
 
 ## Tes droits (RGPD)
-- **Voir et récupérer** tes données : Compte → *Exporter mes données* (fichier JSON).
-- **Tout supprimer** : Compte → *Supprimer mon compte et mes données*. La suppression est **réelle et immédiate** sur le serveur (compte et progression).
-- **Arrêter** : *Se déconnecter* coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais *Plus → Sauvegarde → Réinitialiser*.
-- Pour toute question, contacte la personne qui a partagé l’appli avec ta classe.`)+'</div>';
+- **Voir et récupérer** tes données : Compte → Exporter mes données (fichier JSON). Sans compte : Plus → Sauvegarde → Exporter.
+- **Tout supprimer** : Compte → Supprimer mon compte et mes données. La suppression est **réelle et immédiate** sur le serveur (compte et progression).
+- **Arrêter** : Se déconnecter coupe la synchronisation ; ta progression reste sur l’appareil. Sur un ordinateur partagé, déconnecte-toi puis fais Plus → Sauvegarde → Réinitialiser.
+- Tu peux aussi retirer l’accès de l’appli depuis ton compte Google (Sécurité → Applications tierces) ou GitHub (Settings → Applications → Authorized OAuth Apps).
+- Si tu penses que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL.`)+'</div>'+
+  '<div class="card rt" style="margin-top:16px"><h2 style="margin-top:0">Contact</h2><p>Pour toute question sur tes données : rejoins le serveur Discord <a href="https://discord.gg/s5RPFCD8uy" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Révision E4</a> et envoie un <strong>message privé</strong> à l’administrateur. N’écris jamais d’informations personnelles dans un salon public.</p><p class="muted small">Version publique de cette page : <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">baexs.github.io/revision-bts/confidentialite.html</a></p></div>';
   setView(h,'Confidentialité');}
 
 /* ================= événements ================= */

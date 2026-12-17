@@ -93,8 +93,11 @@ test('CSP stricte : pas de script externe ni inline non autorisé, connexions li
 
 test('redirections : liste blanche stricte (égalité exacte), jamais d’adresse fournie par l’URL', () => {
   const cloud = read('sync-cloud.js');
-  assert.match(cloud, /var here = location\.origin \+ location\.pathname;\n\s*return \(CFG\.redirects \|\| \[\]\)\.indexOf\(here\) >= 0 \? here : null;/);
+  assert.match(cloud, /var here = location\.origin \+ location\.pathname;\s*return \(CFG\.redirects \|\| \[\]\)\.indexOf\(here\) >= 0 \? here : null;/);
   assert.match(cloud, /flowType: 'pkce'/);
+  // le fournisseur est vérifié avant de quitter l'appli (pas de page d'erreur brute), sans cookie envoyé
+  assert.match(cloud, /return providerEnabled\(provider\)\.then\(function \(\) \{\s*return client\.auth\.signInWithOAuth/);
+  assert.match(cloud, /credentials: 'omit'/);
   assert.doesNotMatch(cloud, /searchParams\.get\('(?:next|redirect|returnTo|url)'\)/, 'pas de redirection pilotée par un paramètre');
   // exécution réelle de redirectTo() dans un faux navigateur
   const run = (href) => {

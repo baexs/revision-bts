@@ -451,6 +451,10 @@ vide, la connexion est masquée.
   Google et GitHub, URL de redirection exactes, script SQL `supabase/schema.sql`), puis recopier **uniquement** l’URL
   du projet et la clé publique (`sb_publishable_…` ou « anon ») dans `sync-config.js` et lancer
   `node scripts/sync-version.js` (régénère la CSP avec le domaine Supabase).
+- **Coût : 0 €**, uniquement des offres gratuites et sans carte bancaire (Supabase *Free* : 50 000 comptes
+  actifs par mois, base de 500 Mo ; Google et GitHub OAuth gratuits). Un projet Supabase gratuit **se met en
+  pause après une semaine sans utilisation** : la progression reste sur les appareils, et il suffit de cliquer
+  sur *Restore project* dans le tableau de bord pour que tout se resynchronise.
 - **Ce qui est stocké** : une ligne par compte dans la table `progress` (identifiant du compte, progression JSON
   ≤ 512 Ko, date). **Row Level Security** : chacun ne lit, crée, modifie et supprime **que sa ligne** ; sans compte,
   rien n’est accessible. « Supprimer mon compte » appelle `delete_my_account()` (supprime la ligne et le compte).

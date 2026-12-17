@@ -154,6 +154,16 @@
   function bump(m) { var o = {}, now = Date.now(); Object.keys(m || {}).forEach(function (p) { o[p] = m[p] < 0 ? -now : now; }); return o; }
 
   /* ---------- connexion / déconnexion ---------- */
+  var NAMES = { google: 'Google', github: 'GitHub' };
+  function providerEnabled(provider) {
+    if (navigator.onLine === false) return Promise.reject(new Error('Hors ligne : connecte-toi à Internet pour te connecter'));
+    return fetch(ORIGIN + '/auth/v1/settings', { headers: { apikey: CFG.key }, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .catch(function () { throw new Error('Service de connexion injoignable pour le moment, réessaie plus tard'); })
+      .then(function (s) {
+        if (!(s && s.external && s.external[provider] === true)) throw new Error('La connexion avec ' + NAMES[provider] + ' n’est pas encore activée');
+      });
+  }
   SYNC.login = function (provider) {
     if (!SYNC.configured) return Promise.reject(new Error('Connexion non activée'));
     if ((CFG.providers || []).indexOf(provider) < 0 || ['google', 'github'].indexOf(provider) < 0) return Promise.reject(new Error('Fournisseur non autorisé'));
@@ -162,7 +172,10 @@
     if (app && app.flush) app.flush();
     var opts = { redirectTo: to };
     if (DESK) opts.skipBrowserRedirect = true;
-    return client.auth.signInWithOAuth({ provider: provider, options: opts }).then(function (r) {
+    // avant de quitter l'appli : le fournisseur est-il activé dans le projet ? (évite une page d'erreur brute)
+    return providerEnabled(provider).then(function () {
+      return client.auth.signInWithOAuth({ provider: provider, options: opts });
+    }).then(function (r) {
       if (r.error) throw r.error;
       if (DESK) return window.desktop.auth.open(r.data.url).then(function (ok) { if (!ok) throw new Error('Ouverture du navigateur refusée'); });
     });

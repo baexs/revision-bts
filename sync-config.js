@@ -5,8 +5,8 @@
    Tant que url et key sont vides, la connexion est masquée et l'appli fonctionne comme avant.
    Le contenu entre accolades doit rester du JSON valide (relu par l'appli Windows et par les scripts). */
 window.SYNC_CONFIG = {
-  "url": "",
-  "key": "",
+  "url": "https://amkjspiktbgmnnabyuln.supabase.co",
+  "key": "sb_publishable_iDrSeqGrtGt_CwV0yw84dQ_6n5Dd4Pm",
   "redirects": ["https://baexs.github.io/revision-bts/", "http://localhost:8765/"],
   "desktopRedirect": "revision-e4://auth/callback",
   "providers": ["google", "github"]
