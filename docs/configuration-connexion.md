@@ -245,7 +245,7 @@ e-mail environ une semaine avant). Un petit workflow GitHub appelle la base rég
    - **Name** `SUPABASE_PUBLISHABLE_KEY`, **Secret** : la clé publique `sb_publishable_…`
      (jamais la clé `service_role` ni une clé `sb_secret_…`).
 3. **Actions** → *Supabase keepalive* → **Run workflow** pour tester : le job doit être vert
-   (« Réponse HTTP 200 »). Ensuite il tourne tout seul tous les 3 jours ; s’il échoue, GitHub t’envoie un e-mail.
+   (« Réponse HTTP 200 »). Ensuite il tourne tout seul deux fois par jour (06:17 et 18:17 UTC) ; s’il échoue, GitHub t’envoie un e-mail.
 
 **Règle des 60 jours de GitHub** : dans un dépôt public, les workflows planifiés sont désactivés
 automatiquement après 60 jours **sans activité sur le dépôt** (aucun commit, etc. ; les exécutions du

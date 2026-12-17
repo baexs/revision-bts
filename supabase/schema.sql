@@ -94,7 +94,7 @@ grant execute on function public.delete_my_account() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Maintien en activité (offre gratuite : pause après ~7 jours sans requête)
--- Appelée tous les 3 jours par .github/workflows/keepalive.yml via
+-- Appelée deux fois par jour par .github/workflows/keepalive.yml via
 -- POST /rest/v1/rpc/keepalive avec la clé publique. Ne lit ni n'écrit
 -- AUCUNE donnée : renvoie seulement l'heure du serveur.
 -- SECURITY INVOKER (droits de l'appelant, ici anon) et search_path vide.

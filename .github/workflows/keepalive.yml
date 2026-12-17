@@ -1,11 +1,11 @@
 # Maintient le projet Supabase (offre gratuite) en activité : un appel à public.keepalive()
-# tous les 3 jours. Le workflow échoue (e-mail de GitHub) si l'appel ne répond pas 200.
+# deux fois par jour. Le workflow échoue (e-mail de GitHub) si l'appel ne répond pas 200.
 # Secrets du dépôt nécessaires : SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY (clé publique uniquement).
 name: Supabase keepalive
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'      # tous les 3 jours à 06:17 UTC (GitHub peut décaler de quelques minutes)
+    - cron: '17 6,18 * * *'     # deux fois par jour, 06:17 et 18:17 UTC (GitHub peut décaler de quelques minutes)
   workflow_dispatch:             # bouton « Run workflow » pour un test manuel
 
 permissions: {}                  # aucun accès au dépôt n'est nécessaire
