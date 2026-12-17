@@ -114,3 +114,19 @@ test('« Supprimer mon compte » : seulement le compte de la personne connectée
   await as('authenticated', '');
   await fails('select public.delete_my_account()', [], /non connecté/);
 });
+
+test('keepalive() : appelable sans compte, ne renvoie que l’heure, droits de l’appelant, search_path vide', async () => {
+  await as('anon', '');
+  const r = await rows('select public.keepalive() as t');
+  assert.ok(r[0].t instanceof Date && Math.abs(Date.now() - r[0].t.getTime()) < 5 * 60000, 'heure du serveur');
+  await fails('select * from public.progress');                         // anon ne voit toujours rien
+  await db.exec('reset role;');
+  const f = await rows("select prosecdef, proconfig, provolatile, pronargs, pg_get_functiondef(oid) as def from pg_proc where proname = 'keepalive'");
+  assert.equal(f.length, 1);
+  assert.equal(f[0].prosecdef, false, 'SECURITY INVOKER');
+  assert.deepEqual(f[0].proconfig, ['search_path=""']);
+  assert.equal(f[0].pronargs, 0);
+  assert.doesNotMatch(f[0].def, /progress|auth\.|insert|update|delete/i, 'aucune donnée lue ni écrite');
+  const acl = await rows("select has_function_privilege('anon', 'public.keepalive()', 'EXECUTE') as anon");
+  assert.equal(acl[0].anon, true);
+});

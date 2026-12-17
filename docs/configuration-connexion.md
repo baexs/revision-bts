@@ -22,7 +22,8 @@ un moyen de paiement, **c’est que tu n’es pas au bon endroit : arrête-toi e
 | **GitHub** (connexion GitHub) | gratuit | Une *OAuth App* est gratuite sur un compte GitHub normal. |
 | **GitHub Pages** (le site) | gratuit | Déjà utilisé pour l’appli (dépôt public). |
 
-> **Si la synchronisation s’arrête après des vacances** : le projet Supabase gratuit s’est mis en pause.
+> **Si la synchronisation s’arrête après des vacances** : le projet Supabase gratuit s’est mis en pause
+> (l’étape 8 l’évite en grande partie).
 > Les élèves ne perdent rien (leur progression reste sur leur appareil, l’appli affiche « Erreur de
 > synchro » et réessaie toute seule). Ouvre <https://supabase.com/dashboard>, choisis le projet et clique
 > sur **Restore project** (gratuit). Quelques minutes plus tard, tout se resynchronise automatiquement.
@@ -216,6 +217,43 @@ select
 from pg_proc p
 where p.oid = 'public.delete_my_account()'::regprocedure;
 ```
+
+## Étape 8 — Éviter la mise en pause du projet (conseillé)
+
+Supabase met en pause un projet gratuit qui reçoit trop peu de requêtes sur 7 jours (il prévient par
+e-mail environ une semaine avant). Un petit workflow GitHub appelle la base régulièrement.
+
+1. **SQL Editor** → *New query* : colle ce bloc (il est aussi à la fin de `supabase/schema.sql`) → **Run**.
+
+   ```sql
+   create or replace function public.keepalive()
+   returns timestamptz
+   language sql
+   stable
+   security invoker
+   set search_path = ''
+   as $$ select pg_catalog.now() $$;
+
+   revoke execute on function public.keepalive() from public;
+   grant execute on function public.keepalive() to anon;
+   ```
+
+   La fonction ne lit ni n’écrit aucune donnée : elle renvoie seulement l’heure du serveur.
+2. **GitHub** → dépôt `revision-bts` → **Settings** → **Secrets and variables** → **Actions** → onglet
+   *Secrets* → **New repository secret**, deux fois :
+   - **Name** `SUPABASE_URL`, **Secret** : l’URL du projet (`https://<ref>.supabase.co`) ;
+   - **Name** `SUPABASE_PUBLISHABLE_KEY`, **Secret** : la clé publique `sb_publishable_…`
+     (jamais la clé `service_role` ni une clé `sb_secret_…`).
+3. **Actions** → *Supabase keepalive* → **Run workflow** pour tester : le job doit être vert
+   (« Réponse HTTP 200 »). Ensuite il tourne tout seul tous les 3 jours ; s’il échoue, GitHub t’envoie un e-mail.
+
+**Règle des 60 jours de GitHub** : dans un dépôt public, les workflows planifiés sont désactivés
+automatiquement après 60 jours **sans activité sur le dépôt** (aucun commit, etc. ; les exécutions du
+workflow lui-même ne comptent pas). Pour l’éviter :
+- pousse au moins un commit tous les 2 mois (une nouvelle version de l’appli suffit) ;
+- s’il a été désactivé : **Actions** → *Supabase keepalive* → **Enable workflow**, puis **Run workflow** ;
+- dernier filet de sécurité : l’e-mail d’avertissement de Supabase une semaine avant la pause
+  (ouvrir le projet dans le tableau de bord suffit alors à le réveiller).
 
 ## En cas de fuite d’un secret
 
