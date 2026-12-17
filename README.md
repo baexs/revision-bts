@@ -500,6 +500,7 @@ consentement OAuth.
 | `docs/configuration-connexion.md` | mise en service pas à pas de la connexion (Supabase, Google, GitHub) |
 | `scripts/csp.js` | génère la politique de sécurité du contenu de `index.html` (aussi appliquée par l’appli Windows) |
 | `confidentialite.html` | règles de confidentialité publiques (page statique, sans JavaScript) |
+| `connexion-appli.html`, `connexion-appli.js` | page de retour de la connexion depuis l’appli Windows : transmet le code à l’appli (revision-e4://), l’efface de l’adresse et affiche « Connexion réussie » |
 | `changelog.json` | notes de version (« Quoi de neuf ») |
 | `version.js` | numéro de version, **généré** depuis `package.json` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | partie PWA (hors-ligne, installation) |

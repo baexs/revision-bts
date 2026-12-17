@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<title>Connexion · Révision E4</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Barlow";src:url(fonts/barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{color-scheme:dark;--bg:#1d2125;--s1:#2a2f35;--s3:#3b424a;--l1:#363c43;--l2:#454d56;--tx:#e7eaed;--tx2:#c9cfd5;--mut:#a9b2bb;--hi:#fff;--ok:#4cc56f;--bad:#f5978f;--btn:#2a6fc0;
+  --disp:"Barlow Condensed","Bahnschrift","Arial Narrow",system-ui,sans-serif;--sans:"Barlow","Bahnschrift","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#cfd4d9;--s1:#e8ebee;--s3:#cdd3d9;--l1:#c3c9cf;--l2:#a9b1b9;--tx:#1b2026;--tx2:#2e353d;--mut:#454e58;--hi:#0d1014;--ok:#176b35;--bad:#a3261e;--btn:#1f5fa8}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans);padding:24px 16px}
+main{width:100%;max-width:520px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.logo{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;background:var(--s3);border:1px solid var(--l2);font:700 18px var(--disp);color:var(--hi)}
+.brand b{display:block;font:700 22px/1.05 var(--disp)}
+.brand small{color:var(--mut);font-size:13px}
+.card{background:var(--s1);border:1px solid var(--l1);border-radius:8px;padding:22px}
+h1{font:700 30px/1.1 var(--disp);margin:0 0 10px}
+.ok h1{color:var(--ok)}.ko h1{color:var(--bad)}
+p{margin:8px 0;color:var(--tx2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:6px;border:1px solid var(--l2);background:var(--s3);color:var(--tx);font:600 15px var(--sans);text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--btn);border-color:transparent;color:#fff}
+.btn:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.muted{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="logo" aria-hidden="true">E4</span><div><b>Révision E4</b><small>Connexion depuis l’appli Windows</small></div></div>
+
+  <section class="card" id="wait" aria-live="polite">
+    <h1>Retour vers l’appli…</h1>
+    <noscript><p>JavaScript est désactivé : retourne dans l’appli Révision E4 et recommence la connexion.</p></noscript>
+  </section>
+
+  <section class="card ok" id="ok" hidden aria-live="polite">
+    <h1>Connexion réussie</h1>
+    <p>Tu peux fermer cet onglet et revenir dans l’appli.</p>
+    <p class="muted">Si ton navigateur demande « Ouvrir Révision E4 ? », clique sur <strong>Ouvrir</strong>. Si l’appli ne s’est pas ouverte, utilise le bouton ci-dessous.</p>
+    <div class="row">
+      <a class="btn pri" id="again" href="#">Rouvrir l’appli</a>
+      <button type="button" class="btn" id="close">Fermer cet onglet</button>
+    </div>
+  </section>
+
+  <section class="card ko" id="ko" hidden aria-live="polite">
+    <h1>Connexion annulée</h1>
+    <p>La connexion n’a pas abouti. Retourne dans l’appli Révision E4 et recommence.</p>
+    <div class="row">
+      <a class="btn pri" id="again-ko" href="#">Revenir dans l’appli</a>
+      <button type="button" class="btn" id="close-ko">Fermer cet onglet</button>
+    </div>
+  </section>
+</main>
+<script src="connexion-appli.js"></script>
+</body>
+</html>
