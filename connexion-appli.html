@@ -33,6 +33,7 @@ p{margin:8px 0;color:var(--tx2)}
 .btn.pri{background:var(--btn);border-color:transparent;color:#fff}
 .btn:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .muted{color:var(--mut);font-size:14px}
+kbd{font:600 12px ui-monospace,Consolas,monospace;border:1px solid var(--l2);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -52,6 +53,7 @@ p{margin:8px 0;color:var(--tx2)}
       <a class="btn pri" id="again" href="#">Rouvrir l’appli</a>
       <button type="button" class="btn" id="close">Fermer cet onglet</button>
     </div>
+    <p class="muted" id="close-hint" hidden role="status">Ton navigateur ne laisse pas la page fermer cet onglet : ferme-le avec <kbd>Ctrl</kbd> + <kbd>W</kbd> (<kbd>⌘</kbd> + <kbd>W</kbd> sur Mac).</p>
   </section>
 
   <section class="card ko" id="ko" hidden aria-live="polite">
@@ -61,8 +63,9 @@ p{margin:8px 0;color:var(--tx2)}
       <a class="btn pri" id="again-ko" href="#">Revenir dans l’appli</a>
       <button type="button" class="btn" id="close-ko">Fermer cet onglet</button>
     </div>
+    <p class="muted" id="close-ko-hint" hidden role="status">Ton navigateur ne laisse pas la page fermer cet onglet : ferme-le avec <kbd>Ctrl</kbd> + <kbd>W</kbd> (<kbd>⌘</kbd> + <kbd>W</kbd> sur Mac).</p>
   </section>
 </main>
-<script src="connexion-appli.js"></script>
+<script src="connexion-appli.js?v=2"></script>
 </body>
 </html>
