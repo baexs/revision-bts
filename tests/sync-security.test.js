@@ -59,7 +59,7 @@ test('configuration : uniquement l’URL https et une clé publique', () => {
   if (cfg.url) assert.match(cfg.url, /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/);
   if (cfg.key) assert.ok(/^sb_publishable_/.test(cfg.key) || (jwtPayload(cfg.key) || {}).role === 'anon', 'clé publique uniquement');
   assert.deepEqual(cfg.redirects, ['https://baexs.github.io/revision-bts/', 'http://localhost:8765/']);
-  assert.equal(cfg.desktopRedirect, 'revision-e4://auth/callback');
+  assert.equal(cfg.desktopRedirect, 'https://baexs.github.io/revision-bts/connexion-appli.html');
   assert.deepEqual(cfg.providers, ['google', 'github']);
   // l'appli refuse une clé secrète même si quelqu'un l'y collait
   const cloud = read('sync-cloud.js');
@@ -125,13 +125,15 @@ test('appli Windows : connexion dans le navigateur du système, seule l’adress
   // isAllowedAuthUrl et handleAuthUrl exécutées avec une configuration de test
   const body = main.slice(main.indexOf('function syncOrigin()'), main.search(/\r?\nconst MIME/));
   const sent = [];
-  const ctx = { URL, Date, fs: { readFileSync: () => 'window.SYNC_CONFIG = {"url":"https://abcdefghij.supabase.co"};' }, path: { join: (...a) => a.join('/') }, ROOT: '.', AUTH_SCHEME: 'revision-e4', AUTH_CALLBACK: 'revision-e4://auth/callback', mainWin: { isDestroyed: () => false, isMinimized: () => false, focus() {}, restore() {}, webContents: { send: (c, p) => sent.push(p) } } };
+  const ctx = { URL, Date, fs: { readFileSync: () => 'window.SYNC_CONFIG = {"url":"https://abcdefghij.supabase.co"};' }, path: { join: (...a) => a.join('/') }, ROOT: '.', AUTH_SCHEME: 'revision-e4', AUTH_CALLBACK: 'revision-e4://auth/callback', AUTH_RETURN: 'https://baexs.github.io/revision-bts/connexion-appli.html', mainWin: { isDestroyed: () => false, isMinimized: () => false, focus() {}, restore() {}, webContents: { send: (c, p) => sent.push(p) } } };
   vm.createContext(ctx); vm.runInContext(body + '; this.isAllowedAuthUrl = isAllowedAuthUrl; this.handleAuthUrl = handleAuthUrl; this.arm = () => { authPendingUntil = Date.now() + 60000; };', ctx);
-  const ok = 'https://abcdefghij.supabase.co/auth/v1/authorize?provider=github&redirect_to=revision-e4%3A%2F%2Fauth%2Fcallback&code_challenge=abc&code_challenge_method=s256';
+  const ok = 'https://abcdefghij.supabase.co/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent('https://baexs.github.io/revision-bts/connexion-appli.html') + '&code_challenge=abc&code_challenge_method=s256';
   assert.equal(ctx.isAllowedAuthUrl(ok), true);
   assert.equal(ctx.isAllowedAuthUrl(ok.replace('abcdefghij.supabase.co', 'evil.example')), false);
   assert.equal(ctx.isAllowedAuthUrl(ok.replace('provider=github', 'provider=facebook')), false);
-  assert.equal(ctx.isAllowedAuthUrl(ok.replace('revision-e4%3A%2F%2Fauth%2Fcallback', 'https%3A%2F%2Fevil.example')), false);
+  assert.equal(ctx.isAllowedAuthUrl(ok.replace(encodeURIComponent('https://baexs.github.io/revision-bts/connexion-appli.html'), 'https%3A%2F%2Fevil.example')), false);
+  assert.equal(ctx.isAllowedAuthUrl(ok.replace(encodeURIComponent('https://baexs.github.io/revision-bts/connexion-appli.html'), encodeURIComponent('revision-e4://auth/callback'))), false, 'ancien retour direct refusé');
+  assert.equal(ctx.isAllowedAuthUrl(ok.replace('connexion-appli.html', 'connexion-appli.html.evil')), false, 'égalité exacte');
   assert.equal(ctx.isAllowedAuthUrl(ok.replace('&code_challenge=abc&code_challenge_method=s256', '')), false, 'PKCE obligatoire');
   assert.equal(ctx.isAllowedAuthUrl('file:///C:/Windows/System32/calc.exe'), false);
   // retour : ignoré si aucune connexion n'est en cours, seul un code bien formé est transmis
@@ -183,4 +185,25 @@ test('appli Windows : en-têtes HTTP en ASCII (User-Agent sans « é », sinon S
   assert.equal(ctx.asciiHeader('Électron ç à ü\u0000 '), 'Electron c a u');
   // les mises à jour (electron-updater) imposent leur propre User-Agent ASCII
   assert.match(fs.readFileSync(path.join(root, 'node_modules', 'builder-util-runtime', 'out', 'httpExecutor.js'), 'utf8'), /headers\["User-Agent"\] = "electron-builder"/);
+});
+
+test('appli Windows : retour par la page connexion-appli.html (liste blanche exacte) et aucune fenêtre dans la copie qui transmet le lien', () => {
+  const PAGE = 'https://baexs.github.io/revision-bts/connexion-appli.html';
+  const cloud = read('sync-cloud.js');
+  const run = (desktopRedirect) => {
+    const ctx = { window: { desktop: { auth: {} } }, location: { origin: 'app://revision', pathname: '/index.html', protocol: 'app:', search: '', hash: '' }, console, URL, URLSearchParams,
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, navigator: {}, document: { addEventListener() {} }, atob: (s) => Buffer.from(s, 'base64').toString('binary'), setTimeout, clearTimeout };
+    ctx.window.SYNC_CONFIG = Object.assign(JSON.parse(read('sync-config.js').match(/SYNC_CONFIG\s*=\s*(\{[\s\S]*?\});/)[1]), desktopRedirect === undefined ? {} : { desktopRedirect });
+    vm.createContext(ctx); vm.runInContext(cloud, ctx);
+    return [ctx.window.SYNC.desktop, ctx.window.SYNC.redirectTo()];
+  };
+  assert.deepEqual(run(), [true, PAGE], 'configuration actuelle');
+  assert.deepEqual(run('revision-e4://auth/callback'), [true, null], 'ancien retour direct refusé');
+  assert.deepEqual(run('https://evil.example/connexion-appli.html'), [true, null]);
+  // la page de retour existe et ne transmet que vers revision-e4://auth/callback
+  assert.match(read('connexion-appli.js'), /var APP = 'revision-e4:\/\/auth\/callback';/);
+  // la copie lancée par Windows pour transmettre le lien ne crée aucune fenêtre
+  const main = read('desktop/main.js');
+  assert.match(main, /const GOT_LOCK = app\.requestSingleInstanceLock\(\);\s*if \(!GOT_LOCK\) \{\s*app\.quit\(\);\s*\}/);
+  assert.match(main, /app\.whenReady\(\)\.then\(async \(\) => \{\s*if \(!GOT_LOCK\) return;/);
 });

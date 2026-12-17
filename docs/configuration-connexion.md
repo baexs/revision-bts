@@ -36,7 +36,7 @@ par exemple `abcdefghijklmnop` dans `https://abcdefghijklmnop.supabase.co`).
 |---|---|
 | Retour de Google et de GitHub vers Supabase (« callback ») | `https://<ref>.supabase.co/auth/v1/callback` |
 | Site de l’appli (Site URL de Supabase) | `https://baexs.github.io/revision-bts/` |
-| Retour vers l’appli Windows | `revision-e4://auth/callback` |
+| Retour vers l’appli Windows (page qui rouvre l’appli par `revision-e4://`) | `https://baexs.github.io/revision-bts/connexion-appli.html` |
 | Tests sur ton PC (facultatif, à retirer ensuite) | `http://localhost:8765/` |
 
 ---
@@ -140,7 +140,7 @@ Supabase ne demande à GitHub que l’adresse e-mail et le profil public : **auc
    - **Site URL** : `https://baexs.github.io/revision-bts/` ;
    - **Redirect URLs** : ajoute **exactement** ces adresses, sans étoile :
      - `https://baexs.github.io/revision-bts/`
-     - `revision-e4://auth/callback`
+     - `https://baexs.github.io/revision-bts/connexion-appli.html` (retour de l’appli Windows)
      - `http://localhost:8765/` (pour les tests sur ton PC ; tu pourras la retirer ensuite)
 
    Supabase refusera tout retour vers une autre adresse.

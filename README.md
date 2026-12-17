@@ -466,7 +466,7 @@ vide, la connexion est masquée.
 - **Sécurité** : seule la clé publique est dans le code (jamais `service_role`, `sb_secret_…` ni secret OAuth : un
   test fait échouer `npm test` sinon) ; connexion **PKCE** ; redirection uniquement vers une adresse de la liste
   blanche ; **CSP** stricte générée par `scripts/csp.js` (scripts locaux uniquement, `connect-src` limité au projet) ;
-  appli Windows : connexion dans le **navigateur du système**, retour par le protocole `revision-e4://auth/callback`
+  appli Windows : connexion dans le **navigateur du système**, retour par la page `connexion-appli.html` (GitHub Pages), qui rouvre l’appli par `revision-e4://auth/callback`
   vérifié par le processus principal. La version « un fichier » n’a pas de connexion.
 - **Tests** : `tests/sync-merge.test.js` (fusion : appareil vide, compte vide, conflits, hors ligne, suppressions),
   `tests/sync-rls.test.js` (règles RLS rejouées dans un vrai PostgreSQL avec PGlite : deux comptes, sans compte,

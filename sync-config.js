@@ -8,6 +8,6 @@ window.SYNC_CONFIG = {
   "url": "https://amkjspiktbgmnnabyuln.supabase.co",
   "key": "sb_publishable_iDrSeqGrtGt_CwV0yw84dQ_6n5Dd4Pm",
   "redirects": ["https://baexs.github.io/revision-bts/", "http://localhost:8765/"],
-  "desktopRedirect": "revision-e4://auth/callback",
+  "desktopRedirect": "https://baexs.github.io/revision-bts/connexion-appli.html",
   "providers": ["google", "github"]
 };

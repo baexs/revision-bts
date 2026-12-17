@@ -11,6 +11,7 @@
   var CFG = window.SYNC_CONFIG || {}, Core = window.SyncCore;
   var K = { meta: 'btsE4sync.meta', snap: 'btsE4sync.snap', linked: 'btsE4sync.linked', backup: 'btsE4sync.backup', last: 'btsE4sync.last' };
   var DESK = !!(window.desktop && window.desktop.auth && location.protocol === 'app:');
+  var DESK_RETURN = 'https://baexs.github.io/revision-bts/connexion-appli.html';   // page de retour (transmet le code par revision-e4://)
   var DELAY = 6000, RETRY = 60000, REFRESH = 120000;
   var SYNC = window.SYNC = { status: 'off', user: null, configured: false, last: 0, error: '', desktop: DESK };
   var listeners = [], app = null, client = null, tPush = null, tRetry = null, running = false, dirty = false, meta = {}, snap = null;
@@ -33,7 +34,7 @@
 
   /* ---------- adresse de retour : liste blanche stricte ---------- */
   function redirectTo() {
-    if (DESK) return CFG.desktopRedirect === 'revision-e4://auth/callback' ? CFG.desktopRedirect : null;
+    if (DESK) return CFG.desktopRedirect === DESK_RETURN ? DESK_RETURN : null;
     var here = location.origin + location.pathname;
     return (CFG.redirects || []).indexOf(here) >= 0 ? here : null;
   }

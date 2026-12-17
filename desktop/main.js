@@ -30,17 +30,22 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
 ]);
 
-// Une seule instance de l'application à la fois
-if (!app.requestSingleInstanceLock()) {
+// Une seule instance de l'application à la fois. La copie que Windows lance pour transmettre un lien
+// revision-e4:// s'arrête aussitôt, sans créer de fenêtre : le lien part vers la première instance.
+const GOT_LOCK = app.requestSingleInstanceLock();
+if (!GOT_LOCK) {
   app.quit();
 }
 
 /* ---------- connexion facultative (Supabase) : navigateur du système + protocole revision-e4:// ----------
    La page ne s'ouvre JAMAIS dans une fenêtre Electron (règles de Google) : on ouvre le navigateur
-   habituel, puis Supabase renvoie vers revision-e4://auth/callback?code=… ; Windows relance l'appli,
-   qui transmet uniquement le code (PKCE : inutilisable sans le secret gardé par la page). */
+   habituel ; Supabase y renvoie vers la page connexion-appli.html (GitHub Pages), qui transmet le code
+   par revision-e4://auth/callback?code=… puis affiche « Connexion réussie » (l'onglet ne charge plus
+   sans fin) ; Windows relance l'appli, qui transmet uniquement le code (PKCE : inutilisable sans le
+   secret gardé par la page). */
 const AUTH_SCHEME = 'revision-e4';
 const AUTH_CALLBACK = AUTH_SCHEME + '://auth/callback';
+const AUTH_RETURN = 'https://baexs.github.io/revision-bts/connexion-appli.html';
 if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient(AUTH_SCHEME, process.execPath, [path.resolve(process.argv[1])]);
 else app.setAsDefaultProtocolClient(AUTH_SCHEME);
 function syncOrigin() {
@@ -52,14 +57,14 @@ function syncOrigin() {
 }
 let authPendingUntil = 0;
 // N'ouvre que la page d'autorisation du projet Supabase configuré, pour Google ou GitHub, en PKCE,
-// avec retour vers revision-e4://auth/callback : aucune autre adresse ne peut être ouverte par ce biais.
+// avec retour vers la page connexion-appli.html : aucune autre adresse ne peut être ouverte par ce biais.
 function isAllowedAuthUrl(raw) {
   const origin = syncOrigin();
   if (!origin) return false;
   let u; try { u = new URL(raw); } catch (e) { return false; }
   const q = u.searchParams;
   return u.origin === origin && u.pathname === '/auth/v1/authorize' && !u.username && !u.password &&
-    ['google', 'github'].includes(q.get('provider')) && q.get('redirect_to') === AUTH_CALLBACK &&
+    ['google', 'github'].includes(q.get('provider')) && q.get('redirect_to') === AUTH_RETURN &&
     !!q.get('code_challenge') && /^s256$/i.test(q.get('code_challenge_method') || '');
 }
 function handleAuthUrl(raw) {
@@ -262,6 +267,7 @@ async function purgeOldCachesIfNewVersion() {
 }
 
 app.whenReady().then(async () => {
+  if (!GOT_LOCK) return;                          // copie lancée pour transmettre un lien : aucune fenêtre
   Menu.setApplicationMenu(null);
   protocol.handle('app', serveApp);
   await purgeOldCachesIfNewVersion();
