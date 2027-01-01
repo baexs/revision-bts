@@ -2,7 +2,7 @@
    Une salle en gradins circulaires. Le cœur est au centre, les baies lui font face.
    Un secteur = une épreuve, une zone = un thème, une baie = un chapitre, un serveur et son voyant = un exercice.
    Angle 0 : le fond de la salle (-z). Il augmente vers la droite. Position = (r sin a, y, -r cos a). Unité : le mètre. */
-export const L = 1.24, D = 0.95, H = 2.35, PAS = 3.8, MARCHE = 1.35, GR = 3, LOIN = 4, ECART = 1.32, PASSAGE = 1.05;
+export const L = 1.24, D = 0.95, H = 2.35, PAS = 3.5, MARCHE = 1.35, GR = 4, LOIN = 4, ECART = 1.32, PASSAGE = 1.05;
 
 export function plan(secteurs) {
   const res = (F0) => {
@@ -14,7 +14,7 @@ export function plan(secteurs) {
     return { F, S, somme: S.reduce((a, x) => a + x.parts.reduce((b, p) => b + p.w, 0), 0) };
   };
   // un thème qui a beaucoup de chapitres occupe une part de la salle, sur tous les gradins
-  function part(z, F) { for (let w = 0.05; w < 3; w += 0.002) { const m = F.slice(0, GR).map((r) => Math.max(0, Math.floor((w * r - PASSAGE) / ECART))), t = m.reduce((a, b) => a + b, 0); if (t >= z.chap.length) { let trop = t - z.chap.length, k = 0; while (trop > 0) { if (m[k] > 1) { m[k]--; trop--; } k = (k + 1) % GR; } return { w, zones: [z], rangs: m.map((n, i) => [[z, n, i]]) }; } } }
+  function part(z, F) { for (let w = 0.05; w < 3; w += 0.002) { const m = F.slice(0, GR).map((r) => Math.max(0, Math.floor((w * r - PASSAGE) / ECART))), t = m.reduce((a, b) => a + b, 0); if (t >= z.chap.length) { let trop = t - z.chap.length, k = 0; while (trop > 0) { if (m[k] > 1 || trop > GR) { m[k]--; trop--; } k = (k + 1) % GR; } return { w, zones: [z], rangs: m.map((n, i) => [[z, n, i]]) }; } } }
   // les petites épreuves : leurs thèmes se suivent le long des gradins
   function serre(s, F) {
     const Z = [...s.zones].sort((a, b) => b.chap.length - a.chap.length);

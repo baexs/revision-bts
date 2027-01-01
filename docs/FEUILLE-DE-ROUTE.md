@@ -1,6 +1,6 @@
 # Feuille de route
 
-Mise à jour : 1er janvier 2027 (version 2.5.0). Ce fichier est tenu à jour à chaque version.
+Mise à jour : 2 janvier 2027 (version 3.0.0). Ce fichier est tenu à jour à chaque version.
 
 La question posée pour chaque idée : **est-ce que ça fait gagner des points ou du temps à l'élève ?**
 Si la réponse est non, l'idée n'est pas faite.
@@ -18,7 +18,10 @@ Si la réponse est non, l'idée n'est pas faite.
 
 ## En cours
 
-**3.1.0, examen blanc complet** : plein écran, chrono, barème et bilan détaillé.
+**3.1.0, « Le réseau »** : tout le programme sous la forme d'un centre de données en 3D, avec les vraies données de progression.
+Détails dans [LE-RESEAU.md](LE-RESEAU.md). Pas de publication sans accord.
+
+Ensuite : **3.2.0, examen blanc complet**.
 
 ## À faire ensuite, une version par ajout
 
@@ -27,7 +30,7 @@ Si la réponse est non, l'idée n'est pas faite.
 | 1 | **Examen blanc complet** : plein écran, chrono, barème par élément attendu, bilan détaillé | Savoir exactement où partent les points, comme avec un correcteur. |
 | 2 | **Schémas animés à manipuler** : encapsulation, TCP, TLS, DHCP, ARP, routage, NAT, VLAN | Voir une trame changer à chaque étape fait comprendre ce que le texte n'explique pas. |
 | 3 | **Espace E5 et E6** : projet, preuves, questions du jury, répétition chronométrée | 2 exercices chacun aujourd'hui, c'est trop peu. |
-| 4 | **Carte de progression du programme** | Voir d'un coup d'œil ce qui est solide et ce qui est faible. |
+| 4 | **Carte de progression du programme** | Faite par « Le réseau » en 3.1.0. |
 | 5 | **Programme adaptatif jusqu'au jour J** | Chaque séance part de ce qui rapporte le plus de points. |
 | 6 | **Labo d'analyse de trames et missions réseau** vérifiés automatiquement | Plus de missions, du même niveau que l'épreuve. |
 | 7 | **Reprise exacte d'un appareil à l'autre** | Commencer sur PC, finir dans le bus. |

@@ -80,7 +80,7 @@
       "data/**",
       "vendor/**",
       "lab/**",
-      "local/**",
+      "reseau/**",
       "icons/**",
       "fonts/**",
       "package.json",
