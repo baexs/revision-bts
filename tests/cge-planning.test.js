@@ -72,7 +72,7 @@ test('Mes épreuves : planning dans la progression, texte honnête sur la synchr
   assert.doesNotMatch(js, /envoyées nulle part/); assert.match(js, /Avec un compte, elles te suivent/);
   assert.match(js, /id="mecd"/, 'compte à rebours');
   for (const h of ['#blancs', '#t/phys', '#ep/u3', '#ep/u3/sujet', '#ep/u2', '#ep/cge', '#ep/oral']) assert.ok(js.includes("'" + h + "'"), 'lien ' + h);
-  assert.match(js, /esc\(x\.s\)/); assert.match(js, /esc\(n\.l\|\|K\[1\]\)/);
+  assert.match(js, /esc\(mepSalle\(x\)\)/); assert.match(js, /esc\(n\.l\|\|K\[1\]\)/);
   // aucune donnée de planning dans le dépôt
   for (const f of fs.readdirSync(path.join(root, 'data'))) assert.doesNotMatch(read('data/' + f), /mesep/, f);
   assert.doesNotMatch(read('sw.js'), /mesep/);

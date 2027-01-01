@@ -36,7 +36,18 @@
   }
 
   /* ---------- feuille : monte du bas sur téléphone, fenêtre centrée sur PC ---------- */
-  let ouverte = null;
+  // Une feuille ouverte occupe une étape d'historique : le geste « retour » la ferme. Cette étape est rendue
+  // à la fermeture, sauf si une autre feuille la reprend aussitôt (question puis confirmation).
+  let ouverte = null, enRecul = false;
+  const marque = () => !!(history.state && history.state.feuille);
+  function rend() {
+    if (ouverte || enRecul || !marque()) return;
+    enRecul = true;
+    addEventListener('popstate', () => { enRecul = false; if (ouverte) ouverte.empile(); }, { once: true });
+    history.back();
+  }
+  // étape restée vide (on est parti ailleurs depuis une feuille) : on la saute
+  addEventListener('popstate', () => { if (!ouverte && !enRecul && marque()) history.back(); });
   function feuille(o) {
     if (ouverte) ouverte.ferme({ vite: true });
     const avant = document.activeElement, voile = document.createElement('div'), el = document.createElement('section');
@@ -52,15 +63,16 @@
     function ferme(p) {
       if (fermee) return; fermee = true; ouverte = null; p = p || {};
       document.documentElement.classList.remove('feuille-on'); document.removeEventListener('keydown', clavier, true); removeEventListener('popstate', recul);
-      if (!p.nav && !p.recul && history.state && history.state.feuille) history.back();
-      stop(); el.style.pointerEvents = 'none';
+      if (!p.nav && !p.recul) setTimeout(rend, 0);
+      stop(); el.inert = true; el.removeAttribute('aria-modal');
       if (p.vite || calme() || large()) retire(); else ressort(() => y, poser, haut(), p.v || 0, retire, 210, 28);
       if (o.fermee) o.fermee();
       if (!p.nav && avant && avant.focus && document.contains(avant)) { try { avant.focus({ preventScroll: true }); } catch (e) { /* élément parti */ } }
     }
     // le geste « retour » du téléphone ferme la feuille au lieu de quitter l'écran
     const recul = () => ferme({ recul: true });
-    try { history.pushState({ feuille: 1 }, ''); addEventListener('popstate', recul); } catch (e) { /* page locale : pas d'historique */ }
+    const empile = () => { try { if (!marque()) history.pushState({ feuille: 1 }, ''); addEventListener('popstate', recul); } catch (e) { /* page locale : pas d'historique */ } };
+    if (!enRecul) empile();
     function clavier(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ferme(); return; }
       if (e.key !== 'Tab') return;
@@ -71,7 +83,7 @@
     document.addEventListener('keydown', clavier, true);
     if (o.dur) el.querySelector('.fe-t [data-ferme]').remove();       // choix important : pas de fermeture par mégarde
     else voile.addEventListener('click', () => ferme());
-    el.addEventListener('click', (e) => { if (e.target.closest('[data-ferme]')) ferme(); else { const a = e.target.closest('a[href^="#"]'); if (a) ferme({ nav: true, vite: true }); } });
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-ferme]')) ferme(); else { const a = e.target.closest('a[href^="#"]'); if (a) { ferme({ nav: true, vite: true }); if (marque()) { e.preventDefault(); location.replace(a.getAttribute('href')); } } } });
     // glisser : par la poignée et le titre, ou par le contenu quand il est déjà tout en haut
     const s = suivi('clientY'); let d = null;
     const lache = (e) => { if (!d) return; d = null; const v = s.fin(e); if (!o.dur && (y > 110 || v > 650)) ferme({ v }); else stop = ressort(() => y, poser, 0, v, null, 320, 32); };
@@ -91,7 +103,7 @@
     corps.addEventListener('touchend', finT); corps.addEventListener('touchcancel', finT);
     if (large()) poser(0); else { poser(haut()); stop = ressort(() => y, poser, 0, 0, null, 250, 29); }
     (el.querySelector('[data-autofocus]') || el).focus({ preventScroll: true });
-    ouverte = { el, corps, ferme, titre: (t) => { el.querySelector('h2').textContent = t; } };
+    ouverte = { el, corps, ferme, empile, titre: (t) => { el.querySelector('h2').textContent = t; } };
     return ouverte;
   }
 

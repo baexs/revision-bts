@@ -200,7 +200,7 @@
     const st = L.store.get('tool:ip', { ip: '192.168.10.77/26', base: '172.16.0.0/22', needs: 'ADMIN 60\nPUBLIC 120\nSERVEURS 25\nIOT 12\nLIAISON 2' });
     let h = L.head('Calculateur IP, sous-réseaux et VLSM', [['Outils']]) + tabs('ip');
     h += '<div class="lb-tool"><section class="lb-panel"><header>Adresse et masque</header><div class="body"><div class="lb-saisie"><input class="lb-in mono" id="tip" aria-label="Adresse et masque" value="' + esc(st.ip) + '" placeholder="192.168.1.10/24 ou 192.168.1.10 255.255.255.0"><button type="button" class="lb-btn pri" id="tgo">Calculer</button></div><div id="tres"></div></div></section>';
-    h += '<section class="lb-panel"><header>Découpage VLSM</header><div class="body"><div class="lb-form"><label>Réseau de base</label><input class="lb-in mono" id="vbase" value="' + esc(st.base) + '"><label>Besoins<br><small>« nom hôtes » par ligne</small></label><textarea class="lb-in mono" id="vneeds" rows="6">' + esc(st.needs) + '</textarea></div><p><button type="button" class="lb-btn pri" id="vgo">Découper</button></p><div id="vres"></div></div></section></div>';
+    h += '<section class="lb-panel"><header>Découpage VLSM</header><div class="body"><div class="lb-form"><label for="vbase">Réseau de base</label><input class="lb-in mono" id="vbase" value="' + esc(st.base) + '"><label for="vneeds">Besoins<br><small>« nom hôtes » par ligne</small></label><textarea class="lb-in mono" id="vneeds" rows="6">' + esc(st.needs) + '</textarea></div><p><button type="button" class="lb-btn pri" id="vgo">Découper</button></p><div id="vres"></div></div></section></div>';
     API.setView(h, 'Calculateur IP');
     const calc = () => {
       const raw = document.getElementById('tip').value.trim(); let ip, len;
@@ -266,14 +266,14 @@
     const st = L.store.get('tool:mb', { mode: 'rtu', slave: 1, fn: 3, addr: 0, qty: 2, val: 1, vals: '10, 20', tid: 1 });
     let h = L.head('Constructeur de trames Modbus', [['Outils']]) + tabs('modbus');
     h += '<div class="lb-tool"><section class="lb-panel"><header>Paramètres</header><div class="body"><div class="lb-form">' +
-      '<label>Variante</label><select class="lb-sel" id="m_mode"><option value="rtu">Modbus RTU (série, avec CRC)</option><option value="tcp">Modbus TCP (en-tête MBAP)</option></select>' +
-      '<label>Esclave / unité</label><input class="lb-in mono" id="m_slave" type="number" min="0" max="247">' +
-      '<label>Fonction</label><select class="lb-sel" id="m_fn">' + [1, 2, 3, 4, 5, 6, 15, 16].map((f) => '<option value="' + f + '">' + f + ' — ' + FN[f] + '</option>').join('') + '</select>' +
-      '<label>Adresse (0 = 1er élément)</label><input class="lb-in mono" id="m_addr" type="number" min="0" max="65535">' +
-      '<label>Quantité</label><input class="lb-in mono" id="m_qty" type="number" min="1" max="125">' +
-      '<label>Valeur (fct 5 / 6)</label><input class="lb-in mono" id="m_val" type="number" min="0" max="65535">' +
-      '<label>Valeurs (fct 15 / 16)</label><input class="lb-in mono" id="m_vals" placeholder="16 : 10, 20 · 15 : 1011">' +
-      '<label>Transaction (TCP)</label><input class="lb-in mono" id="m_tid" type="number" min="0" max="65535"></div></div></section>' +
+      '<label for="m_mode">Variante</label><select class="lb-sel" id="m_mode"><option value="rtu">Modbus RTU (série, avec CRC)</option><option value="tcp">Modbus TCP (en-tête MBAP)</option></select>' +
+      '<label for="m_slave">Esclave / unité</label><input class="lb-in mono" id="m_slave" type="number" min="0" max="247">' +
+      '<label for="m_fn">Fonction</label><select class="lb-sel" id="m_fn">' + [1, 2, 3, 4, 5, 6, 15, 16].map((f) => '<option value="' + f + '">' + f + ' — ' + FN[f] + '</option>').join('') + '</select>' +
+      '<label for="m_addr">Adresse (0 = 1er élément)</label><input class="lb-in mono" id="m_addr" type="number" min="0" max="65535">' +
+      '<label for="m_qty">Quantité</label><input class="lb-in mono" id="m_qty" type="number" min="1" max="125">' +
+      '<label for="m_val">Valeur (fct 5 / 6)</label><input class="lb-in mono" id="m_val" type="number" min="0" max="65535">' +
+      '<label for="m_vals">Valeurs (fct 15 / 16)</label><input class="lb-in mono" id="m_vals" placeholder="16 : 10, 20 · 15 : 1011">' +
+      '<label for="m_tid">Transaction (TCP)</label><input class="lb-in mono" id="m_tid" type="number" min="0" max="65535"></div></div></section>' +
       '<section class="lb-panel"><header>Trame</header><div class="body" id="mout"></div></section></div>';
     API.setView(h, 'Modbus');
     for (const k in st) { const el = document.getElementById('m_' + k); if (el) el.value = st[k]; }
@@ -301,7 +301,7 @@
   function convTool() {
     let h = L.head('Conversions et interrupteurs DIP', [['Outils']]) + tabs('conv');
     h += '<div class="lb-tool"><section class="lb-panel"><header>Convertisseur (entier non signé, 32 bits max)</header><div class="body"><div class="lb-form">' +
-      '<label>Décimal</label><input class="lb-in mono" id="cdec" value="202"><label>Hexadécimal</label><input class="lb-in mono" id="chex"><label>Binaire</label><input class="lb-in mono" id="cbin"><label>Octal</label><input class="lb-in mono" id="coct"></div><div id="cexp" class="lb-note"></div></div></section>' +
+      '<label for="cdec">Décimal</label><input class="lb-in mono" id="cdec" value="202"><label for="chex">Hexadécimal</label><input class="lb-in mono" id="chex"><label for="cbin">Binaire</label><input class="lb-in mono" id="cbin"><label for="coct">Octal</label><input class="lb-in mono" id="coct"></div><div id="cexp" class="lb-note"></div></div></section>' +
       '<section class="lb-panel"><header>Interrupteurs DIP (8 bits)</header><div class="body"><p class="lb-note">Exemple : adresse Modbus d’un esclave, réglée par 8 interrupteurs (1 = poids faible, à gauche).</p><div class="lb-dips" id="dips"></div><div class="lb-kv" id="dipv"></div><p><label class="lb-note"><input type="checkbox" id="dipmsb"> Interrupteur 1 = poids fort (MSB)</label></p></div></section></div>';
     API.setView(h, 'Conversions');
     const set = (n, from) => {

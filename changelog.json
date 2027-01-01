@@ -1,5 +1,19 @@
 [
   {
+    "version": "3.0.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Toute l’appli est redessinée. L’accueil te propose une seule chose : « Continuer », exactement là où tu t’étais arrêté. Le programme du jour et les dates de tes épreuves suivent sur le même fil.",
+      "Cinq onglets suffisent : Aujourd’hui, Cours, S’exercer, Labo, Moi. Sur ordinateur, Ctrl+K ouvre une recherche qui mène partout.",
+      "Au téléphone : les flashcards se retournent et se balayent, les panneaux montent du bas et se ferment en glissant, les boutons tombent sous le pouce.",
+      "Nouveau réglage de la taille du texte, vrai mode sombre, et une appli Windows sans cadre gris autour.",
+      "Dates officielles de 2027 : culture générale et expression le mardi 11 mai de 9 h à 12 h, mathématiques (filière industrielle) le vendredi 14 mai de 10 h 30 à 12 h 30. L’E4 n’est pas dans ce calendrier : note sa date d’après ta convocation dans « Mes épreuves ».",
+      "Exercices de code : un champ permet de choisir les saisies envoyées au programme quand tu l’exécutes.",
+      "Le niveau « Hard » s’appelle maintenant « Difficile ».",
+      "Ta progression, tes notes et ton compte sont conservés : rien à refaire."
+    ]
+  },
+  {
     "version": "2.5.0",
     "date": "2027-01-01",
     "notes": [

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vjs37OLYZtDPoSkeun2jy+6TnzRAkdXMjOWQXYQBYK4=' 'sha256-vO1Tk9yJH08hysoM2EQ3dEj6JCZ7yLdcizaw9mqgmog=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://amkjspiktbgmnnabyuln.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vjs37OLYZtDPoSkeun2jy+6TnzRAkdXMjOWQXYQBYK4=' 'sha256-hQmZQLQ+ehnhOOmYH+0y4s5hw9VzFrATW7Cxd0iTzEY=' 'sha256-vO1Tk9yJH08hysoM2EQ3dEj6JCZ7yLdcizaw9mqgmog=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://amkjspiktbgmnnabyuln.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Révision E4, BTS CIEL option A</title>
 <meta name="description" content="Cours, plus de 570 exercices corrigés, sujets blancs chronométrés, labo réseau et quiz pour l’épreuve E4 du BTS CIEL option A. Fonctionne hors connexion.">
@@ -18,11 +18,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Révision E4">
 <meta name="application-name" content="Révision E4">
-<link rel="stylesheet" href="app.css?v=2.5.0">
-<link rel="stylesheet" href="vendor/katex/katex.min.css?v=2.5.0">
+<link rel="stylesheet" href="app.css?v=3.0.0">
+<link rel="stylesheet" href="vendor/katex/katex.min.css?v=3.0.0">
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="splash-in"><b>E4</b><span class="charge"></span></div></div>
+<div id="splash" aria-hidden="true"><div class="splash-in"><b>E4</b><span class="charge"></span><div id="lent" hidden><p>C’est plus long que prévu. Vérifie ta connexion, puis réessaie.</p><a class="btn pri" href="./">Réessayer</a></div></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -122,6 +122,10 @@
 <noscript><p style="padding:40px">Active JavaScript pour utiliser l’application.</p></noscript>
 
 <script>
+/* un fichier n'est pas arrivé (réseau coupé à la première ouverture) : on le dit au lieu de faire attendre */
+setTimeout(function(){var s=document.getElementById('splash'),l=document.getElementById('lent');if(!s||!l)return;s.removeAttribute('aria-hidden');l.hidden=false;},12000);
+</script>
+<script>
 window.REV={themes:{},order:[],blancs:[],quiz:[],prio:[],diagrams:[],
   add:function(id,o){o.id=id;this.themes[id]=o;if(this.order.indexOf(id)<0)this.order.push(id);},
   more:function(id,arr){var t=this.themes[id];if(t)t.ex=t.ex.concat(arr);},
@@ -130,51 +134,51 @@ window.REV={themes:{},order:[],blancs:[],quiz:[],prio:[],diagrams:[],
   ep:function(id,o){o.id=id;this.themes[id]=o;if(this.epOrder.indexOf(id)<0)this.epOrder.push(id);}};
 window.R=String.raw;
 </script>
-<script defer src="version.js?v=2.5.0"></script>
-<script defer src="data/t_uml.js?v=2.5.0"></script>
-<script defer src="data/t_sql.js?v=2.5.0"></script>
-<script defer src="data/t_ip.js?v=2.5.0"></script>
-<script defer src="data/t_proto.js?v=2.5.0"></script>
-<script defer src="data/t_wifi.js?v=2.5.0"></script>
-<script defer src="data/t_iot.js?v=2.5.0"></script>
-<script defer src="data/t_secu.js?v=2.5.0"></script>
-<script defer src="data/t_web.js?v=2.5.0"></script>
-<script defer src="data/t_prog.js?v=2.5.0"></script>
-<script defer src="data/t_bus.js?v=2.5.0"></script>
-<script defer src="data/t_phys.js?v=2.5.0"></script>
-<script defer src="data/t_sys.js?v=2.5.0"></script>
-<script defer src="data/ext_a.js?v=2.5.0"></script>
-<script defer src="data/ext_b.js?v=2.5.0"></script>
-<script defer src="data/ext_c.js?v=2.5.0"></script>
-<script defer src="data/ext_d.js?v=2.5.0"></script>
-<script defer src="data/ext_e.js?v=2.5.0"></script>
-<script defer src="data/t_phys2.js?v=2.5.0"></script>
-<script defer src="data/blancs1.js?v=2.5.0"></script>
-<script defer src="data/blancs2.js?v=2.5.0"></script>
-<script defer src="data/blancs3.js?v=2.5.0"></script>
-<script defer src="data/quiz.js?v=2.5.0"></script>
-<script defer src="data/prio.js?v=2.5.0"></script>
-<script defer src="data/diagrams.js?v=2.5.0"></script>
-<script defer src="data/planner.js?v=2.5.0"></script>
-<script defer src="data/quickref.js?v=2.5.0"></script>
-<script defer src="data/quick.js?v=2.5.0"></script>
-<script defer src="data/coach.js?v=2.5.0"></script>
-<script defer src="data/ep_meta.js?v=2.5.0"></script>
-<script defer src="data/ep_math.js?v=2.5.0"></script>
-<script defer src="data/ep_gen.js?v=2.5.0"></script>
-<script defer src="data/ep_eng.js?v=2.5.0"></script>
-<script defer src="data/ep_oral.js?v=2.5.0"></script>
-<script defer src="data/ep_moral.js?v=2.5.0"></script>
-<script defer src="data/ep_msujet.js?v=2.5.0"></script>
-<script defer src="data/ep_cge.js?v=2.5.0"></script>
-<script defer src="vendor/katex/katex.min.js?v=2.5.0"></script>
-<script defer src="math.js?v=2.5.0"></script>
-<script defer src="vendor/supabase/supabase.js?v=2.5.0"></script>
-<script defer src="sync-config.js?v=2.5.0"></script>
-<script defer src="sync-core.js?v=2.5.0"></script>
-<script defer src="sync-cloud.js?v=2.5.0"></script>
-<script defer src="welcome.js?v=2.5.0"></script>
-<script defer src="ui.js?v=2.5.0"></script>
-<script defer src="app.js?v=2.5.0"></script>
+<script defer src="version.js?v=3.0.0"></script>
+<script defer src="data/t_uml.js?v=3.0.0"></script>
+<script defer src="data/t_sql.js?v=3.0.0"></script>
+<script defer src="data/t_ip.js?v=3.0.0"></script>
+<script defer src="data/t_proto.js?v=3.0.0"></script>
+<script defer src="data/t_wifi.js?v=3.0.0"></script>
+<script defer src="data/t_iot.js?v=3.0.0"></script>
+<script defer src="data/t_secu.js?v=3.0.0"></script>
+<script defer src="data/t_web.js?v=3.0.0"></script>
+<script defer src="data/t_prog.js?v=3.0.0"></script>
+<script defer src="data/t_bus.js?v=3.0.0"></script>
+<script defer src="data/t_phys.js?v=3.0.0"></script>
+<script defer src="data/t_sys.js?v=3.0.0"></script>
+<script defer src="data/ext_a.js?v=3.0.0"></script>
+<script defer src="data/ext_b.js?v=3.0.0"></script>
+<script defer src="data/ext_c.js?v=3.0.0"></script>
+<script defer src="data/ext_d.js?v=3.0.0"></script>
+<script defer src="data/ext_e.js?v=3.0.0"></script>
+<script defer src="data/t_phys2.js?v=3.0.0"></script>
+<script defer src="data/blancs1.js?v=3.0.0"></script>
+<script defer src="data/blancs2.js?v=3.0.0"></script>
+<script defer src="data/blancs3.js?v=3.0.0"></script>
+<script defer src="data/quiz.js?v=3.0.0"></script>
+<script defer src="data/prio.js?v=3.0.0"></script>
+<script defer src="data/diagrams.js?v=3.0.0"></script>
+<script defer src="data/planner.js?v=3.0.0"></script>
+<script defer src="data/quickref.js?v=3.0.0"></script>
+<script defer src="data/quick.js?v=3.0.0"></script>
+<script defer src="data/coach.js?v=3.0.0"></script>
+<script defer src="data/ep_meta.js?v=3.0.0"></script>
+<script defer src="data/ep_math.js?v=3.0.0"></script>
+<script defer src="data/ep_gen.js?v=3.0.0"></script>
+<script defer src="data/ep_eng.js?v=3.0.0"></script>
+<script defer src="data/ep_oral.js?v=3.0.0"></script>
+<script defer src="data/ep_moral.js?v=3.0.0"></script>
+<script defer src="data/ep_msujet.js?v=3.0.0"></script>
+<script defer src="data/ep_cge.js?v=3.0.0"></script>
+<script defer src="vendor/katex/katex.min.js?v=3.0.0"></script>
+<script defer src="math.js?v=3.0.0"></script>
+<script defer src="vendor/supabase/supabase.js?v=3.0.0"></script>
+<script defer src="sync-config.js?v=3.0.0"></script>
+<script defer src="sync-core.js?v=3.0.0"></script>
+<script defer src="sync-cloud.js?v=3.0.0"></script>
+<script defer src="welcome.js?v=3.0.0"></script>
+<script defer src="ui.js?v=3.0.0"></script>
+<script defer src="app.js?v=3.0.0"></script>
 </body>
 </html>

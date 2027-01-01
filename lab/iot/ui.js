@@ -175,8 +175,8 @@
     opts = opts || {};
     let cur = opts.client || 'supervision';
     host.innerHTML = '<div class="io-mq"><section class="lb-panel"><header>Client MQTT</header><div class="body">' +
-      '<div class="lb-form"><label>Identifiant</label><div class="lb-l"><input class="lb-in" id="mqid" value="' + esc(cur) + '"><button type="button" class="lb-btn" id="mqcon">Connecter</button></div>' +
-      '<label>S’abonner</label><div class="lb-l"><input class="lb-in mono" id="mqf" placeholder="aquarium/+/temp"><select class="lb-in" id="mqsq" aria-label="QoS de l’abonnement"><option>0</option><option>1</option><option>2</option></select><button type="button" class="lb-btn" id="mqsub">S’abonner</button></div>' +
+      '<div class="lb-form"><label for="mqid">Identifiant</label><div class="lb-l"><input class="lb-in" id="mqid" value="' + esc(cur) + '"><button type="button" class="lb-btn" id="mqcon">Connecter</button></div>' +
+      '<label for="mqf">S’abonner</label><div class="lb-l"><input class="lb-in mono" id="mqf" placeholder="aquarium/+/temp"><select class="lb-in" id="mqsq" aria-label="QoS de l’abonnement"><option>0</option><option>1</option><option>2</option></select><button type="button" class="lb-btn" id="mqsub">S’abonner</button></div>' +
       '<label>Publier</label><div class="lb-pile"><input class="lb-in mono" id="mqt" placeholder="aquarium/bassin1/consigne"><div class="lb-l"><input class="lb-in mono" id="mqp" placeholder="message"><select class="lb-in" id="mqq" aria-label="QoS de la publication"><option value="0">QoS 0</option><option value="1">QoS 1</option><option value="2">QoS 2</option></select><label class="lb-btn"><input type="checkbox" id="mqr"> retain</label><button type="button" class="lb-btn pri" id="mqpub">Publier</button></div></div></div>' +
       '<div id="mqmsg" class="io-mqmsg"></div></div></section>' +
       '<section class="lb-panel"><header>Broker : paquets échangés<span class="sp"></span><button type="button" class="lb-btn" id="mqclr">Effacer</button></header><div class="body nu"><div class="io-mqlog" id="mqlog"></div></div></section></div>';
@@ -228,11 +228,11 @@
     const regs = (s) => '<table class="lb-fw"><tr><th>Registre</th><th>Adresse</th><th>Valeur</th><th>Rôle</th></tr>' + s.hr.map((v, i) => '<tr><td>' + (40001 + i) + '</td><td>' + i + '</td><td class="mono" data-r="' + s.unit + ':' + i + '">' + v + '</td><td><small>' + esc(s.labels[40001 + i] || '') + '</small></td></tr>').filter((r, i) => i < 6).join('') + '</table>';
     host.innerHTML = '<div class="io-mb"><section class="lb-panel"><header>Esclaves sur le bus RS-485</header><div class="body">' + b.slaves.map((s) => '<details' + (opts.open === s.unit ? ' open' : '') + '><summary><b>Adresse ' + s.unit + '</b> — ' + esc(s.name) + '</summary>' + (opts.showRegs === false ? '<p class="muted small">Contenu des registres masqué pendant l’exercice.</p>' : regs(s)) + '</details>').join('') + '</div></section>' +
       '<section class="lb-panel"><header>Maître Modbus : construire et envoyer</header><div class="body"><div class="lb-form">' +
-      '<label>Mode</label><select class="lb-in" id="mbmode"><option value="rtu">RTU (RS-485, avec CRC)</option><option value="tcp">TCP (en-tête MBAP, port 502)</option></select>' +
-      '<label>Esclave / unité</label><input class="lb-in" id="mbsl" value="1" size="8">' +
-      '<label>Fonction</label><select class="lb-in" id="mbfn"><option value="3">03 — lire des registres de maintien</option><option value="4">04 — lire des registres d’entrée</option><option value="1">01 — lire des bobines</option><option value="6">06 — écrire un registre</option><option value="16">16 — écrire plusieurs registres</option><option value="5">05 — écrire une bobine</option></select>' +
-      '<label>Adresse (0 = 40001)</label><input class="lb-in" id="mbad" value="0" size="8">' +
-      '<label>Quantité / valeur</label><input class="lb-in" id="mbq" value="1" size="8" placeholder="1, ou 250, ou 1 2 3">' +
+      '<label for="mbmode">Mode</label><select class="lb-in" id="mbmode"><option value="rtu">RTU (RS-485, avec CRC)</option><option value="tcp">TCP (en-tête MBAP, port 502)</option></select>' +
+      '<label for="mbsl">Esclave / unité</label><input class="lb-in" id="mbsl" value="1" size="8">' +
+      '<label for="mbfn">Fonction</label><select class="lb-in" id="mbfn"><option value="3">03 — lire des registres de maintien</option><option value="4">04 — lire des registres d’entrée</option><option value="1">01 — lire des bobines</option><option value="6">06 — écrire un registre</option><option value="16">16 — écrire plusieurs registres</option><option value="5">05 — écrire une bobine</option></select>' +
+      '<label for="mbad">Adresse (0 = 40001)</label><input class="lb-in" id="mbad" value="0" size="8">' +
+      '<label for="mbq">Quantité / valeur</label><input class="lb-in" id="mbq" value="1" size="8" placeholder="1, ou 250, ou 1 2 3">' +
       '</div><p class="lb-actions"><button type="button" class="lb-btn" id="mbbuild">Construire la trame</button></p>' +
       '<label class="lb-champ" for="mbhex">Trame en hexadécimal, à construire ou à écrire à la main</label><input class="lb-in mono plein" id="mbhex" placeholder="03 03 00 01 00 01 D4 28">' +
       '<p class="lb-actions"><button type="button" class="lb-btn pri" id="mbsend">' + ico('sync', 'sm') + 'Envoyer sur le bus</button></p><div id="mbres"></div></div></section></div>';

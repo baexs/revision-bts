@@ -234,7 +234,7 @@
   function offlineBlock() {
     if (API.desk()) return '<h2>Hors connexion</h2><p class="muted">Dans l’application Windows, tous les moteurs sont déjà installés : rien à télécharger.</p>';
     return '<h2>Hors connexion</h2><p class="muted">Les moteurs lourds se téléchargent à la première utilisation, puis restent sur l’appareil : Python 13 Mo, compilateur C et C++ 96 Mo. Pour tout préparer avant un trajet sans réseau :</p>' +
-      '<div class="row"><button type="button" class="btn" id="lbOffline">' + ico('install', 'sm') + 'Tout télécharger, environ 110 Mo</button><span id="lbOffSt" class="lb-status" role="status"></span></div>';
+      '<div class="row"><button type="button" class="btn" style="white-space:normal" id="lbOffline">' + ico('install', 'sm') + 'Tout télécharger, environ 110 Mo</button><span id="lbOffSt" class="lb-status" role="status"></span></div>';
   }
   async function prefetch() {
     const st = document.getElementById('lbOffSt'); const all = [];

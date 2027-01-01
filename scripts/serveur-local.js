@@ -4,7 +4,7 @@
    Il ne donne accès qu'aux fichiers de l'appli : ni cours/, ni .git, ni node_modules. */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const racine = path.join(__dirname, '..'), port = Number(process.argv[2]) || 8770, reseau = process.argv.includes('--reseau');
-const PERMIS = /^(?:[\w.-]+\.(?:html|css|js|json|webmanifest)|(?:data|lab|vendor|icons|fonts|maquettes)\/[\w./-]+)$/;
+const PERMIS = /^(?:[\w.-]+\.(?:html|css|js|json|webmanifest)|(?:data|lab|vendor|icons|fonts)\/[\w./-]+)$/;
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', wasm: 'application/wasm' };
 http.createServer((q, r) => {
   let f; try { f = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html'; } catch (e) { f = ''; }

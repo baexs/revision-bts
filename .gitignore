@@ -18,5 +18,5 @@ cours/
 *.key
 supabase/.temp/
 
-# captures des maquettes de la refonte (locales)
-maquettes/captures/
+# maquettes et captures de la refonte : locales, jamais publiées
+maquettes/

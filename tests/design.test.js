@@ -133,3 +133,23 @@ test('écran de lancement : il part sans dépendre des images d’animation (pag
   assert.match(a, /var sp=\$\('#splash'\);if\(sp\)setTimeout\(function\(\)\{sp\.classList\.add\('hide'\)/);
   assert.match(read('index.html'), /<div id="splash" aria-hidden="true">/);
 });
+
+test('feuilles enchaînées : la fermeture de la première ne referme jamais la seconde', () => {
+  const u = read('ui.js');
+  assert.match(u, /setTimeout\(rend, 0\)/, 'l’étape d’historique est rendue après coup');
+  assert.match(u, /if \(ouverte \|\| enRecul \|\| !marque\(\)\) return;/, 'et pas si une autre feuille est ouverte');
+  assert.match(u, /if \(!enRecul\) empile\(\);/);
+  assert.equal((u.match(/history\.back\(\)/g) || []).length, 2, 'aucun autre retour automatique');
+});
+
+test('écran de lancement : chargement impossible, on le dit et on propose de réessayer', () => {
+  const h = read('index.html');
+  assert.match(h, /<div id="lent" hidden><p>[^<]+<\/p><a class="btn pri" href="\.\/">Réessayer<\/a><\/div>/);
+  assert.match(h, /if\(!s\|\|!l\)return;/, 'rien si l’appli s’est ouverte');
+});
+
+test('app.js : jamais deux fonctions du même nom au premier niveau (la seconde écraserait la première)', () => {
+  const noms = [...read('app.js').matchAll(/^(?:async )?function (\w+)\(/gm)].map((m) => m[1]);
+  assert.ok(noms.length > 100);
+  assert.deepEqual(noms.filter((n, i) => noms.indexOf(n) !== i), []);
+});

@@ -458,14 +458,14 @@
   function ipTab(body, d) {
     const c = d.cfg;
     body.innerHTML = '<div class="lb-dedans"><div class="lb-form">' +
-      '<label>Nom</label><input class="lb-in" id="fname" value="' + esc(d.name) + '">' +
+      '<label for="fname">Nom</label><input class="lb-in" id="fname" value="' + esc(d.name) + '">' +
       '<label>Mode</label><div><label><input type="radio" name="fm" value="static"' + (c.dhcp ? '' : ' checked') + '> Statique</label> &nbsp; <label><input type="radio" name="fm" value="dhcp"' + (c.dhcp ? ' checked' : '') + '> DHCP</label></div>' +
-      '<label>Adresse IPv4</label><input class="lb-in mono" id="fip" value="' + esc(c.ip) + '" placeholder="192.168.1.10 ou 192.168.1.10/24"' + (c.dhcp ? ' disabled' : '') + '>' +
-      '<label>Masque</label><input class="lb-in mono" id="fmask" value="' + esc(c.mask) + '" placeholder="255.255.255.0"' + (c.dhcp ? ' disabled' : '') + '>' +
-      '<label>Passerelle</label><input class="lb-in mono" id="fgw" value="' + esc(c.gw) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
-      '<label>DNS</label><input class="lb-in mono" id="fdns" value="' + esc(c.dns) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
-      '<label>Adresse IPv6</label><input class="lb-in mono" id="fip6" value="' + esc(c.ip6 || '') + '" placeholder="2001:db8:1::10/64 (facultatif)">' +
-      '<label>Passerelle IPv6</label><input class="lb-in mono" id="fgw6" value="' + esc(c.gw6 || '') + '" placeholder="fe80::1">' +
+      '<label for="fip">Adresse IPv4</label><input class="lb-in mono" id="fip" value="' + esc(c.ip) + '" placeholder="192.168.1.10 ou 192.168.1.10/24"' + (c.dhcp ? ' disabled' : '') + '>' +
+      '<label for="fmask">Masque</label><input class="lb-in mono" id="fmask" value="' + esc(c.mask) + '" placeholder="255.255.255.0"' + (c.dhcp ? ' disabled' : '') + '>' +
+      '<label for="fgw">Passerelle</label><input class="lb-in mono" id="fgw" value="' + esc(c.gw) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
+      '<label for="fdns">DNS</label><input class="lb-in mono" id="fdns" value="' + esc(c.dns) + '"' + (c.dhcp ? ' disabled' : '') + '>' +
+      '<label for="fip6">Adresse IPv6</label><input class="lb-in mono" id="fip6" value="' + esc(c.ip6 || '') + '" placeholder="2001:db8:1::10/64 (facultatif)">' +
+      '<label for="fgw6">Passerelle IPv6</label><input class="lb-in mono" id="fgw6" value="' + esc(c.gw6 || '') + '" placeholder="fe80::1">' +
       '</div><p class="lb-note" id="fmsg">' + (c.dhcp ? (c.lease ? 'Bail DHCP : ' + esc(c.lease.ip + ' / ' + c.lease.mask + ' — passerelle ' + (c.lease.gw || '—')) : 'Pas encore de bail : clique « Demander une adresse ».') : 'MAC : ' + E.macDash(S.net.macOfPort(d, TYPES[d.type].ports[0]))) + '</p>' +
       '<p><button type="button" class="lb-btn pri" id="fapply">' + ico('check', 'sm') + 'Appliquer</button> ' + (c.dhcp ? '<button type="button" class="lb-btn" id="frenew">' + ico('sync', 'sm') + 'Demander une adresse (DHCP)</button>' : '') + '</p></div>';
     body.querySelectorAll('input[name=fm]').forEach((r) => r.onchange = () => { d.cfg.dhcp = r.value === 'dhcp' && r.checked; if (!d.cfg.dhcp) d.cfg.lease = null; S.net.invalidate(); changed(); side(); });
@@ -542,14 +542,14 @@
   }
   function wifiTab(body, d) {
     const w = d.cfg.wifi || (d.cfg.wifi = { ssid: '', key: '' });
-    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label>SSID</label><input class="lb-in" id="wss" value="' + esc(w.ssid) + '"><label>Clé WPA2</label><input class="lb-in" id="wkey" type="password" value="' + esc(w.key) + '"></div><p><button type="button" class="lb-btn pri" id="wok">Se connecter</button></p><p class="lb-note">Câble le portable au point d’accès avec l’outil « Câbler » : la liaison n’est active que si le SSID et la clé correspondent.</p></div>';
+    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label for="wss">SSID</label><input class="lb-in" id="wss" value="' + esc(w.ssid) + '"><label for="wkey">Clé WPA2</label><input class="lb-in" id="wkey" type="password" value="' + esc(w.key) + '"></div><p><button type="button" class="lb-btn pri" id="wok">Se connecter</button></p><p class="lb-note">Câble le portable au point d’accès avec l’outil « Câbler » : la liaison n’est active que si le SSID et la clé correspondent.</p></div>';
     body.querySelector('#wok').onclick = () => { w.ssid = body.querySelector('#wss').value; w.key = body.querySelector('#wkey').value; S.net.invalidate(); changed(); side(); API.toast('Paramètres Wi-Fi enregistrés'); };
   }
   function apTab(body, d) {
     // plusieurs SSID, chacun éventuellement associé à un VLAN (le port filaire devient alors un trunk 802.1Q)
     const list = S.net.apSsids(d).map((x) => Object.assign({}, x));
     const row = (x, i) => '<tr><td><input data-s="' + i + '" data-k="ssid" value="' + esc(x.ssid) + '" aria-label="SSID"></td><td><input data-s="' + i + '" data-k="key" value="' + esc(x.key || '') + '" placeholder="ouvert" aria-label="Clé WPA2"></td><td><input data-s="' + i + '" data-k="vlan" value="' + esc(x.vlan || '') + '" placeholder="—" style="width:60px" aria-label="VLAN"></td><td><button type="button" class="lb-btn" data-rm="' + i + '" aria-label="Supprimer ce SSID">' + ico('x', 'sm') + '</button></td></tr>';
-    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label>Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"><label>VLAN natif</label><input class="lb-in" id="anat" value="' + esc(d.cfg.native || 1) + '" style="max-width:90px"></div>' +
+    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label for="anm">Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"><label for="anat">VLAN natif</label><input class="lb-in" id="anat" value="' + esc(d.cfg.native || 1) + '" style="max-width:90px"></div>' +
       '<h4>SSID diffusés</h4><table class="lb-fw"><tr><th>SSID</th><th>Clé WPA2</th><th>VLAN</th><th></th></tr>' + list.map(row).join('') + '</table>' +
       '<p class="lb-actions"><button type="button" class="lb-btn" id="aadd">Ajouter un SSID</button><button type="button" class="lb-btn pri" id="aok">Appliquer</button></p>' +
       '<p class="lb-note">Sans VLAN, l’AP fait simplement le pont entre le Wi-Fi et son port filaire. Dès qu’un SSID a un <b>VLAN</b>, l’AP étiquette les trames en 802.1Q : le port du switch en face doit être en <b>trunk</b>. Un SSID sans VLAN utilise alors le VLAN natif.</p></div>';
