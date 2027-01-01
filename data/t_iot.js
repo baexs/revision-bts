@@ -254,7 +254,7 @@ loraen:['DT3 — Module LoRaWAN « LRM-868 » : extrait de datasheet (en anglais
 **Time on air** for a **12-byte** application payload (125 kHz):
 | SF7 | SF8 | SF9 | SF10 | SF11 | SF12 |
 |---|---|---|---|---|---|
-| 61.7 ms | 113.2 ms | 205.8 ms | 370.7 ms | 823.3 ms | 1482.8 ms |
+| 61.7 ms | 113.2 ms | 205.8 ms | 411.6 ms | 823.3 ms | 1482.8 ms |
 **Note:** In the EU868 band, end devices **shall** comply with a **1 % duty cycle** per sub-band. The module enforces the duty cycle automatically: a transmit request is **rejected** (error [[no_free_ch]]) if the limit would be exceeded.`],
 bleen:['DT4 — Capteur BLE « ThermoTag » : profil GATT (en anglais)',R`The ThermoTag is a BLE 5.0 **peripheral**. It advertises every **1 s** with the local name [[ThermoTag-xxxx]] and accepts **one** central connection at a time.
 | Service | UUID | Characteristic | UUID | Properties | Format |
@@ -336,10 +336,10 @@ a) Relever le temps d’émission d’un message dans le DT3.
 b) Combien de messages au maximum par **heure** avec un duty cycle de **1 %** ?
 c) Le capteur est à la limite de portée et passe en **SF12** : combien de messages par heure maintenant ?
 d) Le client veut une mesure **toutes les minutes**. Quel SF maximal peut-on utiliser ?
-e) Le capteur doit pouvoir recevoir un ordre « recalibrer » quand il veut, mais il est sur pile. Quelle classe LoRaWAN choisir ?`,R`1 % d’une heure = 36 s d’émission autorisée.`,R`\(N_{\max} = \dfrac{36\,\text{s}}{t_{\text{message}}}\).`,R`a) **370,7 ms**.
-b) \(36 \,\text{s} / 0{,}3707 \,\text{s} \approx 97{,}1\) → **97 messages / heure**.
+e) Le capteur doit pouvoir recevoir un ordre « recalibrer » quand il veut, mais il est sur pile. Quelle classe LoRaWAN choisir ?`,R`1 % d’une heure = 36 s d’émission autorisée.`,R`\(N_{\max} = \dfrac{36\,\text{s}}{t_{\text{message}}}\).`,R`a) **411,6 ms**.
+b) \(36 \,\text{s} / 0{,}4116 \,\text{s} \approx 87{,}5\) → **87 messages / heure**.
 c) \(36 / 1{,}4828 \approx 24{,}3\) → **24 messages / heure**.
-d) 60 messages / heure → chaque message doit durer **≤ \(36 / 60 = 0{,}6 \,\text{s}\)** → **SF10** (370,7 ms) convient ; SF11 (823,3 ms) non. **SF maximal = SF10**.
+d) 60 messages / heure → chaque message doit durer **≤ \(36 / 60 = 0{,}6 \,\text{s}\)** → **SF10** (411,6 ms) convient ; SF11 (823,3 ms) non. **SF maximal = SF10**.
 e) **Classe A** : le capteur reçoit l’ordre dans les fenêtres de réception **juste après** sa prochaine émission (au plus une minute d’attente), et c’est la classe la plus économe. La classe C écoute en permanence : impossible sur pile.`,4],
 [2,'Lire le profil GATT d’un capteur BLE (doc en anglais)','@bleen',R`À l’aide du DT4 (en anglais) :
 a) Le ThermoTag est-il *central* ou *peripheral* ? Qui joue l’autre rôle ?
@@ -477,5 +477,164 @@ B -> N : PUBLISH(serres/2/statut, "HORS LIGNE")
 ~~~
 - Le **PUBACK** existe sur **chaque tronçon** (ESP32 → broker, broker → Node-RED).
 - C’est le **broker** qui publie le testament, puisque l’ESP32 est éteint.
-- Grâce au **retain**, un tableau de bord qui se connecte plus tard verra aussi « HORS LIGNE ».`,4]
+- Grâce au **retain**, un tableau de bord qui se connecte plus tard verra aussi « HORS LIGNE ».`,4],
+/* ---------- ajouts 2.5.0 : toujours à la fin, pour garder les numéros des exercices ---------- */
+[1,'Badge, bracelet, étiquette : quelle radio ?','',R`Un festival utilise des **bracelets de paiement sans contact**. Trois technologies d’identification existent : **125 kHz** (RFID basse fréquence), **13,56 MHz** (NFC) et **868 MHz** (RFID UHF).
+a) Laquelle un smartphone sait-il lire ? b) Pour payer, pourquoi une portée de **quelques centimètres** est-elle un avantage ? c) Le bracelet n’a pas de pile : d’où vient son énergie ? d) Son identifiant (UID) fait **4 octets** : combien de valeurs différentes ? e) Le lecteur accepte le paiement **sur la seule base de l’UID**. Quel est le risque ?`,R`Il faut distinguer les technologies, puis dire pourquoi un identifiant n’est pas une preuve.`,R`4 octets = 32 bits. Un UID se lit sans mot de passe.`,R`a) Le **NFC (13,56 MHz)**.
+b) Il faut un **geste volontaire** : le lecteur ne débite pas quelqu’un qui passe à côté, et risque moins de lire le bracelet du voisin.
+c) Du **champ magnétique du lecteur** : la bobine du bracelet en tire son alimentation (étiquette **passive**).
+d) \(2^{32}\) = **4 294 967 296** valeurs.
+e) L’UID est transmis **en clair** : il peut être **lu puis copié** sur une autre étiquette. Il **identifie**, il n’**authentifie** pas. Il faut une puce avec **clé secrète** et échange chiffré, et un contrôle du solde côté serveur.`,3],
+[1,'Classe A, B ou C ?','',R`Choisir la classe LoRaWAN et justifier :
+a) un capteur d’humidité du sol sur pile ; b) un **lampadaire** sur secteur qui doit s’allumer dès qu’on le lui ordonne ; c) une **vanne sur pile** qui doit pouvoir être commandée à des instants prévus d’avance.
+d) Un capteur de classe A émet toutes les **30 minutes**. Le serveur veut lui envoyer un ordre : combien de temps peut-il devoir attendre ?`,R`Qui écoute, et quand ? Plus un objet écoute, plus il consomme.`,R`En classe A, l’objet n’écoute que juste après avoir parlé.`,R`a) **Classe A** : il n’écoute que juste après ses émissions, c’est la plus économe.
+b) **Classe C** : écoute permanente, donc ordre reçu tout de suite. Possible car il est **sur secteur**.
+c) **Classe B** : des fenêtres d’écoute **programmées**, calées sur les balises des passerelles.
+d) Jusqu’à **30 minutes** : l’ordre attend la **prochaine émission** du capteur.`,2],
+[1,'Lire un message JSON de capteur','',R`Une passerelle publie ce message :
+~~~json
+{"id": "cuve-07", "niveau": 62.5, "pile": 3.41, "alarmes": ["niveau_bas"], "ts": 1798797600}
+~~~
+a) Donner le **type** de chaque valeur. b) Écrire en Python les lignes qui affichent le niveau et la **première** alarme. c) [[ts]] est un nombre de secondes depuis le 1er janvier 1970 (UTC). Il correspond au 1er janvier 2027 à 10 h 00 **UTC** : quelle heure afficher en France ce jour-là ?`,R`Il faut reconnaître texte, nombre et liste, puis lire deux valeurs.`,R`Le texte est entre guillemets, une liste entre crochets. En hiver, la France est en UTC+1.`,R`a) [[id]] : **chaîne** · [[niveau]] et [[pile]] : **nombres décimaux** · [[alarmes]] : **tableau** (liste) de chaînes · [[ts]] : **nombre entier**.
+b)
+~~~python
+import json
+m = json.loads(texte)
+print(m["niveau"])
+print(m["alarmes"][0])
+~~~
+c) **11 h 00** (heure d’hiver, UTC+1). On **stocke** en UTC et on convertit seulement à l’affichage.
+> Piège : si la liste [[alarmes]] est vide, lire son élément 0 provoque une erreur : tester d’abord sa longueur.`,3],
+[1,'Construire une arborescence de topics','',R`Un parking a **4 niveaux** de **50 places**. Chaque place publie son état : « libre » ou « occupee ».
+a) Proposer un **topic** pour la place 17 du niveau 2 du parking 3. b) Écrire l’abonnement qui reçoit l’état de **toutes les places du niveau 2** de ce parking. c) Écrire celui qui reçoit **tout** ce parking. d) Combien de topics d’état différents pour ce parking ? e) L’état doit-il être publié avec **retain** ?`,R`Il faut ranger les informations du plus général au plus précis.`,R`[[+]] remplace un seul niveau, [[#]] remplace toute la fin.`,R`a) [[parkings/3/niveaux/2/places/17/etat]]
+b) [[parkings/3/niveaux/2/places/+/etat]]
+c) [[parkings/3/#]]
+d) \(4 \times 50\) = **200** topics.
+e) **Oui** : un afficheur qui démarre reçoit tout de suite le **dernier état** de chaque place, sans attendre le prochain changement.`,3],
+[2,'Débitmètre à impulsions','',R`Un débitmètre donne **450 impulsions par litre**. L’objet connecté compte les impulsions.
+a) La fréquence mesurée est **75 Hz** : calculer le débit en L/s puis en L/min. b) Le compteur a avancé de **11 250** impulsions : quel volume est passé ? c) Le compteur est un entier **non signé de 16 bits** : à ce débit, au bout de combien de temps revient-il à 0 ? Quel volume est alors passé ? d) Proposer une correction.`,R`Il faut passer des impulsions aux litres, puis vérifier que le compteur est assez grand.`,R`Débit (L/s) = fréquence ÷ impulsions par litre. Un compteur 16 bits revient à 0 après \(2^{16}\) impulsions.`,R`a) \(75 / 450\) ≈ **0,167 L/s**, soit \(0{,}1667 \times 60\) = **10 L/min**.
+b) \(11\,250 / 450\) = **25 L**.
+c) \(2^{16} = 65\,536\) impulsions → \(65\,536 / 75\) ≈ **874 s ≈ 14 min 34 s**. Volume : \(65\,536 / 450\) ≈ **145,6 L**.
+d) Un compteur de **32 bits** (≈ 9 544 m³ avant le retour à 0), ou envoyer régulièrement la différence entre deux lectures.
+> Piège : la variable modifiée dans l’interruption doit être déclarée [[volatile]].`,4],
+[2,'Décoder une trame de capteur','',R`Un capteur LoRaWAN envoie ces 6 octets : [[FF CE 9B 0C 6C 01]]. Format, **poids fort en premier** :
+| Octets | Contenu |
+|---|---|
+| 0-1 | température, entier **signé** 16 bits, en dixièmes de °C |
+| 2 | humidité, entier non signé, en demi-pourcents |
+| 3-4 | tension de la pile, entier non signé, en mV |
+| 5 | état : bit 0 = porte ouverte, bit 1 = pile faible |
+a) Décoder les quatre informations. b) Écrire la fonction Python [[decoder(data)]] qui renvoie ces valeurs, [[data]] étant de type [[bytes]].`,R`Il faut découper les octets selon le tableau, puis appliquer l’unité.`,R`0xFFCE commence par un bit à 1 : le nombre est négatif. On retire 65 536.`,R`a) - Température : 0xFFCE = 65 486 → \(65\,486 - 65\,536 = -50\) → **−5,0 °C**
+- Humidité : 0x9B = 155 → \(155 / 2\) = **77,5 %**
+- Pile : 0x0C6C = 3 180 mV = **3,18 V**
+- État : 0x01 = 0000 0001 → **porte ouverte**, pile correcte
+b)
+~~~python
+def decoder(data):
+    return {
+        "temp": int.from_bytes(data[0:2], "big", signed=True) / 10,
+        "hum": data[2] / 2,
+        "pile": int.from_bytes(data[3:5], "big") / 1000,
+        "porte_ouverte": bool(data[5] & 0x01),
+        "pile_faible": bool(data[5] & 0x02),
+    }
+~~~
+> Piège : sans [[signed=True]], la température lue serait 6 548,6 °C.`,5],
+[2,'Ce que coûte un grand SF','',R`En LoRa, un symbole dure \(T_s = 2^{SF} / B\), avec \(B\) = 125 kHz. Un même message occupe **60,25 symboles** en SF7 et **45,25 symboles** en SF12 (préambule compris).
+a) Calculer la durée d’un symbole en SF7 et en SF12. b) En déduire la durée du message dans les deux cas. c) Combien de messages par heure au maximum avec un duty cycle de **1 %** ? d) Par combien l’énergie d’émission est-elle multipliée en passant de SF7 à SF12 ? Quel est l’avantage en échange ?`,R`Il faut calculer des durées, puis comparer la consommation.`,R`1 % d’une heure = 36 s. À puissance égale, l’énergie est proportionnelle à la durée.`,R`a) SF7 : \(128 / 125\,000\) = **1,024 ms** ; SF12 : \(4\,096 / 125\,000\) = **32,768 ms**.
+b) SF7 : \(60{,}25 \times 1{,}024\) ≈ **61,7 ms** ; SF12 : \(45{,}25 \times 32{,}768\) ≈ **1 482,8 ms**.
+c) SF7 : \(36 / 0{,}0617\) → **583** messages ; SF12 : \(36 / 1{,}4828\) → **24** messages.
+d) \(1\,482{,}8 / 61{,}7\) ≈ **24 fois** plus d’énergie. En échange, la passerelle reçoit des signaux **plus faibles** : la portée augmente.`,4],
+[2,'Bilan de liaison LoRa','',R`Un capteur émet à **14 dBm** (antenne 0 dBi) vers une passerelle située à **3 km** (antenne **6 dBi**, câble **2 dB** de pertes). Fréquence : 868 MHz. Les bâtiments ajoutent **25 dB** de pertes.
+Affaiblissement en espace libre : \(A = 32{,}44 + 20\log(d_{\text{km}}) + 20\log(f_{\text{MHz}})\). Sensibilité : **−123 dBm** en SF7, **−137 dBm** en SF12.
+a) Calculer A. b) Calculer la puissance reçue. c) On veut **10 dB** de marge : SF7 convient-il ? d) Même question à **12 km**, avec les mêmes pertes de bâtiments.`,R`Il faut additionner les gains, retirer les pertes, puis comparer à la sensibilité.`,R`Marge = puissance reçue − sensibilité. Distance × 2 → + 6 dB d’affaiblissement.`,R`a) \(A = 32{,}44 + 9{,}54 + 58{,}77\) ≈ **100,8 dB**.
+b) \(P_r = 14 + 0 + 6 - 2 - 100{,}8 - 25\) ≈ **−107,8 dBm**.
+c) Marge en SF7 : \(-107{,}8 - (-123)\) = **15,2 dB** ≥ 10 dB → **oui**.
+d) Distance × 4 → **+12 dB** : \(P_r\) ≈ **−119,8 dBm**. Marge en SF7 : **3,2 dB**, insuffisant. En SF12 : \(-119{,}8 + 137\) = **17,2 dB** → il faut augmenter le SF (SF12 convient).`,5],
+[2,'Zigbee à côté du Wi-Fi','',R`Une école a des bornes Wi-Fi sur les canaux **1, 6 et 11** (centres 2412, 2437 et 2462 MHz ; on compte **20 MHz** de large). Le réseau Zigbee est sur le canal **18** et perd des messages. Un canal Zigbee fait **2 MHz** de large, centré sur \(f = 2405 + 5(k - 11)\) MHz.
+a) Calculer la fréquence du canal Zigbee 18. b) Expliquer les pertes. c) Le canal **20** convient-il ? Et le canal **25** ? d) Lequel choisir ?`,R`Il faut placer les canaux sur la même règle de fréquences et voir lesquels se recouvrent.`,R`Canal Wi-Fi 6 : de 2427 à 2447 MHz.`,R`a) \(2405 + 5 \times 7\) = **2440 MHz**.
+b) 2440 MHz est **dans le canal Wi-Fi 6** (2427 à 2447 MHz) : le Wi-Fi, plus puissant, couvre les messages Zigbee.
+c) Canal 20 : **2450 MHz** (2449 à 2451), entre le canal 6 (fin 2447) et le canal 11 (début 2452) : pas de recouvrement, mais seulement **1 à 2 MHz** d’écart. Canal 25 : **2475 MHz** (2474 à 2476), après la fin du canal 11 (**2472**).
+d) Le **canal 25** : il est à côté d’un seul canal Wi-Fi au lieu de deux. Éloigner aussi la box Zigbee des bornes.`,4],
+[2,'Compter les messages perdus','',R`Chaque message LoRaWAN porte un **compteur de trames** qui augmente de 1 à chaque envoi. Le serveur a reçu : 1040, 1041, 1043, 1044, 1047.
+a) Quels messages manquent ? b) Calculer le taux de perte entre 1040 et 1047. c) Une trame numérotée **1041** arrive à nouveau dix minutes plus tard. Que doit faire le serveur, et contre quelle attaque cela protège-t-il ? d) Proposer deux moyens de réduire les pertes.`,R`Il faut repérer les trous dans la numérotation.`,R`De 1040 à 1047 inclus, cela fait 8 messages envoyés.`,R`a) **1042, 1045 et 1046**.
+b) 8 envoyés, 5 reçus → \(3 / 8\) = **37,5 %** de pertes.
+c) La **refuser** : son numéro n’est pas supérieur au dernier reçu. Cela protège contre le **rejeu** (un attaquant renvoie une ancienne trame enregistrée).
+d) Placer l’antenne de la passerelle **plus haut**, **ajouter une passerelle**, augmenter le **SF** (au prix de l’autonomie), ou répéter la dernière mesure dans le message suivant.`,4],
+[2,'Autonomie d’un capteur LoRaWAN','',R`Toutes les **15 minutes**, un capteur : mesure pendant **2 s** à **5 mA**, émet pendant **61,7 ms** à **40 mA**, puis dort à **6 µA**. Pile : 2 400 mAh, dont **80 %** utilisables.
+a) Calculer la charge de chaque phase pour un cycle, en mA·s. b) Quelle phase consomme le plus ? c) Calculer la consommation par jour puis l’autonomie. d) On réduit la mesure à **0,5 s** : de combien baisse la consommation ?`,R`Il faut comparer trois petites consommations, puis faire le total sur une journée.`,R`1 mAh = 3 600 mA·s. Il y a 96 cycles par jour.`,R`a) - Mesure : \(5 \times 2\) = **10 mA·s**
+- Émission : \(40 \times 0{,}0617\) ≈ **2,47 mA·s**
+- Veille : \(0{,}006 \times 897{,}9\) ≈ **5,39 mA·s**
+- Total ≈ **17,86 mA·s**
+b) La **mesure**, pas la radio !
+c) \(17{,}86 \times 96 / 3\,600\) ≈ **0,476 mAh par jour**. Autonomie : \(1\,920 / 0{,}476\) ≈ **4 030 jours ≈ 11 ans** en théorie. En vrai, la pile vieillit avant.
+d) Mesure : 2,5 mA·s → total ≈ 10,36 mA·s, soit **−42 %**.
+> Méthode : calcule d’abord chaque phase. On améliore celle qui pèse le plus.`,5],
+[2,'Choisir un lecteur NFC (doc en anglais)','',R`Extrait de datasheet :
+~~~text
+NFR-35 Contactless Reader Module
+Operating frequency : 13.56 MHz (ISO/IEC 14443 A)
+Typical read range  : up to 50 mm, depending on antenna size
+Supply voltage      : 2.7 V to 3.6 V
+Host interfaces     : SPI up to 10 Mbit/s, I2C up to 400 kbit/s
+I/O pins are NOT 5 V tolerant.
+The antenna must not be placed on a metal surface.
+~~~
+a) Traduire les deux dernières phrases. b) On veut le brancher sur une carte dont les sorties sont en **5 V** : que faut-il ajouter, et pourquoi ? c) Combien de temps faut-il pour transférer **1 024 octets** en I2C à 400 kbit/s (9 bits par octet avec l’acquittement) ? En SPI à 10 Mbit/s (8 bits par octet) ? d) Où faut-il éviter de fixer le lecteur ?`,R`Il faut lire les limites du composant avant de le câbler.`,R`*tolerant* = qui supporte. Durée = nombre de bits ÷ débit.`,R`a) « Les broches d’entrée/sortie **ne supportent pas 5 V**. » « L’antenne **ne doit pas** être placée sur une surface métallique. »
+b) Un **adaptateur de niveaux** 5 V ↔ 3,3 V sur les lignes, et une alimentation en **3,3 V** : 5 V dépasse les limites et peut détruire le module.
+c) I2C : \(1\,024 \times 9 / 400\,000\) ≈ **23 ms**. SPI : \(1\,024 \times 8 / 10^{7}\) ≈ **0,82 ms** (sans compter les commandes).
+d) Sur une **porte ou un boîtier en métal** : le métal perturbe le champ de l’antenne et réduit la portée.`,4],
+[2,'Bracelets de paiement et données personnelles','',R`Le serveur d’un festival enregistre pour chaque bracelet : UID, nom, e-mail, solde, et la liste des achats (heure, stand, produit).
+a) L’historique des achats est-il une **donnée personnelle** ? Pourquoi ? b) Proposer **trois règles** pour respecter le RGPD. c) Où garder le **solde de référence** : sur le bracelet ou sur le serveur ? d) Le réseau tombe pendant une heure : comment continuer à vendre ?`,R`Il faut protéger les personnes, puis prévoir la panne.`,R`Une donnée est personnelle si on peut la relier à quelqu’un, même indirectement.`,R`a) **Oui** : l’UID est relié à un nom et un e-mail. L’historique dit où était la personne, quand, et ce qu’elle a acheté.
+b) **Minimiser** (ne demander que le nécessaire) · **limiter la durée** de conservation (après remboursement des soldes, supprimer ou anonymiser) · **informer** les personnes et permettre l’accès et l’effacement · **sécuriser** (HTTPS, droits limités, journaux).
+c) Sur le **serveur** : un bracelet peut être copié ou modifié.
+d) Mode **dégradé** : les terminaux enregistrent les ventes localement, avec un **montant plafonné**, puis synchronisent au retour du réseau. On accepte un petit risque de dépassement de solde.`,4],
+[3,'Décoder un paquet MQTT en hexadécimal','',R`On capture ce paquet, du client vers le broker :
+~~~text
+32 15 00 0D 73 65 72 72 65 73 2F 32 2F 74 65 6D
+70 00 2A 32 34 2E 31
+~~~
+Premier octet : type sur les 4 bits de poids fort (3 = PUBLISH), puis DUP (1 bit), QoS (2 bits), RETAIN (1 bit). Deuxième octet : nombre d’octets **restants**. Puis : longueur du topic (2 octets), topic, identifiant (2 octets, seulement si QoS > 0), contenu.
+a) Donner le type, la QoS et les drapeaux. b) Vérifier la longueur annoncée. c) Décoder le topic, l’identifiant et le contenu. d) Écrire les 4 octets de la réponse du broker (PUBACK : type 4, drapeaux à 0). e) Sans réponse, le client renvoie le paquet : que devient le premier octet ?`,R`Il faut lire le paquet octet par octet, dans l’ordre donné.`,R`0x32 = 0011 0010. En ASCII : 0x73 = s, 0x2F = /, 0x32 = 2, 0x2E = point.`,R`a) 0x32 = **0011 0010** → type 3 = **PUBLISH**, DUP = **0**, QoS = 01 = **1**, RETAIN = **0**.
+b) 0x15 = **21** : 2 (longueur) + 13 (topic) + 2 (identifiant) + 4 (contenu) = **21** ✓
+c) Longueur 0x000D = 13 → topic **serres/2/temp** ; identifiant 0x002A = **42** ; contenu **24.1**.
+d) [[40 02 00 2A]] : type 4, 2 octets restants, **même identifiant**.
+e) DUP passe à 1 : 0011 **1**010 = [[3A]].`,5],
+[3,'Du bus RS485 au réseau LoRaWAN','',R`Une passerelle lit **30 registres** Modbus RTU (16 bits) d’un compteur, à **9 600 bauds en 8N1**, puis les envoie en LoRaWAN avec un en-tête de **8 octets**.
+Rappels : requête de lecture = 8 octets ; réponse = 5 octets + 2 par registre ; charge utile maximale = **51 octets** en SF12 et **222 octets** en SF7.
+a) Calculer la durée des deux trames Modbus (sans les silences). b) Calculer la taille à envoyer en LoRaWAN. Tient-elle en un message en SF7 ? en SF12 ? c) Combien de registres au maximum dans **un** message en SF12 ? d) Proposer deux façons de réduire la taille.`,R`Il faut compter les octets sur chaque réseau et vérifier qu’ils passent.`,R`En 8N1, un octet occupe 10 bits.`,R`a) Requête 8 octets + réponse \(5 + 2 \times 30 = 65\) octets = **73 octets** → \(73 \times 10 / 9\,600\) ≈ **76 ms**.
+b) \(8 + 30 \times 2\) = **68 octets** : **oui en SF7** (≤ 222), **non en SF12** (> 51) → il faut **2 messages**.
+c) \((51 - 8) / 2 = 21{,}5\) → **21 registres**.
+d) N’envoyer que les registres **utiles** ou ceux qui ont **changé** ; coder sur **1 octet** les valeurs qui le permettent ; envoyer des **différences** au lieu des valeurs complètes ; réduire l’en-tête.`,5],
+[3,'De MQTT à la base de données','@serres',R`Écrire le programme Python qui s’abonne aux températures des **trois** serres et enregistre chaque valeur dans la table [[Mesure(idSerre, valeur, horodatage)]] de la base MySQL [[agrisens]].
+a) Écrire le programme, avec une **requête préparée**. b) Un message contient « erreur » au lieu d’un nombre : que doit faire le programme ? c) Pourquoi ne pas construire la requête en collant le contenu du message dans le texte SQL ?`,R`Il faut recevoir, vérifier, puis enregistrer.`,R`Le numéro de serre est dans le topic. Les valeurs passent par [[%s]].`,R`a)
+~~~python
+import mysql.connector
+import paho.mqtt.client as mqtt
+
+bdd = mysql.connector.connect(host="localhost", user="collecte",
+                              password="...", database="agrisens")
+
+def on_message(client, userdata, msg):
+    try:
+        serre = int(msg.topic.split("/")[1])
+        valeur = float(msg.payload.decode())
+    except ValueError:
+        print("Message ignore :", msg.topic, msg.payload)
+        return
+    cur = bdd.cursor()
+    cur.execute("INSERT INTO Mesure (idSerre, valeur, horodatage) "
+                "VALUES (%s, %s, NOW())", (serre, valeur))
+    bdd.commit()
+    cur.close()
+
+c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+c.on_message = on_message
+c.connect("192.168.40.10", 1883, 60)
+c.subscribe("serres/+/temp", qos=1)
+c.loop_forever()
+~~~
+b) L’**ignorer et le noter** dans un journal, sans s’arrêter : c’est le rôle du bloc [[try / except]].
+c) **Injection SQL** : un faux capteur pourrait envoyer du SQL dans son message. Avec [[%s]], le contenu reste une **donnée**.
+> Pièges : oublier [[commit()]] (rien n’est enregistré) ; laisser le mot de passe dans le code (le lire dans une variable d’environnement).`,5]
 ]});

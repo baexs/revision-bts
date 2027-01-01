@@ -1,6 +1,6 @@
 # Feuille de route
 
-Mise à jour : 1er janvier 2027 (version 2.4.0). Ce fichier est tenu à jour à chaque version.
+Mise à jour : 1er janvier 2027 (version 2.5.0). Ce fichier est tenu à jour à chaque version.
 
 La question posée pour chaque idée : **est-ce que ça fait gagner des points ou du temps à l'élève ?**
 Si la réponse est non, l'idée n'est pas faite.
@@ -13,23 +13,23 @@ Si la réponse est non, l'idée n'est pas faite.
 | 2.2.0 | Réponses immédiates dans la recherche et page « Outils rapides » : masques, conversions, ports, commandes, formules, glossaire. Redirection de port dans le simulateur réseau, avec un nouveau lab. |
 | 2.3.0 | Séances de 5 et 15 minutes, lancées en un appui depuis l'accueil. |
 | 2.4.0 | « Je ne comprends pas » : aide par étapes dans chaque exercice, avant la correction. |
+| 2.5.0 | Objets connectés : 16 nouveaux exercices (34 au total), une durée LoRaWAN corrigée. |
 
 ## En cours
 
-Objets connectés : plus d'exercices (rang 1 ci-dessous).
+Oraux E5 et E6 (rang 1 ci-dessous).
 
 ## À faire, du plus utile au moins utile
 
 | Rang | Idée | Pourquoi | Ce qu'il faut |
 |---|---|---|---|
-| 1 | **Objets connectés : plus d'exercices** | 18 exercices seulement, contre 44 à 78 dans les grands thèmes, alors que les sujets E4 2025 et 2026 parlent de LoRaWAN, de NFC et de capteurs. | LoRaWAN (charge utile, portée, autonomie), MQTT, NFC, lecture de documentation. |
-| 2 | **Oraux E5 et E6** | 2 exercices chacun. L'E6 pèse lourd dans la note finale. | Plan de présentation, questions de jury, chronomètre, suivi de projet (tâches, preuves, captures). |
-| 3 | **Sujets complets avec barème détaillé** | 6 sujets blancs existent ; le barème se fait à la louche par question. | Points par élément attendu, comme un correcteur. |
-| 4 | **Fiches à imprimer** | Réviser sans écran, la veille de l'épreuve. | Mise en page d'impression d'un thème sur 1 ou 2 pages. |
-| 5 | **Signaler une erreur** | Une erreur dans une correction fait perdre des points à toute la classe. | Bouton qui prépare un message à copier (numéro de l'exercice, version), sans envoi automatique ni donnée personnelle. |
-| 6 | **Anglais et CGE** | 2 à 4 exercices par chapitre. | Compréhension de documents techniques, entraînement au corpus. |
-| 7 | **Pages longues sur téléphone** | « Priorités » dépasse 5 500 pixels de haut, « S'entraîner » mélange 9 cartes, « Plus » répète le menu. | Regrouper, replier, retirer les doublons. |
-| 8 | **Schémas animés** | Comprendre une poignée de main TCP ou un VLAN en la voyant. | Seulement là où l'image aide plus que le texte. |
+| 1 | **Oraux E5 et E6** | 2 exercices chacun. L'E6 pèse lourd dans la note finale. | Plan de présentation, questions de jury, chronomètre, suivi de projet (tâches, preuves, captures). |
+| 2 | **Sujets complets avec barème détaillé** | 6 sujets blancs existent ; le barème se fait à la louche par question. | Points par élément attendu, comme un correcteur. |
+| 3 | **Fiches à imprimer** | Réviser sans écran, la veille de l'épreuve. | Mise en page d'impression d'un thème sur 1 ou 2 pages. |
+| 4 | **Signaler une erreur** | Une erreur dans une correction fait perdre des points à toute la classe. | Bouton qui prépare un message à copier (numéro de l'exercice, version), sans envoi automatique ni donnée personnelle. |
+| 5 | **Anglais et CGE** | 2 à 4 exercices par chapitre. | Compréhension de documents techniques, entraînement au corpus. |
+| 6 | **Pages longues sur téléphone** | « Priorités » dépasse 5 500 pixels de haut, « S'entraîner » mélange 9 cartes, « Plus » répète le menu. | Regrouper, replier, retirer les doublons. |
+| 7 | **Schémas animés** | Comprendre une poignée de main TCP ou un VLAN en la voyant. | Seulement là où l'image aide plus que le texte. |
 
 ## Résultat de l'audit (1er janvier 2027)
 
@@ -40,7 +40,7 @@ courtes : « enable secret » ou une formule ne donnaient rien, « /26 » renvoy
 séances courtes sont arrivées en 2.3.0.
 
 **Élève qui prépare l'E4 sur PC.** C'est le public le mieux servi : 562 exercices, 6 sujets blancs, 30 labs réseau, 12 captures,
-37 exercices de code. Le point faible est le thème des objets connectés (rang 1).
+37 exercices de code. Le point faible était le thème des objets connectés, renforcé en 2.5.0.
 
 ### Contenu par épreuve
 

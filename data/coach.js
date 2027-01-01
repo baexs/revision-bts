@@ -90,7 +90,7 @@
   const FORM = { sql: 'La requête SQL complète, terminée par « ; ».', cpp: 'Du code C++ : les entrées et le résultat voulu d’abord, le code ensuite.', python: 'Du code Python : les entrées et le résultat voulu d’abord, le code ensuite.', php: 'Du code PHP, avec les données reçues vérifiées.', bash: 'Les commandes exactes, dans l’ordre.', cisco: 'Les commandes exactes, dans l’ordre, en partant du bon mode.' };
   const LOOSE = ['Donner', 'Modifier', 'Écrire', 'Repérer', 'Construire', 'Configurer', 'Calculer', 'Combien', 'Programmer', 'Question directe', 'Déterminer', ''];
   function wants(q, sol) {
-    const P = parts(q), out = [], lang = (String(sol || '').trim().match(/^~~~([\w+-]+)/) || [])[1], form = FORM[lang];
+    const P = parts(q), out = [], lang = (String(sol || '').trim().match(/^~~~([\w+-]+)/) || [])[1], form = FORM[{ py: 'python', sh: 'bash' }[lang] || lang];
     for (const [p, text, lead] of P) {
       // sans repère a) b), la consigne vient après « Q. » ; l'énoncé qui la précède ne compte pas
       const i = text.search(/\bQ\d*\s*\.\s/), body = p || i < 0 ? text : text.slice(i);

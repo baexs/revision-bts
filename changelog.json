@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.5.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Objets connectés : 16 nouveaux exercices, soit 34 en tout. Bracelets NFC, débitmètre, trames de capteurs à décoder, paquet MQTT en hexadécimal, portée et autonomie LoRaWAN, Zigbee à côté du Wi-Fi, passage de RS485 à LoRaWAN, de MQTT à la base de données.",
+      "Correction : la durée d’un message LoRaWAN de 12 octets en SF10 est de 411,6 ms, et non 370,7 ms. L’exercice sur le duty cycle donne donc 87 messages par heure, pas 97.",
+      "Ta progression est conservée : les anciens exercices gardent leur numéro."
+    ]
+  },
+  {
     "version": "2.4.0",
     "date": "2027-01-01",
     "notes": [
