@@ -14,10 +14,11 @@ Si la réponse est non, l'idée n'est pas faite.
 | 2.3.0 | Séances de 5 et 15 minutes, lancées en un appui depuis l'accueil. |
 | 2.4.0 | « Je ne comprends pas » : aide par étapes dans chaque exercice, avant la correction. |
 | 2.5.0 | Objets connectés : 16 nouveaux exercices (34 au total), une durée LoRaWAN corrigée. |
+| 3.0.0 | Refonte complète : un seul style (« Le fil ») sur tous les écrans, cinq onglets, gestes, taille du texte, dates officielles de 2027. |
 
 ## En cours
 
-**3.0.0, refonte complète** : un seul style (« Le fil ») sur tous les écrans. Elle sort d'un bloc, après essai sur téléphone et sur PC.
+**3.1.0, examen blanc complet** : plein écran, chrono, barème et bilan détaillé.
 
 ## À faire ensuite, une version par ajout
 
