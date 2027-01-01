@@ -17,19 +17,20 @@ Si la réponse est non, l'idée n'est pas faite.
 
 ## En cours
 
-Oraux E5 et E6 (rang 1 ci-dessous).
+**3.0.0, refonte complète** : un seul style (« Le fil ») sur tous les écrans. Elle sort d'un bloc, après essai sur téléphone et sur PC.
 
-## À faire, du plus utile au moins utile
+## À faire ensuite, une version par ajout
 
-| Rang | Idée | Pourquoi | Ce qu'il faut |
-|---|---|---|---|
-| 1 | **Oraux E5 et E6** | 2 exercices chacun. L'E6 pèse lourd dans la note finale. | Plan de présentation, questions de jury, chronomètre, suivi de projet (tâches, preuves, captures). |
-| 2 | **Sujets complets avec barème détaillé** | 6 sujets blancs existent ; le barème se fait à la louche par question. | Points par élément attendu, comme un correcteur. |
-| 3 | **Fiches à imprimer** | Réviser sans écran, la veille de l'épreuve. | Mise en page d'impression d'un thème sur 1 ou 2 pages. |
-| 4 | **Signaler une erreur** | Une erreur dans une correction fait perdre des points à toute la classe. | Bouton qui prépare un message à copier (numéro de l'exercice, version), sans envoi automatique ni donnée personnelle. |
-| 5 | **Anglais et CGE** | 2 à 4 exercices par chapitre. | Compréhension de documents techniques, entraînement au corpus. |
-| 6 | **Pages longues sur téléphone** | « Priorités » dépasse 5 500 pixels de haut, « S'entraîner » mélange 9 cartes, « Plus » répète le menu. | Regrouper, replier, retirer les doublons. |
-| 7 | **Schémas animés** | Comprendre une poignée de main TCP ou un VLAN en la voyant. | Seulement là où l'image aide plus que le texte. |
+| Rang | Ajout | Pourquoi |
+|---|---|---|
+| 1 | **Examen blanc complet** : plein écran, chrono, barème par élément attendu, bilan détaillé | Savoir exactement où partent les points, comme avec un correcteur. |
+| 2 | **Schémas animés à manipuler** : encapsulation, TCP, TLS, DHCP, ARP, routage, NAT, VLAN | Voir une trame changer à chaque étape fait comprendre ce que le texte n'explique pas. |
+| 3 | **Espace E5 et E6** : projet, preuves, questions du jury, répétition chronométrée | 2 exercices chacun aujourd'hui, c'est trop peu. |
+| 4 | **Carte de progression du programme** | Voir d'un coup d'œil ce qui est solide et ce qui est faible. |
+| 5 | **Programme adaptatif jusqu'au jour J** | Chaque séance part de ce qui rapporte le plus de points. |
+| 6 | **Labo d'analyse de trames et missions réseau** vérifiés automatiquement | Plus de missions, du même niveau que l'épreuve. |
+| 7 | **Reprise exacte d'un appareil à l'autre** | Commencer sur PC, finir dans le bus. |
+| 8 | **Fiches à imprimer**, **anglais et CGE**, **signaler une erreur** | Repris de l'ancienne liste. |
 
 ## Résultat de l'audit (1er janvier 2027)
 
@@ -55,11 +56,22 @@ séances courtes sont arrivées en 2.3.0.
 
 ## Ce qui reste à confirmer par une source officielle
 
-- **Date de l'E4.** L'appli prend le mardi 11 mai 2027 comme repère (calendrier des écrits communs relayé par plusieurs
-  organismes). Le texte officiel n'a pas pu être lu automatiquement. À ouvrir à la main :
-  <https://www.education.gouv.fr/bo/2026/Hebdo38/ESRE2625597A>. La date qui compte est celle de la convocation.
+- **Date de l'E4.** Elle ne figure pas dans le calendrier national : l'élève la note d'après sa convocation. En attendant,
+  l'appli vise le premier écrit commun et le dit clairement.
 - **Coefficients.** Non affichés dans l'appli tant qu'ils ne sont pas lus dans le référentiel officiel.
 - **Référentiel professionnel complet de l'option A.** La comparaison ligne par ligne n'est faite que pour la physique.
+
+## Dates officielles de la session 2027
+
+Source : Bulletin officiel n° 38 du 8 octobre 2026, NOR ESRE2625597A
+(<https://www.education.gouv.fr/bo/2026/Hebdo38/ESRE2625597A>).
+
+| Épreuve | Date | Horaire | Durée |
+|---|---|---|---|
+| Culture générale et expression | mardi 11 mai 2027 | 9 h à 12 h | 3 h |
+| Mathématiques, filière industrielle | vendredi 14 mai 2027 | 10 h 30 à 12 h 30 | 2 h |
+
+Ces dates sont écrites à un seul endroit : `OFFICIAL` dans `data/planner.js`, vérifié par `tests/planner.test.js`.
 
 ## Règles qui ne bougent pas
 

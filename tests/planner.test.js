@@ -136,3 +136,26 @@ test('séance courte : bilan sans reproche quand il n’y avait rien à noter', 
   const r = P.summary({ t0: NOW, plan, log: { ok: 0, ko: 0, fc: 4, quiz: '3/3' }, doneSteps: { 0: 1, 1: 1 }, xp0: 0, xpEnd: 30 }, NOW + 5 * 60000);
   assert.match(r.advice, /C’est fait/); assert.equal(r.quiz, '3/3'); assert.equal(r.steps, r.of);
 });
+
+// Bulletin officiel de l'éducation nationale n° 38 du 8 octobre 2026 (session 2027)
+test('dates officielles : CGE et maths exactes, jours et durées cohérents, aucune date d’E4 inventée', () => {
+  const cge = P.OFFICIAL.find((o) => o.k === 'cge'), u3 = P.OFFICIAL.find((o) => o.k === 'u3');
+  assert.deepEqual([cge.d, cge.h, cge.fin, cge.min], ['2027-05-11', '09:00', '12:00', 180]);
+  assert.deepEqual([u3.d, u3.h, u3.fin, u3.min], ['2027-05-14', '10:30', '12:30', 120]);
+  assert.equal(P.at(cge.d, cge.h).getDay(), 2, 'le 11 mai 2027 est un mardi');
+  assert.equal(P.at(u3.d, u3.h).getDay(), 5, 'le 14 mai 2027 est un vendredi');
+  for (const o of P.OFFICIAL) assert.equal((P.at(o.d, o.fin) - P.at(o.d, o.h)) / 60000, o.min, o.nom + ' : durée = fin - début');
+  assert.deepEqual(P.OFFICIAL.map((o) => o.k), ['cge', 'u3'], 'seules les épreuves du calendrier national');
+  assert.ok(!P.target({}, [], new Date(2027, 0, 1).getTime()).exact, 'sans convocation, la date d’E4 reste un repère');
+});
+
+test('dates officielles : les textes et les chronos disent la même chose que le calendrier', () => {
+  const read = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  const js = read('app.js');
+  assert.match(js, /mardi 11 mai 2027 de 9 h à 12 h/); assert.match(js, /vendredi 14 mai 2027 de 10 h 30 à 12 h 30/);
+  const somme = (src, nom) => { const i = src.indexOf("name: '" + nom); assert.ok(i >= 0, nom); const fin = src.indexOf('note:', i) < 0 ? src.length : src.indexOf('note:', i); return [...src.slice(i, fin).matchAll(/min: (\d+)/g)].reduce((a, m) => a + +m[1], 0); };
+  assert.equal(somme(read('data/ep_cge.js'), 'Épreuve en 3 h'), 180);
+  assert.equal(somme(read('data/ep_cge.js'), 'Épreuve en 4 h (temps majoré)'), 240, 'un tiers de temps en plus');
+  const m = read('data/ep_moral.js'), i = m.indexOf("name: 'Écrit de mathématiques (2 h)'");
+  assert.equal(+m.slice(i).match(/min: (\d+)/)[1], 120);
+});

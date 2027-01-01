@@ -8,11 +8,11 @@ Les bornes dialoguent avec le **serveur central** selon le protocole **OCPP 1.6J
 Vous êtes technicien(ne) dans l’équipe d’exploitation.`,
 docOrder:['res','ocpp','cpt','bdd'],
 docs:{
-res:['DT1 — Architecture réseau',R`- Centre de supervision : VLAN 10 **10.40.10.0/24** ; serveur OCPP/API **10.40.10.20** (Linux, iptables, interface **ens18**) ; poste admin **10.40.10.50**.
+res:['DT1 : architecture réseau',R`- Centre de supervision : VLAN 10 **10.40.10.0/24** ; serveur OCPP/API **10.40.10.20** (Linux, iptables, interface **ens18**) ; poste admin **10.40.10.50**.
 - Les stations utilisent le bloc **10.41.0.0/16**, découpé en **/28** : un /28 par station (routeur 4G = **première** adresse, compteur = 2ᵉ, bornes ensuite).
 - Le routeur central termine les tunnels VPN sur l’interface **tun0** (10.255.255.1) ; tous les réseaux 10.41.x.x sont joignables par ce tunnel.
 - Les cartes SIM 4G reçoivent une **adresse privée de l’opérateur** (CGNAT), non joignable depuis Internet.`],
-ocpp:['DT2 — Extrait OCPP 1.6J (JSON sur WebSocket)',R`URL : [[wss://ocpp.metropole-energie.fr/ocpp/<identifiant-borne>]]. Chaque borne s’authentifie par **certificat client** (TLS mutuel).
+ocpp:['DT2 : extrait OCPP 1.6J (JSON sur WebSocket)',R`URL : [[wss://ocpp.metropole-energie.fr/ocpp/<identifiant-borne>]]. Chaque borne s’authentifie par **certificat client** (TLS mutuel).
 Format : appel [[[2, "<id-message>", "<Action>", {charge utile}]]] ; réponse [[[3, "<id-message>", {charge utile}]]].
 ~~~json
 [2, "19223201", "BootNotification", {"chargePointVendor": "VoltA", "chargePointModel": "AC22"}]
@@ -21,14 +21,14 @@ Format : appel [[[2, "<id-message>", "<Action>", {charge utile}]]] ; réponse [[
 [2, "95", "StopTransaction", {"transactionId": 3011, "meterStop": 140650, "timestamp": "2026-12-09T10:30:00Z"}]
 ~~~
 [[meterStart]] / [[meterStop]] : index du compteur en **Wh**. Le serveur peut aussi **envoyer** des ordres à la borne (ex : [[RemoteStartTransaction]]).`],
-cpt:['DT3 — Compteur d’énergie (Modbus RTU, esclave 1)',R`RS485, 9600 bit/s, 8N1.
+cpt:['DT3 : compteur d’énergie (Modbus RTU, esclave 1)',R`RS485, 9600 bit/s, 8N1.
 | Registre | Type | Contenu |
 |---|---|---|
 | 30001-30002 | input (32 bits, poids fort d’abord) | énergie totale en Wh |
 | 30003 | input | puissance instantanée en W |
 | 30004 | input | tension en dixièmes de V |
 Fonction de lecture : **04**.`],
-bdd:['DT4 — Base « recharge »',R`~~~text
+bdd:['DT4 : base « recharge »',R`~~~text
 Station (idStation PK INT, nom VARCHAR(40), commune VARCHAR(40))
 Borne (idBorne PK VARCHAR(20), puissanceMaxKw DECIMAL(4,1), #idStation FK → Station)
 Usager (idTag PK VARCHAR(20), nom VARCHAR(40), email VARCHAR(80), abonne BOOLEAN)
@@ -176,22 +176,22 @@ Les **soigneurs** consultent un tableau de bord et une **API REST** ; le public 
 Vous êtes technicien(ne) informatique et réseaux de l’aquarium.`,
 docOrder:['res','mqtt','capt','bdd'],
 docs:{
-res:['DT1 — Réseau et pare-feu pfSense',R`| VLAN | Usage | Réseau | Passerelle |
+res:['DT1 : réseau et pare-feu pfSense',R`| VLAN | Usage | Réseau | Passerelle |
 |---|---|---|---|
 | 10 | Bureaux / soigneurs | 192.168.10.0/24 | .254 |
 | 20 | Objets connectés (ESP32, caméras, automates) | 192.168.20.0/26 | .62 |
 | 30 | Serveurs | 192.168.30.0/28 | .14 |
 | 40 | Wi-Fi visiteurs | 10.40.0.0/22 | 10.40.3.254 |
 Serveur MQTT + base + API : **192.168.30.4** (nom **mqtt.aquarium.local**). Le VLAN 20 compte 12 ESP32, 12 caméras et 4 automates.`],
-mqtt:['DT2 — MQTT',R`{{hors}} MQTT : protocole **publication / abonnement** : les boîtiers **publient** sur des **topics**, le serveur (« broker ») retransmet aux **abonnés**. Ports : **1883** (non chiffré), **8883** (TLS).
+mqtt:['DT2 : MQTT',R`{{hors}} MQTT : protocole **publication / abonnement** : les boîtiers **publient** sur des **topics**, le serveur (« broker ») retransmet aux **abonnés**. Ports : **1883** (non chiffré), **8883** (TLS).
 - Topic : [[aquarium/bassin/<n>/mesures]], message JSON : [[{"t": 24.6, "ph": 8.12, "o2": 6.8, "ts": 1796803200}]]
 - Topic d’alerte : [[aquarium/bassin/<n>/alerte]]`],
-capt:['DT3 — Capteurs et actionneurs',R`- **pH** : transmetteur 4-20 mA pour **pH 0 à 14**, lu à travers une résistance de **150 Ω** par le CAN **12 bits** de l’ESP32 (Vref 3,3 V).
+capt:['DT3 : capteurs et actionneurs',R`- **pH** : transmetteur 4-20 mA pour **pH 0 à 14**, lu à travers une résistance de **150 Ω** par le CAN **12 bits** de l’ESP32 (Vref 3,3 V).
 - **Température** : DS18B20 (1-Wire), résolution **12 bits** = **0,0625 °C** par pas, valeur brute signée sur 16 bits.
 - **Oxygène** : capteur I2C, adresse **0x61**.
 - **Pompes doseuses** : automate esclave **3** en Modbus RTU ; registre **40005** = débit de consigne en **mL/h**.
 - Les ESP32 ne fonctionnent qu’en Wi-Fi **2,4 GHz**, sensibilité **−90 dBm**.`],
-bdd:['DT4 — Base « atlantis »',R`~~~text
+bdd:['DT4 : base « atlantis »',R`~~~text
 Bassin (idBassin PK INT, nom VARCHAR(40), volumeL INT, tMin DECIMAL(3,1), tMax DECIMAL(3,1), phMin DECIMAL(3,2), phMax DECIMAL(3,2))
 Mesure (idMesure PK INT AUTO_INCREMENT, temp DECIMAL(4,2), ph DECIMAL(3,2), o2 DECIMAL(4,2), ts DATETIME, #idBassin FK → Bassin)
 Intervention (idInt PK INT AUTO_INCREMENT, dateInt DATETIME, typeInt VARCHAR(30), agent VARCHAR(40), #idBassin FK → Bassin)

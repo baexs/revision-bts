@@ -10,7 +10,7 @@ Ici : la méthode pas à pas, des **modèles d’introduction, de paragraphe et 
 | **Questions sur le corpus** | Réponses rédigées, précises, qui **citent les documents** (auteur, titre, ligne ou élément de l’image) |
 | **Essai** | Un texte argumenté avec introduction, deux ou trois parties, conclusion, des **exemples** variés |
 !! Durée, barème et répartition des points : **vérifie-les** sur ta convocation et auprès de ton professeur (certains candidats ont un temps majoré).`,
-  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées, 3 h ou 4 h, signal sonore'], ['#flash', 'cards', 'Flashcards CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
+  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées en 3 h (4 h en temps majoré), signal sonore'], ['#flash', 'cards', 'Flashcards CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
 REV.ep('c-corpus', { ep: 'cge', name: 'Répondre aux questions sur le corpus', abbr: 'CORPUS', color: '#d9822b', icon: 'paper', cov: 'hors',
   desc: 'Lire le corpus avec méthode, comprendre ce que demande chaque question et rédiger une réponse qui s’appuie sur les documents.',
   fiche: [
@@ -143,22 +143,22 @@ Les deux mènent à la question : le sport est-il un simple divertissement, ou a
 /* chrono de l'épreuve : étapes enchaînées (corpus 15/15/15/45 puis essai 15/30/45 en 3 h ; ×4/3 en 4 h) */
 REV.cge = { presets: [
   { name: 'Épreuve en 3 h', auto: true, phases: [
-    { name: 'Corpus — découvrir les documents', min: 15, at: [[-3, 'Termine ta fiche par document']] },
-    { name: 'Corpus — décortiquer les questions', min: 15, at: [] },
-    { name: 'Corpus — chercher les preuves', min: 15, at: [] },
-    { name: 'Corpus — rédiger les réponses', min: 45, at: [[-10, 'Dernière réponse, puis relecture']] },
-    { name: 'Essai — analyser le sujet', min: 15, at: [] },
-    { name: 'Essai — idées, plan, introduction et conclusion', min: 30, at: [[-10, 'Plan arrêté : écris l’introduction']] },
-    { name: 'Essai — rédiger et relire', min: 45, at: [[-10, 'Conclusion, puis relecture']] }],
+    { name: 'Corpus : découvrir les documents', min: 15, at: [[-3, 'Termine ta fiche par document']] },
+    { name: 'Corpus : décortiquer les questions', min: 15, at: [] },
+    { name: 'Corpus : chercher les preuves', min: 15, at: [] },
+    { name: 'Corpus : rédiger les réponses', min: 45, at: [[-10, 'Dernière réponse, puis relecture']] },
+    { name: 'Essai : analyser le sujet', min: 15, at: [] },
+    { name: 'Essai : idées, plan, introduction et conclusion', min: 30, at: [[-10, 'Plan arrêté : écris l’introduction']] },
+    { name: 'Essai : rédiger et relire', min: 45, at: [[-10, 'Conclusion, puis relecture']] }],
     note: 'Repères indicatifs : adapte-les si ton professeur conseille une autre répartition. Vérifie la durée sur ta convocation.' },
   { name: 'Épreuve en 4 h (temps majoré)', auto: true, phases: [
-    { name: 'Corpus — découvrir les documents', min: 20, at: [[-4, 'Termine ta fiche par document']] },
-    { name: 'Corpus — décortiquer les questions', min: 20, at: [] },
-    { name: 'Corpus — chercher les preuves', min: 20, at: [] },
-    { name: 'Corpus — rédiger les réponses', min: 60, at: [[-12, 'Dernière réponse, puis relecture']] },
-    { name: 'Essai — analyser le sujet', min: 20, at: [] },
-    { name: 'Essai — idées, plan, introduction et conclusion', min: 40, at: [[-12, 'Plan arrêté : écris l’introduction']] },
-    { name: 'Essai — rédiger et relire', min: 60, at: [[-12, 'Conclusion, puis relecture']] }],
+    { name: 'Corpus : découvrir les documents', min: 20, at: [[-4, 'Termine ta fiche par document']] },
+    { name: 'Corpus : décortiquer les questions', min: 20, at: [] },
+    { name: 'Corpus : chercher les preuves', min: 20, at: [] },
+    { name: 'Corpus : rédiger les réponses', min: 60, at: [[-12, 'Dernière réponse, puis relecture']] },
+    { name: 'Essai : analyser le sujet', min: 20, at: [] },
+    { name: 'Essai : idées, plan, introduction et conclusion', min: 40, at: [[-12, 'Plan arrêté : écris l’introduction']] },
+    { name: 'Essai : rédiger et relire', min: 60, at: [[-12, 'Conclusion, puis relecture']] }],
     note: 'Mêmes étapes, durées multipliées par 4/3.' }
 ] };
 REV.flash.push(

@@ -8,6 +8,8 @@ Ce guide explique comment récupérer une version qui marchait, sans rien efface
 |---|---|---|
 | Tag `sauvegarde-2027-01-01` | GitHub et ton PC | l'application 2.1.0, exactement comme publiée |
 | Branche `sauvegarde-2027-01-01-v2.1.0` | GitHub et ton PC | la même chose, sous forme de branche |
+| Tag `sauvegarde-2027-01-01-avant-refonte` | GitHub et ton PC | l'application 2.5.0, juste avant la refonte 3.0 |
+| Branche `sauvegarde-2027-01-01-v2.5.0` | GitHub et ton PC | la même chose, sous forme de branche |
 | Dossier `revision-sauvegarde-2027-01-01` | sur ton Bureau, à côté de `revision` | tout le projet, **y compris `cours/`** qui n'est pas dans git |
 
 Les sauvegardes suivantes portent le même genre de nom, avec leur date. Pour les voir toutes :

@@ -8,14 +8,14 @@ Un **serveur de supervision (SCADA)** interroge les automates et enregistre la p
 Vous êtes technicien(ne) chargé(e) de l’intégration.`,
 docOrder:['res','mb','var','mes'],
 docs:{
-res:['DT1 — Zones réseau et pare-feu ASA',R`| Zone | Interface ASA | security-level | Réseau |
+res:['DT1 : zones réseau et pare-feu ASA',R`| Zone | Interface ASA | security-level | Réseau |
 |---|---|---|---|
 | IT (bureaux) | inside | 100 | 192.168.1.0/24 |
 | OT (ligne) | ot | 80 | 10.20.0.0/26 |
 | DMZ (historisation) | dmz | 50 | 172.30.0.0/28 |
 | Internet | outside | 0 | 203.0.113.8/29 |
 Équipements OT : SCADA **10.20.0.10**, automates **10.20.0.21 / .22 / .23**, passerelle Modbus **10.20.0.30**. Serveur d’historisation (MariaDB, port 3306) : **172.30.0.5**. Le switch OT est relié à l’ASA par un **trunk** (VLAN 20 = OT, VLAN 30 = caméras qualité).`],
-mb:['DT2 — Table Modbus de la remplisseuse (esclave Unit ID 1)',R`| Adresse | Type | Contenu |
+mb:['DT2 : table Modbus de la remplisseuse (esclave Unit ID 1)',R`| Adresse | Type | Contenu |
 |---|---|---|
 | 00001 | coil | marche (1) / arrêt (0) |
 | 30001 | input | compteur de bouteilles (mot de poids fort) |
@@ -23,8 +23,8 @@ mb:['DT2 — Table Modbus de la remplisseuse (esclave Unit ID 1)',R`| Adresse | 
 | 30003 | input | **mot d’état** (voir ci-dessous) |
 | 40001 | holding | consigne de cadence (bouteilles/min) |
 **Mot d’état 30003** : bit 0 = prêt ; bit 1 = en marche ; bit 2 = manque bouteilles ; bit 3 = défaut surchauffe pompe ; bit 4 = défaut surintensité ; bits 8 à 15 = **code du dernier défaut**.`],
-var:['DT3 — Variateurs de pompes (Modbus RTU)',R`Bus RS485, **19 200 bit/s, 8E1**, adresses **1 à 8** réglées par interrupteurs DIP (interrupteur 1 = bit 0). Registre **40001** = consigne de vitesse en tr/min (écriture fonction 06). Temps de réponse d’un variateur : **3 ms**. Silence inter-trames : **3,5 caractères**.`],
-mes:['DT4 — Mesures physiques de la remplisseuse',R`- **Débitmètre** à impulsions : **120 impulsions par litre** ; la carte de comptage accepte au plus 1 kHz. Entrée filtrée par un **RC passe-bas** (R = 10 kΩ, C = 10 nF) contre les parasites des variateurs (≈ 50 kHz).
+var:['DT3 : variateurs de pompes (Modbus RTU)',R`Bus RS485, **19 200 bit/s, 8E1**, adresses **1 à 8** réglées par interrupteurs DIP (interrupteur 1 = bit 0). Registre **40001** = consigne de vitesse en tr/min (écriture fonction 06). Temps de réponse d’un variateur : **3 ms**. Silence inter-trames : **3,5 caractères**.`],
+mes:['DT4 : mesures physiques de la remplisseuse',R`- **Débitmètre** à impulsions : **120 impulsions par litre** ; la carte de comptage accepte au plus 1 kHz. Entrée filtrée par un **RC passe-bas** (R = 10 kΩ, C = 10 nF) contre les parasites des variateurs (≈ 50 kHz).
 - **Capteur de pression** de la cuve : 4-20 mA pour **0 à 10 bar**.
 - **Pompe doseuse** de nettoyage pilotée en **PWM 0/24 V**.`]
 },
@@ -195,7 +195,7 @@ ctx:R`Le domaine skiable **Les Crêtes** (12 remontées mécaniques) modernise s
 Vous êtes technicien(ne) au service informatique du domaine.`,
 docOrder:['res','lora','bdd','api'],
 docs:{
-res:['DT1 — Réseau du domaine',R`| VLAN | Usage | Réseau |
+res:['DT1 : réseau du domaine',R`| VLAN | Usage | Réseau |
 |---|---|---|
 | 10 | Billetterie / administratif | 10.1.10.0/24 |
 | 20 | Portiques RFID (40 portiques + 12 contrôleurs) | à définir |
@@ -203,17 +203,17 @@ res:['DT1 — Réseau du domaine',R`| VLAN | Usage | Réseau |
 | 40 | Serveurs | 10.1.40.0/28 |
 - Le serveur **API** (Linux, iptables) : **10.1.40.5**, interface **ens18**. Il reçoit aussi les trames de la **passerelle LoRa** (10.1.40.9) sur le port **UDP 1700**.
 - Site public : **www.lescretes.fr**, IPv4 **185.20.3.10**, IPv6 **2001:0db8:0c12:0000:0000:0000:0000:000a**.`],
-lora:['DT2 — Station météo LoRa',R`- Émetteur LoRa **868 MHz**, **14 dBm**, antenne **2 dBi**. Passerelle au sommet de la gare de départ, antenne **6 dBi**, à **8 km**. Sensibilité de la passerelle : **−130 dBm** (SF10).
+lora:['DT2 : station météo LoRa',R`- Émetteur LoRa **868 MHz**, **14 dBm**, antenne **2 dBi**. Passerelle au sommet de la gare de départ, antenne **6 dBi**, à **8 km**. Sensibilité de la passerelle : **−130 dBm** (SF10).
 - **Anémomètre** : 1 impulsion par seconde (1 Hz) = **2,4 km/h** de vent.
 - **Girouette** : potentiomètre 0-3,3 V (0 à 360°) lu par un CAN **12 bits**, Vref = 3,3 V.
 - **Trame utile** (5 octets, big-endian) : vent sur 2 octets (0,1 km/h) | température sur 2 octets **signés** (0,1 °C) | batterie sur 1 octet (%).`],
-bdd:['DT3 — Base « remontees »',R`~~~text
+bdd:['DT3 : base « remontees »',R`~~~text
 Remontee (idRem PK INT, nom VARCHAR(30), type VARCHAR(15), etat VARCHAR(10))
 Portique (idPortique PK INT, #idRem FK → Remontee)
 Forfait (uid PK VARCHAR(24), type VARCHAR(15), dateDebut DATE, dateFin DATE, prix DECIMAL(6,2))
 Passage (idPassage PK INT AUTO_INCREMENT, horodatage DATETIME, #uid FK → Forfait, #idPortique FK → Portique)
 ~~~`],
-api:['DT4 — API et application mobile',R`- [[POST /auth]] → JWT valable 1 h ; [[POST /forfaits]] (achat) ; [[GET /remontees]] ; WebSocket [[wss://api.lescretes.fr/live]] (messages [[{"rem": 4, "etat": "ferme", "vent": 75.2}]]).
+api:['DT4 : API et application mobile',R`- [[POST /auth]] → JWT valable 1 h ; [[POST /forfaits]] (achat) ; [[GET /remontees]] ; WebSocket [[wss://api.lescretes.fr/live]] (messages [[{"rem": 4, "etat": "ferme", "vent": 75.2}]]).
 - Les écrans des gares utilisent une **clé API** en lecture seule.
 - Les connexions de l’application au serveur passent en **TLS 1.3** ; l’application se reconnecte souvent (tunnels, zones blanches).`]
 },

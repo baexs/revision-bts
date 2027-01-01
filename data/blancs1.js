@@ -12,7 +12,7 @@ Le service biomédical lance le projet **FroidSûr** :
 Vous êtes technicien(ne) dans l’équipe projet.`,
 docOrder:['res','mb','bdd','api','capt'],
 docs:{
-res:['DT1 — Architecture réseau',R`Un pare-feu/routeur Linux **FW** relie les VLAN (sous-interfaces d’**eth1**, lien trunk vers le switch) et Internet (**eth0** = 203.0.113.2/30, FAI = 203.0.113.1).
+res:['DT1 : architecture réseau',R`Un pare-feu/routeur Linux **FW** relie les VLAN (sous-interfaces d’**eth1**, lien trunk vers le switch) et Internet (**eth0** = 203.0.113.2/30, FAI = 203.0.113.1).
 | VLAN | Nom | Réseau | Passerelle (FW) |
 |---|---|---|---|
 | 10 | ADMIN | 172.16.10.0/24 | 172.16.10.254 (eth1.10) |
@@ -21,7 +21,7 @@ res:['DT1 — Architecture réseau',R`Un pare-feu/routeur Linux **FW** relie les
 | 40 | IOT | 172.16.40.0/28 | 172.16.40.14 (eth1.40) |
 - Serveur FroidSûr (API + MariaDB) : **172.16.30.10**. Serveur DHCP/DNS : **172.16.30.5**.
 - Passerelle Raspberry Pi : **172.16.40.1**. Le VLAN IOT accueille aussi 8 caméras IP.`],
-mb:['DT2 — Boîtier capteur : table Modbus',R`Liaison **RS485 2 fils, 19 200 bit/s, 8E1**. Adresses esclaves **1 à 6** (chambre n = esclave n).
+mb:['DT2 : boîtier capteur : table Modbus',R`Liaison **RS485 2 fils, 19 200 bit/s, 8E1**. Adresses esclaves **1 à 6** (chambre n = esclave n).
 | Registre | Type | Contenu |
 |---|---|---|
 | 30001 | input (16 bits signé) | température en **dixièmes de °C** |
@@ -29,21 +29,21 @@ mb:['DT2 — Boîtier capteur : table Modbus',R`Liaison **RS485 2 fils, 19 200 b
 | 40001 | holding | seuil haut en dixièmes de °C |
 | 40002 | holding | seuil bas en dixièmes de °C |
 Fonctions acceptées : 03, 04, 06, 16. Exception 02 si registre inexistant.`],
-bdd:['DT3 — Schéma de la base « froidsur »',R`~~~text
+bdd:['DT3 : schéma de la base « froidsur »',R`~~~text
 Chambre (idChambre PK INT, nom VARCHAR(30), seuilBas DECIMAL(3,1), seuilHaut DECIMAL(3,1))
 Mesure (idMesure PK INT AUTO_INCREMENT, temperature DECIMAL(4,1), porteOuverte BOOLEAN, horodatage DATETIME, #idChambre FK → Chambre)
 Alerte (idAlerte PK INT AUTO_INCREMENT, type VARCHAR(20), debut DATETIME, fin DATETIME NULL, #idChambre FK → Chambre)
 Utilisateur (idUser PK INT, nom VARCHAR(40), telephone VARCHAR(15), role VARCHAR(15))
 Notifier (#idUser FK → Utilisateur, #idChambre FK → Chambre)     PK = (idUser, idChambre)
 ~~~`],
-api:['DT4 — Extrait de la documentation de l’API FroidSûr',R`Base : [[https://froidsur.chu-tilleuls.local/api/v1]] — JSON — dates en timestamp Unix (s, UTC).
+api:['DT4 : extrait de la documentation de l’API FroidSûr',R`Base : [[https://froidsur.chu-tilleuls.local/api/v1]] — JSON — dates en timestamp Unix (s, UTC).
 | Requête | Auth | Description | Succès |
 |---|---|---|---|
 | POST /mesures | **X-API-Key** (passerelle) | body : [[{"chambre":3,"temp":5.2,"porte":0,"ts":1796803200}]] | 201 |
 | GET /chambres/{id}/mesures?depuis={ts} | Bearer (utilisateur) | historique | 200 |
 | PATCH /alertes/{id} | Bearer (rôle pharmacien) | body : [[{"fin": ts}]] = acquittement | 200 |
 Erreurs : 400 (JSON invalide), 401 (clé ou token absent/invalide), 403 (rôle insuffisant), 404, 409 (alerte déjà acquittée).`],
-capt:['DT5 — Chaîne de mesure de température',R`Transmetteur PT100 : **4 mA à −50 °C**, **20 mA à +50 °C** (linéaire). Le courant traverse une résistance de **250 Ω** ; la tension est lue par le CAN **10 bits** (\(V_{\text{réf}} = 5\,\text{V}\), quantum \(q = 5/1024\)) de l’Arduino.
+capt:['DT5 : chaîne de mesure de température',R`Transmetteur PT100 : **4 mA à −50 °C**, **20 mA à +50 °C** (linéaire). Le courant traverse une résistance de **250 Ω** ; la tension est lue par le CAN **10 bits** (\(V_{\text{réf}} = 5\,\text{V}\), quantum \(q = 5/1024\)) de l’Arduino.
 Exigence du cahier des charges : précision de lecture **≤ 0,5 °C**.
 Les pharmaciens utilisent une tablette Wi-Fi 5 GHz près des chambres (portes métalliques).`]
 },
@@ -201,7 +201,7 @@ Le projet prévoit :
 Vous intervenez comme technicien(ne) réseau et développement.`,
 docOrder:['plan','rfid','bdd','api'],
 docs:{
-plan:['DT1 — Besoins d’adressage et topologie',R`Bloc d’adresses attribué : **192.168.64.0/22**.
+plan:['DT1 : besoins d’adressage et topologie',R`Bloc d’adresses attribué : **192.168.64.0/22**.
 | Site | Hôtes à prévoir |
 |---|---|
 | Siège | 400 |
@@ -209,17 +209,17 @@ plan:['DT1 — Besoins d’adressage et topologie',R`Bloc d’adresses attribué
 | Annexe Sud | 60 |
 Les annexes rejoignent le siège par des tunnels IPsec. Sur le routeur du siège : interface **tun0 = 10.255.0.1/30** (Nord = 10.255.0.2) et **tun1 = 10.255.0.5/30** (Sud = 10.255.0.6) ; accès Internet par **wan0 = 81.12.4.2/29**, FAI = **81.12.4.1**.
 Wi-Fi public : jusqu’à **300 appareils simultanés** au siège, durée moyenne de visite **1 h 30**.`],
-rfid:['DT2 — Étiquettes et automates RFID',R`- Étiquettes **HF 13,56 MHz**, norme **ISO 15693** (lecture jusqu’à ≈ 1 m sur les automates), **UID de 64 bits** (ex : [[E0 04 01 50 2B 3C 4D 5E]]), mémoire réinscriptible + **bit antivol (EAS)**.
+rfid:['DT2 : étiquettes et automates RFID',R`- Étiquettes **HF 13,56 MHz**, norme **ISO 15693** (lecture jusqu’à ≈ 1 m sur les automates), **UID de 64 bits** (ex : [[E0 04 01 50 2B 3C 4D 5E]]), mémoire réinscriptible + **bit antivol (EAS)**.
 - Les automates lisent **plusieurs documents posés en pile** en une seule fois.
 - La boîte de retour envoie à son PC un message série **9600 8N1** de 20 caractères par document.`],
-bdd:['DT3 — Schéma de la base « pret »',R`~~~text
+bdd:['DT3 : schéma de la base « pret »',R`~~~text
 Site (idSite PK INT, nom VARCHAR(30))
 Adherent (idAdh PK INT, nom VARCHAR(40), prenom VARCHAR(40), email VARCHAR(80), dateFinAdhesion DATE)
 Document (idDoc PK INT, titre VARCHAR(120), type VARCHAR(15), uidRfid VARCHAR(16), #idSite FK → Site)
 Emprunt (idEmprunt PK INT AUTO_INCREMENT, dateEmprunt DATE, dateRetourPrevue DATE, dateRetour DATE NULL,
          #idAdh FK → Adherent, #idDoc FK → Document)
 ~~~`],
-api:['DT4 — API « Lire Ensemble »',R`Base [[https://api.lire-ensemble.fr/v2]]. Authentification : [[POST /auth]] → [[{"token": "<JWT>", "expires_in": 14400}]] puis [[Authorization: Bearer <JWT>]].
+api:['DT4 : API « Lire Ensemble »',R`Base [[https://api.lire-ensemble.fr/v2]]. Authentification : [[POST /auth]] → [[{"token": "<JWT>", "expires_in": 14400}]] puis [[Authorization: Bearer <JWT>]].
 | Requête | Description |
 |---|---|
 | GET /catalogue?titre=…&type=…&page=… | recherche |
