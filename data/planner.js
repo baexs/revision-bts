@@ -36,10 +36,16 @@
   /* Date visée par le programme et le compte à rebours, sans rien écrire dans la progression :
      1. la prochaine épreuve E4 notée dans « Mes épreuves » (examen blanc ou BTS) ;
      2. sinon la date d'E4 réglée par l'élève (plan.btsDate) ;
-     3. sinon un simple REPÈRE : le premier jour des écrits communs du BTS 2027 (culture générale,
-        mardi 11 mai 2027, calendrier annoncé par le CNED). La date de l'E4 est sur la convocation.
+     3. sinon un simple REPÈRE : le premier jour des écrits communs du BTS 2027.
      exact = false tant que l'élève n'a pas noté sa vraie date. */
-  const WRITTEN = { first: '2027-05-11', last: '2027-05-28' };
+  /* Dates nationales de la session 2027, seule source : Bulletin officiel de l'éducation nationale
+     n° 38 du 8 octobre 2026. L'E4 n'y figure pas : sa date est sur la convocation, jamais inventée ici. */
+  const OFFICIAL = [
+    { k: 'cge', nom: 'Culture générale et expression', court: 'CGE', a: 'la CGE', d: '2027-05-11', h: '09:00', fin: '12:00', min: 180 },
+    { k: 'u3', nom: 'Mathématiques, filière industrielle', court: 'Maths', a: 'les maths', d: '2027-05-14', h: '10:30', fin: '12:30', min: 120 },
+  ];
+  const WRITTEN = { first: OFFICIAL[0].d, last: OFFICIAL[OFFICIAL.length - 1].d };
+  const ATTENTE = 14;  // jours après le dernier écrit commun où l'on attend encore la date d'E4 de l'élève
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
   function at(iso, h) { const p = iso.split('-'), t = String(h || '08:00').split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +t[0] || 0, +t[1] || 0, 0); }
   function target(plan, list, now) {
@@ -49,9 +55,9 @@
     if (own) return { exact: true, own: true, label: own.x.l || 'Épreuve E4', iso: own.x.d, date: own.t };
     const set = (plan && ISO.test(plan.btsDate || '')) ? plan.btsDate : '';
     if (set) return { exact: true, label: 'Épreuve E4', iso: set, date: at(set) };
-    if (daysUntil(now, at(WRITTEN.first)) < 0 && daysUntil(now, at(WRITTEN.last)) >= 0) {
-      const d = new Date(now); d.setHours(23, 59, 0, 0);
-      return { exact: false, label: 'Écrits du BTS en cours', iso: '', date: d };
+    if (daysUntil(now, at(WRITTEN.first)) < 0 && daysUntil(now, at(WRITTEN.last)) >= -ATTENTE) {
+      const d = new Date(now), fini = daysUntil(now, at(WRITTEN.last)) < 0; d.setHours(23, 59, 0, 0);
+      return { exact: false, label: fini ? 'Date de ton E4 à noter' : 'Écrits du BTS en cours', iso: '', date: d };
     }
     return { exact: false, label: 'Début des écrits du BTS', iso: '', date: at(WRITTEN.first) };
   }
@@ -224,5 +230,5 @@
     return { min, planned: sess.plan.total, steps: done, of: (sess.plan.steps || []).length, ok: L.ok || 0, ko: L.ko || 0, rate, fc: L.fc || 0, quiz: L.quiz || null, errOut: L.errOut || 0, xp: Math.max(0, (sess.xpEnd || 0) - (sess.xp0 || 0)), advice };
   }
 
-  return { plan, short, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
+  return { plan, short, summary, weakness, daysUntil, phaseOf, target, at, OFFICIAL, rng, EX_MIN };
 });

@@ -259,6 +259,11 @@ REV.moral = {
       note: 'Pour t’entraîner à présenter un sujet déjà préparé.' },
   ],
 };
+/* chrono de l'écrit : 2 h (Bulletin officiel n° 38 du 8 octobre 2026). Les repères sont des conseils, pas un règlement. */
+REV.mecrit = { presets: [
+  { name: 'Écrit de mathématiques (2 h)', phases: [{ name: 'Écrit de mathématiques', min: 120, at: [[5, 'Sujet lu en entier, questions faciles repérées'], [60, 'Mi-temps : laisse de côté ce qui te bloque'], [-15, 'Reste 15 min : relis unités, arrondis et phrases de conclusion']] }],
+    note: 'Durée officielle : 2 h. Cet écrit ne te concerne pas si tu passes les maths en contrôle en cours de formation.' },
+] };
 REV.flash.push(
 ['m-oral','Les 7 étapes de l’oral de maths','Lire la décision → nommer les données → traduire → choisir l’outil → calculer → contrôler → décider.'],
 ['m-oral','« au moins 20 » en maths','\\(x \\geq 20\\) : 20 est accepté.'],

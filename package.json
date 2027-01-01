@@ -71,6 +71,7 @@
       "sync-core.js",
       "sync-cloud.js",
       "welcome.js",
+      "ui.js",
       "version.js",
       "manifest.webmanifest",
       "changelog.json",

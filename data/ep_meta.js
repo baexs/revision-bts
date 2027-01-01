@@ -4,7 +4,7 @@ REV.epreuves.push(
  pitch:'Suites, fonctions, dérivées, intégrales, complexes, probabilités et statistiques, matrices, numération et logique — toujours reliés à l’informatique et aux réseaux.',
  intro:R`Les maths du BTS CIEL ne sont pas « des maths pour les maths » : ce sont des **outils** pour les réseaux, l’électronique et la programmation. Chaque chapitre suit tes cours (règles algébriques, suites, fonctions, dérivation, calcul intégral, complexes, probabilités, statistiques, matrices, algèbre de Boole) et finit par des exercices corrigés pas à pas.
 Les formules s’affichent proprement, même hors connexion : par exemple \(u_n = u_0 + nr\) ou \(\int_a^b f(x)\,dx\).`,
- tools:[['#ep/u3/gen','dice','Générateur d’exercices','Calculs corrigés à volonté, vérification automatique'],['#flash','cards','Flashcards maths','Formules et réflexes à mémoriser'],['#quiz','bolt','Quiz maths','Questions rapides avec explication']],
+ tools:[['#ep/u3/gen','dice','Calculs à volonté','Un exercice nouveau à chaque fois, vérifié tout de suite'],['#ep/u3/ecrit','clock','Chrono de l’écrit','2 h, avec des repères de temps'],['#flash','cards','Flashcards maths','Formules et réflexes à mémoriser'],['#quiz','bolt','Quiz maths','Questions rapides avec explication']],
  format:R`- **Ce qui est évalué** : savoir **calculer** (proprement, avec les étapes), **modéliser** une situation (réseau, signal, mesure) et **interpréter** un résultat dans le contexte.
 - **Calculatrice** : en mode examen si elle est autorisée ; entraîne-toi à rédiger sans elle les calculs simples (fractions, puissances, dérivées).
 - **Rédaction** : une phrase de conclusion avec l’unité à chaque question (« la tension moyenne vaut 2,5 V »).
@@ -13,7 +13,7 @@ Les formules s’affichent proprement, même hors connexion : par exemple \(u_n 
  pitch:'Vocabulaire technique (réseau, cybersécurité, électronique, entreprise, recherche d’emploi), documentations en anglais, expressions pour l’oral, prononciation.',
  intro:R`En informatique, **l’anglais est la langue de travail** : documentations, messages d’erreur, forums, normes (RFC), réunions avec des fournisseurs. Ici tu révises le **vocabulaire technique** par thème, tu t’entraînes à **comprendre une documentation** et à **parler** (présenter un projet, répondre à des questions, passer un entretien).
 Le lexique se travaille en **flashcards dans les deux sens** (anglais → français et français → anglais) avec la **prononciation** 🔊 par la synthèse vocale de ton ordinateur ou de ton téléphone.`,
- tools:[['#ep/u2/vocab','book','Lexique et prononciation','Tous les mots, avec 🔊 et un exemple en contexte'],['#flash','cards','Flashcards anglais ↔ français','Répétition espacée, dans les deux sens'],['#quiz','bolt','Quiz d’anglais','Faux amis, compréhension, expressions']],
+ tools:[['#ep/u2/vocab','book','Lexique et prononciation','Tous les mots, à écouter, avec un exemple'],['#flash','cards','Flashcards d’anglais','Répétition espacée, dans les deux sens'],['#quiz','bolt','Quiz d’anglais','Faux amis, compréhension, expressions']],
  format:R`- **Compréhension** : comprendre un document technique ou un document lié à l’entreprise (idée générale, puis détails : chiffres, conditions, étapes).
 - **Expression orale** : présenter (un projet, une entreprise, un stage), argumenter, répondre aux questions avec des phrases complètes.
 - Le jury valorise la **clarté** et le **vocabulaire précis** plus qu’un accent parfait.
