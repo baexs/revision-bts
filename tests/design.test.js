@@ -63,8 +63,8 @@ test('polices embarquées : présentes, déclarées, en cache hors ligne et dans
   const faces = [...read('app.css').matchAll(/url\((fonts\/[\w.-]+\.woff2)\)/g)].map((m) => m[1]);
   assert.deepEqual(faces.sort(), ['barlow-400', 'barlow-600', 'jetbrains-mono-400', 'jetbrains-mono-700'].map((n) => 'fonts/' + n + '.woff2'));
   // aucune page ne demande une police qui n'est plus livrée
-  for (const p of ['app.css', 'lab/lab.css', 'index.html', 'confidentialite.html', 'connexion-appli.html', 'desktop/splash.html', 'sw.js']) {
-    for (const m of read(p).matchAll(/fonts\/([\w.-]+\.woff2)/g)) assert.ok(fs.existsSync(path.join(root, 'fonts', m[1])), p + ' : ' + m[1]);
+  for (const p of ['app.css', 'lab/lab.css', 'index.html', 'confidentialite.html', 'connexion-appli.html', 'sw.js']) {
+    for (const m of read(p).matchAll(/(?<!katex\/)fonts\/([\w.-]+\.woff2)/g)) assert.ok(fs.existsSync(path.join(root, 'fonts', m[1])), p + ' : ' + m[1]);
   }
   const sw = read('sw.js');
   for (const f of faces) {
@@ -77,10 +77,10 @@ test('polices embarquées : présentes, déclarées, en cache hors ligne et dans
   assert.match(read('desktop/main.js'), /woff2/);
 });
 
-test('icônes régénérées dans la direction A (plus de dégradé violet/rose/orange)', () => {
+test('icônes « Le fil » (plus de dégradé ni d’ancienne palette)', () => {
   const svg = read('icons/favicon.svg');
   assert.doesNotMatch(svg, /Gradient|#7c3aed|#db2777|#f97316/i);
-  assert.match(svg, /#1d2125/);
+  assert.match(svg, /#10161d/); assert.match(svg, /#5aa2f7/, 'le fil bleu');
   for (const f of ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'build/icon.png']) {
     const b = fs.readFileSync(path.join(root, f));
     assert.equal(b.readUInt32BE(0), 0x89504e47, f);
@@ -90,11 +90,11 @@ test('icônes régénérées dans la direction A (plus de dégradé violet/rose/
   const ico = fs.readFileSync(path.join(root, 'build/icon.ico'));
   assert.equal(ico.readUInt16LE(2), 1); assert.ok(ico.readUInt16LE(4) >= 5, 'plusieurs tailles dans le .ico');
   const mf = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(mf.theme_color, '#1d2125'); assert.equal(mf.background_color, '#1d2125');
+  assert.equal(mf.theme_color, '#10161d'); assert.equal(mf.background_color, '#10161d');
 });
 
 test('plus aucune trace de l’ancienne palette dans les styles et l’écran de démarrage', () => {
-  for (const f of ['app.css', 'lab/lab.css', 'desktop/splash.html', 'index.html']) {
+  for (const f of ['app.css', 'lab/lab.css', 'index.html', 'confidentialite.html', 'connexion-appli.html', 'scripts/build-icons.js']) {
     assert.doesNotMatch(read(f), /#7c3aed|#db2777|#f97316|#312e81|#818cf8|#090b14|linear-gradient\(90deg,#db2777/i, f);
   }
 });
@@ -105,7 +105,7 @@ test('choix du thème : script anti-flash dans index.html, réglage dans l’app
   assert.match(head, /btsE4theme/, 'le thème est appliqué avant le chargement de la CSS');
   assert.match(js, /function setTheme\(/);
   assert.match(js, /data-act="theme"',\[\['auto','Automatique'\],\['light','Clair'\],\['dark','Sombre'\]\]/, 'les trois choix sont dans les réglages');
-  assert.match(js, /case 'theme':[^\n]*setTheme\(/, 'et ils appliquent le thème');
+  assert.match(js, /act==='theme'\)\{setTheme\(/, 'et ils appliquent le thème');
   assert.match(js, /prefers-color-scheme: light/);
 });
 
@@ -115,4 +115,21 @@ test('appli : chaque champ branché avec .onchange / .onclick / .onsubmit existe
   assert.ok(ids.length > 15, ids.length + ' champs');
   const missing = ids.filter((id) => !js.includes('id="' + id + '"') && !html.includes('id="' + id + '"'));
   assert.deepEqual(missing, []);
+});
+
+test('fenêtre Windows : boutons intégrés à la barre, couleur limitée à clair ou sombre, jamais invisible', () => {
+  const m = read('desktop/main.js'), p = read('desktop/preload.js'), a = read('app.js'), c = read('app.css');
+  assert.match(m, /titleBarStyle: 'hidden', titleBarOverlay: controles\(\)/);
+  assert.match(m, /e\.sender !== mainWin\.webContents \|\| \(t !== 'light' && t !== 'dark'\)\) return;/, 'message vérifié : expéditeur et valeur');
+  assert.match(m, /once\('ready-to-show', montre\);\s*setTimeout\(montre, \d+\)/);
+  assert.doesNotMatch(m, /splash\.html/); assert.ok(!fs.existsSync(path.join(root, 'desktop', 'splash.html')));
+  assert.match(p, /setTitleBar: \(theme\) => ipcRenderer\.send\('window:theme', theme === 'light' \? 'light' : 'dark'\)/);
+  assert.match(a, /desktop\.setTitleBar\(d\)/);
+  assert.match(c, /-webkit-app-region:\s*drag/); assert.match(c, /-webkit-app-region:\s*no-drag/); assert.match(c, /titlebar-area-width/);
+});
+
+test('écran de lancement : il part sans dépendre des images d’animation (page en arrière-plan)', () => {
+  const a = read('app.js');
+  assert.match(a, /var sp=\$\('#splash'\);if\(sp\)setTimeout\(function\(\)\{sp\.classList\.add\('hide'\)/);
+  assert.match(read('index.html'), /<div id="splash" aria-hidden="true">/);
 });

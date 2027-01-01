@@ -1,5 +1,5 @@
 /* =====================================================================
-   Écran de bienvenue 2.x (une seule fois par appareil, mémorisé en local)
+   Écran de bienvenue (une seule fois par appareil, mémorisé en local)
    - jamais affiché si l'appareil est déjà connecté ;
    - la connexion reste FACULTATIVE : « Continuer sans compte » a la même taille et le même poids
      visuel que Google / GitHub, et ne contacte aucun serveur ;
@@ -16,14 +16,15 @@
     github: '<svg class="lg" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
   };
 
-  var NEWS = [
-    ['sync', 'Connexion et synchronisation', 'Facultatif : retrouve ta progression sur ton téléphone, ton PC et l’appli Windows.'],
-    ['chat', 'Oral de maths', 'Méthode, sujets générés, simulation chronométrée et grille sur 20.'],
-    ['pen', 'Culture générale et expression', 'Synthèse, essai, lecture d’image et chrono d’épreuve.'],
-    ['flask', 'Physique de l’E4', 'Tout le programme de l’option A, des exercices en contexte réseau et un générateur.'],
-    ['sparkle', 'Formules lisibles', 'Des formules nettes partout, même hors connexion.'],
-    ['clock', 'Mes épreuves', 'Dates, heures et salles de tes épreuves, avec compte à rebours.']
+  // les cinq onglets, dans l'ordre de la barre : la visite et la navigation disent la même chose
+  var ONGLETS = [
+    ['jour', 'Aujourd’hui', 'Une seule chose à faire : continuer là où tu en étais.'],
+    ['cours', 'Cours', 'Les douze thèmes de l’E4, la physique, les maths, l’anglais et la culture générale.'],
+    ['exos', 'S’exercer', 'Exercices corrigés, quiz, flashcards et sujets blancs.'],
+    ['flask', 'Labo', 'Réseau, code, Linux, trames et objets connectés, corrigés automatiquement.'],
+    ['moi', 'Moi', 'Ta progression, les dates de tes épreuves, tes notes et les réglages.']
   ];
+  var FIBRES = ['bleu', 'orange', 'vert', 'marron', 'ardoise', 'encre', 'rouge', 'jaune', 'violet', 'rose', 'aqua', 'citron'];
 
   // À afficher ? (jamais si déjà vu sur cet appareil, jamais si l'appareil est connecté)
   function shouldShow(get, connected) {
@@ -45,12 +46,13 @@
     var h = '<div class="wb-top"><span class="wb-count" aria-live="polite">Étape ' + (step + 1) + ' sur ' + STEPS + '</span>' +
       '<button type="button" class="btn ghost wb-skip" data-w="skip">Passer</button></div><div class="wb-step">';
     if (step === 0) {
-      h += '<div class="eyebrow">' + ico('sparkle', 'sm') + 'Nouvelle version 2</div>' +
+      h += '<div class="wb-fil" aria-hidden="true">' + FIBRES.map(function (c, i) { return '<i style="--c:var(--f-' + c + ');--n:' + i + '"></i>'; }).join('') + '</div>' +
         '<h2 id="welT">Bienvenue dans Révision E4</h2>' +
-        '<p class="lead">Ta progression est conservée. En trente secondes : ce qui change, et comment retrouver tes révisions sur tous tes appareils, si tu le souhaites.</p>';
+        '<p class="lead">Tout le BTS CIEL option A au même endroit. L’appli te dit quoi réviser aujourd’hui, et te mène jusqu’au jour de tes épreuves.</p>' +
+        '<p class="muted small">Gratuit, sans publicité, utilisable sans connexion. Si tu t’en servais déjà, ta progression est conservée.</p>';
     } else if (step === 1) {
-      h += '<h2 id="welT">Les nouveautés</h2><ul class="wb-news">';
-      NEWS.forEach(function (n) { h += '<li><span class="wb-ic">' + ico(n[0]) + '</span><span><b>' + n[1] + '</b><small>' + n[2] + '</small></span></li>'; });
+      h += '<h2 id="welT">Cinq onglets, c’est tout</h2><ul class="wb-news">';
+      ONGLETS.forEach(function (n) { h += '<li>' + ico(n[0]) + '<span><b>' + n[1] + '</b><small>' + n[2] + '</small></span></li>'; });
       h += '</ul>';
     } else {
       h += '<h2 id="welT">Retrouve ta progression partout</h2>' +
@@ -87,6 +89,6 @@
     }
   }
 
-  var API = { KEY: KEY, STEPS: STEPS, LOGO: LOGO, NEWS: NEWS, shouldShow: shouldShow, markSeen: markSeen, html: html, act: act };
+  var API = { KEY: KEY, STEPS: STEPS, LOGO: LOGO, ONGLETS: ONGLETS, shouldShow: shouldShow, markSeen: markSeen, html: html, act: act };
   if (typeof module === 'object' && module.exports) module.exports = API; else root.Welcome = API;
 })(typeof window !== 'undefined' ? window : globalThis);

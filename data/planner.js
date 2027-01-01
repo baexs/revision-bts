@@ -223,7 +223,7 @@
     let advice;
     const graded = (sess.plan.steps || []).some((s) => s.kind === 'err' || s.kind === 'ex');
     if (!graded) advice = 'C’est fait. Quelques minutes souvent valent mieux qu’une longue séance de temps en temps.';
-    else if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
+    else if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à toucher « J’ai réussi » ou « À refaire » après la correction.';
     else if (rate >= 80) advice = 'Très bonne séance. Demain, le programme passera à d’autres thèmes faibles.';
     else if (rate >= 50) advice = 'Séance correcte. Les exercices ratés sont dans « Mes erreurs » : ils reviendront en priorité demain.';
     else advice = 'Séance difficile : relis la fiche « En mots simples » des thèmes travaillés avant de refaire les erreurs.';

@@ -1,11 +1,11 @@
 /* ===================== U2 ANGLAIS =====================
-   REV.vocab : [chapitre, anglais, français, exemple en contexte] → flashcards dans les deux sens + 🔊 */
+   REV.vocab : [chapitre, anglais, français, exemple en contexte] → flashcards dans les deux sens + prononciation */
 REV.ep('a-net',{ep:'u2',name:'Networks and systems',abbr:'NET',color:'#3d8be0',icon:'grid',cov:'hors',
 desc:'Le vocabulaire des réseaux et des systèmes : équipements, adressage, protocoles, administration, dépannage.',
 fiche:[
 {h:'Parler d’un réseau en anglais',
 simple:R`Bonne nouvelle : beaucoup de mots techniques sont **identiques** en anglais (router, switch, firewall, VLAN, DHCP). La difficulté est dans les **verbes** et les **petits mots** : « configurer » = **to set up** / **to configure**, « brancher » = **to plug in**, « tomber en panne » = **to break down** / **to fail**, « redémarrer » = **to reboot** / **to restart**.
-Les sigles se prononcent lettre par lettre **à l’anglaise** : DHCP = « di-èïtch-si-pi », VLAN = « vi-lan », SSID = « èss-èss-aï-di ». Écoute-les avec 🔊 dans le lexique.`,
+Les sigles se prononcent lettre par lettre **à l’anglaise** : DHCP = « di-èïtch-si-pi », VLAN = « vi-lan », SSID = « èss-èss-aï-di ». Écoute-les avec le bouton haut-parleur, dans le lexique.`,
 exam:R`- Expliquer **à l’oral** l’architecture d’un réseau que tu as installé (stage, projet).
 - Comprendre une **documentation** ou un message d’erreur (« Destination host unreachable », « Connection timed out »).
 - Rédiger un court **ticket d’incident** ou un e-mail à un fournisseur.`,
@@ -235,7 +235,7 @@ ex:[
 [1,'Connectors','',R`Link these ideas with a connector: « The Wi-Fi was saturated. We added a second access point. Users complained less. »`,R`Cause → action → conséquence.`,R`so, therefore, as a result.`,R`« The Wi-Fi was saturated, **so** we added a second access point. **As a result**, users complained less. »`,1]
 ],
 });
-/* ---------------- lexique (flashcards anglais ↔ français, avec 🔊) ---------------- */
+/* ---------------- lexique (flashcards anglais ↔ français, avec prononciation) ---------------- */
 REV.vocab.push(
 ['a-net','router','routeur','The router forwards packets between networks.'],
 ['a-net','switch','commutateur','Plug the printer into the switch.'],

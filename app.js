@@ -122,6 +122,7 @@ function inl(s){var keep=[],garde=function(h){keep.push(h);return '\u0001'+(keep
   s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');}).replace(/`([^`\n]+)`/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
   if(window.katex||window.TeX)s=s.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return garde(a!=null?mathHtml(a,false):'<span class="mblock">'+mathHtml(b,true)+'</span>');});
   return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
+    .replace(/[✔✘]/g,function(c){return '<span class="'+(c==='✔'?'vrai':'faux')+'" role="img" aria-label="'+(c==='✔'?'oui':'non')+'">'+ico(c==='✔'?'check':'x','sm')+'</span>';})
     .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>')
     .replace(/\u0001(\d+)\u0001/g,function(_,k){return keep[k];});}
 function dedent(lines){var min=99;lines.forEach(function(l){if(l.trim()){var m=l.match(/^[ \t]*/)[0].length;if(m<min)min=m;}});return lines.map(function(l){return l.slice(min===99?0:min)});}
@@ -311,9 +312,11 @@ function auBout(){var now=Date.now(),own=mepList().filter(function(x){return mep
 function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),de=run?S.sess.i+1:0;
   if(!R){var f=P.steps[0];if(f){R={t:f.title,l:f.why,c:KIND[f.kind][1],a:'Commencer',e:0};de=1;}else R={t:'Tout est à jour',l:'C’est le bon moment pour un sujet blanc complet.',c:F('vert'),a:'Choisir un sujet',h:'#blancs'};}
   var L=P.steps.slice(de,de+3),B=auBout(),j=B[0]?Planner.daysUntil(Date.now(),new Date(B[0].d)):null,col=function(i){return L[i]?KIND[L[i].kind][1]:'var(--l1)';};
+  // « 5 exercices : SQL » : le sujet d'abord, la quantité dessous
+  var et=function(s){var p=/^(.+?) \((.+)\)$/.exec(s.title),m=p?[0,p[2],p[1]]:/^(.+?) : (.+)$/.exec(s.title)||[0,'',s.title];return '<b>'+esc(m[2])+'</b><small>'+(m[1]?esc(m[1]==='Lab'?'Labo':m[1])+', ':'')+s.min+' min</small>';};
   var h='<div class="acc" style="--tc:'+R.c+'"><header class="acc-t"><h1>'+esc(R.t)+'</h1><p class="lead">'+esc(R.l)+'</p></header><ol class="voie">';
   h+='<li class="ici" style="--tc:'+R.c+';--nx:'+col(0)+'">'+(R.e!=null?'<button type="button" class="btn pri big" data-etape="0">'+R.a+'</button>':'<a class="btn pri big" href="'+esc(R.h)+'">'+R.a+'</a>')+'</li>';
-  L.forEach(function(s,i){h+='<li style="--tc:'+col(i)+';--nx:'+col(i+1)+'">'+noeud()+'<a href="#today" data-etape="'+(de+i)+'"><b>'+esc(s.title)+'</b><small>'+s.min+' min</small></a></li>';});
+  L.forEach(function(s,i){h+='<li style="--tc:'+col(i)+';--nx:'+col(i+1)+'">'+noeud()+'<a href="#today" data-etape="'+(de+i)+'">'+et(s)+'</a></li>';});
   if(j>0)h+='<li class="jours" style="--j:'+j+';--m:'+Math.max(1,j/28).toFixed(2)+'"><span><b>'+j+'</b> jour'+(j>1?'s':'')+' avant '+esc(B[0].a||B[0].t)+'</span></li>';
   else if(j===0)h+='<li class="jours" style="--j:0;--m:1"><span><b>Aujourd’hui</b> '+esc(B[0].t)+'</span></li>';
   B.forEach(function(x){h+='<li class="epr">'+noeud('fin')+'<a href="#mesepreuves"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></a></li>';});
@@ -477,7 +480,9 @@ function suitLecture(id,n){if(LEC)LEC.disconnect();if(!('IntersectionObserver' i
 /* ================= EXERCICES ================= */
 // la dernière liste affichée : « suivant » et « précédent » la parcourent
 var LX={ids:[]};
-function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire ('+(er.n||0)+' réussite sur 2)':''),{tc:s.last==='ko'?F('orange'):cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
+// une erreur sort de la liste après deux réussites
+function refaits(er){return er.n?', réussi '+Math.min(er.n,1)+' fois sur 2':'';}
+function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire'+refaits(er):''),{tc:s.last==='ko'?F('orange'):cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
 function exList(list,page,base,filters){
   var L=list.filter(function(e){if(filters&&filt.lvl&&e.lvl!==filt.lvl)return false;if(!filters)return true;var s=S.ex[e.id]||{};if(filt.st==='todo'&&(s.ok||s.ko))return false;if(filt.st==='ko'&&s.last!=='ko')return false;return true;});
   var per=60,pages=Math.max(1,Math.ceil(L.length/per));page=Math.min(Math.max(1,page),pages);var h='';
@@ -508,7 +513,7 @@ function dockHTML(e,etat,o){
   return '<button type="button" class="btn" data-act="coach" aria-expanded="false">Je ne comprends pas</button><button type="button" class="btn pri" data-act="sol">Correction</button>';}
 function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
   var h='<article class="ex'+(o.duo?' duo':'')+'" id="x-'+e.id+'" data-id="'+e.id+'" data-suite="'+(o.suite||'')+'" style="'+tc(t)+'"><div class="eg">'+(o.duo?'<h1>'+esc(e.title)+'</h1>':'<h2 class="et">'+esc(e.title)+'</h2>')+
-    '<div class="eh">'+lvlChip(e.lvl)+'<span>'+pl(e.pts,'point')+'</span>'+(s.last==='ok'?'<span class="chip ok">'+ico('check')+'Réussi</span>':'')+(er?'<span class="chip ko">À refaire, '+(er.n||0)+' réussite sur 2</span>':'')+(o.note?'<span>'+o.note+'</span>':'')+'<span class="id">'+e.id+'</span></div>'+
+    '<div class="eh">'+lvlChip(e.lvl)+'<span>'+pl(e.pts,'point')+'</span>'+(s.last==='ok'?'<span class="chip ok">'+ico('check')+'Réussi</span>':'')+(er?'<span class="chip ko">À refaire'+refaits(er)+'</span>':'')+(o.note?'<span>'+o.note+'</span>':'')+'<span class="id">'+e.id+'</span></div>'+
     '<div class="en rt">'+(e.ctx?md(e.ctx,e.docs):'')+(Q.lead?md(Q.lead,e.docs):'')+'</div></div><div class="ed">';
   h+='<ol class="etapes">'+Q.p.map(function(p,i){var lg=plain(p.t).length>230||/~~~|^\s*\|/m.test(p.t);return '<li class="et-s'+((A[i]||'').trim()?' fait':'')+'">'+noeud((A[i]||'').trim()?'plein':'')+'<div class="q rt'+(lg?' long':'')+'" id="q-'+e.id+'-'+i+'">'+md(p.t,e.docs)+'</div><textarea class="ans" data-act="ans" data-k="'+i+'" aria-label="Ta réponse'+(n>1?' à la question '+p.k:'')+'" aria-describedby="q-'+e.id+'-'+i+'" placeholder="Ta réponse" spellcheck="false" autocapitalize="off">'+esc(A[i])+'</textarea></li>';}).join('')+'</ol>';
   h+='<div class="eact"><button type="button" class="btn sm" data-act="hint">'+ico('bulb','sm')+'Un indice</button>'+(lk?'<a class="btn sm" href="#labo/ex/'+e.id+'">'+ico('flask','sm')+'Ouvrir dans le labo</a>':'')+'</div>';
@@ -612,13 +617,16 @@ function terms(q){return norm(q).split(/\s+/).filter(function(w){return w.length
 function match(q){if(!IDX)buildIdx();var w=terms(q);if(!w.length)return [];
   return IDX.filter(function(r){return w.every(function(x){return r.n.indexOf(x)>=0})}).map(function(r){var sc=0;w.forEach(function(x){if(r.nt.indexOf(x)>=0)sc+=5;if(r.nq&&r.nq.indexOf(x)>=0)sc+=2;});return {r:r,sc:sc+(r.k==='f'?3:0)};}).sort(function(a,b){return b.sc-a.sc}).map(function(x){return x.r});}
 function findEx(q){return match(q).filter(function(r){return r.k==='e'}).map(function(r){return r.e});}
-function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),txt=r.raw.replace(/\s+/g,' ');return esc((s>0?'…':'')+txt.slice(s,s+140)+'…');}
+function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),d=s>0?r.raw.indexOf(' ',s):0,t=window.TeX?TeX.plain:String;
+  // formules et mise en forme retirées : l'extrait se lit comme une phrase
+  var txt=r.raw.slice(d<0?s:d,s+420).replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return ' '+t(a||b)+' ';}).replace(/\\\([\s\S]*$|\\\[[\s\S]*$/,'').replace(/[`*\u0001]|-{3,}/g,' ').replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
+  return esc((s>0?'…':'')+txt.slice(0,140)+(txt.length>140?'…':''));}
 var sIdx=-1;
 // écrans de l'appli trouvés par leur nom, pour aller partout depuis Ctrl+K
 var LIEUX=[['home','Aujourd’hui','accueil'],['today','Programme du jour','seance planning'],['mesepreuves','Mes épreuves','date convocation salle examen compte a rebours'],['err','Mes erreurs','refaire rates'],['flash','Flashcards','cartes memoire revision espacee'],['quiz','Quiz éclair','qcm'],['cible','Révision ciblée','hasard'],['blancs','Sujets blancs','examen annale'],['pomo','Pomodoro','minuteur concentration'],['labo','Labo','tp pratique'],['labo/net','Simulateur réseau','packet tracer cisco topologie'],['labo/capture','Analyse de trames','wireshark capture'],['labo/terminal','Terminal Linux','bash shell'],['labo/code/ex','Exercices de code','python sql c++'],['ep/u3/sujet','Sujet d’oral de maths','u3'],['ep/cge/chrono','Chrono de CGE','francais'],['ep/u3/ecrit','Chrono de l’écrit de maths','u3'],['outils','Outils rapides','calculatrice masque port'],['stats','Progression','statistiques'],['badges','Niveau et badges','xp serie'],['notes','Mes notes','carnet'],['prio','Priorités','points faibles'],['compte','Compte et synchronisation','connexion google github'],['settings','Réglages','parametres theme sombre clair taille texte mise a jour'],['save','Sauvegarde','exporter importer'],['confidentialite','Confidentialité','rgpd donnees'],['themes','Cours','themes chapitres']];
 function lieux(q){var w=terms(q);if(!w.length)return [];return LIEUX.concat(TH.concat(EPT).map(function(t){return ['t/'+t.id,t.name,t.abbr||'',t];}),EPS.map(function(e){return ['ep/'+e.id,e.name,e.short,e];})).filter(function(l){var n=norm(l[1]+' '+l[2]);return w.every(function(x){return (' '+n).indexOf(' '+x)>=0||(x.length>3&&n.indexOf(x)>=0);});}).slice(0,4);}
 function doSearch(){var q=$('#q').value.trim(),box=$('#sres');
-  if(q.length<2){var R=reprise();box.innerHTML=(R?'<h6>Reprendre</h6><a class="it" href="'+esc(R.h)+'" style="--tc:'+R.c+'">'+noeud()+'<span><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></span></a>':'')+(QK?'<h6>Une réponse en 10 secondes</h6>'+qkChips(QEX):'')+'<h6>Aller à</h6>'+[1,3,4,9,16].map(function(i){return lieuIt(LIEUX[i]);}).join('');sIdx=-1;return;}
+  if(q.length<2){var R=reprise();box.innerHTML=(R?'<h6>Reprendre</h6><a class="it" href="'+esc(R.h)+'" style="--tc:'+R.c+'">'+noeud()+'<span><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></span></a>':'')+(QK?'<h6>Une réponse en 10 secondes</h6>'+qkChips(QEX):'')+'<h6>Aller à</h6>'+['today','err','flash','labo','mesepreuves'].map(function(r){return lieuIt(LIEUX.filter(function(l){return l[0]===r;})[0]);}).join('');sIdx=-1;return;}
   var res=match(q),f=res.filter(function(r){return r.k==='f'}).slice(0,6),e=res.filter(function(r){return r.k==='e'}),A=qkAnswer(q,4),G=lieux(q),h=A.n?'<h6>Réponse rapide</h6>'+A.h:'';
   if(!res.length&&!A.n&&!G.length)h='<div class="hint"><b>Aucun résultat.</b> Essaie un mot plus court : masque, JOIN, FORWARD…</div>';
   if(G.length)h+='<h6>Aller à</h6>'+G.map(lieuIt).join('');
@@ -1075,7 +1083,9 @@ function vConfid(){var h='<div class="etroit">'+tete('Confidentialité','En mots
 - Tu peux aussi retirer l’accès de l’appli depuis ton compte Google (Sécurité, Applications tierces) ou GitHub (Settings, Applications, Authorized OAuth Apps).
 - Si tu penses que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL.`).replace(/(<\/?)h4>/g,'$1h2>')+'</div>'+
   '<div class="rt"><h2>Contact</h2><p>Pour toute question sur tes données : rejoins le serveur Discord <a href="https://discord.gg/s5RPFCD8uy" target="_blank" rel="noopener noreferrer" class="lien">Révision E4</a> et envoie un <strong>message privé</strong> à l’administrateur. N’écris jamais d’informations personnelles dans un salon public.</p><p class="muted small">Version publique de cette page : <a href="https://baexs.github.io/revision-bts/confidentialite.html" target="_blank" rel="noopener noreferrer" class="lien">baexs.github.io/revision-bts/confidentialite.html</a></p></div></div>';
-  setView(h,'Confidentialité');}
+  setView(h,'Confidentialité');empile(V);}
+// tableau large sur petit écran : chaque ligne devient un bloc, chaque case garde le nom de sa colonne
+function empile(r){$$('table',r).forEach(function(t){var c=$$('thead th',t).map(function(x){return x.textContent;});t.parentNode.classList.add('pile');$$('tbody tr',t).forEach(function(l){$$('td',l).forEach(function(d,i){d.setAttribute('data-label',c[i]||'');});});});}
 
 /* ================= événements ================= */
 var aT=null;V.addEventListener('input',function(ev){var b=ev.target;if(b.getAttribute('data-act')!=='ans')return;var card=b.closest('.ex'),id=card.getAttribute('data-id'),L=$$('.ans',card),li=b.closest('.et-s'),on=!!b.value.trim();

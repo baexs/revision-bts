@@ -215,7 +215,7 @@ select.inp option{background:var(--bg);color:var(--tx)}
 
 /* ---------- structure : barre du haut, menu, page ---------- */
 .barre{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:2px;height:calc(var(--barre) + var(--sat));padding:var(--sat) 8px 0 8px;view-transition-name:barre}
-.barre::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 96%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity var(--d2)}
+.barre::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:1px solid var(--l1);opacity:0;transition:opacity var(--d2)}
 .barre.colle::before{opacity:1}
 .barre #topTitle{flex:1;min-width:0;font-weight:600;font-size:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;opacity:0;transform:translateY(8px);transition:opacity var(--d2),transform var(--d2) var(--vif)}
 .barre.petit #topTitle{opacity:1;transform:none}
@@ -228,7 +228,7 @@ main{min-width:0;position:relative}
 .etroit{max-width:760px}
 /* onglets du téléphone */
 .tabbar{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(4px + var(--sab));view-transition-name:onglets;transition:transform var(--d2) var(--vif)}
-.tabbar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 96%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.tabbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-top:1px solid var(--l1)}
 .tabbar a{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:52px;border-radius:var(--r2);color:var(--mut);font-weight:600;font-size:12px;line-height:1.2;transition:color var(--d1),transform var(--d1) var(--vif)}
 .tabbar a .i{width:25px;height:25px}
 .tabbar a:active{transform:scale(.92)}
@@ -307,7 +307,9 @@ pre.code .lang{display:block;position:sticky;left:0;width:max-content;margin-bot
 .card pre.code,.reveal pre.code,.doc pre.code,.call pre.code{background:var(--bg2)}
 :root[data-theme=light] .card pre.code,:root[data-theme=light] .reveal pre.code,:root[data-theme=light] .doc pre.code{background:#fff}
 pre.mine{white-space:pre-wrap;word-break:break-word;font:.84rem/1.6 var(--mono);margin:var(--e2) 0;color:var(--tx)}
-.k{color:var(--sy-k)}.s{color:var(--sy-s)}.n{color:var(--sy-n)}.c{color:var(--sy-c)}.f{color:var(--sy-f)}.t{color:var(--sy-t)}.p{color:var(--sy-p)}.o{color:var(--sy-o)}
+:is(pre,code,.lb-frame) :is(.k,.s,.n,.c,.f,.t,.p,.o){color:var(--sy)}
+.k{--sy:var(--sy-k)}.s{--sy:var(--sy-s)}.n{--sy:var(--sy-n)}.c{--sy:var(--sy-c)}.f{--sy:var(--sy-f)}.t{--sy:var(--sy-t)}.p{--sy:var(--sy-p)}.o{--sy:var(--sy-o)}
+.vrai{color:var(--okt)}.faux{color:var(--badt)}.vrai .i,.faux .i{vertical-align:-.2em;stroke-width:2.6}
 kbd{display:inline-block;font:600 .8rem var(--sans);color:var(--mut);background:var(--s1);border-radius:7px;padding:2px 8px}
 .doc{margin:var(--e5) 0;border-radius:var(--r);background:var(--s1);padding:var(--e4) 18px}
 .doc>.dh{display:flex;gap:9px;align-items:center;font-weight:600;margin-bottom:var(--e2)}
@@ -561,6 +563,8 @@ ul.semaine{padding:0}
 .reglage .inp{max-width:54%}
 .reglage.haut{flex-direction:column;align-items:stretch;gap:var(--e2)}
 .reglage.haut .inp{max-width:none}
+.reglage .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:460px}
+.reglage .seg button{padding:0 8px}
 
 /* ---------- autres épreuves ---------- */
 table.vocab td{vertical-align:middle}
@@ -721,6 +725,15 @@ table.vocab td:last-child{text-align:right;width:1%}
 .wb-step p{color:var(--mut);font-size:var(--t4);line-height:1.5;max-width:52ch}
 .wb-step a:not(.btn){color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .wb-news{list-style:none;margin:var(--e5) 0 0;padding:0}
+.wb-news li{display:flex;align-items:flex-start;gap:var(--e4);padding:12px 0;border-top:1px solid var(--l1)}
+.wb-news li:first-child{border-top:0}
+.wb-news .i{width:25px;height:25px;margin-top:1px;flex:none}
+.wb-news b{display:block;font-weight:600;font-size:var(--t4)}
+.wb-news small{display:block;color:var(--mut);font-size:var(--t2);line-height:1.45}
+/* le fil et ses douze fibres : un thème du programme par couleur */
+.wb-fil{display:flex;gap:3px;height:12px;margin:0 0 var(--e6);transform-origin:left}
+.wb-fil i{flex:1;background:var(--c)}
+.wb-fil i:first-child{border-radius:6px 0 0 6px}.wb-fil i:last-child{border-radius:0 6px 6px 0}
 .wb-choices{display:grid;gap:12px;margin:var(--e5) 0 var(--e3)}
 .wb-choice{width:100%;min-height:58px}
 .wb-foot{display:flex;align-items:center;gap:12px}
@@ -729,7 +742,8 @@ table.vocab td:last-child{text-align:right;width:1%}
 .wb-dots i+i{margin-left:20px;position:relative}
 .wb-dots i+i::before{content:"";position:absolute;right:calc(100% + 4px);top:50%;width:20px;height:4px;margin-top:-2px;background:var(--l2)}
 .wb-dots i.on{border-color:var(--tx)}
-@media (prefers-reduced-motion:no-preference){.wb-step{animation:wbIn var(--d3) var(--vif)}}
+@media (prefers-reduced-motion:no-preference){.wb-step{animation:wbIn var(--d3) var(--vif)}.wb-fil i{animation:tisse .5s var(--vif) both;animation-delay:calc(var(--n)*45ms)}}
+@keyframes tisse{from{transform:scaleX(0);transform-origin:left}}
 @keyframes wbIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 /* ouverture */
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);transition:opacity .3s var(--vif)}
@@ -839,6 +853,8 @@ table.vocab td:last-child{text-align:right;width:1%}
   .voie>.ici::before{left:calc(-1*var(--marge));width:var(--marge)}
   .voie>.ici .btn{width:auto;min-height:68px;padding:0 46px;font-size:var(--t5);border-radius:34px}
   .voie>li>a:not(.btn){padding:72px 18px 8px 0}
+  .voie>li>a b{hyphens:auto;overflow-wrap:break-word}
+  .voie>.jours b{display:block}
   .voie .noeud{left:0;top:22px}
   .voie .noeud.fin{left:4px;top:26px}
   .voie>.jours,.voie>.epr{--fw:4px}
@@ -920,3 +936,29 @@ table.vocab td:last-child{text-align:right;width:1%}
 }
 @media (prefers-contrast:more){:root{--l1:var(--l3);--mut:var(--tx2)}}
 @media print{.barre,.rail,.tabbar,.dock,#toasts,.sessbar,.pomofab{display:none!important}main{margin:0}}
+
+/* accueil sur PC portable : deux étapes suffisent, le fil respire */
+@media (min-width:900px) and (max-width:1439px){.voie>li:nth-child(4):not(.jours):not(.epr){display:none}}
+@media (min-width:900px) and (max-width:1139px){.voie>li:nth-child(3):not(.jours):not(.epr){display:none}.voie>.ici .btn{padding:0 32px}}
+
+/* ---------- tableau empilé sur téléphone ---------- */
+@media (max-width:699px){
+  .rt .pile{overflow:visible}
+  .pile table,.pile tbody,.pile tr,.pile td{display:block;width:auto;min-width:0}
+  .pile thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pile tr{padding:var(--e3) 0;border-bottom:1px solid var(--l1)}
+  .rt .pile td{padding:4px 0;border:0;white-space:normal}
+  .pile td::before{content:attr(data-label);display:block;color:var(--mut);font-weight:600;font-size:var(--t2)}
+}
+
+/* ---------- appli Windows : les boutons de la fenêtre sont posés dans la barre ---------- */
+html.fenetre .barre,html.fenetre .rail .marque,html.fenetre .etroite{-webkit-app-region:drag}
+html.fenetre .barre{padding-right:calc(100vw - env(titlebar-area-width,100vw) + 14px)}
+html.fenetre body::before{content:"";position:fixed;left:0;top:0;width:env(titlebar-area-width,100%);height:env(titlebar-area-height,0px);-webkit-app-region:drag;pointer-events:none}
+html.fenetre :is(button,a,input,select,textarea,label,summary,.feuille,.pal-box,.timer .inp){-webkit-app-region:no-drag}
+html.fenetre{--sat:env(titlebar-area-height,0px)}
+@media (min-width:900px){
+  html.fenetre .barre{height:var(--barre);padding-top:0}
+  html.fenetre body:not(.exam){--sat:0px}
+}
+@media (max-width:899px){html.fenetre .barre{padding-right:calc(6px + var(--sar))}}

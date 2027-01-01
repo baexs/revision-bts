@@ -5,6 +5,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktop', {
   isDesktop: true,
+  // couleur des boutons de la fenêtre : claire ou sombre, rien d'autre
+  setTitleBar: (theme) => ipcRenderer.send('window:theme', theme === 'light' ? 'light' : 'dark'),
   // connexion facultative : ouvrir la page d'autorisation dans le navigateur du système, recevoir le code
   auth: {
     open: (url) => ipcRenderer.invoke('auth:open', String(url)),

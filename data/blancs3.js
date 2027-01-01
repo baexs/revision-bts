@@ -1,7 +1,7 @@
 /* ===================== SUJETS BLANCS 5 et 6 ===================== */
 REV.blancs.push({
 id:5,color:'#4ade80',
-title:'Métropole Énergie — Réseau de bornes de recharge pour véhicules électriques',
+title:'Métropole Énergie : réseau de bornes de recharge pour véhicules électriques',
 pitch:'OCPP sur WebSocket, Modbus compteurs, découpage en /28, VPN 4G, iptables, TLS mutuel, SQL des sessions, UML, puissance et énergie.',
 ctx:R`La métropole déploie **40 stations de recharge** (jusqu’à 8 bornes chacune) pour véhicules électriques. Chaque station possède un **routeur 4G** qui monte un **VPN** vers le centre de supervision, un **compteur d’énergie Modbus RTU** et des bornes AC 22 kW.
 Les bornes dialoguent avec le **serveur central** selon le protocole **OCPP 1.6J** (messages JSON transportés par **WebSocket sécurisée**). Les usagers s’identifient avec un **badge RFID** ou l’**application mobile**, qui utilise une **API REST**. Les sessions de charge sont stockées dans une base **MariaDB**.
@@ -168,7 +168,7 @@ c) +5 dB → × \(10^{0{,}5}\) ≈ **× 3,2**.`,4],
 
 REV.blancs.push({
 id:6,color:'#38bdf8',
-title:'Aquarium Atlantis — Supervision connectée des bassins',
+title:'Aquarium Atlantis : supervision connectée des bassins',
 pitch:'Capteurs 4-20 mA, I2C et 1-Wire, MQTT, VLAN et pfSense, Wi-Fi IoT, Modbus des pompes, SQL, API, Python, énergie thermique.',
 ctx:R`L’aquarium public **Atlantis** compte **12 bassins** (de 2 000 à 50 000 L). La vie des animaux dépend de la **température**, du **pH** et de l’**oxygène dissous** de l’eau.
 Chaque bassin est équipé d’un **boîtier ESP32** relié en **Wi-Fi** : sonde de température **1-Wire** (DS18B20), sonde de pH via un transmetteur **4-20 mA**, capteur d’oxygène **I2C**. Les boîtiers publient leurs mesures en **MQTT** vers un serveur central. Des **pompes doseuses** sont pilotées par un automate en **Modbus RTU**.

@@ -198,7 +198,7 @@ Crontab ([[crontab -e]]) :
 ~~~bash
 0 2 * * * /usr/local/bin/sauvegarde.sh
 ~~~
-- [[-a]] conserve droits, dates, liens ; [[--delete]] reflète les suppressions (⚠ une suppression accidentelle se propage : ce n’est qu’**une** des copies de la règle 3-2-1-1-0).`,5],
+- [[-a]] conserve droits, dates, liens ; [[--delete]] reflète les suppressions (attention : une suppression accidentelle se propage : ce n’est qu’**une** des copies de la règle 3-2-1-1-0).`,5],
 [3,'Investiguer un bug avec Git','',R`Depuis la version de vendredi, l’API renvoie des températures **multipliées par 10**. Le dépôt contient 40 commits depuis la dernière version saine (tag [[v1.4]]).
 **Q.** (Question 7 de ton évaluation.) Décrire comment utiliser Git pour trouver le commit fautif, l’auteur de la ligne, et corriger proprement.`,R`Recherche dichotomique dans l’historique.`,R`git bisect, git blame, git revert ou correctif + test.`,R`1. **Reproduire** le bug par un **test** automatisé (mesure brute 215 → doit donner 21,5).
 2. [[git bisect start]] ; [[git bisect bad]] (HEAD) ; [[git bisect good v1.4]] → Git propose des commits au milieu : on teste et on répond good/bad ; en **≈ 6 étapes** \((\log_2 40 \approx 5{,}3)\) on trouve **le commit fautif**.

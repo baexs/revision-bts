@@ -1,7 +1,7 @@
 /* ===================== SUJETS BLANCS 1 et 2 ===================== */
 REV.blancs.push({
 id:1,color:'#38bdf8',
-title:'CHU Les Tilleuls — Surveillance des chambres froides de la pharmacie',
+title:'CHU Les Tilleuls : surveillance des chambres froides de la pharmacie',
 pitch:'RS485/Modbus, VLAN et routage, iptables, TLS 1.3, SQL, API REST, UML, 4-20 mA et CAN.',
 ctx:R`La pharmacie du **CHU Les Tilleuls** stocke des vaccins et médicaments dans **6 chambres froides** qui doivent rester entre **+2 °C et +8 °C**. Une rupture de la chaîne du froid peut coûter plusieurs centaines de milliers d’euros et mettre des patients en danger.
 Le service biomédical lance le projet **FroidSûr** :
@@ -191,7 +191,7 @@ Solutions : ajouter un **AP dans le couloir** des chambres froides (supprime l�
 
 REV.blancs.push({
 id:2,color:'#a78bfa',
-title:'Médiathèques « Lire Ensemble » — Réseau intercommunal et prêt RFID',
+title:'Médiathèques « Lire Ensemble » : réseau intercommunal et prêt RFID',
 pitch:'VLSM, VPN site-à-site, Wi-Fi public, RFID, UML, SQL des emprunts, API REST, JWT, RGPD, fibre FTTH.',
 ctx:R`Le réseau **Lire Ensemble** regroupe **3 médiathèques** : le **Siège** (centre-ville), l’**Annexe Nord** et l’**Annexe Sud**. Les documents sont équipés d’**étiquettes RFID** ; les adhérents empruntent sur des **automates de prêt** et rendent leurs documents dans une **boîte de retour** automatisée.
 Le projet prévoit :

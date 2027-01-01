@@ -1,4 +1,4 @@
-// Génère toutes les icônes (direction A « baie de brassage ») sans dépendance :
+// Génère toutes les icônes (« Le fil » : le monogramme, et le fil qui s'arrête à la station du jour) sans dépendance :
 // icons/*.png (PWA), icons/favicon.svg, build/icon.ico et build/icon.png (appli Windows).
 // Usage : npm run build:icons
 const fs = require('fs');
@@ -22,29 +22,24 @@ const rr = (x0, y0, x1, y1, r) => (x, y) => { const cx = Math.min(Math.max(x, x0
 const poly = (pts) => (x, y) => { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins; } return ins; };
 const circ = (cx, cy, r) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 
-const C = { bay: [29, 33, 37], plate: [42, 47, 53], ink: [231, 234, 237], led: [76, 197, 111], port: [18, 20, 23], pin: [176, 122, 69] };
-// Monogramme « E4 » (remonté pour laisser la place à la rangée de ports)
+const C = { fond: [16, 22, 29], ink: [244, 246, 248], fil: [90, 162, 247], reste: [84, 96, 109] };
+// Monogramme « E4 » (remonté pour laisser la place au fil)
 const G = [
   [rr, .215, .24, .30, .62, .02], [rr, .215, .24, .465, .32, .035], [rr, .215, .39, .435, .47, .035], [rr, .215, .54, .465, .62, .035],
   [rr, .625, .24, .71, .62, .02], [rr, .485, .47, .785, .55, .03], [poly, [[.632, .24], [.71, .24], [.575, .515], [.493, .515]]],
 ];
-const glyph = G.map(([f, ...a]) => f(...a));
-const LED = [.775, .19, .042];
-const PORTS = [0, 1, 2, 3].map((i) => { const x0 = .215 + i * .15; return [x0, .70, x0 + .12, .80]; });
-const ports = PORTS.map(([a, b, c, d]) => rr(a, b, c, d, .012));
-const tab = PORTS.map(([a, b, c]) => rr(a + .035, b - .022, c - .035, b + .01, .006)); // languette du RJ45
-const pins = PORTS.map(([a, b, c, d]) => (x, y) => y > d - .035 && y < d - .012 && x > a + .02 && x < c - .02 && Math.floor((x - a - .02) / .0125) % 2 === 0);
+const HAUT = -.045;                                   // décalage vertical du monogramme
+const glyph = G.map(([f, ...a]) => f(...a)).map((f) => (x, y) => f(x, y - HAUT));
+// le fil traverse l'icône de bord à bord ; bleu jusqu'à la station, gris ensuite
+const FIL = { y: .765, e: .052, x: .655, r: .1, t: .05 }, PETIT = { y: .785, e: .09, x: .655, r: .125, t: 0 };
 
 function colourAt(x, y, { mask, small }) {
-  if (!mask && !rr(0, 0, 1, 1, .2)(x, y)) return null;
-  let col = rr(.05, .05, .95, .95, .16)(x, y) || mask ? C.plate : C.bay;
+  if (!mask && !rr(0, 0, 1, 1, .225)(x, y)) return null;
   if (glyph.some((f) => f(x, y))) return C.ink;
-  if (circ(LED[0], LED[1], LED[2])(x, y)) return C.led;
-  if (!small) {
-    if (pins.some((f) => f(x, y))) return C.pin;
-    if (ports.some((f) => f(x, y)) || tab.some((f) => f(x, y))) return C.port;
-  }
-  return col;
+  const F = small ? PETIT : FIL;
+  if (circ(F.x, F.y, F.r)(x, y)) return circ(F.x, F.y, F.t)(x, y) ? C.fond : C.ink;
+  if (Math.abs(y - F.y) <= F.e / 2) return x < F.x ? C.fil : C.reste;
+  return C.fond;
 }
 function render(S, { mask = false, scale = 1 } = {}) {
   const px = Buffer.alloc(S * S * 4), ss = 4, small = S < 48;
@@ -53,7 +48,7 @@ function render(S, { mask = false, scale = 1 } = {}) {
     for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
       const x = (qx + (sx + .5) / ss) / S, y = (py + (sy + .5) / ss) / S;
       // en mode « maskable » : fond plein, motif réduit au centre (zone sûre)
-      const col = mask ? (colourAt(.5 + (x - .5) / scale, .5 + (y - .5) / scale, { mask, small }) || C.plate) : colourAt(x, y, { mask, small });
+      const col = mask ? (colourAt(.5 + (x - .5) / scale, .5 + (y - .5) / scale, { mask, small }) || C.fond) : colourAt(x, y, { mask, small });
       if (!col) continue;
       r += col[0]; g += col[1]; b += col[2]; a += 255;
     }
@@ -69,15 +64,16 @@ const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 const n = (v) => +(v * 100).toFixed(2);
 const rect = (x0, y0, x1, y1, r, fill) => `<rect x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" rx="${n(r)}"${fill ? ` fill="${fill}"` : ''}/>`;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="${hex(C.bay)}"/>
-  ${rect(.05, .05, .95, .95, .16, hex(C.plate))}
-  <g fill="${hex(C.ink)}">
-    ${G.filter((g) => g[0] === rr).map(([, a, b, c, d, r]) => rect(a, b, c, d, r)).join('\n    ')}
-    <polygon points="${G[6][1].map(([x, y]) => n(x) + ',' + n(y)).join(' ')}"/>
-  </g>
-  <circle cx="${n(LED[0])}" cy="${n(LED[1])}" r="${n(LED[2])}" fill="${hex(C.led)}"/>
-  <g fill="${hex(C.port)}">
-    ${PORTS.map(([a, b, c, d]) => rect(a, b, c, d, .012) + rect(a + .035, b - .022, c - .035, b + .01, .006)).join('\n    ')}
+  <clipPath id="c"><rect width="100" height="100" rx="22.5"/></clipPath>
+  <g clip-path="url(#c)">
+    <rect width="100" height="100" fill="${hex(C.fond)}"/>
+    <g fill="${hex(C.ink)}" transform="translate(0 ${n(HAUT)})">
+      ${G.filter((g) => g[0] === rr).map(([, a, b, c, d, r]) => rect(a, b, c, d, r)).join('\n      ')}
+      <polygon points="${G[6][1].map(([x, y]) => n(x) + ',' + n(y)).join(' ')}"/>
+    </g>
+    <rect y="${n(FIL.y - FIL.e / 2)}" width="${n(FIL.x)}" height="${n(FIL.e)}" fill="${hex(C.fil)}"/>
+    <rect x="${n(FIL.x)}" y="${n(FIL.y - FIL.e / 2)}" width="${n(1 - FIL.x)}" height="${n(FIL.e)}" fill="${hex(C.reste)}"/>
+    <circle cx="${n(FIL.x)}" cy="${n(FIL.y)}" r="${n((FIL.r + FIL.t) / 2)}" fill="${hex(C.fond)}" stroke="${hex(C.ink)}" stroke-width="${n(FIL.r - FIL.t)}"/>
   </g>
 </svg>
 `;

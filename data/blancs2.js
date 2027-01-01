@@ -1,7 +1,7 @@
 /* ===================== SUJETS BLANCS 3 et 4 ===================== */
 REV.blancs.push({
 id:3,color:'#fb923c',
-title:'Laiterie BioLait — Supervision d’une ligne de conditionnement',
+title:'Laiterie BioLait : supervision d’une ligne de conditionnement',
 pitch:'Modbus TCP / RTU, ASA et segmentation IT/OT, Wireshark, C++ et masques de bits, débitmètre, filtres, 4-20 mA, SQL de production.',
 ctx:R`La coopérative **BioLait** modernise sa ligne de conditionnement de lait en bouteilles d’1 L. La ligne comprend une **remplisseuse**, une **boucheuse** et une **étiqueteuse**, pilotées chacune par un **automate** (API) communiquant en **Modbus TCP**. Huit **variateurs** de pompes plus anciens sont sur un bus **RS485 / Modbus RTU**, raccordé au réseau par une **passerelle Modbus TCP ↔ RTU**.
 Un **serveur de supervision (SCADA)** interroge les automates et enregistre la production dans une base de données. Un **pare-feu Cisco ASA** sépare le **réseau de gestion (IT)** du **réseau industriel (OT)** et d’une **DMZ** où se trouve le serveur d’historisation consulté par les responsables qualité.
@@ -186,7 +186,7 @@ c) À 300 Hz : \(f/f_c \approx 0{,}19\) → |T| ≈ 0,983 → **−0,15 dB** : *
 
 REV.blancs.push({
 id:4,color:'#34d399',
-title:'Domaine skiable Les Crêtes — Remontées connectées et forfaits mains libres',
+title:'Domaine skiable Les Crêtes : remontées connectées et forfaits mains libres',
 pitch:'LoRa et bilan de liaison, anémomètre, IPv6, VLAN, iptables, TLS 1.3 PSK, WebSocket, JWT, SQL des passages, UML, Python et tests.',
 ctx:R`Le domaine skiable **Les Crêtes** (12 remontées mécaniques) modernise son exploitation :
 - des **stations météo LoRa** au sommet des pylônes mesurent le **vent** (anémomètre à impulsions) et la **température** ; au-delà de **72 km/h** de vent, le télésiège doit être **fermé** ;

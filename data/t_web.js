@@ -58,7 +58,7 @@ simple:R`Une **API REST**, c’est **un guichet** où chaque **ressource** (une 
 - **PUT** = **remplacer entièrement** (Update) — refaire **tout** le dossier.
 - **PATCH** = **modifier une partie** — corriger **une** case.
 - **DELETE** = **supprimer**.
-Le serveur répond avec un **code de statut** à 3 chiffres : **2xx** = 😀 OK, **3xx** = 👉 va voir ailleurs, **4xx** = 🙅 **c’est TA faute** (client), **5xx** = 💥 **c’est MA faute** (serveur).`,
+Le serveur répond avec un **code de statut** à 3 chiffres : **2xx** = tout va bien, **3xx** = va voir ailleurs, **4xx** = **c’est TA faute** (client), **5xx** = **c’est MA faute** (serveur).`,
 exam:R`- « **Compléter le tableau** méthode / URL / code de retour » pour chaque action.
 - « **Indiquer le code** renvoyé si … » → bien distinguer **400 / 401 / 403 / 404 / 409**.
 - « **Écrire la requête** (méthode, URL, en-têtes, body) » à partir de la doc de l’API.`,

@@ -46,5 +46,5 @@ test('appli Windows : purge des caches au changement de version, sans le localSt
   assert.match(m, /clearStorageData\(\{ storages: \['serviceworkers', 'cachestorage'\] \}\)/);
   const call = m.match(/clearStorageData\([^)]*\)/)[0];
   assert.doesNotMatch(call, /localstorage/i, 'le localStorage (progression) ne doit jamais être effacé');
-  assert.match(m, /await purgeOldCachesIfNewVersion\(\);\s*\n\s*createSplash\(\);/, 'la purge doit avoir lieu avant d’ouvrir la fenêtre');
+  assert.match(m, /await purgeOldCachesIfNewVersion\(\);\s*\n\s*createMainWindow\(\);/, 'la purge doit avoir lieu avant d’ouvrir la fenêtre');
 });

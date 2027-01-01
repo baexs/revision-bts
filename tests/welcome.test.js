@@ -1,4 +1,4 @@
-// Écran de bienvenue 2.x (welcome.js) : une seule fois, jamais connecté, connexion facultative
+// Écran de bienvenue (welcome.js) : une seule fois, jamais connecté, connexion facultative
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -57,7 +57,7 @@ test('Google / GitHub : fermeture puis connexion, dans le même geste (fenêtre 
   W.act('privacy', st, d); assert.deepEqual(log.slice(-3), ['seen', 'close', 'go:#confidentialite']);
 });
 
-test('étapes : nouveautés, choix équitable avec ou sans compte, lien confidentialité, accessibilité', () => {
+test('étapes : visite des cinq onglets, choix équitable avec ou sans compte, lien confidentialité, accessibilité', () => {
   const ico = (n) => '<svg data-i="' + n + '"></svg>';
   const s0 = W.html(0, { ico }), s1 = W.html(1, { ico }), s2 = W.html(2, { ico, configured: true }), s2off = W.html(2, { ico, configured: false });
   for (const [i, h] of [[0, s0], [1, s1], [2, s2]]) {
@@ -66,7 +66,11 @@ test('étapes : nouveautés, choix équitable avec ou sans compte, lien confiden
     assert.match(h, /data-w="skip">Passer</);
     assert.match(h, /<h2 id="welT">/, 'titre relié au dialogue');
   }
-  for (const n of ['Connexion et synchronisation', 'Oral de maths', 'Culture générale et expression', 'Physique de l’E4', 'Formules lisibles', 'Mes épreuves']) assert.ok(s1.includes(n), n);
+  // la visite décrit exactement les onglets de la barre, dans le même ordre
+  const barre = [...read('app.js').match(/TABS=\[[\s\S]*?\];/)[0].matchAll(/\['\w+','\w+','([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(W.ONGLETS.map((o) => o[1]), barre);
+  for (const o of W.ONGLETS) { assert.ok(s1.includes(o[1]) && s1.includes(o[2]), o[1]); assert.ok(read('index.html').includes('id="i-' + o[0] + '"'), 'icône ' + o[0]); }
+  assert.match(s0, /ta progression est conservée/); assert.doesNotMatch(s0 + s1, /version 2|eyebrow/);
   assert.match(s2, /Retrouve ta progression partout/);
   // les trois choix ont exactement la même classe (même taille, même poids) : aucun n'est mis en avant
   const choices = [...s2.matchAll(/<button type="button" class="([^"]+)" data-w="(google|github|nologin)">/g)].map((m) => [m[2], m[1]]);

@@ -69,11 +69,12 @@
       if (!el.contains(a)) { e.preventDefault(); f[0].focus(); } else if (e.shiftKey && (a === f[0] || a === el)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
     document.addEventListener('keydown', clavier, true);
-    voile.addEventListener('click', () => ferme());
+    if (o.dur) el.querySelector('.fe-t [data-ferme]').remove();       // choix important : pas de fermeture par mégarde
+    else voile.addEventListener('click', () => ferme());
     el.addEventListener('click', (e) => { if (e.target.closest('[data-ferme]')) ferme(); else { const a = e.target.closest('a[href^="#"]'); if (a) ferme({ nav: true, vite: true }); } });
     // glisser : par la poignée et le titre, ou par le contenu quand il est déjà tout en haut
     const s = suivi('clientY'); let d = null;
-    const lache = (e) => { if (!d) return; d = null; const v = s.fin(e); if (y > 110 || v > 650) ferme({ v }); else stop = ressort(() => y, poser, 0, v, null, 320, 32); };
+    const lache = (e) => { if (!d) return; d = null; const v = s.fin(e); if (!o.dur && (y > 110 || v > 650)) ferme({ v }); else stop = ressort(() => y, poser, 0, v, null, 320, 32); };
     for (const g of [el.querySelector('.fe-p'), el.querySelector('.fe-t')]) {
       g.addEventListener('pointerdown', (e) => { if (large() || e.target.closest('button')) return; stop(); d = { y: e.clientY - y }; s.debut(e); g.setPointerCapture(e.pointerId); });
       g.addEventListener('pointermove', (e) => { if (!d) return; s.bouge(e); const v = e.clientY - d.y; poser(v < 0 ? v / 5 : v); });

@@ -2,11 +2,12 @@
    Révision E4 — application Windows (Electron)
    - charge l'appli web locale via le protocole sécurisé app://revision/
      (aucun accès Internet nécessaire pour l'utiliser)
-   - fenêtre sans menu, taille mémorisée, écran de démarrage
+   - fenêtre sans barre de titre séparée : les boutons Windows sont posés dans la barre de l'appli
+     et suivent son apparence (claire ou sombre) ; taille mémorisée
    - mises à jour automatiques via GitHub Releases (electron-updater)
    ===================================================================== */
 'use strict';
-const { app, BrowserWindow, protocol, ipcMain, shell, Menu, session } = require('electron');
+const { app, BrowserWindow, protocol, ipcMain, shell, Menu, session, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -138,29 +139,29 @@ function loadWindowState() {
 function saveWindowState(win) {
   try {
     const b = win.getNormalBounds();
-    fs.writeFileSync(STATE_FILE(), JSON.stringify({ ...b, maximized: win.isMaximized() }));
+    fs.writeFileSync(STATE_FILE(), JSON.stringify({ ...b, maximized: win.isMaximized(), theme }));
   } catch (e) { /* sans importance */ }
 }
 
-let mainWin = null;
-let splash = null;
+/* ---------- apparence de la fenêtre ----------
+   La page prévient quand elle passe en clair ou en sombre (seules ces deux valeurs sont acceptées).
+   La dernière est mémorisée : au lancement suivant, la fenêtre a tout de suite la bonne couleur. */
+const FOND = { dark: '#000000', light: '#ffffff' }, ENCRE = { dark: '#f4f6f8', light: '#10161d' };
+const BARRE_H = 44;
+let theme = 'dark';
+// fond transparent : la page passe derrière les boutons, voile des panneaux compris
+const controles = () => ({ color: 'rgba(0,0,0,0)', symbolColor: ENCRE[theme], height: BARRE_H });
 
-function createSplash() {
-  splash = new BrowserWindow({
-    width: 420, height: 300, frame: false, resizable: false, movable: true, show: true,
-    center: true, skipTaskbar: true, backgroundColor: '#1d2125', title: TITLE,
-    icon: path.join(ROOT, 'icons', 'icon-192.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  splash.loadFile(path.join(__dirname, 'splash.html'), { query: { v: app.getVersion() } });
-}
+let mainWin = null;
 
 function createMainWindow() {
   const st = loadWindowState() || { width: 1280, height: 860 };
+  theme = st.theme === 'light' || st.theme === 'dark' ? st.theme : (nativeTheme.shouldUseDarkColors ? 'dark' : 'light');
   mainWin = new BrowserWindow({
     x: st.x, y: st.y, width: st.width || 1280, height: st.height || 860,
     minWidth: 380, minHeight: 560,
-    show: false, title: TITLE, backgroundColor: '#1d2125',
+    show: false, title: TITLE, backgroundColor: FOND[theme],
+    titleBarStyle: 'hidden', titleBarOverlay: controles(),
     autoHideMenuBar: true,
     icon: path.join(ROOT, 'icons', 'icon-192.png'),
     webPreferences: {
@@ -187,13 +188,12 @@ function createMainWindow() {
     if (!url.startsWith('app://' + HOST + '/')) e.preventDefault();
   });
 
-  mainWin.once('ready-to-show', () => {
-    setTimeout(() => {
-      if (splash && !splash.isDestroyed()) splash.destroy();
-      mainWin.show();
-      mainWin.focus();
-    }, 700);
-  });
+  // La page dessine elle-même son écran de lancement (#splash) : la fenêtre s'ouvre dès qu'il est prêt,
+  // à sa place définitive, sans petite fenêtre intermédiaire.
+  let montree = false;
+  const montre = () => { if (montree || !mainWin || mainWin.isDestroyed()) return; montree = true; mainWin.show(); mainWin.focus(); };
+  mainWin.once('ready-to-show', montre);
+  setTimeout(montre, 2500);                  // filet de sécurité : jamais d'appli invisible
   mainWin.on('close', () => saveWindowState(mainWin));
   mainWin.on('closed', () => { mainWin = null; });
 
@@ -230,6 +230,12 @@ ipcMain.handle('auth:open', (e, url) => {
   authPendingUntil = Date.now() + 10 * 60 * 1000;           // 10 minutes pour se connecter
   shell.openExternal(url);
   return true;
+});
+ipcMain.on('window:theme', (e, t) => {
+  if (!mainWin || mainWin.isDestroyed() || e.sender !== mainWin.webContents || (t !== 'light' && t !== 'dark')) return;
+  theme = t;
+  mainWin.setBackgroundColor(FOND[theme]);
+  try { mainWin.setTitleBarOverlay(controles()); } catch (err) { /* système sans boutons intégrés */ }
 });
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), packaged: app.isPackaged, platform: process.platform }));
 ipcMain.handle('updater:status', () => lastStatus);
@@ -271,7 +277,6 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   protocol.handle('app', serveApp);
   await purgeOldCachesIfNewVersion();
-  createSplash();
   createMainWindow();
   mainWin.webContents.once('did-finish-load', () => {
     setTimeout(checkForUpdates, 3000);         // vérification au lancement

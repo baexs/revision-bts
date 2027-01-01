@@ -12,7 +12,7 @@ Les formules s’affichent proprement, même hors connexion : par exemple \(u_n 
 {id:'u2',short:'U2',name:'Anglais',kind:'langue vivante obligatoire',color:'#e5534b',icon:'chat',
  pitch:'Vocabulaire technique (réseau, cybersécurité, électronique, entreprise, recherche d’emploi), documentations en anglais, expressions pour l’oral, prononciation.',
  intro:R`En informatique, **l’anglais est la langue de travail** : documentations, messages d’erreur, forums, normes (RFC), réunions avec des fournisseurs. Ici tu révises le **vocabulaire technique** par thème, tu t’entraînes à **comprendre une documentation** et à **parler** (présenter un projet, répondre à des questions, passer un entretien).
-Le lexique se travaille en **flashcards dans les deux sens** (anglais → français et français → anglais) avec la **prononciation** 🔊 par la synthèse vocale de ton ordinateur ou de ton téléphone.`,
+Le lexique se travaille en **flashcards dans les deux sens** (anglais → français et français → anglais) avec la **prononciation** par la synthèse vocale de ton ordinateur ou de ton téléphone.`,
  tools:[['#ep/u2/vocab','book','Lexique et prononciation','Tous les mots, à écouter, avec un exemple'],['#flash','cards','Flashcards d’anglais','Répétition espacée, dans les deux sens'],['#quiz','bolt','Quiz d’anglais','Faux amis, compréhension, expressions']],
  format:R`- **Compréhension** : comprendre un document technique ou un document lié à l’entreprise (idée générale, puis détails : chiffres, conditions, étapes).
 - **Expression orale** : présenter (un projet, une entreprise, un stage), argumenter, répondre aux questions avec des phrases complètes.
