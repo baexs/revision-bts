@@ -370,6 +370,66 @@ select.inp,input.inp{max-width:100%;min-width:0;background:var(--bg2);border:1px
 .pal-res .hint{padding:18px;color:var(--mut);font-size:14px}
 @keyframes fadeIn{from{opacity:0}}
 
+/* ---------- outils rapides ---------- */
+.qk{border:1px solid var(--l2);border-radius:var(--r);background:var(--s1);padding:12px 14px;margin:6px 4px 10px}
+.qk h3{margin:0 0 6px;overflow-wrap:anywhere}
+.pal-res .qk .qk-t{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;margin:-2px -6px 4px;font:600 18px var(--disp);overflow-wrap:anywhere}
+.qk dl{margin:0}
+.qk dl>div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:3px 0;border-top:1px solid var(--l1)}
+.qk dt{color:var(--mut);font-size:14px;flex:none;max-width:48%}
+.qk dd{margin:0;text-align:right;min-width:0}
+.qk [data-copy],.qk-o [data-copy]{border:0;background:none;color:var(--tx);font:600 15px var(--mono);padding:5px 6px;margin:0 -6px;border-radius:4px;text-align:right;cursor:copy;overflow-wrap:anywhere}
+.qk [data-copy]:hover,.qk-o [data-copy]:hover{background:var(--s3)}
+.qk details{margin-top:8px}
+.qk summary{cursor:pointer;color:var(--infot);font-weight:600;font-size:14.5px;padding:4px 0}
+.qk ol{margin:6px 0 2px;padding-left:22px;font-size:15px}
+.qk ol li{margin:5px 0}
+.qk-n{margin:8px 0 0;font-size:14px;color:var(--tx2)}
+.qk-l,.qk-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--infot);font-weight:600;font-size:14.5px}
+.qk-link{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.pal-res .it.qk-l{display:inline-flex;align-items:center;padding:8px 0;margin-top:6px}
+.qk-rs{display:grid}
+.it.qk-r{display:flex;padding:9px 12px;border-radius:var(--r3);border-bottom:1px solid var(--l1)}
+.it.qk-r:hover{background:var(--s2)}
+.it.qk-r>span{min-width:0;overflow-wrap:anywhere}
+.it.qk-r code{font-size:14px;line-height:1.45}
+.it.qk-r small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.qk-r .m,.qk-g dt{font-family:var(--mono);color:color-mix(in srgb,var(--tc) var(--tmix),var(--tmixc))}
+.pal-res .it.qk-m{font-weight:600;color:var(--infot);align-items:center}
+.qk-ex{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.qk-ex button{border:1px solid var(--l2);background:var(--s2);color:var(--tx);border-radius:4px;padding:8px 11px;font:600 13.5px var(--mono);cursor:pointer}
+.qk-ex button:hover{border-color:var(--l3);background:var(--s3)}
+.qk-home{display:flex;gap:14px;align-items:center;width:100%;margin-bottom:16px;padding:12px 18px;border:1px solid var(--l2);border-radius:var(--r);background:var(--bg2);color:var(--tx);text-align:left;font:inherit;cursor:pointer}
+.qk-home:hover{border-color:var(--l3)}
+.qk-home b,.qk-home small{display:block}
+.qk-home small{color:var(--mut);font-size:14px}
+.qk-tabs{margin:20px 0 14px}
+.qk-q.inp{display:block;width:100%;font-size:18px;padding:13px 15px;margin-bottom:16px}
+.rt .qk-c{list-style:none;padding:0;margin:14px 0}
+#qkb .qk{margin:0 0 12px}
+.qk-c li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--l1);margin:0}
+.qk-c li>div{min-width:0}
+.qk-c small{display:block;color:var(--mut);font:500 12.5px var(--mono)}
+.qk-c code{overflow-wrap:anywhere;white-space:normal}
+.qk-c p{margin:4px 0 0;font-size:14.5px;color:var(--tx2)}
+.qk-c .btn{flex:none}
+.qk-f{border:1px solid var(--l1);border-radius:var(--r);background:var(--s1);margin:8px 0;padding:0 16px}
+.qk-f[open]{border-color:var(--l3);padding-bottom:14px}
+.qk-f summary{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 0;cursor:pointer;font-weight:600;list-style:none}
+.qk-f summary::-webkit-details-marker{display:none}
+.qk-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.qk-in label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.qk-in .inp{font-size:16px;width:100%}
+.qk-o{min-height:30px;margin:12px 0;font-size:16px}
+.qk-o [data-copy]{font-size:19px;margin:0}
+.qk-o small{display:block;color:var(--mut)}
+.qk-g{margin:0}
+.qk-g>div{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:10px 2px;border-bottom:1px solid var(--l1)}
+.qk-g dt{font-weight:700;overflow-wrap:anywhere}
+.qk-g dd{margin:0}
+.qk-g p{margin:2px 0 0;color:var(--tx2);font-size:15px}
+@media (max-width:560px){.qk-g>div{grid-template-columns:1fr;gap:2px}#qkb th,#qkb td{padding:8px 7px;font-size:13.5px}#qkb th{white-space:normal}.qk-tabs{display:grid;grid-template-columns:repeat(3,auto)}.qk-tabs a{text-align:center;padding:8px 6px}}
+
 /* ---------- effets ---------- */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
 #fx i{position:absolute;width:9px;height:13px;border-radius:1px;will-change:transform,opacity}
@@ -730,6 +790,7 @@ table.vocab td:last-child{text-align:right;width:1%}
     <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></symbol>
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15.5h6M10 13h4"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
     <!-- icônes de thèmes -->
@@ -777,7 +838,7 @@ table.vocab td:last-child{text-align:right;width:1%}
 
 <div id="palette" class="palette" role="dialog" aria-modal="true" aria-label="Recherche" hidden>
   <div class="pal-box">
-    <div class="pal-in"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Cours, exercices… (ex : masque, JOIN, FORWARD)" autocomplete="off" aria-label="Rechercher"><button class="iconbtn" id="closeSearch" type="button" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="pal-in"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="/26, port 443, JOIN, loi d’Ohm…" autocomplete="off" aria-label="Rechercher"><button class="iconbtn" id="closeSearch" type="button" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div id="sres" class="pal-res"></div>
   </div>
 </div>
@@ -797,7 +858,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '2.1.1';
+window.APP_VERSION = '2.2.0';
 
 </script>
 <script>
@@ -10176,6 +10237,751 @@ REV.diagrams.push(
 
 </script>
 <script>
+/* =====================================================================
+   Outils rapides : données de référence (ports, codes HTTP, commandes,
+   formules, sigles). Lues par data/quick.js. Tout est vérifié par
+   tests/quick.test.js : ports comparés au registre IANA, commandes Cisco
+   tapées dans le simulateur, requêtes SQL exécutées, formules recalculées.
+   ===================================================================== */
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f();
+  else root.QuickRef = f();
+})(this, function () {
+  'use strict';
+  const R = String.raw;
+
+  /* [port, protocole de transport, nom, à quoi ça sert, mots-clés] */
+  const PORTS = [
+    [20, 'TCP', 'FTP (données)', 'Transfert du contenu des fichiers en mode actif', 'ftp-data fichier'],
+    [21, 'TCP', 'FTP (commandes)', 'Transfert de fichiers, en clair', 'ftp fichier'],
+    [22, 'TCP', 'SSH', 'Prise en main à distance chiffrée ; sert aussi à SFTP et SCP', 'sftp scp distance chiffre'],
+    [23, 'TCP', 'Telnet', 'Prise en main à distance en clair : à remplacer par SSH', 'distance'],
+    [25, 'TCP', 'SMTP', 'Envoi des e-mails entre serveurs', 'mail courriel messagerie envoi'],
+    [53, 'UDP et TCP', 'DNS', 'Traduit un nom en adresse IP (TCP pour les grosses réponses et les transferts de zone)', 'domain nom'],
+    [67, 'UDP', 'DHCP (serveur)', 'Le serveur y reçoit les demandes d’adresse', 'bootps bail adresse'],
+    [68, 'UDP', 'DHCP (client)', 'Le client y reçoit son offre d’adresse', 'bootpc bail adresse'],
+    [69, 'UDP', 'TFTP', 'Transfert simple sans connexion ni mot de passe : images IOS, configurations', 'fichier ios'],
+    [80, 'TCP', 'HTTP', 'Pages web en clair', 'web site'],
+    [88, 'TCP et UDP', 'Kerberos', 'Authentification, notamment dans Active Directory', 'ad active directory ticket'],
+    [110, 'TCP', 'POP3', 'Relève du courrier en clair', 'mail courriel messagerie'],
+    [123, 'UDP', 'NTP', 'Mise à l’heure des équipements', 'heure horloge temps'],
+    [143, 'TCP', 'IMAP', 'Consultation du courrier sur le serveur, en clair', 'mail courriel messagerie'],
+    [161, 'UDP', 'SNMP', 'Supervision : interroger un équipement', 'supervision mib'],
+    [162, 'UDP', 'SNMP (trap)', 'Supervision : alerte envoyée par l’équipement', 'snmptrap supervision alerte'],
+    [389, 'TCP', 'LDAP', 'Annuaire (utilisateurs, groupes), en clair', 'annuaire active directory ad'],
+    [443, 'TCP', 'HTTPS', 'Web chiffré par TLS (HTTP/3 utilise UDP 443)', 'web tls ssl site'],
+    [445, 'TCP', 'SMB', 'Partage de fichiers et d’imprimantes Windows', 'microsoft-ds partage samba cifs'],
+    [465, 'TCP', 'SMTPS', 'Envoi d’e-mails par un client, chiffré dès la connexion', 'submissions mail courriel messagerie'],
+    [500, 'UDP', 'IKE (IPsec)', 'Négociation des clés d’un VPN IPsec', 'isakmp vpn ipsec'],
+    [502, 'TCP', 'Modbus TCP', 'Automates et capteurs industriels', 'mbap automate industriel'],
+    [514, 'UDP', 'Syslog', 'Envoi des journaux vers un serveur central', 'journaux logs'],
+    [587, 'TCP', 'SMTP (dépôt)', 'Envoi d’e-mails par un client authentifié (STARTTLS)', 'submission mail courriel messagerie'],
+    [636, 'TCP', 'LDAPS', 'Annuaire chiffré par TLS', 'annuaire tls active directory ad'],
+    [853, 'TCP', 'DNS sur TLS', 'Requêtes DNS chiffrées', 'domain-s dot'],
+    [993, 'TCP', 'IMAPS', 'IMAP chiffré par TLS', 'mail courriel messagerie tls'],
+    [995, 'TCP', 'POP3S', 'POP3 chiffré par TLS', 'mail courriel messagerie tls'],
+    [1194, 'UDP', 'OpenVPN', 'VPN (UDP par défaut, TCP possible)', 'vpn'],
+    [1433, 'TCP', 'SQL Server', 'Base de données Microsoft', 'ms-sql-s mssql bdd'],
+    [1700, 'UDP', 'LoRaWAN (passerelle)', 'Passerelle LoRaWAN vers le serveur réseau : port utilisé par habitude', 'lora packet forwarder'],
+    [1812, 'UDP', 'RADIUS (authentification)', 'Wi-Fi d’entreprise, 802.1X : qui a le droit d’entrer ?', 'radius wifi 802.1x aaa'],
+    [1813, 'UDP', 'RADIUS (comptabilité)', '802.1X : durée et volume des connexions', 'radius-acct radacct aaa'],
+    [1883, 'TCP', 'MQTT', 'Messages des objets connectés, en clair', 'iot broker mosquitto'],
+    [2049, 'TCP', 'NFS', 'Partage de fichiers entre machines Linux', 'partage fichier'],
+    [3306, 'TCP', 'MySQL / MariaDB', 'Base de données', 'bdd sql'],
+    [3389, 'TCP', 'RDP', 'Bureau à distance Windows', 'ms-wbt-server bureau distance'],
+    [4500, 'UDP', 'IPsec NAT-T', 'VPN IPsec à travers un routeur NAT', 'ipsec-nat-t vpn'],
+    [5060, 'UDP et TCP', 'SIP', 'Téléphonie IP : établir les appels', 'voip telephone toip'],
+    [5432, 'TCP', 'PostgreSQL', 'Base de données', 'bdd sql postgres'],
+    [5683, 'UDP', 'CoAP', 'Équivalent léger de HTTP pour objets connectés', 'iot'],
+    [8080, 'TCP', 'HTTP (autre port)', 'Serveur web de test, proxy, interface d’administration', 'http-alt proxy web'],
+    [8443, 'TCP', 'HTTPS (autre port)', 'Interface d’administration en HTTPS : usage courant', 'web tls pcsync-https'],
+    [8883, 'TCP', 'MQTTS', 'MQTT chiffré par TLS', 'secure-mqtt iot tls broker'],
+    [51820, 'UDP', 'WireGuard', 'VPN : port proposé par défaut, modifiable', 'vpn'],
+  ];
+
+  /* [code, nom, en clair] */
+  const HTTP = [
+    [200, 'OK', 'La requête a réussi.'],
+    [201, 'Created', 'La ressource a été créée (réponse normale à un POST).'],
+    [204, 'No Content', 'Réussi, et rien à renvoyer (souvent après un DELETE).'],
+    [301, 'Moved Permanently', 'La page a changé d’adresse pour toujours.'],
+    [302, 'Found', 'Redirection temporaire.'],
+    [304, 'Not Modified', 'Rien n’a changé : le navigateur garde sa copie.'],
+    [400, 'Bad Request', 'Requête mal écrite : JSON invalide, champ manquant…'],
+    [401, 'Unauthorized', 'Tu n’es pas identifié : jeton ou mot de passe absent ou faux.'],
+    [403, 'Forbidden', 'Tu es peut-être identifié, mais tu n’as pas le droit.'],
+    [404, 'Not Found', 'La ressource n’existe pas à cette adresse.'],
+    [405, 'Method Not Allowed', 'L’adresse existe, mais pas avec cette méthode (GET, POST…).'],
+    [409, 'Conflict', 'Contradiction avec l’existant : doublon, version dépassée.'],
+    [415, 'Unsupported Media Type', 'Format refusé : l’en-tête Content-Type est faux ou absent.'],
+    [429, 'Too Many Requests', 'Trop de requêtes en peu de temps.'],
+    [500, 'Internal Server Error', 'Le programme du serveur a planté.'],
+    [502, 'Bad Gateway', 'Le proxy a reçu une mauvaise réponse du serveur situé derrière.'],
+    [503, 'Service Unavailable', 'Serveur surchargé ou en maintenance.'],
+    [504, 'Gateway Timeout', 'Le proxy n’a pas reçu de réponse à temps.'],
+  ];
+
+  /* [famille, mode ou contexte, commande, ce qu’elle fait, mots-clés]
+     Modes Cisco : user >, priv #, conf, if, sub, vlan, router, dhcp, line, acl */
+  const CMDS = [
+    // ---------- Cisco : se repérer, enregistrer ----------
+    ['cisco', 'user', 'enable', 'Passer en mode privilégié (invite #)', 'privilegie'],
+    ['cisco', 'priv', 'configure terminal', 'Entrer en configuration', 'conf t config'],
+    ['cisco', 'priv', 'copy running-config startup-config', 'Enregistrer la configuration pour qu’elle survive au redémarrage', 'sauvegarder sauver enregistrer write memory wr'],
+    ['cisco', 'priv', 'show running-config', 'Voir toute la configuration active', 'afficher configuration'],
+    ['cisco', 'priv', 'show ip interface brief', 'Voir en un coup d’œil les adresses IP et l’état (up / down) des interfaces', 'etat ports adresses'],
+    ['cisco', 'priv', 'show vlan brief', 'Voir les VLAN et leurs ports (commutateur)', 'lister'],
+    ['cisco', 'priv', 'show interfaces trunk', 'Vérifier les trunks et les VLAN autorisés (commutateur)', '802.1q'],
+    ['cisco', 'priv', 'show mac address-table', 'Voir quelle adresse MAC est sur quel port (commutateur)', 'cam'],
+    ['cisco', 'priv', 'show spanning-tree', 'Voir le pont racine et l’état des ports STP (commutateur)', 'boucle racine'],
+    ['cisco', 'priv', 'show ip route', 'Voir la table de routage', 'routes'],
+    ['cisco', 'priv', 'show ip nat translations', 'Voir les traductions NAT / PAT en cours', 'pat'],
+    ['cisco', 'priv', 'show access-lists', 'Voir les ACL et le nombre de paquets filtrés', 'acl filtrage'],
+    ['cisco', 'priv', 'show ip dhcp binding', 'Voir les adresses distribuées par le DHCP du routeur', 'baux'],
+    ['cisco', 'priv', 'show ip ospf neighbor', 'Voir les voisins OSPF', 'routage dynamique voisins'],
+    // ---------- Cisco : réglages de base ----------
+    ['cisco', 'conf', 'hostname R1', 'Donner un nom à l’équipement', 'nommer nom'],
+    ['cisco', 'conf', 'enable secret MonSecret', 'Protéger le mode privilégié par un mot de passe haché', 'mot de passe password securiser'],
+    ['cisco', 'conf', 'service password-encryption', 'Masquer les mots de passe écrits en clair dans la configuration', 'mot de passe chiffrer'],
+    ['cisco', 'conf', 'no ip domain-lookup', 'Éviter l’attente quand on tape une commande fausse', 'dns faute frappe'],
+    ['cisco', 'conf', 'banner motd #Acces reserve#', 'Afficher un message d’avertissement à la connexion', 'banniere message'],
+    // ---------- Cisco : SSH ----------
+    ['cisco', 'conf', 'ip domain-name lycee.local', 'SSH, étape 1 : donner un domaine (obligatoire avant la clé)', 'securiser acces distance'],
+    ['cisco', 'conf', 'username admin secret MonSecret', 'SSH, étape 2 : créer un compte local', 'utilisateur login securiser acces distance'],
+    ['cisco', 'conf', 'crypto key generate rsa', 'SSH, étape 3 : fabriquer la clé RSA (choisir 2048 bits)', 'cle securiser acces distance'],
+    ['cisco', 'conf', 'line vty 0 4', 'SSH, étape 4 : ouvrir la configuration des accès à distance', 'distance telnet securiser acces'],
+    ['cisco', 'line', 'transport input ssh', 'SSH, étape 5 : refuser Telnet, n’accepter que SSH', 'securiser acces distance telnet'],
+    ['cisco', 'line', 'login local', 'SSH, étape 6 : demander un compte local', 'utilisateur securiser acces distance'],
+    // ---------- Cisco : interfaces et VLAN ----------
+    ['cisco', 'conf', 'interface g0/0', 'Configurer une interface', 'port'],
+    ['cisco', 'if', 'ip address 192.168.10.1 255.255.255.0', 'Donner une adresse IP à l’interface (routeur)', 'adresse passerelle'],
+    ['cisco', 'if', 'no shutdown', 'Allumer l’interface', 'activer up demarrer'],
+    ['cisco', 'conf', 'vlan 10', 'Créer le VLAN 10 (commutateur)', 'creer'],
+    ['cisco', 'vlan', 'name ADMIN', 'Nommer le VLAN', 'nom'],
+    ['cisco', 'conf', 'interface range fa0/1 - 12', 'Configurer plusieurs ports d’un coup (commutateur)', 'plage ports'],
+    ['cisco', 'swif', 'switchport mode access', 'Port pour un poste : un seul VLAN (commutateur)', 'vlan acces port'],
+    ['cisco', 'swif', 'switchport access vlan 10', 'Placer le port dans le VLAN 10 (commutateur)', 'affecter mettre port'],
+    ['cisco', 'swif', 'switchport mode trunk', 'Port entre deux commutateurs, ou vers le routeur : plusieurs VLAN', '802.1q liaison'],
+    ['cisco', 'swif', 'switchport trunk allowed vlan 10,20', 'Limiter les VLAN qui passent sur le trunk', 'autoriser 802.1q'],
+    ['cisco', 'swif', 'switchport trunk native vlan 99', 'Choisir le VLAN non étiqueté du trunk (même valeur des deux côtés)', 'natif 802.1q'],
+    ['cisco', 'swif', 'spanning-tree portfast', 'Rendre un port de poste actif tout de suite (jamais vers un commutateur)', 'stp'],
+    ['cisco', 'swif', 'spanning-tree bpduguard enable', 'Couper le port si un commutateur y est branché', 'stp securite'],
+    ['cisco', 'conf', 'spanning-tree vlan 10 root primary', 'Faire de ce commutateur le pont racine du VLAN 10', 'stp racine'],
+    // ---------- Cisco : routage ----------
+    ['cisco', 'conf', 'interface g0/0.10', 'Routage inter-VLAN, étape 1 : créer la sous-interface du VLAN 10', 'router on a stick inter-vlan'],
+    ['cisco', 'sub', 'encapsulation dot1Q 10', 'Routage inter-VLAN, étape 2 : associer le VLAN 10 (avant l’adresse IP)', '802.1q router on a stick inter-vlan'],
+    ['cisco', 'conf', 'ip route 192.168.20.0 255.255.255.0 10.0.0.2', 'Route statique : réseau, masque, adresse du routeur voisin', 'routage passerelle'],
+    ['cisco', 'conf', 'ip route 0.0.0.0 0.0.0.0 203.0.113.1', 'Route par défaut : tout le reste part vers Internet', 'routage passerelle internet'],
+    ['cisco', 'conf', 'router ospf 1', 'Démarrer OSPF (1 = numéro local au routeur)', 'routage dynamique'],
+    ['cisco', 'router', 'network 192.168.10.0 0.0.0.255 area 0', 'Annoncer un réseau dans OSPF, avec le masque générique', 'ospf routage dynamique wildcard'],
+    ['cisco', 'conf', 'ipv6 unicast-routing', 'Activer le routage IPv6', 'routage'],
+    ['cisco', 'if', 'ipv6 address 2001:db8:10::1/64', 'Donner une adresse IPv6 à l’interface', 'adresse'],
+    // ---------- Cisco : DHCP, NAT, ACL ----------
+    ['cisco', 'conf', 'ip dhcp excluded-address 192.168.10.1 192.168.10.20', 'Réserver des adresses que le DHCP ne distribuera pas', 'exclure'],
+    ['cisco', 'conf', 'ip dhcp pool LAN10', 'Créer une étendue DHCP', 'serveur adresse automatique'],
+    ['cisco', 'dhcp', 'network 192.168.10.0 255.255.255.0', 'DHCP : réseau à distribuer', 'etendue pool'],
+    ['cisco', 'dhcp', 'default-router 192.168.10.1', 'DHCP : passerelle donnée aux postes', 'gateway pool'],
+    ['cisco', 'dhcp', 'dns-server 192.168.10.5', 'DHCP : serveur DNS donné aux postes', 'pool'],
+    ['cisco', 'if', 'ip helper-address 192.168.1.5', 'Relais DHCP : transmettre les demandes à un serveur d’un autre réseau', 'relai dhcp'],
+    ['cisco', 'if', 'ip nat inside', 'NAT : côté réseau privé', 'pat'],
+    ['cisco', 'if', 'ip nat outside', 'NAT : côté Internet', 'pat'],
+    ['cisco', 'conf', 'access-list 1 permit 192.168.10.0 0.0.0.255', 'ACL standard : ne regarde que l’adresse source', 'wildcard filtrage nat'],
+    ['cisco', 'conf', 'ip nat inside source list 1 interface g0/1 overload', 'PAT : tout le réseau privé sort avec l’adresse publique de l’interface', 'nat internet'],
+    ['cisco', 'conf', 'ip nat inside source static tcp 192.168.10.5 80 203.0.113.2 80', 'Redirection de port : rendre un serveur interne joignable', 'nat publier serveur ouvrir port'],
+    ['cisco', 'conf', 'access-list 100 deny tcp 192.168.20.0 0.0.0.255 host 192.168.10.5 eq 80', 'ACL étendue : source, destination et port', 'bloquer interdire filtrage'],
+    ['cisco', 'conf', 'access-list 100 permit ip any any', 'Autoriser le reste (sinon tout est refusé à la fin de l’ACL)', 'acl filtrage deny implicite'],
+    ['cisco', 'if', 'ip access-group 100 in', 'Appliquer l’ACL à l’entrée de l’interface', 'activer filtrage'],
+    // ---------- Linux : réseau ----------
+    ['linux', '', 'ip a', 'Voir les adresses IP de la machine', 'ip addr address adresse ifconfig'],
+    ['linux', '', 'ip r', 'Voir la table de routage et la passerelle', 'ip route passerelle gateway'],
+    ['linux', 'root', 'ip addr add 192.168.1.10/24 dev eth0', 'Ajouter une adresse IP (perdue au redémarrage)', 'adresse configurer'],
+    ['linux', 'root', 'ip route add default via 192.168.1.1', 'Définir la passerelle par défaut (perdue au redémarrage)', 'route gateway'],
+    ['linux', 'root', 'ip link set eth0 up', 'Activer une carte réseau', 'interface allumer'],
+    ['linux', '', 'ping -c 4 192.168.1.1', 'Tester la connexion avec 4 paquets', 'tester icmp'],
+    ['linux', '', 'traceroute 8.8.8.8', 'Voir les routeurs traversés', 'chemin sauts'],
+    ['linux', 'root', 'ss -tulpn', 'Voir les ports ouverts et le programme derrière', 'netstat ecoute services'],
+    ['linux', '', 'dig www.example.com', 'Interroger le DNS', 'nslookup resolution nom'],
+    ['linux', '', 'curl -I https://www.example.com', 'Voir seulement les en-têtes d’une réponse web', 'http tester api'],
+    ['linux', 'root', 'tcpdump -i eth0 port 80', 'Capturer les trames du port 80', 'capture wireshark'],
+    ['linux', 'root', 'sysctl -w net.ipv4.ip_forward=1', 'Transformer la machine en routeur (jusqu’au redémarrage)', 'routage activer'],
+    // ---------- Linux : fichiers et droits ----------
+    ['linux', '', 'ls -la', 'Lister les fichiers, même cachés, avec leurs droits', 'afficher dossier'],
+    ['linux', '', 'cd /var/log', 'Changer de dossier', 'aller repertoire'],
+    ['linux', '', 'mkdir -p projet/src', 'Créer un dossier et ses parents', 'repertoire'],
+    ['linux', '', 'cp -r source/ copie/', 'Copier un dossier complet', 'copier'],
+    ['linux', '', 'mv ancien.txt nouveau.txt', 'Renommer ou déplacer', 'deplacer'],
+    ['linux', '', 'rm fichier.txt', 'Supprimer un fichier (sans corbeille)', 'effacer'],
+    ['linux', '', 'grep -r "erreur" /var/log', 'Chercher un texte dans tous les fichiers d’un dossier', 'rechercher trouver'],
+    ['linux', '', 'find / -name "*.conf"', 'Chercher des fichiers par leur nom', 'rechercher trouver'],
+    ['linux', '', 'tail -f /var/log/syslog', 'Suivre un journal en direct', 'logs fin'],
+    ['linux', '', 'chmod 640 fichier', 'Droits : propriétaire lit et écrit, groupe lit, les autres rien', 'permissions'],
+    ['linux', '', 'chmod +x script.sh', 'Rendre un script exécutable', 'permissions executer lancer'],
+    ['linux', 'root', 'chown alice:compta fichier', 'Changer le propriétaire et le groupe', 'permissions droits'],
+    ['linux', '', 'tar -czvf sauvegarde.tar.gz dossier/', 'Compresser un dossier', 'archive zip'],
+    ['linux', '', 'tar -xzvf sauvegarde.tar.gz', 'Décompresser une archive', 'extraire archive unzip'],
+    // ---------- Linux : comptes, services, paquets ----------
+    ['linux', 'root', 'adduser alice', 'Créer un compte avec son dossier personnel', 'utilisateur ajouter useradd'],
+    ['linux', 'root', 'usermod -aG sudo alice', 'Ajouter un compte à un groupe (ne pas oublier le a)', 'utilisateur droits administrateur'],
+    ['linux', '', 'passwd', 'Changer son mot de passe', 'password'],
+    ['linux', '', 'sudo apt update && sudo apt install nginx', 'Mettre à jour la liste des paquets, puis installer', 'paquet logiciel'],
+    ['linux', '', 'systemctl status ssh', 'Savoir si un service tourne', 'etat demon'],
+    ['linux', 'root', 'systemctl restart ssh', 'Redémarrer un service après modification', 'relancer demon'],
+    ['linux', 'root', 'systemctl enable --now ssh', 'Démarrer un service, maintenant et à chaque démarrage', 'activer demon automatique'],
+    ['linux', 'root', 'journalctl -u ssh -f', 'Suivre le journal d’un service', 'logs'],
+    ['linux', '', 'ps aux', 'Lister les programmes en cours', 'processus'],
+    ['linux', '', 'kill 1234', 'Arrêter un programme par son numéro (PID)', 'processus tuer'],
+    ['linux', '', 'df -h', 'Voir la place libre sur les disques', 'espace stockage'],
+    ['linux', '', 'crontab -e', 'Programmer une tâche répétée', 'cron planifier automatique'],
+    ['linux', '', 'ssh alice@192.168.1.20', 'Ouvrir une session à distance', 'connexion distance'],
+    ['linux', '', 'ssh-keygen -t ed25519', 'Fabriquer une paire de clés SSH', 'cle'],
+    ['linux', '', 'scp rapport.pdf alice@192.168.1.20:/tmp/', 'Copier un fichier vers une autre machine', 'copier distance transfert'],
+    // ---------- Linux : pare-feu ----------
+    ['linux', 'root', 'iptables -L -n -v', 'Voir les règles du pare-feu', 'firewall lister'],
+    ['linux', 'root', 'iptables -P FORWARD DROP', 'Bloquer par défaut tout ce qui traverse le routeur', 'firewall politique interdire'],
+    ['linux', 'root', 'iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT', 'Laisser passer les réponses aux connexions déjà acceptées', 'firewall etat retour'],
+    ['linux', 'root', 'iptables -A FORWARD -s 192.168.10.0/24 -p tcp --dport 443 -j ACCEPT', 'Autoriser un réseau à sortir en HTTPS', 'firewall ouvrir port autoriser'],
+    ['linux', 'root', 'iptables -A INPUT -p tcp --dport 22 -j ACCEPT', 'Autoriser SSH vers cette machine', 'firewall ouvrir port autoriser'],
+    ['linux', 'root', 'iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE', 'PAT : partager l’adresse publique de eth0', 'nat firewall internet'],
+    ['linux', 'root', 'iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j DNAT --to-destination 192.168.10.5:80', 'Redirection de port vers un serveur interne', 'nat firewall publier ouvrir port'],
+    ['linux', 'root', 'ufw allow 22/tcp', 'Ouvrir un port avec ufw', 'firewall autoriser pare-feu'],
+    // ---------- Linux : outils ----------
+    ['linux', '', 'mosquitto_sub -h 192.168.1.5 -t "serre/#" -v', 'S’abonner à tous les topics sous « serre »', 'mqtt ecouter subscribe'],
+    ['linux', '', 'mosquitto_pub -h 192.168.1.5 -t serre/temp -m 21.5', 'Publier une valeur sur un topic', 'mqtt envoyer publish'],
+    ['linux', '', 'git add . && git commit -m "message"', 'Enregistrer une version du code', 'sauvegarder'],
+    ['linux', '', 'git push', 'Envoyer ses versions sur le dépôt distant', 'github gitlab'],
+    ['linux', '', 'docker ps', 'Voir les conteneurs en marche', 'conteneur'],
+    ['linux', '', 'docker run -d -p 8080:80 nginx', 'Lancer un conteneur (port 8080 du PC vers 80 du conteneur)', 'conteneur demarrer'],
+    // ---------- Windows ----------
+    ['windows', '', 'ipconfig /all', 'Voir la configuration IP complète (MAC, DHCP, DNS)', 'adresse mac'],
+    ['windows', '', 'ipconfig /renew', 'Redemander une adresse au DHCP', 'bail'],
+    ['windows', '', 'ipconfig /flushdns', 'Vider le cache DNS', 'effacer nom'],
+    ['windows', '', 'tracert 8.8.8.8', 'Voir les routeurs traversés', 'traceroute chemin'],
+    ['windows', '', 'arp -a', 'Voir les correspondances entre adresses IP et MAC', 'table cache'],
+    ['windows', '', 'netstat -ano', 'Voir les connexions, les ports et le numéro du programme', 'ecoute'],
+    ['windows', '', 'route print', 'Voir la table de routage', 'passerelle'],
+    ['windows', '', 'nslookup www.example.com', 'Interroger le DNS', 'dig nom resolution'],
+    ['windows', 'PowerShell', 'Test-NetConnection 192.168.1.5 -Port 443', 'Tester si un port est ouvert', 'telnet connexion'],
+    // ---------- SQL (testé sur la table Mesure(id, capteur_id, valeur, ts) et Capteur(id, nom, salle)) ----------
+    ['sql', '', "SELECT nom, salle FROM Capteur WHERE salle = 'B12' ORDER BY nom;", 'Lire des lignes : choisir, filtrer, trier', 'selectionner where trier'],
+    ['sql', '', 'SELECT C.nom, M.valeur FROM Mesure M JOIN Capteur C ON M.capteur_id = C.id;', 'Jointure : réunir deux tables par la clé étrangère', 'join inner'],
+    ['sql', '', 'SELECT C.nom, M.valeur FROM Capteur C LEFT JOIN Mesure M ON M.capteur_id = C.id;', 'Garder tous les capteurs, même sans mesure', 'jointure externe'],
+    ['sql', '', 'SELECT capteur_id, AVG(valeur) FROM Mesure GROUP BY capteur_id HAVING AVG(valeur) > 25;', 'Une moyenne par capteur, puis filtrer les groupes', 'moyenne regrouper count sum max'],
+    ['sql', '', 'SELECT COUNT(*) FROM Mesure;', 'Compter les lignes', 'nombre'],
+    ['sql', '', "SELECT * FROM Capteur WHERE nom LIKE 'temp%';", 'Chercher un texte qui commence par « temp »', 'contient recherche'],
+    ['sql', '', "INSERT INTO Mesure (capteur_id, valeur, ts) VALUES (3, 21.5, '2027-03-01 08:00:00');", 'Ajouter une ligne', 'inserer'],
+    ['sql', '', "UPDATE Capteur SET salle = 'C04' WHERE id = 3;", 'Modifier (sans WHERE, toutes les lignes changent)', 'changer mettre a jour'],
+    ['sql', '', 'DELETE FROM Mesure WHERE id = 12;', 'Supprimer (sans WHERE, tout part)', 'effacer'],
+  ];
+
+  /* Formules. v : grandeurs [clé, nom, unité]. s : pour chaque clé calculable, la fonction qui la
+     donne à partir des autres (l'élève laisse vide ce qu'il cherche). ex : exemple cohérent, en unités SI. */
+  const log10 = Math.log10, pi = Math.PI, C0 = 3e8;
+  const p10 = (x) => Math.pow(10, x);
+  const FORMULAS = [
+    { id: 'ohm', n: 'Loi d’Ohm', f: R`U = R \times I`, k: 'tension resistance courant intensite', v: [['U', 'Tension', 'V'], ['R', 'Résistance', 'Ω'], ['I', 'Courant', 'A']],
+      s: { U: (o) => o.R * o.I, R: (o) => o.U / o.I, I: (o) => o.U / o.R }, ex: { U: 5, R: 250, I: 0.02 } },
+    { id: 'puissance', n: 'Puissance électrique', f: R`P = U \times I`, k: 'watt consommation', v: [['P', 'Puissance', 'W'], ['U', 'Tension', 'V'], ['I', 'Courant', 'A']],
+      s: { P: (o) => o.U * o.I, U: (o) => o.P / o.I, I: (o) => o.P / o.U }, ex: { P: 15.4, U: 48, I: 15.4 / 48 } },
+    { id: 'joule', n: 'Effet Joule', f: R`P = R \times I^2`, k: 'puissance perdue echauffement', v: [['P', 'Puissance', 'W'], ['R', 'Résistance', 'Ω'], ['I', 'Courant', 'A']],
+      s: { P: (o) => o.R * o.I * o.I, R: (o) => o.P / (o.I * o.I), I: (o) => Math.sqrt(o.P / o.R) }, ex: { P: 2, R: 50, I: 0.2 } },
+    { id: 'energie', n: 'Autonomie sur batterie', f: R`t = \dfrac{Q}{I}`, k: 'pile capacite mah duree batterie', v: [['t', 'Autonomie', 'h'], ['Q', 'Capacité', 'Ah'], ['I', 'Courant moyen', 'A']],
+      s: { t: (o) => o.Q / o.I, Q: (o) => o.t * o.I, I: (o) => o.Q / o.t }, ex: { t: 1000, Q: 2, I: 0.002 } },
+    { id: 'diviseur', n: 'Pont diviseur de tension', f: R`U_s = U_e \times \dfrac{R_2}{R_1 + R_2}`, k: 'pont resistance', v: [['Us', 'Tension de sortie (sur R2)', 'V'], ['Ue', 'Tension d’entrée', 'V'], ['R1', 'R1', 'Ω'], ['R2', 'R2', 'Ω']],
+      s: { Us: (o) => o.Ue * o.R2 / (o.R1 + o.R2), Ue: (o) => o.Us * (o.R1 + o.R2) / o.R2, R1: (o) => o.R2 * (o.Ue - o.Us) / o.Us, R2: (o) => o.R1 * o.Us / (o.Ue - o.Us) }, ex: { Us: 3, Ue: 5, R1: 2000, R2: 3000 } },
+    { id: 'parallele', n: 'Deux résistances en parallèle', f: R`R_{eq} = \dfrac{R_1 \times R_2}{R_1 + R_2}`, k: 'equivalente derivation', v: [['Req', 'Résistance équivalente', 'Ω'], ['R1', 'R1', 'Ω'], ['R2', 'R2', 'Ω']],
+      s: { Req: (o) => o.R1 * o.R2 / (o.R1 + o.R2), R1: (o) => o.Req * o.R2 / (o.R2 - o.Req), R2: (o) => o.Req * o.R1 / (o.R1 - o.Req) }, ex: { Req: 60, R1: 120, R2: 120 }, note: 'Deux terminaisons RS485 de 120 Ω donnent 60 Ω.' },
+    { id: 'led', n: 'Résistance d’une LED', f: R`R = \dfrac{U_{alim} - U_{LED}}{I}`, k: 'diode protection limitation', v: [['R', 'Résistance', 'Ω'], ['Ua', 'Alimentation', 'V'], ['Ul', 'Tension de la LED', 'V'], ['I', 'Courant', 'A']],
+      s: { R: (o) => (o.Ua - o.Ul) / o.I, I: (o) => (o.Ua - o.Ul) / o.R, Ua: (o) => o.Ul + o.R * o.I }, ex: { R: 150, Ua: 5, Ul: 2, I: 0.02 }, note: 'Prends la valeur normalisée juste au-dessus.' },
+    { id: 'periode', n: 'Période et fréquence', f: R`f = \dfrac{1}{T}`, k: 'hertz signal', v: [['f', 'Fréquence', 'Hz'], ['T', 'Période', 's']],
+      s: { f: (o) => 1 / o.T, T: (o) => 1 / o.f }, ex: { f: 50, T: 0.02 } },
+    { id: 'pulsation', n: 'Pulsation', f: R`\omega = 2\pi f`, k: 'omega sinus', v: [['w', 'Pulsation ω', 'rad/s'], ['f', 'Fréquence', 'Hz']],
+      s: { w: (o) => 2 * pi * o.f, f: (o) => o.w / (2 * pi) }, ex: { w: 100 * pi, f: 50 } },
+    { id: 'efficace', n: 'Valeur efficace d’un signal sinusoïdal', f: R`U_{eff} = \dfrac{U_{max}}{\sqrt{2}}`, k: 'rms amplitude sinus', v: [['Ue', 'Tension efficace', 'V'], ['Um', 'Tension maximale', 'V']],
+      s: { Ue: (o) => o.Um / Math.SQRT2, Um: (o) => o.Ue * Math.SQRT2 }, ex: { Ue: 230, Um: 230 * Math.SQRT2 } },
+    { id: 'pwm', n: 'Valeur moyenne d’un signal PWM', f: R`U_{moy} = \alpha \times U_{max}`, k: 'mli rapport cyclique moyenne', v: [['Um', 'Tension moyenne', 'V'], ['a', 'Rapport cyclique α (0 à 1)', ''], ['Ux', 'Tension haute', 'V']],
+      s: { Um: (o) => o.a * o.Ux, a: (o) => o.Um / o.Ux, Ux: (o) => o.Um / o.a }, ex: { Um: 1.25, a: 0.25, Ux: 5 }, note: 'Signal entre 0 V et la tension haute.' },
+    { id: 'fc', n: 'Fréquence de coupure d’un filtre RC', f: R`f_c = \dfrac{1}{2\pi R C}`, k: 'filtre passe-bas passe-haut coupure rc', v: [['fc', 'Fréquence de coupure', 'Hz'], ['R', 'Résistance', 'Ω'], ['C', 'Condensateur', 'F']],
+      s: { fc: (o) => 1 / (2 * pi * o.R * o.C), R: (o) => 1 / (2 * pi * o.fc * o.C), C: (o) => 1 / (2 * pi * o.fc * o.R) }, ex: { fc: 1 / (2 * pi * 1e-4), R: 1000, C: 1e-7 }, note: 'À fc, le gain vaut −3 dB.' },
+    { id: 'tau', n: 'Constante de temps RC', f: R`\tau = R \times C`, k: 'charge condensateur tau', v: [['t', 'Constante de temps τ', 's'], ['R', 'Résistance', 'Ω'], ['C', 'Condensateur', 'F']],
+      s: { t: (o) => o.R * o.C, R: (o) => o.t / o.C, C: (o) => o.t / o.R }, ex: { t: 0.001, R: 10000, C: 1e-7 }, note: 'Charge à 63 % après τ, presque complète (99 %) après 5τ.' },
+    { id: 'zc', n: 'Impédance d’un condensateur', f: R`Z_C = \dfrac{1}{2\pi f C}`, k: 'module', v: [['Z', 'Impédance', 'Ω'], ['f', 'Fréquence', 'Hz'], ['C', 'Condensateur', 'F']],
+      s: { Z: (o) => 1 / (2 * pi * o.f * o.C), f: (o) => 1 / (2 * pi * o.Z * o.C), C: (o) => 1 / (2 * pi * o.f * o.Z) }, ex: { Z: 1 / (2 * pi * 1e-3), f: 1000, C: 1e-6 } },
+    { id: 'gainu', n: 'Gain en tension (dB)', f: R`G = 20 \log\left(\dfrac{U_s}{U_e}\right)`, k: 'decibel amplification attenuation', v: [['G', 'Gain', 'dB'], ['Us', 'Tension de sortie', 'V'], ['Ue', 'Tension d’entrée', 'V']],
+      s: { G: (o) => 20 * log10(o.Us / o.Ue), Us: (o) => o.Ue * p10(o.G / 20), Ue: (o) => o.Us / p10(o.G / 20) }, ex: { G: 20, Us: 10, Ue: 1 }, neg: ['G'] },
+    { id: 'gainp', n: 'Gain en puissance (dB)', f: R`G = 10 \log\left(\dfrac{P_s}{P_e}\right)`, k: 'decibel attenuation', v: [['G', 'Gain', 'dB'], ['Ps', 'Puissance de sortie', 'W'], ['Pe', 'Puissance d’entrée', 'W']],
+      s: { G: (o) => 10 * log10(o.Ps / o.Pe), Ps: (o) => o.Pe * p10(o.G / 10), Pe: (o) => o.Ps / p10(o.G / 10) }, ex: { G: 10, Ps: 10, Pe: 1 }, neg: ['G'], note: '+3 dB : puissance doublée. +10 dB : puissance ×10.' },
+    { id: 'dbm', n: 'Puissance en dBm', f: R`P_{dBm} = 10 \log\left(\dfrac{P_{mW}}{1\,\text{mW}}\right)`, k: 'milliwatt decibel radio wifi', v: [['D', 'Puissance en dBm', 'dBm'], ['P', 'Puissance', 'W']],
+      s: { D: (o) => 10 * log10(o.P * 1000), P: (o) => p10(o.D / 10) / 1000 }, ex: { D: 20, P: 0.1 }, neg: ['D'] },
+    { id: 'pire', n: 'PIRE (puissance rayonnée)', f: R`\text{PIRE} = P_{tx} + G_{tx} - L_{câble}`, k: 'eirp antenne emission wifi', v: [['E', 'PIRE', 'dBm'], ['P', 'Puissance de l’émetteur', 'dBm'], ['G', 'Gain de l’antenne', 'dBi'], ['L', 'Pertes du câble', 'dB']],
+      s: { E: (o) => o.P + o.G - o.L, P: (o) => o.E - o.G + o.L, G: (o) => o.E - o.P + o.L, L: (o) => o.P + o.G - o.E }, ex: { E: 20, P: 16, G: 6, L: 2 }, neg: ['E', 'P', 'G'], lin: 1 },
+    { id: 'fspl', n: 'Pertes en espace libre', f: R`A = 32{,}44 + 20\log(d_{km}) + 20\log(f_{MHz})`, k: 'fspl attenuation distance radio propagation', v: [['A', 'Pertes', 'dB'], ['d', 'Distance', 'm'], ['f', 'Fréquence', 'Hz']],
+      s: { A: (o) => 32.44 + 20 * log10(o.d / 1e3) + 20 * log10(o.f / 1e6), d: (o) => 1e3 * p10((o.A - 32.44 - 20 * log10(o.f / 1e6)) / 20), f: (o) => 1e6 * p10((o.A - 32.44 - 20 * log10(o.d / 1e3)) / 20) },
+      ex: { A: 32.44 + 20 * log10(0.1) + 20 * log10(2400), d: 100, f: 2.4e9 }, note: 'Distance doublée : 6 dB de pertes en plus.' },
+    { id: 'liaison', n: 'Bilan de liaison radio', f: R`P_{rx} = P_{tx} + G_{tx} + G_{rx} - A`, k: 'puissance recue sensibilite marge antenne', v: [['Pr', 'Puissance reçue', 'dBm'], ['P', 'Puissance émise', 'dBm'], ['G1', 'Gain antenne émission', 'dBi'], ['G2', 'Gain antenne réception', 'dBi'], ['A', 'Pertes totales', 'dB']],
+      s: { Pr: (o) => o.P + o.G1 + o.G2 - o.A, P: (o) => o.Pr - o.G1 - o.G2 + o.A, G1: (o) => o.Pr - o.P - o.G2 + o.A, G2: (o) => o.Pr - o.P - o.G1 + o.A, A: (o) => o.P + o.G1 + o.G2 - o.Pr }, ex: { Pr: -66, P: 14, G1: 2, G2: 8, A: 90 }, neg: ['Pr', 'P', 'G1', 'G2'], lin: 1, note: 'Marge = puissance reçue − sensibilité du récepteur.' },
+    { id: 'lambda', n: 'Longueur d’onde', f: R`\lambda = \dfrac{c}{f}`, k: 'lambda onde antenne', v: [['l', 'Longueur d’onde', 'm'], ['f', 'Fréquence', 'Hz']],
+      s: { l: (o) => C0 / o.f, f: (o) => C0 / o.l }, ex: { l: 0.125, f: 2.4e9 }, note: R`\(c = 3 \times 10^{8}\,\text{m/s}\) dans l’air ou le vide.` },
+    { id: 'echo', n: 'Réflectométrie (distance du défaut)', f: R`L = \dfrac{v \times \Delta t}{2}`, k: 'cable echo tdr otdr', v: [['L', 'Distance', 'm'], ['v', 'Vitesse dans le câble', 'm/s'], ['t', 'Durée aller-retour', 's']],
+      s: { L: (o) => o.v * o.t / 2, v: (o) => 2 * o.L / o.t, t: (o) => 2 * o.L / o.v }, ex: { L: 50, v: 2e8, t: 5e-7 } },
+    { id: 'can', n: 'Quantum d’un CAN', f: R`q = \dfrac{V_{réf}}{2^{n}}`, k: 'adc resolution conversion analogique numerique', v: [['q', 'Quantum', 'V'], ['V', 'Tension de référence', 'V'], ['n', 'Nombre de bits', 'bits']],
+      s: { q: (o) => o.V / Math.pow(2, o.n), V: (o) => o.q * Math.pow(2, o.n), n: (o) => Math.log2(o.V / o.q) }, ex: { q: 5 / 1024, V: 5, n: 10 } },
+    { id: 'can2', n: 'Valeur lue par un CAN', f: R`N = \dfrac{V_e}{V_{réf}} \times 2^{n}`, k: 'adc analogread conversion analogique numerique', v: [['N', 'Valeur numérique', ''], ['Ve', 'Tension mesurée', 'V'], ['V', 'Tension de référence', 'V'], ['n', 'Nombre de bits', 'bits']],
+      s: { N: (o) => o.Ve / o.V * Math.pow(2, o.n), Ve: (o) => o.N * o.V / Math.pow(2, o.n) }, ex: { N: 512, Ve: 2.5, V: 5, n: 10 }, note: 'Garde la partie entière.' },
+    { id: 'courant', n: 'Boucle 4-20 mA', f: R`I = 4 + 16 \times \dfrac{x - x_{min}}{x_{max} - x_{min}}\;\text{(mA)}`, k: 'capteur boucle courant', v: [['I', 'Courant', 'A'], ['x', 'Valeur mesurée', ''], ['a', 'Début d’échelle', ''], ['b', 'Fin d’échelle', '']],
+      s: { I: (o) => (4 + 16 * (o.x - o.a) / (o.b - o.a)) / 1e3, x: (o) => o.a + (o.I * 1e3 - 4) / 16 * (o.b - o.a) }, ex: { I: 0.012, x: 50, a: 0, b: 100 }, neg: ['x', 'a', 'b'], note: '4 mA = début d’échelle ; 0 mA = fil coupé.' },
+    { id: 'nyquist', n: 'Fréquence d’échantillonnage (Shannon)', f: R`f_e \geq 2 \times f_{max}`, k: 'nyquist echantillonner', v: [['fe', 'Fréquence d’échantillonnage minimale', 'Hz'], ['f', 'Fréquence maximale du signal', 'Hz']],
+      s: { fe: (o) => 2 * o.f, f: (o) => o.fe / 2 }, ex: { fe: 8000, f: 4000 } },
+    { id: 'valence', n: 'Débit et rapidité de modulation', f: R`D = R \times \log_2(V)`, k: 'baud valence modulation binaire', v: [['D', 'Débit', 'bit/s'], ['R', 'Rapidité', 'Bd'], ['V', 'Valence (nombre d’états)', '']],
+      s: { D: (o) => o.R * Math.log2(o.V), R: (o) => o.D / Math.log2(o.V), V: (o) => Math.pow(2, o.D / o.R) }, ex: { D: 9600, R: 2400, V: 16 } },
+    { id: 'shannon', n: 'Capacité maximale d’un canal (Shannon)', f: R`C = B \times \log_2\left(1 + \dfrac{S}{N}\right)`, k: 'bruit bande passante debit maximal snr', v: [['C', 'Capacité', 'bit/s'], ['B', 'Bande passante', 'Hz'], ['S', 'Rapport signal sur bruit', 'dB']],
+      s: { C: (o) => o.B * Math.log2(1 + p10(o.S / 10)), B: (o) => o.C / Math.log2(1 + p10(o.S / 10)), S: (o) => 10 * log10(Math.pow(2, o.C / o.B) - 1) }, ex: { C: 20e6 * Math.log2(1001), B: 20e6, S: 30 }, neg: ['S'], note: R`Ici le rapport S/N se saisit en dB ; il est converti par \(10^{S/10}\).` },
+    { id: 'transfert', n: 'Durée d’un transfert', f: R`t = \dfrac{\text{taille en bits}}{\text{débit}}`, k: 'temps telechargement fichier taille debit', v: [['t', 'Durée', 's'], ['T', 'Taille', 'octets'], ['D', 'Débit', 'bit/s']],
+      s: { t: (o) => o.T * 8 / o.D, T: (o) => o.t * o.D / 8, D: (o) => o.T * 8 / o.t }, ex: { t: 20, T: 25e6, D: 10e6 }, note: '1 octet = 8 bits.' },
+    { id: 'serie', n: 'Durée d’une trame série', f: R`t = \dfrac{\text{octets} \times \text{bits par caractère}}{\text{débit}}`, k: 'uart rs232 rs485 8n1 modbus caractere', v: [['t', 'Durée', 's'], ['n', 'Nombre d’octets', ''], ['b', 'Bits par caractère (8N1 = 10)', ''], ['D', 'Débit', 'bit/s']],
+      s: { t: (o) => o.n * o.b / o.D, n: (o) => o.t * o.D / o.b, D: (o) => o.n * o.b / o.t }, ex: { t: 80 / 9600, n: 8, b: 10, D: 9600 }, note: '8N1 : 1 start + 8 données + 1 stop = 10 bits. Avec parité : 11 bits.' },
+    { id: 'hotes', n: 'Nombre d’hôtes d’un réseau', f: R`\text{hôtes} = 2^{32 - n} - 2`, k: 'masque adresses machines prefixe', v: [['H', 'Hôtes utilisables', ''], ['n', 'Préfixe /n', '']],
+      s: { H: (o) => Math.pow(2, 32 - o.n) - 2, n: (o) => 32 - Math.log2(o.H + 2) }, ex: { H: 62, n: 26 }, note: 'On retire l’adresse réseau et l’adresse de diffusion.' },
+    { id: 'dispo', n: 'Disponibilité d’un équipement', f: R`D = \dfrac{\text{MTBF}}{\text{MTBF} + \text{MTTR}}`, k: 'mtbf mttr panne fiabilite', v: [['D', 'Disponibilité (0 à 1)', ''], ['B', 'MTBF : temps moyen entre pannes', 'h'], ['R', 'MTTR : temps moyen de réparation', 'h']],
+      s: { D: (o) => o.B / (o.B + o.R), B: (o) => o.D * o.R / (1 - o.D), R: (o) => o.B * (1 - o.D) / o.D }, ex: { D: 0.99, B: 990, R: 10 } },
+  ];
+
+  /* [sigle, forme développée, en clair] */
+  const SIGLES = [
+    ['ABP', 'Activation By Personalization', 'LoRaWAN : les clés sont écrites d’avance dans l’objet, sans échange avec le réseau.'],
+    ['ACL', 'Access Control List', 'Liste de règles qui autorise ou bloque le trafic.'],
+    ['AD', 'Active Directory', 'Annuaire Windows : comptes, groupes et règles d’une entreprise.'],
+    ['AES', 'Advanced Encryption Standard', 'Chiffrement symétrique : la même clé chiffre et déchiffre.'],
+    ['ANSSI', 'Agence nationale de la sécurité des systèmes d’information', 'Autorité française de cybersécurité, qui publie des guides.'],
+    ['AP', 'Access Point', 'Point d’accès Wi-Fi.'],
+    ['API', 'Application Programming Interface', 'Porte d’entrée qui permet à un programme d’en interroger un autre.'],
+    ['ARP', 'Address Resolution Protocol', 'Trouve l’adresse MAC qui correspond à une adresse IP du réseau local.'],
+    ['BPDU', 'Bridge Protocol Data Unit', 'Message échangé par les commutateurs pour STP.'],
+    ['BSSID', 'Basic Service Set Identifier', 'Adresse MAC radio d’un point d’accès Wi-Fi.'],
+    ['CA', 'Certificate Authority', 'Autorité de certification : elle signe les certificats.'],
+    ['CAN', 'Controller Area Network', 'Bus de terrain des véhicules. En mesure : convertisseur analogique-numérique.'],
+    ['CCF', 'Contrôle en cours de formation', 'Épreuve passée dans l’établissement pendant l’année.'],
+    ['CIDR', 'Classless Inter-Domain Routing', 'Notation du masque par son nombre de bits : /24.'],
+    ['CNIL', 'Commission nationale de l’informatique et des libertés', 'Autorité française qui veille sur les données personnelles.'],
+    ['CRC', 'Cyclic Redundancy Check', 'Code ajouté à une trame pour détecter une erreur.'],
+    ['CRUD', 'Create, Read, Update, Delete', 'Les quatre opérations de base sur des données.'],
+    ['CSMA/CA', 'Carrier Sense Multiple Access / Collision Avoidance', 'Wi-Fi : écouter, puis attendre, pour éviter les collisions.'],
+    ['CSMA/CD', 'Carrier Sense Multiple Access / Collision Detection', 'Ancien Ethernet : détecter la collision et recommencer.'],
+    ['CSRF', 'Cross-Site Request Forgery', 'Une page piégée fait agir ton navigateur sur un site où tu es connecté.'],
+    ['DHCP', 'Dynamic Host Configuration Protocol', 'Donne automatiquement adresse IP, masque, passerelle et DNS.'],
+    ['DMZ', 'Demilitarized Zone', 'Réseau isolé pour les serveurs visibles depuis Internet.'],
+    ['DNS', 'Domain Name System', 'Traduit un nom de domaine en adresse IP.'],
+    ['DoS', 'Denial of Service', 'Attaque qui sature un service. DDoS : depuis beaucoup de machines.'],
+    ['EAP', 'Extensible Authentication Protocol', 'Échanges d’authentification utilisés par 802.1X.'],
+    ['EBIOS RM', 'Expression des besoins et identification des objectifs de sécurité, Risk Manager', 'Méthode d’analyse des risques de l’ANSSI.'],
+    ['FTTH', 'Fiber To The Home', 'Fibre optique jusqu’au logement.'],
+    ['GPIO', 'General Purpose Input/Output', 'Broche d’une carte utilisable en entrée ou en sortie.'],
+    ['HMAC', 'Hash-based Message Authentication Code', 'Empreinte avec clé : prouve l’origine et l’intégrité d’un message.'],
+    ['HTTP', 'HyperText Transfer Protocol', 'Échanges entre un navigateur et un serveur web.'],
+    ['HTTPS', 'HTTP Secure', 'HTTP dans un tunnel chiffré par TLS.'],
+    ['I2C', 'Inter-Integrated Circuit', 'Bus à deux fils (SDA, SCL) entre composants d’une carte.'],
+    ['ICMP', 'Internet Control Message Protocol', 'Messages de contrôle du réseau : ping, destination injoignable.'],
+    ['IDS', 'Intrusion Detection System', 'Détecte une attaque et alerte, sans bloquer.'],
+    ['IoT', 'Internet of Things', 'Internet des objets : capteurs et actionneurs connectés.'],
+    ['IP', 'Internet Protocol', 'Adresse les machines et achemine les paquets entre réseaux.'],
+    ['IPS', 'Intrusion Prevention System', 'Détecte une attaque et la bloque.'],
+    ['IPsec', 'Internet Protocol Security', 'Protocoles qui chiffrent le trafic IP, souvent pour un VPN.'],
+    ['JSON', 'JavaScript Object Notation', 'Format de données en texte, avec des clés et des valeurs.'],
+    ['JWT', 'JSON Web Token', 'Jeton signé qui prouve l’identité auprès d’une API.'],
+    ['LAN', 'Local Area Network', 'Réseau local : une salle, un bâtiment.'],
+    ['LDAP', 'Lightweight Directory Access Protocol', 'Protocole pour interroger un annuaire.'],
+    ['LoRaWAN', 'Long Range Wide Area Network', 'Réseau radio longue portée et bas débit pour capteurs.'],
+    ['LPWAN', 'Low Power Wide Area Network', 'Famille des réseaux longue portée et basse consommation : LoRaWAN, Sigfox, NB-IoT.'],
+    ['MAC', 'Media Access Control', 'Adresse physique d’une carte réseau : 48 bits, soit 6 octets.'],
+    ['MCD', 'Modèle conceptuel de données', 'Schéma des entités et associations, avant les tables.'],
+    ['MFA', 'Multi-Factor Authentication', 'Connexion avec au moins deux preuves différentes.'],
+    ['MITM', 'Man In The Middle', 'Attaquant placé entre deux machines pour lire ou modifier.'],
+    ['MLD', 'Modèle logique de données', 'Tables, clés primaires et clés étrangères, déduites du MCD.'],
+    ['MQTT', 'Message Queuing Telemetry Transport', 'Messagerie légère par abonnement, via un broker.'],
+    ['MTBF', 'Mean Time Between Failures', 'Temps moyen entre deux pannes.'],
+    ['MTTR', 'Mean Time To Repair', 'Temps moyen de réparation.'],
+    ['MTU', 'Maximum Transmission Unit', 'Taille maximale d’un paquet : 1500 octets sur Ethernet.'],
+    ['NAT', 'Network Address Translation', 'Remplace une adresse IP privée par une publique.'],
+    ['NFC', 'Near Field Communication', 'Échange sans contact à quelques centimètres (13,56 MHz).'],
+    ['NTP', 'Network Time Protocol', 'Met les machines à l’heure.'],
+    ['OSI', 'Open Systems Interconnection', 'Modèle en 7 couches des communications.'],
+    ['OSPF', 'Open Shortest Path First', 'Routage dynamique à état de liens, qui choisit le chemin de moindre coût.'],
+    ['OTAA', 'Over-The-Air Activation', 'LoRaWAN : l’objet rejoint le réseau et reçoit ses clés de session.'],
+    ['PAT', 'Port Address Translation', 'NAT où tout un réseau partage une adresse publique grâce aux ports.'],
+    ['PDU', 'Protocol Data Unit', 'Unité de données d’une couche : trame, paquet, segment.'],
+    ['PIRE', 'Puissance isotrope rayonnée équivalente', 'Puissance émise en tenant compte de l’antenne.'],
+    ['PKI', 'Public Key Infrastructure', 'Organisation qui crée, signe et révoque les certificats.'],
+    ['PoE', 'Power over Ethernet', 'Alimentation électrique par le câble réseau.'],
+    ['PSK', 'Pre-Shared Key', 'Clé partagée : le mot de passe unique d’un Wi-Fi.'],
+    ['PWM', 'Pulse Width Modulation', 'Signal tout ou rien dont la largeur règle la valeur moyenne.'],
+    ['QoS', 'Quality of Service', 'Priorité donnée à certains flux, comme la voix.'],
+    ['RADIUS', 'Remote Authentication Dial-In User Service', 'Serveur qui vérifie les comptes, par exemple en Wi-Fi d’entreprise.'],
+    ['RAID', 'Redundant Array of Independent Disks', 'Plusieurs disques ensemble, pour la sécurité ou la vitesse.'],
+    ['REST', 'Representational State Transfer', 'Style d’API web : une adresse par ressource, des méthodes HTTP.'],
+    ['RFC', 'Request For Comments', 'Documents qui définissent les protocoles d’Internet.'],
+    ['RFID', 'Radio Frequency Identification', 'Identification par badge ou étiquette radio.'],
+    ['RGPD', 'Règlement général sur la protection des données', 'Règlement européen sur les données personnelles.'],
+    ['RSA', 'Rivest, Shamir, Adleman', 'Chiffrement asymétrique : clé publique et clé privée.'],
+    ['RSSI', 'Received Signal Strength Indicator', 'Niveau du signal reçu, en dBm. En entreprise : responsable de la sécurité des systèmes d’information.'],
+    ['SGBD', 'Système de gestion de base de données', 'Logiciel qui gère les données : MySQL, PostgreSQL…'],
+    ['SHA', 'Secure Hash Algorithm', 'Calcule une empreinte : impossible de revenir au message.'],
+    ['SNMP', 'Simple Network Management Protocol', 'Supervision des équipements réseau.'],
+    ['SPI', 'Serial Peripheral Interface', 'Bus série rapide à quatre fils (MOSI, MISO, SCK, CS).'],
+    ['SQL', 'Structured Query Language', 'Langage pour interroger une base de données.'],
+    ['SSH', 'Secure Shell', 'Accès à distance chiffré.'],
+    ['SSID', 'Service Set Identifier', 'Nom du réseau Wi-Fi.'],
+    ['SSL', 'Secure Sockets Layer', 'Ancêtre de TLS, à ne plus utiliser ; le nom est resté dans le langage courant.'],
+    ['STP', 'Spanning Tree Protocol', 'Coupe les boucles entre commutateurs.'],
+    ['TCP', 'Transmission Control Protocol', 'Transport fiable : connexion, accusés de réception.'],
+    ['TLS', 'Transport Layer Security', 'Chiffre une connexion ; c’est le S de HTTPS. Successeur de SSL.'],
+    ['TTL', 'Time To Live', 'Nombre de routeurs qu’un paquet peut encore traverser.'],
+    ['UART', 'Universal Asynchronous Receiver Transmitter', 'Liaison série sans horloge : TX et RX.'],
+    ['UDP', 'User Datagram Protocol', 'Transport rapide, sans connexion ni accusé de réception.'],
+    ['UML', 'Unified Modeling Language', 'Diagrammes pour décrire un logiciel.'],
+    ['URL', 'Uniform Resource Locator', 'Adresse complète d’une ressource web.'],
+    ['VLAN', 'Virtual Local Area Network', 'Réseau local séparé par configuration, sur le même commutateur.'],
+    ['VLSM', 'Variable Length Subnet Mask', 'Découpage avec un masque différent selon les besoins.'],
+    ['VPN', 'Virtual Private Network', 'Tunnel chiffré à travers Internet.'],
+    ['WAN', 'Wide Area Network', 'Réseau étendu, entre villes ou pays.'],
+    ['WPA', 'Wi-Fi Protected Access', 'Sécurité du Wi-Fi : WPA2 et WPA3 à utiliser, WEP à bannir.'],
+    ['XSS', 'Cross-Site Scripting', 'Injection de JavaScript dans une page vue par d’autres.'],
+  ];
+
+  return { PORTS, HTTP, CMDS, FORMULAS, SIGLES };
+});
+
+</script>
+<script>
+/* =====================================================================
+   Outils rapides : « une question de 10 secondes ».
+   Moteur pur (sans affichage, testé sous Node) : il comprend ce que l'élève
+   tape — 192.168.10.77/26, /26, 60 hôtes, 0xCA, 202 en binaire, 20 dBm,
+   2,4 GHz, 25 Mo à 10 Mbit/s, port 443, 404, vlan, fc… — et renvoie des
+   cartes { kind, title, rows, how, note } et des fiches de référence.
+   ===================================================================== */
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f(require('./quickref.js'));
+  else root.Quick = f(root.QuickRef);
+})(this, function (REF) {
+  'use strict';
+  const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase().trim();
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+
+  /* ---------------- nombres ---------------- */
+  const MINUS = '−';
+  // écriture française, 4 chiffres significatifs, entiers complets
+  function nf(x, sig) {
+    if (!isFinite(x)) return '—';
+    if (Number.isInteger(x) && Math.abs(x) < 1e15) return group(x);
+    const a = Math.abs(x);
+    if (a && (a >= 1e15 || a < 1e-4)) { const e = Math.floor(Math.log10(a)); return nf(x / Math.pow(10, e), sig) + ' × 10' + sup(e); }
+    const d = Math.max(0, Math.min(10, (sig || 4) - 1 - Math.floor(Math.log10(a || 1))));
+    const [i, dec] = Number(x.toFixed(d)).toString().split('.');
+    return group(+i).replace(/^0$/, x < 0 ? MINUS + '0' : '0') + (dec ? ',' + dec : '');
+  }
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const sup = (n) => String(n).split('').map((c) => SUP[c]).join('');
+  function group(n) { return (n < 0 ? MINUS : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+  const PREF = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+  const NOPREF = { 'dB': 1, 'dBm': 1, 'dBi': 1, '': 1, 'bits': 1, 'h': 1, 'octets': 1 };
+  // valeur avec le bon préfixe : 1591,5 Hz → 1,592 kHz
+  function si(x, unit) {
+    if (!isFinite(x)) return '—';
+    if (unit === 'octets') return bytes(x);
+    if (NOPREF[unit] || x === 0) return nf(x) + (unit ? ' ' + unit : '');
+    const a = Math.abs(x) * (1 + 1e-12); let p = PREF[PREF.length - 1];
+    for (const q of PREF) if (a >= q[0]) { p = q; break; }
+    if ((unit === 's' || unit === 'm' || unit === 'm/s' || unit === 'rad/s') && p[0] > 1 && !(unit === 'm' && p[0] === 1e3)) p = [1, ''];
+    return nf(x / p[0]) + ' ' + p[1] + unit;
+  }
+  // « 4,7k », « 100n », « 2.4 G », « 1e-7 » → nombre
+  // avec l'unité attendue : « 100 m » est 100 mètres pour une distance, et « 5 A » est refusé pour une tension
+  function parseSI(s, unit) {
+    if (unit != null) {
+      const t = String(s == null ? '' : s).trim().replace(/[\u202f\u00a0\s]/g, '').replace(MINUS, '-').match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?)(.*)$/i); if (!t) return NaN;
+      const u = t[2].replace(/μ/g, 'µ').replace(/ohms?$/i, 'Ω').replace(/^octets?$|^o$/, 'octets').replace(/^([kMGT])o$/, '$1octets').replace(/^bits$/, 'bit').replace(/bps$/, 'bit/s').replace(/bits\/s$/, 'bit/s'), w = unit.replace(/^bits$/, 'bit'), x = parseFloat(t[1].replace(',', '.'));
+      if (u === '' || u.toLowerCase() === w.toLowerCase()) return x;
+      const mega = /^(Hz|bit\/s|Bd|octets)$/.test(unit);            // « 868 mhz », « 10 mbit/s » : personne ne veut dire milli
+      if (mega && u[0] === 'm' && (u.length === 1 || /^(hz|bit\/s|bd|o|octets)$/i.test(u.slice(1)))) return x * 1e6;
+      const p = { T: 1e12, G: 1e9, M: 1e6, k: 1e3, K: 1e3, m: 1e-3, 'µ': 1e-6, u: 1e-6, n: 1e-9, p: 1e-12 }[u[0]];
+      return p && (u.length === 1 || u.slice(1).toLowerCase() === w.toLowerCase()) ? x * p : NaN;
+    }
+    const m = String(s == null ? '' : s).trim().replace(/[\u202f\u00a0\s]/g, '').replace(MINUS, '-').match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?)([GMkKmµμunp]?)[A-Za-zΩ°/]*$/);
+    if (!m) return NaN;
+    const f = { G: 1e9, M: 1e6, k: 1e3, K: 1e3, m: 1e-3, 'µ': 1e-6, 'μ': 1e-6, u: 1e-6, n: 1e-9, p: 1e-12 }[m[2]] || 1;
+    return parseFloat(m[1].replace(',', '.')) * f;
+  }
+  const num = (s) => parseFloat(String(s).replace(',', '.'));
+  function bytes(x) {
+    for (const [f, u] of [[1e12, 'To'], [1e9, 'Go'], [1e6, 'Mo'], [1e3, 'ko']]) if (x >= f) return nf(x / f) + ' ' + u;
+    return nf(x) + ' octets';
+  }
+  function duration(s) {
+    if (s < 1) return si(s, 's');
+    if (s < 60) return nf(s) + ' s';
+    const t = Math.round(s), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), r = t % 60;
+    return (h ? group(h) + ' h ' : '') + (h || m ? m + ' min ' : '') + r + ' s';
+  }
+
+  /* ---------------- adresses IPv4 ---------------- */
+  function ip2n(s) { const m = String(s).match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/); if (!m) return null; let n = 0; for (let i = 1; i < 5; i++) { if (+m[i] > 255) return null; n = n * 256 + +m[i]; } return n; }
+  const n2ip = (n) => [n / 16777216, n / 65536, n / 256, n].map((x) => Math.floor(x) % 256).join('.');
+  const size = (len) => Math.pow(2, 32 - len);
+  const maskN = (len) => 4294967296 - size(len);
+  function maskLen(n) { for (let l = 0; l <= 32; l++) if (maskN(l) === n || (l === 0 && n === 0)) return l; return -1; }
+  const bin = (n, w) => n.toString(2).padStart(w, '0');
+  const binIp = (n) => n2ip(n).split('.').map((o) => bin(+o, 8)).join('.');
+  const netOf = (ip, len) => Math.floor(ip / size(len)) * size(len);
+
+  const RANGES = [
+    ['255.255.255.255', 32, 'diffusion limitée au réseau local'], ['0.0.0.0', 8, 'réservée (« ce réseau »)'],
+    ['10.0.0.0', 8, 'privée (RFC 1918)'], ['172.16.0.0', 12, 'privée (RFC 1918)'], ['192.168.0.0', 16, 'privée (RFC 1918)'],
+    ['127.0.0.0', 8, 'boucle locale : la machine elle-même'], ['169.254.0.0', 16, 'APIPA : le DHCP n’a pas répondu'],
+    ['100.64.0.0', 10, 'partagée par les opérateurs (CGNAT)'], ['192.0.2.0', 24, 'réservée aux exemples de documentation'],
+    ['198.51.100.0', 24, 'réservée aux exemples de documentation'], ['203.0.113.0', 24, 'réservée aux exemples de documentation'],
+    ['224.0.0.0', 4, 'multidiffusion (classe D)'], ['240.0.0.0', 4, 'réservée (classe E)'],
+  ];
+  function ipKind(n) { for (const [b, l, t] of RANGES) if (netOf(n, l) === ip2n(b)) return t; return 'publique'; }
+  const ipClass = (n) => { const a = Math.floor(n / 16777216); return a < 128 ? 'A' : a < 192 ? 'B' : a < 224 ? 'C' : a < 240 ? 'D' : 'E'; };
+
+  function subnet(ip, len) {
+    const net = netOf(ip, len), bc = net + size(len) - 1, pt = len >= 31;
+    return { ip, len, net, bc, mask: maskN(len), wild: size(len) - 1, first: pt ? net : net + 1, last: pt ? bc : bc - 1, hosts: len === 32 ? 1 : len === 31 ? 2 : size(len) - 2 };
+  }
+  // la méthode « du pas », celle qu'on rédige sur la copie
+  function stepHow(ip, len) {
+    const r = subnet(ip, len), how = [], o = len % 8 ? Math.floor(len / 8) : Math.max(0, len / 8 - 1), at = (n, i) => +n2ip(n).split('.')[i];
+    const ORD = ['1er', '2e', '3e', '4e'];
+    if (len === 0 || len === 32) return how;
+    if (len % 8 === 0) {
+      how.push('/' + len + ' s’arrête pile entre deux octets : on garde ' + plural(len / 8, 'octet') + ' de l’adresse.');
+      how.push('Le reste à 0 donne le réseau (**' + n2ip(r.net) + '**), le reste à 255 donne la diffusion (**' + n2ip(r.bc) + '**).');
+      return how;
+    }
+    const m = at(r.mask, o), p = 256 - m, b = at(r.net, o), v = at(ip, o), list = []; for (let x = 0; x < 256 && list.length < 5; x += p) list.push(x);
+    how.push('Le masque s’arrête dans le **' + ORD[o] + ' octet** : il y vaut ' + m + '.');
+    how.push('Pas = 256 − ' + m + ' = **' + p + '** : les réseaux commencent à ' + list.join(', ') + (256 / p > 5 ? '…' : '') + '.');
+    how.push(v + ' est entre ' + b + ' et ' + (b + p - 1) + ' → réseau **' + n2ip(r.net) + '**, diffusion **' + n2ip(r.bc) + '**.');
+    return how;
+  }
+  function ipCard(ip, len) {
+    const r = subnet(ip, len), rows = [['Réseau', n2ip(r.net) + '/' + len], ['Masque', n2ip(r.mask)]];
+    if (len < 31) rows.push(['Première machine', n2ip(r.first)], ['Dernière machine', n2ip(r.last)], ['Diffusion', n2ip(r.bc)], ['Machines possibles', group(r.hosts)]);
+    else rows.push(['Adresses', len === 32 ? n2ip(ip) + ' (une seule machine)' : n2ip(r.first) + ' et ' + n2ip(r.last) + ' (liaison point à point)']);
+    rows.push(['Masque générique', n2ip(r.wild)], ['Type', ipKind(ip)]);
+    const warn = len < 31 && ip === r.net ? 'C’est l’adresse **du réseau** : on ne la donne pas à une machine.' : len < 31 && ip === r.bc ? 'C’est l’adresse **de diffusion** : on ne la donne pas à une machine.' : '';
+    return { kind: 'ip', title: n2ip(ip) + '/' + len, rows, how: stepHow(ip, len), note: warn, href: '#labo/outil/ip', link: 'Découper en sous-réseaux (VLSM)' };
+  }
+  function ipAlone(ip) {
+    return { kind: 'ip', title: n2ip(ip), rows: [['Type', ipKind(ip)], ['Classe historique', ipClass(ip)], ['Binaire', binIp(ip)], ['Hexadécimal', n2ip(ip).split('.').map((o) => hex(+o, 2)).join(' ')]], how: [], note: 'Ajoute le masque pour tout calculer : ' + n2ip(ip) + '/24' };
+  }
+  function maskCard(len) {
+    const r = subnet(0, len), o = len % 8 ? Math.floor(len / 8) : -1, rows = [['Masque', n2ip(r.mask)], ['En binaire', binIp(r.mask)], ['Masque générique', n2ip(r.wild)], ['Machines possibles', group(r.hosts)]];
+    if (o >= 0) rows.push(['Pas entre deux réseaux', size(len) / Math.pow(256, 3 - o) + ' (sur le ' + ['1er', '2e', '3e', '4e'][o] + ' octet)']);
+    if (len > 24) rows.push(['Réseaux /' + len + ' dans un /24', String(Math.pow(2, len - 24))]);
+    const how = len >= 31 ? [] : ['/' + len + ' = ' + len + ' bits à 1 pour le réseau, il reste 32 − ' + len + ' = ' + (32 - len) + ' bits pour les machines.', 'Machines : 2' + sup(32 - len) + ' − 2 = **' + group(r.hosts) + '** (on retire le réseau et la diffusion).'];
+    return { kind: 'mask', title: 'Masque /' + len, rows, how, note: '' };
+  }
+  function hostsCard(n) {
+    let len = 30; while (len > 0 && size(len) - 2 < n) len--;
+    const h = 32 - len, r = subnet(0, len), less = h > 2 ? '2' + sup(h - 1) + ' − 2 = ' + group(size(len + 1) - 2) + ' ne suffit pas ; ' : '';
+    return { kind: 'hosts', title: 'Réseau pour ' + plural(n, 'machine'), rows: [['Masque à choisir', '/' + len], ['En décimal', n2ip(r.mask)], ['Machines possibles', group(r.hosts)], ['Adresses en réserve', group(r.hosts - n)]],
+      how: ['On cherche le plus petit h tel que 2ʰ − 2 ≥ ' + group(n) + '.', less + '2' + sup(h) + ' − 2 = **' + group(r.hosts) + '** convient : h = ' + h + '.', 'Préfixe = 32 − ' + h + ' = **/' + len + '**.'], note: 'Compte aussi la passerelle si l’énoncé ne l’inclut pas.' };
+  }
+  function splitCard(ip, len, n) {
+    const b = Math.ceil(Math.log2(n)), nl = len + b; if (nl > 30) return { kind: 'split', title: 'Découper ' + n2ip(netOf(ip, len)) + '/' + len + ' en ' + n, rows: [], how: [], note: 'Impossible : il faudrait un /' + nl + ', trop petit pour des machines.' };
+    const base = netOf(ip, len), rows = [['Nouveau masque', '/' + nl + ' (' + n2ip(maskN(nl)) + ')'], ['Machines par réseau', group(size(nl) - 2)]];
+    const c = Math.pow(2, b); for (let i = 0; i < Math.min(c, 8); i++) { const r = subnet(base + i * size(nl), nl); rows.push(['Réseau ' + (i + 1), n2ip(r.net) + '/' + nl + ' : machines de ' + n2ip(r.first) + ' à ' + n2ip(r.last)]); }
+    return { kind: 'split', title: 'Découper ' + n2ip(base) + '/' + len + ' en ' + n, rows, how: ['2' + sup(b) + ' = ' + c + ' ≥ ' + n + ' : on prend ' + plural(b, 'bit') + ' de plus pour le réseau.', len + ' + ' + b + ' = **/' + nl + '**.'], note: (c > n ? plural(c - n, 'réseau').replace('réseaus', 'réseaux') + ' en réserve. ' : '') + (c > 8 ? 'Les 8 premiers sont affichés.' : '') };
+  }
+  function sameNet(a, b, len) {
+    const na = netOf(a, len), nb = netOf(b, len), ok = na === nb;
+    return { kind: 'same', title: ok ? 'Même réseau' : 'Réseaux différents', rows: [[n2ip(a), 'réseau ' + n2ip(na) + '/' + len], [n2ip(b), 'réseau ' + n2ip(nb) + '/' + len]], how: [ok ? 'Les deux adresses ont le même réseau : elles se parlent **directement**, sans routeur.' : 'Les réseaux sont différents : il faut passer par la **passerelle** (un routeur).'], note: '' };
+  }
+
+  /* ---------------- bases ---------------- */
+  const hex = (n, w) => n.toString(16).toUpperCase().padStart(w || 1, '0');
+  const nib = (n) => { const s = n.toString(2); return bin(n, Math.max(4, Math.ceil(s.length / 4) * 4)).replace(/(.{4})(?=.)/g, '$1 '); };
+  function baseCard(n, from) {
+    const rows = [['Décimal', group(n)], ['Hexadécimal', '0x' + hex(n, n > 15 ? Math.ceil(hex(n).length / 2) * 2 : 1)], ['Binaire', nib(n)]], how = [];
+    if (n > 127 && n < 256) rows.push(['Lu en signé (8 bits)', MINUS + (256 - n)]);
+    if (n > 32 && n < 127) rows.push(['Caractère ASCII', String.fromCharCode(n)]);
+    if (n >= 1e9 && n < 4102444800) { const d = new Date(n * 1000); rows.push(['Horodatage Unix', ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d.getUTCDay()] + ' ' + [d.getUTCDate(), d.getUTCMonth() + 1, d.getUTCFullYear()].map((x) => String(x).padStart(2, '0')).join('/') + ' à ' + d.toISOString().slice(11, 19) + ' UTC']); }
+    if (n > 0 && n < 65536) {
+      const bits = []; for (let i = 15; i >= 0; i--) if (Math.floor(n / Math.pow(2, i)) % 2) bits.push(Math.pow(2, i));
+      how.push('Binaire : ' + n + ' = ' + bits.join(' + ') + '.');
+      how.push('Hexadécimal : on coupe en groupes de 4 bits : ' + nib(n).split(' ').map((q) => q + ' = ' + hex(parseInt(q, 2))).join(', ') + '.');
+    }
+    return { kind: 'base', title: { 16: '0x' + hex(n), 2: nib(n) + ' (binaire)', 10: group(n) }[from], rows, how, note: '' };
+  }
+  function negCard(n) {
+    const w = n >= -128 ? 8 : 16, v = Math.pow(2, w) + n;
+    return { kind: 'base', title: MINUS + (-n) + ' en complément à 2', rows: [['Sur ' + w + ' bits', nib(v).padStart(w === 8 ? 9 : 19, '0')], ['Hexadécimal', '0x' + hex(v, w / 4)], ['Lu sans signe', group(v)]],
+      how: ['Écris ' + (-n) + ' en binaire sur ' + w + ' bits : ' + bin(-n, w).replace(/(.{4})(?=.)/g, '$1 ') + '.', 'Inverse tous les bits, puis ajoute 1 : **' + nib(v) + '**.'], note: '' };
+  }
+  function bytesCard(list) {
+    const rows = [['Décimal', list.join(' · ')]], h = list.map((b) => hex(b, 2)).join(' ');
+    if (list.length === 4) rows.unshift(['Adresse IPv4', list.join('.')]);
+    if (list.length === 2) rows.unshift(['Valeur sur 16 bits', group(list[0] * 256 + list[1]) + ' (poids fort en premier)'], ['Poids faible en premier', group(list[1] * 256 + list[0])]);
+    if (list.every((b) => b >= 32 && b < 127)) rows.push(['Texte ASCII', String.fromCharCode.apply(null, list)]);
+    return { kind: 'bytes', title: h, rows, how: ['Deux chiffres hexadécimaux = un octet : ' + list.slice(0, 4).map((b) => hex(b, 2) + ' = ' + Math.floor(b / 16) + ' × 16 + ' + (b % 16) + ' = ' + b).join(' ; ') + (list.length > 4 ? '…' : '') + '.'], note: '', href: '#labo/outil/trame', link: 'Décoder une trame complète' };
+  }
+  function macCard(list) {
+    const bc = list.every((b) => b === 255), multi = list[0] & 1, local = list[0] & 2;
+    const rows = [['Destinataires', bc ? 'tout le réseau local (diffusion)' : multi ? 'un groupe (multidiffusion)' : 'une seule carte réseau']];
+    if (!bc && !multi) rows.push(['Origine', local ? 'choisie par logiciel (adresse locale ou aléatoire)' : 'donnée par le fabricant'], ['Fabricant (3 premiers octets)', list.slice(0, 3).map((b) => hex(b, 2)).join(':')]);
+    return { kind: 'mac', title: list.map((b) => hex(b, 2)).join(':'), rows, how: ['Le 1er octet, ' + hex(list[0], 2) + ', vaut ' + bin(list[0], 8) + ' : son dernier bit dit « une carte » (0) ou « un groupe » (1).'], note: '' };
+  }
+
+  /* ---------------- unités ---------------- */
+  // taille ou débit → { bits, rate } ; b = bit, B et o = octet (on garde la casse tapée)
+  function unit(u) {
+    let s = String(u).trim(), rate = false;
+    s = s.replace(/\s*(?:\/\s*s(?:ec(?:onde)?)?|par seconde)$/i, () => { rate = true; return ''; }).replace(/ps$/, () => { rate = true; return ''; });
+    const m = s.match(/^(ki|mi|gi|ti|k|m|g|t)?\s*(octets?|o|bits?|bytes?|b)$/i); if (!m) return null;
+    const p = (m[1] || '').toLowerCase(), f = { '': 1, k: 1e3, m: 1e6, g: 1e9, t: 1e12, ki: 1024, mi: 1048576, gi: 1073741824, ti: 1099511627776 }[p];
+    const oct = /^o|^byte/i.test(m[2]) || m[2] === 'B';
+    return { f: f * (oct ? 8 : 1), rate, oct };
+  }
+  function sizeCard(v, u, raw) {
+    const b = v * u.f, rows = [], how = [];
+    if (u.rate) { rows.push(['En bits', si(b, 'bit/s')], ['En octets', bytes(b / 8) + '/s'], ['En une heure', bytes(b / 8 * 3600)]); how.push('1 octet = 8 bits : on ' + (u.oct ? 'multiplie' : 'divise') + ' par 8.'); }
+    else { rows.push(['En octets', bytes(b / 8) + (b / 8 >= 1000 && Number.isInteger(b / 8) ? ' = ' + group(b / 8) + ' octets' : '')], ['En bits', si(b, 'bits').replace(/^(.*)$/, () => b >= 1e6 ? nf(b / 1e6) + ' Mbit' : b >= 1e3 ? nf(b / 1e3) + ' kbit' : nf(b) + ' bits')], ['En Kio / Mio / Gio', b / 8 >= 1073741824 ? nf(b / 8 / 1073741824) + ' Gio' : b / 8 >= 1048576 ? nf(b / 8 / 1048576) + ' Mio' : nf(b / 8 / 1024) + ' Kio']); how.push('1 ko = 1 000 octets, mais 1 Kio = 1 024 octets.'); }
+    return { kind: 'unit', title: raw, rows, how, note: '' };
+  }
+  function transferCard(v1, u1, v2, u2, raw) {
+    const b = v1 * u1.f, d = v2 * u2.f, t = b / d;
+    return { kind: 'unit', title: raw, rows: [['Durée', duration(t)], ['Taille', group(Math.round(b)) + ' bits'], ['Débit', si(d, 'bit/s')]], how: ['On met tout en bits : ' + nf(v1) + (u1.oct ? ' × 8' : '') + ' → ' + group(Math.round(b)) + ' bits.', 't = taille ÷ débit = **' + duration(t) + '**.'], note: 'Durée idéale : en vrai, les en-têtes et le partage du réseau l’allongent.' };
+  }
+  function dbmCard(d) { const p = Math.pow(10, d / 10); return { kind: 'unit', title: nf(d).replace('-', MINUS) + ' dBm', rows: [['Puissance', si(p / 1000, 'W')]], how: ['P = 10^(' + nf(d) + ' ÷ 10) = **' + nf(p) + ' mW**.'], note: '+3 dB : puissance doublée. +10 dB : puissance ×10.' }; }
+  function wattCard(w) { const d = 10 * Math.log10(w * 1000); return { kind: 'unit', title: si(w, 'W'), rows: [['En dBm', nf(d) + ' dBm']], how: ['P(dBm) = 10 × log(' + nf(w * 1000) + ' mW ÷ 1 mW) = **' + nf(d) + ' dBm**.'], note: '' }; }
+  function dbCard(d) { return { kind: 'unit', title: nf(d) + ' dB', rows: [['Rapport de puissances', '× ' + nf(Math.pow(10, d / 10))], ['Rapport de tensions', '× ' + nf(Math.pow(10, d / 20))]], how: ['Puissances : 10^(dB ÷ 10). Tensions : 10^(dB ÷ 20).'], note: '' }; }
+  function freqCard(f) { const rows = [['Période', si(1 / f, 's')], ['Pulsation ω', si(2 * Math.PI * f, 'rad/s')]], how = ['T = 1 ÷ f.']; if (f >= 1e5) { rows.unshift(['Longueur d’onde', si(3e8 / f, 'm')], ['Antenne quart d’onde', si(3e8 / f / 4, 'm')]); how.unshift('λ = c ÷ f, avec c = 3 × 10⁸ m/s.'); } return { kind: 'unit', title: si(f, 'Hz'), rows, how, note: '' }; }
+  function periodCard(t) { return { kind: 'unit', title: 'Période ' + si(t, 's'), rows: [['Fréquence', si(1 / t, 'Hz')]], how: ['f = 1 ÷ T.'], note: '' }; }
+
+  /* ---------------- comprendre la demande ---------------- */
+  const IP = '(\\d{1,3}(?:\\.\\d{1,3}){3})';
+  const clean = (q) => norm(q).replace(/[?!]+$/, '').replace(/^(?:(?:calcul(?:er|e)?|convertir|convertis|conversion|combien (?:de|fait|font)|c'est quoi|quel(?:le)? est|que vaut|valeur de)\s+)+/, '').trim();
+
+  function calc(query) {
+    const raw = String(query == null ? '' : query).trim().slice(0, 200), q = clean(raw), out = []; let m;
+    if (!q) return out;
+    // --- adresses
+    if ((m = q.match(new RegExp('^' + IP + '(?:\\s*/\\s*(\\d{1,2}))?\\s*(?:,|et|;|-|\\s)\\s*' + IP + '(?:\\s*/\\s*(\\d{1,2}))?(?:\\s+(?:meme reseau|masque))?$')))) {
+      const a = ip2n(m[1]), b = ip2n(m[3]), ml = b === null ? -1 : maskLen(b), len = m[2] || m[4];
+      if (a === null || b === null) return out;
+      if (!len && ml > 0) return [ipCard(a, ml)];
+      if (len && +len <= 32) return [sameNet(a, b, +len)];
+      return [ipAlone(a), ipAlone(b)];
+    }
+    if ((m = q.match(new RegExp('^(?:reseau |adresse |ip )?' + IP + '\\s*/\\s*(\\d{1,2})\\s*(?:en|par|divise(?:r)? (?:en|par)|decoupe(?:r)? en)\\s*(\\d{1,4})\\b')))) { const a = ip2n(m[1]); return a === null || +m[2] > 30 || +m[3] < 2 ? out : [splitCard(a, +m[2], +m[3])]; }
+    if ((m = q.match(new RegExp('^(?:reseau |adresse |ip )?' + IP + '\\s*(?:/\\s*(\\d{1,2}))?$')))) {
+      const a = ip2n(m[1]); if (a === null || +m[2] > 32) return [{ kind: 'err', title: raw, rows: [], how: [], note: a === null ? 'Adresse impossible : chaque nombre va de 0 à 255.' : 'Le préfixe va de /0 à /32.' }];
+      if (m[2] != null) return [ipCard(a, +m[2])];
+      const l = maskLen(a); if (l > 0 && a >= 4278190080) return [maskCard(l)];
+      const w = maskLen(4294967295 - a); if (w > 0 && w < 32 && a < 16777216) return [Object.assign(maskCard(w), { title: 'Masque générique ' + n2ip(a) + ' = /' + w })];
+      return [ipAlone(a)];
+    }
+    if ((m = q.match(/^(?:masque |cidr |prefixe |reseau |masque de )?\/\s*(\d{1,2})$/)) || (m = q.match(/^(?:masque|cidr|prefixe)\s+(\d{1,2})$/))) return +m[1] <= 32 ? [maskCard(+m[1])] : out;
+    if ((m = q.match(/^(?:masque (?:pour )?|reseau (?:pour )?)?(\d{1,8})\s*(?:hotes?|machines?|postes?|pcs?|ordinateurs?|equipements?|appareils?|ordis?|hosts?|utilisateurs?)$/))) return +m[1] > 0 && +m[1] <= 16777214 ? [hostsCard(+m[1])] : out;
+    // --- adresse MAC, suites d'octets
+    if (/^[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}$/.test(q)) return [macCard(q.split(/[:-]/).map((x) => parseInt(x, 16)))];
+    if (/^[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}$/.test(q)) return [macCard(q.replace(/\./g, '').match(/../g).map((x) => parseInt(x, 16)))];
+    if (/^(?:0x)?[0-9a-f]{2}(?:\s+(?:0x)?[0-9a-f]{2}){1,31}$/.test(q)) return [bytesCard(q.split(/\s+/).map((x) => parseInt(x.replace(/^0x/, ''), 16)))];
+    // --- bases : préfixe (0x, 0b), mot avant, mot après
+    const BASE = { binaire: 2, bin: 2, decimal: 10, dec: 10, hexadecimal: 16, hexa: 16, hex: 16 }, W = '(binaire|bin|decimal|dec|hexadecimal|hexa|hex)';
+    let tok = null, from = 0, to = 0;
+    if ((m = q.match(/^(?:0x|#)([0-9a-f]{1,8})(?:\s+en\s+\w+)?$/))) { tok = m[1]; from = 16; } else if ((m = q.match(/^0b([01]{1,32})(?:\s+en\s+\w+)?$/))) { tok = m[1]; from = 2; }
+    else if ((m = q.match(new RegExp('^([0-9a-f ]+?)\\s+(?:en|vers|to|->)\\s+' + W + '$')))) { tok = m[1]; to = BASE[m[2]]; }
+    else if ((m = q.match(new RegExp('^' + W + '\\s+([0-9a-f ]+)$')))) { tok = m[2]; from = BASE[m[1]]; }
+    else if ((m = q.match(new RegExp('^([0-9a-f ]+?)\\s+' + W + '$')))) { tok = m[1]; from = BASE[m[2]]; }
+    else if (/^\d[\d ]*$/.test(q)) tok = q; else if (/^(?=.*\d)(?=.*[a-f])[0-9a-f]{2,8}$/.test(q) || /^f{2,8}$/.test(q)) { tok = q; from = 16; }
+    if (tok != null) {
+      tok = tok.replace(/ /g, ''); const isBin = /^[01]+$/.test(tok), isDec = /^\d+$/.test(tok), add = (b) => { const n = parseInt(tok, b); if (Number.isSafeInteger(n) && n <= (b === 10 ? 1e13 : 4294967295)) out.push(baseCard(n, b)); };
+      if (from) { if (from === 2 ? isBin : from === 10 ? isDec : true) add(from); return out; }
+      if (!isDec) { add(16); return out; }
+      if (isBin && tok.length >= 4 && to !== 2) { add(2); if (to !== 10 && tok.length < 8) add(10); return out; }
+      if (to === 10) { add(16); return out; }                       // « 10 en décimal » : c'était de l'hexadécimal
+      add(10); return out;
+    }
+    if ((m = q.match(/^[-−](\d{1,5})(?:\s+en\s+\w+)?$/)) && +m[1] > 0 && +m[1] <= 32768) return [negCard(-m[1])];
+    // --- unités (casse d'origine : b = bit, B = octet)
+    const N = '([\\d\\s]*\\d(?:[.,]\\d+)?)', r2 = raw.replace(/^(?:convertir|temps|durée|duree|transfert)\s+(?:de\s+|pour\s+)?/i, '');
+    if ((m = r2.match(new RegExp('^' + N + '\\s*([a-zA-Z]+)\\s*(?:à|a|@|sur|en|avec|/|,)?\\s+' + N + '\\s*([a-zA-Z]+(?:\\s*/\\s*s)?)$')))) { const a = unit(m[2]), b = unit(m[4]), x = num(m[1].replace(/\s/g, '')), y = num(m[3].replace(/\s/g, '')); if (a && b && !a.rate && b.rate && y > 0) return [transferCard(x, a, y, b, raw)]; }
+    if ((m = r2.match(new RegExp('^' + N + '\\s*([a-zA-Z]+(?:\\s*/\\s*s(?:ec)?)?)(?:\\s+en\\s+.+)?$')))) { const u = unit(m[2]); if (u && !/^b$/i.test(m[2])) return [sizeCard(num(m[1].replace(/\s/g, '')), u, m[1] + ' ' + m[2])]; }
+    if ((m = raw.replace(/−/g, '-').match(/^([-+]?\d+(?:[.,]\d+)?)\s*(dBm|dB|[GMkmµun]?W|[GMk]?Hz|[mµun]?s)(?:\s+en\s+.+)?$/i))) {
+      const v = num(m[1]), u = m[2], l = u.toLowerCase(), pf = (s) => ({ g: 1e9, k: 1e3, 'µ': 1e-6, 'μ': 1e-6, u: 1e-6, n: 1e-9 }[s.toLowerCase()] || (s === 'M' ? 1e6 : s === 'm' ? 1e-3 : 1));
+      if (l === 'dbm') return [dbmCard(v)]; if (l === 'db') return [dbCard(v)];
+      if (v > 0 && /w$/.test(l)) return [wattCard(v * (l.length > 1 ? pf(u[0]) : 1))];
+      if (v > 0 && /hz$/.test(l)) return [freqCard(v * ({ g: 1e9, m: 1e6, k: 1e3 }[l.length > 2 ? l[0] : ''] || 1))];
+      if (v > 0) return [periodCard(v * (l.length > 1 ? pf(u[0]) : 1))];
+    }
+    return out;
+  }
+
+  /* ---------------- fiches de référence ---------------- */
+  const SYS = { cisco: 'Cisco', linux: 'Linux', windows: 'Windows', sql: 'SQL' };
+  const MODE = { user: 'mode utilisateur  >', priv: 'mode privilégié  #', conf: '(config)#', if: '(config-if)#', swif: '(config-if)#', sub: '(config-subif)#', vlan: '(config-vlan)#', router: '(config-router)#', dhcp: '(dhcp-config)#', line: '(config-line)#', root: 'avec sudo', PowerShell: 'PowerShell', '': '' };
+  // outils complets, souvent enfouis : la recherche y mène directement
+  const TOOLS = [
+    ['Table des masques', 'De /8 à /30 : masque, masque générique, nombre de machines', '#outils/masques', 'masque masques cidr prefixe sous-reseau sous-reseaux wildcard reseau ip'],
+    ['Calculateur IP et VLSM', 'Découper un réseau selon le nombre de machines, avec les étapes', '#labo/outil/ip', 'masque sous-reseau sous-reseaux decoupage decouper vlsm reseau adresse ip plan adressage'],
+    ['Décodeur de trames', 'Ethernet, IP, TCP, UDP et Modbus, octet par octet', '#labo/outil/trame', 'trame trames hexa paquet wireshark modbus ethernet'],
+    ['Constructeur Modbus et CRC', 'Trames RTU et TCP, calcul du CRC16', '#labo/outil/modbus', 'modbus crc crc16 trame rtu rs485'],
+    ['Conversions et interrupteurs DIP', 'Binaire, hexadécimal, décimal, adresse d’un module', '#labo/outil/conv', 'conversion convertir binaire hexa hexadecimal decimal dip interrupteur base'],
+  ];
+  let IDX = null, LEX = [];
+  function setLexicon(list) { LEX = (list || []).map((v) => ({ en: v[1], fr: v[2], ex: v[3] })); IDX = null; }
+  function index() {
+    if (IDX) return IDX; IDX = [];
+    const add = (type, d, title, key, kw) => IDX.push({ type, d, title: norm(title), keys: key.map(norm), all: ' ' + norm(title + ' ' + kw).replace(/[^a-z0-9.+#/-]+/g, ' ') + ' ' });
+    REF.PORTS.forEach((p) => add('port', p, p[2], [String(p[0]), p[2].replace(/ \(.*/, '')], 'port ' + p.join(' ')));
+    REF.HTTP.forEach((h) => add('http', h, h[1], [String(h[0]), h[1]], 'http code erreur reponse statut ' + h.join(' ')));
+    REF.CMDS.forEach((c) => add('cmd', c, c[2], [c[2]], 'commande ' + c.join(' ') + ' ' + SYS[c[0]]));
+    REF.FORMULAS.forEach((f) => add('for', f, f.n, [f.id, f.n], 'formule ' + f.k + ' ' + f.v.map((v) => v[1]).join(' ')));
+    REF.SIGLES.forEach((s) => add('sig', s, s[0], [s[0]], 'sigle definition ' + s.join(' ')));
+    TOOLS.forEach((t) => add('outil', t, t[0], [t[0]], 'outil ' + t[1] + ' ' + t[3]));
+    LEX.forEach((v) => add('mot', v, v.en, [v.en, v.fr], 'anglais traduction ' + v.en + ' ' + v.fr));
+    return IDX;
+  }
+  const STOP = new Set('le la les l un une des du de d a au aux en et pour par sur avec dans qui que quoi est c ce ca comment faire fait veut dire signifie definition the of to what is mot quel quelle mon ma mes'.split(' '));
+  const HINT = { port: 'port', ports: 'port', formule: 'for', formules: 'for', calcul: 'for', commande: 'cmd', commandes: 'cmd', cisco: 'cmd', linux: 'cmd', windows: 'cmd', sql: 'cmd', sigle: 'sig', definition: 'sig', traduction: 'mot', anglais: 'mot', traduire: 'mot', code: 'http', erreur: 'http', http: 'http' };
+  function find(query, type) {
+    const q = norm(query).replace(/[?!,;:'"()]+/g, ' ').replace(/\s+/g, ' ').trim(); if (q.length < 2) return [];
+    const words = q.split(' '), hints = new Set(words.map((w) => HINT[w]).filter(Boolean)); let ws = words.filter((w) => !STOP.has(w)); if (!ws.length) ws = words;
+    const core = ws.filter((w) => !HINT[w]).join(' ');
+    return index().filter((r) => (!type || r.type === type) && ws.every((w) => r.all.indexOf((w.length < 4 ? ' ' : '') + w) >= 0)).map((r) => {
+      let s = 0;
+      if (r.keys.some((k) => k === q || (core && k === core))) s += 100; else if (r.title.indexOf(core || q) === 0) s += 30;
+      ws.forEach((w) => { if ((' ' + r.title + ' ').indexOf(' ' + w + ' ') >= 0) s += 12; else if (r.title.indexOf(w) >= 0) s += r.type === 'cmd' ? 1 : 6; if (r.all.indexOf(' ' + w + ' ') >= 0) s += 3; });
+      if (hints.has(r.type)) s += 25;
+      return { type: r.type, d: r.d, s };
+    }).sort((a, b) => b.s - a.s);
+  }
+
+  // réponse complète pour la recherche : calculs d'abord, puis les meilleures fiches
+  function answer(query, max) {
+    const cards = calc(query), refs = find(query); max = max || 4;
+    const number = /^\s*(?:port|code|http|erreur)?\s*\d{2,5}\s*$/i.test(query);       // « 443 » : le port avant la conversion
+    return { cards, refs: refs.slice(0, max), more: Math.max(0, refs.length - max), refFirst: number && !!refs[0] && refs[0].s >= 100 };
+  }
+
+  /* ---------------- calculatrice de formule : une case vide = ce qu'on cherche ---------------- */
+  function solve(id, input) {
+    const f = REF.FORMULAS.filter((x) => x.id === id)[0]; if (!f) return { err: 'Formule inconnue' };
+    const o = {}, empty = [];
+    for (const [k, name] of f.v) { const t = String(input[k] == null ? '' : input[k]).trim(); if (!t) { empty.push(k); continue; } const u = f.v.filter((v) => v[0] === k)[0][2], x = parseSI(t, u); if (isNaN(x)) return { err: '« ' + name + ' » : je ne comprends pas « ' + t + ' »' + (u ? ' (unité attendue : ' + u + ')' : '') + '.' }; if (x < 0 && !(f.neg || []).includes(k)) return { err: '« ' + name + ' » doit être positif.' }; o[k] = x; }
+    if (empty.length !== 1) return { err: empty.length ? 'Remplis toutes les cases sauf celle que tu cherches.' : 'Laisse vide la case que tu cherches.' };
+    const k = empty[0], v = f.v.filter((x) => x[0] === k)[0]; if (!f.s[k]) return { err: '« ' + v[1] + ' » ne se calcule pas avec cette formule : remplis-la.' };
+    const x = f.s[k](o); if (!isFinite(x) || isNaN(x) || (x < 0 && !(f.neg || []).includes(k))) return { err: 'Ces valeurs ne sont pas possibles ensemble. Vérifie les unités.' };
+    return { key: k, name: v[1], unit: v[2], value: x, text: si(x, v[2]), used: f.v.filter((y) => y[0] !== k).map((y) => y[1] + ' = ' + si(o[y[0]], y[2])).join(' ; ') };
+  }
+
+  const masks = () => Array.from({ length: 23 }, (_, i) => { const l = 8 + i, r = subnet(0, l); return { len: l, mask: n2ip(r.mask), wild: n2ip(r.wild), hosts: r.hosts }; });
+  return { calc, find, answer, solve, masks, setLexicon, TOOLS, parseSI, nf, si, subnet, ip2n, n2ip, maskLen, norm, SYS, MODE, REF };
+});
+
+</script>
+<script>
 /* ===================== AUTRES ÉPREUVES DU BTS CIEL OPTION A ===================== */
 REV.epreuves.push(
 {id:'u3',short:'U3',name:'Mathématiques',kind:'le plus souvent en CCF',color:'#3d8be0',icon:'chart',
@@ -13277,10 +14083,10 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={compte:'more',confidentialite:'more',bienvenue:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={outils:'home',compte:'more',confidentialite:'more',bienvenue:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
-  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mes épreuves');
+  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mes épreuves')+navA('outils','calc','Outils rapides');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
   if(EPS.length){h+='<h6>Autres épreuves</h6>';EPS.forEach(function(e){h+='<a href="#ep/'+e.id+'" data-r="ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><span class="tico" style="--tc:'+e.color+';--tc2:'+e.color+';--s:28px">'+ico(e.icon)+'</span><span class="lbl">'+esc(e.short+' · '+e.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(epProg(e.id))+'</a>';});}
@@ -13304,7 +14110,7 @@ var V=$('#view'),first=true;
 function setView(html,title){html=String(html).replace(/--tc2?:(#[0-9a-fA-F]{6})/g,function(m,c){return m.slice(0,m.indexOf(':')+1)+cable(c);});V.innerHTML=html;$('#topTitle').textContent=title||'Révision E4';document.title=(title?title+' · ':'')+'Révision E4';reveal();}
 function route(){
   var h=curRoute(),p=h.split('/');closeSearch();
-  if(h&&['home','save','more','themes','train'].indexOf(p[0])<0){S.last='#'+h;save();}
+  if(h&&['home','save','more','themes','train','outils'].indexOf(p[0])<0){S.last='#'+h;save();}
   var chapScroll=p[0]==='t'&&p[2]==='cours'&&p[4]!=null;
   var run=function(){
     if(p[0]!=='exam')enterExam(false);
@@ -13313,7 +14119,7 @@ function route(){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
     markNav();paintPomo();paintSess();if(!chapScroll)window.scrollTo(0,0);
   };
@@ -13358,7 +14164,7 @@ var cdTimer=null;
 function vHome(){
   var g=globalProg(),att=exStats(EXL),errN=Object.keys(S.err).length;
   var weak=TH.map(function(t){var x=exStats(t.exs),st=S.th[t.id]||{};return {t:t,x:x,score:(st.mai?2:0)+(st.revu?1:0)+(x.rate==null?0:x.rate/50)};}).sort(function(a,b){return a.score-b.score}).slice(0,4);
-  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div>'+examHint(examInfo())+'<div class="row">';
+  var h='<button type="button" class="qk-home rv" data-opensearch>'+ico('search')+'<span><b>Une question de 10 secondes ?</b><small>Masque, conversion, port, commande, formule, mot d’anglais</small></span></button><section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div>'+examHint(examInfo())+'<div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
   var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
@@ -13476,6 +14282,7 @@ function vTrain(){var errN=Object.keys(S.err).length;
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
     modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mes épreuves','Dates, heures et salles de tes épreuves, compte à rebours')+
+    modeCard('#outils','calc','#34d399','#047857','Outils rapides','Masques, conversions, ports, commandes, formules, glossaire')+
     modeCard('#compte','sync','#7dd3fc','#0369a1','Compte (facultatif)','Retrouver ta progression sur tous tes appareils')+
     modeCard('#confidentialite','eye','#a5b4fc','#4f46e5','Confidentialité','Ce qui est stocké, où, pourquoi, comment tout supprimer')+
     modeCard('#bienvenue','sparkle','#fcd34d','#d97706','Bienvenue dans la 2.x','Revoir la présentation des nouveautés')+
@@ -13540,6 +14347,70 @@ function exCard(e,opt){opt=opt||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},inErr=!
 function solHTML(e){return '<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction détaillée</div><div class="rt">'+md(e.sol,e.docs)+'</div><p class="muted small" style="margin:10px 0 0">'+ico('trophy','sm')+' Barème indicatif : <b>'+e.pts+' point'+(e.pts>1?'s':'')+'</b></p></div><div class="selfeval"><span class="muted small">Ta réponse était…</span><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button><button type="button" class="btn bad" data-act="ko">'+ico('x')+'Je me suis trompé</button></div>';}
 function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{};setView('<a class="btn sm ghost" href="#t/'+e.t+'/ex" style="margin-bottom:14px">'+ico('back','sm')+esc(t.name||'')+'</a>'+exCard(e),e.title);}
 
+/* ================= OUTILS RAPIDES : une question de 10 secondes ================= */
+var QK=window.Quick,QKS=[['calc','Calculer'],['masques','Masques'],['ports','Ports et HTTP'],['commandes','Commandes'],['formules','Formules'],['glossaire','Glossaire']];
+var QEX=['192.168.10.77/26','60 machines','202 en binaire','port 443','25 Mo à 10 Mbit/s','20 dBm','enable secret','fréquence de coupure'];
+if(QK)QK.setLexicon(REV.vocab||[]);
+var QT={port:['ports','Port'],http:['ports','Code HTTP'],cmd:['commandes','Commande'],for:['formules','Formule'],sig:['glossaire','Sigle'],mot:['glossaire','Anglais']};
+function qkHref(r){return r.type==='outil'?r.d[2]:'#outils/'+QT[r.type][0]+'/'+encodeURIComponent(r.type==='cmd'?r.d[2]:r.type==='for'?r.d.id:String(r.d[0]===undefined?r.d.en:r.d[0]));}
+// carte de calcul : chaque valeur se copie d'un appui, la méthode se déplie
+function qkCard(c,o){o=o||{};var t=o.href?'<a class="it qk-t" href="'+esc(o.href)+'"><b>'+esc(c.title)+'</b>'+ico('arrow','sm')+'</a>':'<h3>'+esc(c.title)+'</h3>';
+  return '<section class="qk">'+t+(c.rows.length?'<dl>'+c.rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd><button type="button" data-copy="'+esc(r[1])+'" title="Copier">'+esc(r[1])+'</button></dd></div>';}).join('')+'</dl>':'')+(c.note?'<p class="qk-n">'+inl(c.note)+'</p>':'')+(c.how&&c.how.length?'<details'+(o.open?' open':'')+'><summary>La méthode à écrire</summary><ol>'+c.how.map(function(h){return '<li>'+inl(h)+'</li>';}).join('')+'</ol></details>':'')+(c.href?'<a class="qk-l" href="'+esc(c.href)+'">'+esc(c.link)+ico('arrow','sm')+'</a>':'')+'</section>';}
+function qkRef(r){var d=r.d,a,b,c;
+  if(r.type==='port'){a='<b class="m">'+d[0]+'</b>';b=esc(d[2]+' ('+d[1]+')');c=esc(d[3]);}
+  else if(r.type==='http'){a='<b class="m">'+d[0]+'</b>';b=esc(d[1]);c=esc(d[2]);}
+  else if(r.type==='cmd'){a='';b='<code>'+esc(d[2])+'</code>';c=esc(d[3]+' · '+QK.SYS[d[0]]+(QK.MODE[d[1]]?', '+QK.MODE[d[1]]:''));}
+  else if(r.type==='for'){a='';b=esc(d.n);c=mathHtml(d.f,false);}
+  else if(r.type==='sig'){a='<b class="m">'+esc(d[0])+'</b>';b=esc(d[1]);c=esc(d[2]);}
+  else if(r.type==='mot'){a='';b=esc(d.en)+' : '+esc(d.fr);c='<i lang="en">'+esc(d.ex||'')+'</i>';}
+  else{a='';b=esc(d[0]);c=esc(d[1]);}
+  return '<a class="it qk-r" href="'+esc(qkHref(r))+'"><span><b>'+a+(a?' ':'')+b+'</b><small>'+c+'</small></span></a>';}
+function qkAnswer(q,max,open){if(!QK)return {h:'',n:0};var A=QK.answer(q,max),e=encodeURIComponent(q.slice(0,200)),
+  cards=A.cards.map(function(c){return qkCard(c,{href:open?'':'#outils/calc/'+e,open:open});}).join(''),
+  refs=A.refs.length?'<div class="qk-rs">'+A.refs.map(qkRef).join('')+(A.more&&!open?'<a class="it qk-m" href="#outils/calc/'+e+'">'+A.more+' autre'+(A.more>1?'s':'')+' réponse'+(A.more>1?'s':'')+ico('arrow','sm')+'</a>':'')+'</div>':'';
+  return {h:A.refFirst?refs+cards:cards+refs,n:A.cards.length+A.refs.length};}
+function qkChips(list){return '<div class="qk-ex">'+list.map(function(x){return '<button type="button" data-qk="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>';}
+function qkTable(head,rows){return '<div class="tw"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function qkNone(q){return '<div class="call"><p>Rien pour « '+esc(q)+' ». Essaie un mot plus court, ou <button type="button" class="qk-link" data-qksearch="'+esc(q)+'">cherche-le dans les cours</button>.</p></div>';}
+var QSYS='cisco';
+function qkBody(sec,q){var hit=function(types){if(!q)return null;return QK.find(q).filter(function(r){return types.indexOf(r.type)>=0;});},R=QK.REF,h='',L;
+  if(sec==='calc'){if(!q)return '<p class="muted">Quelques exemples à essayer :</p>'+qkChips(QEX.concat(['192.168.1.0/24 en 4','/20','-5','2,4 GHz','c0 a8 0a 0a','404']));var A=qkAnswer(q,30,true);return A.n?A.h:qkNone(q);}
+  if(sec==='masques'){var n=String(q||'').replace(/\D/g,'');L=QK.masks().filter(function(m){return !q||String(m.len)===n||m.mask.indexOf(q)>=0||m.wild.indexOf(q)>=0;});
+    return L.length?qkTable(['Préfixe','Masque','Masque générique','Machines'],L.map(function(m){return ['<b>/'+m.len+'</b>',esc(m.mask),esc(m.wild),esc(QK.nf(m.hosts))];}))+'<div class="call tip"><p>À savoir refaire sans cette table : machines = 2<sup>32 − préfixe</sup> − 2, et masque générique = 255 − chaque nombre du masque.</p></div>':qkNone(q);}
+  if(sec==='ports'){L=hit(['port','http']);var P=L?L.filter(function(r){return r.type==='port';}).map(function(r){return r.d;}):R.PORTS,H=L?L.filter(function(r){return r.type==='http';}).map(function(r){return r.d;}):R.HTTP;
+    if(P.length)h+=qkTable(['Port','Service','À quoi ça sert'],P.map(function(p){return ['<b>'+p[0]+'</b><br><small class="muted">'+esc(p[1])+'</small>',esc(p[2]),esc(p[3])];}));
+    if(H.length)h+='<h2>Codes de réponse HTTP</h2><p class="muted">2xx : réussi. 3xx : va voir ailleurs. 4xx : erreur du client. 5xx : erreur du serveur.</p>'+qkTable(['Code','Nom','Ce que ça veut dire'],H.map(function(p){return ['<b>'+p[0]+'</b>',esc(p[1]),esc(p[2])];}));
+    return h||qkNone(q);}
+  if(sec==='commandes'){L=hit(['cmd']);L=L?L.map(function(r){return r.d;}):R.CMDS.filter(function(c){return c[0]===QSYS;});
+    if(!q)h+='<div class="seg" role="group" aria-label="Système">'+Object.keys(QK.SYS).map(function(k){return '<button type="button" data-qsys="'+k+'"'+(k===QSYS?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+QK.SYS[k]+'</button>';}).join('')+'</div>';
+    return L.length?h+'<ul class="qk-c">'+L.map(function(c){var m=QK.MODE[c[1]];return '<li><div>'+(q||m?'<small>'+esc((q?QK.SYS[c[0]]:'')+(q&&m?' · ':'')+(m||''))+'</small>':'')+'<code>'+esc(c[2])+'</code><p>'+esc(c[3])+'</p></div><button type="button" class="btn sm" data-copy="'+esc(c[2])+'" aria-label="Copier la commande '+esc(c[2])+'">Copier</button></li>';}).join('')+'</ul>':qkNone(q);}
+  if(sec==='formules'){var ex=R.FORMULAS.filter(function(f){return f.id===q;});L=ex.length?ex:q?hit(['for']).map(function(r){return r.d;}):R.FORMULAS;
+    return L.length?(q?'':'<p class="muted">Ouvre une formule, remplis ce que tu connais et <b>laisse vide ce que tu cherches</b>. Tu peux écrire 4,7k, 100n ou 20 mA.</p>')+L.map(function(f){return '<details class="qk-f" data-f="'+f.id+'"'+(L.length===1?' open':'')+'><summary><span>'+esc(f.n)+'</span>'+mathHtml(f.f,false)+'</summary><div class="qk-in">'+f.v.map(function(v){return '<label><span>'+esc(v[1])+(v[2]?' <small>('+esc(v[2])+')</small>':'')+'</span><input class="inp" data-v="'+v[0]+'" autocomplete="off" autocapitalize="none" spellcheck="false"'+(f.s[v[0]]?' placeholder="vide = à calculer"':'')+'></label>';}).join('')+'</div><p class="qk-o" aria-live="polite"></p><div class="row"><button type="button" class="btn sm" data-qfex>Voir un exemple</button><button type="button" class="btn sm ghost" data-qfclr>Effacer</button></div>'+(f.note?'<p class="qk-n">'+inl(f.note)+'</p>':'')+'</details>';}).join(''):qkNone(q);}
+  L=hit(['sig','mot']);var G=L?L.filter(function(r){return r.type==='sig';}).map(function(r){return r.d;}):R.SIGLES.slice().sort(function(a,b){return a[0].localeCompare(b[0],'fr');}),M=L?L.filter(function(r){return r.type==='mot';}).map(function(r){return r.d;}):[];
+  if(G.length)h+='<dl class="qk-g">'+G.map(function(s){return '<div><dt>'+esc(s[0])+'</dt><dd><b>'+esc(s[1])+'</b><p>'+esc(s[2])+'</p></dd></div>';}).join('')+'</dl>';
+  if(M.length)h+='<h2>Mots d’anglais</h2>'+qkTable(['Anglais','Français','Exemple'],M.map(function(m){return ['<b lang="en">'+esc(m.en)+'</b>',esc(m.fr),'<i lang="en">'+esc(m.ex||'')+'</i>'];}));
+  return h||qkNone(q);}
+var QPH={calc:'192.168.10.77/26, 0xCA, port 443, vlan…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
+function vOutils(sec,q){if(!QK)return vHome();if(!QKS.some(function(x){return x[0]===sec;})){sec='calc';q='';}
+  var fid=sec==='formules'&&QK.REF.FORMULAS.filter(function(f){return f.id===q;})[0];
+  setView('<div class="eyebrow">'+ico('calc','sm')+'Réponse immédiate</div><h1>Outils rapides</h1><p class="lead">Tape ce que tu cherches : adresse, nombre, port, commande, formule, sigle ou mot d’anglais.</p>'+
+    '<nav class="seg qk-tabs" aria-label="Outils">'+QKS.map(function(x){return '<a href="#outils/'+x[0]+'"'+(x[0]===sec?' class="on" aria-current="page"':'')+'>'+x[1]+'</a>';}).join('')+'</nav>'+
+    '<input id="qkq" class="inp qk-q" type="search" data-sec="'+sec+'" value="'+esc(fid?fid.n:q||'')+'" placeholder="'+esc(QPH[sec])+'" aria-label="'+(sec==='calc'?'Ta question':'Filtrer')+'" autocomplete="off" autocapitalize="none" spellcheck="false">'+
+    '<div id="qkb" class="rt">'+qkBody(sec,q)+'</div>','Outils rapides');
+  if(sec==='calc'&&!q&&window.matchMedia&&matchMedia('(hover:hover)').matches)$('#qkq').focus();}
+function qkSolve(box){var inp={},o=$('.qk-o',box),n=0;$$('input[data-v]',box).forEach(function(i){inp[i.getAttribute('data-v')]=i.value;if(i.value.trim())n++;});if(!n){o.innerHTML='';return;}
+  var r=QK.solve(box.getAttribute('data-f'),inp);o.innerHTML=r.err?'<span class="muted">'+esc(r.err)+'</span>':esc(r.name)+' = <button type="button" data-copy="'+esc(r.text)+'" title="Copier">'+esc(r.text)+'</button><small>avec '+esc(r.used)+'</small>';}
+function copyText(t){t=String(t).replace(/\u202f/g,' ');var ok=function(){toast('Copié : '+(t.length>40?t.slice(0,40)+'…':t));},old=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var d=false;try{d=document.execCommand('copy');}catch(e){}a.remove();if(d)ok();else toast('Copie impossible : sélectionne le texte à la main');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
+document.addEventListener('input',function(ev){var t=ev.target;if(t.id==='qkq')$('#qkb').innerHTML=qkBody(t.getAttribute('data-sec'),t.value.trim());else if(t.matches&&t.matches('.qk-f input[data-v]'))qkSolve(t.closest('.qk-f'));});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-copy],[data-qk],[data-qksearch],[data-qsys],[data-qfex],[data-qfclr]');if(!b)return;
+  if(b.hasAttribute('data-copy'))copyText(b.getAttribute('data-copy'));
+  else if(b.hasAttribute('data-qk')){var v=b.getAttribute('data-qk'),pal=!$('#palette').hidden,i=pal?$('#q'):$('#qkq');i.value=v;if(pal)doSearch();else $('#qkb').innerHTML=qkBody(i.getAttribute('data-sec'),v);}
+  else if(b.hasAttribute('data-qksearch')){$('#q').value=b.getAttribute('data-qksearch');openSearch();}
+  else if(b.hasAttribute('data-qsys')){QSYS=b.getAttribute('data-qsys');$('#qkb').innerHTML=qkBody('commandes','');}
+  else{var box=b.closest('.qk-f'),f=QK.REF.FORMULAS.filter(function(x){return x.id===box.getAttribute('data-f');})[0],un=Object.keys(f.s)[0];
+    $$('input[data-v]',box).forEach(function(i){var k=i.getAttribute('data-v'),u=f.v.filter(function(y){return y[0]===k;})[0][2];i.value=b.hasAttribute('data-qfclr')||k===un?'':QK.si(f.ex[k],u).replace(/\u202f/g,' ');});qkSolve(box);}});
+
 /* ================= RECHERCHE ================= */
 var IDX=null;
 function buildIdx(){IDX=[];
@@ -13554,9 +14425,9 @@ function findEx(q){return match(q).filter(function(r){return r.k==='e'}).map(fun
 function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),txt=r.raw.replace(/\s+/g,' ');return esc((s>0?'…':'')+txt.slice(s,s+140)+'…');}
 var sIdx=-1;
 function doSearch(){var q=$('#q').value.trim(),box=$('#sres');
-  if(q.length<2){box.innerHTML='<div class="hint">Tape au moins 2 caractères. Raccourci : <kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd>.</div>';return;}
-  var res=match(q),f=res.filter(function(r){return r.k==='f'}).slice(0,8),e=res.filter(function(r){return r.k==='e'}),h='';
-  if(!res.length)h='<div class="hint"><b>Aucun résultat.</b> Essaie « masque », « JOIN », « FORWARD »…</div>';
+  if(q.length<2){box.innerHTML='<div class="hint">Un cours, un exercice… ou une question de 10 secondes :'+(QK?qkChips(QEX):'')+'<a class="qk-l it" href="#outils">Tous les outils rapides'+ico('arrow','sm')+'</a></div>';sIdx=-1;return;}
+  var res=match(q),f=res.filter(function(r){return r.k==='f'}).slice(0,8),e=res.filter(function(r){return r.k==='e'}),A=qkAnswer(q,4),h=A.n?'<h6>Réponse rapide</h6>'+A.h:'';
+  if(!res.length&&!A.n)h='<div class="hint"><b>Aucun résultat.</b> Essaie « masque », « JOIN », « FORWARD »…</div>';
   if(f.length)h+='<h6>Cours</h6>'+f.map(function(r){return '<a class="it" href="#t/'+r.t.id+'/cours/1/'+r.i+'">'+tico(r.t,30)+'<span><b>'+esc(r.title)+'</b><small>'+snip(r,q)+'</small></span></a>'}).join('');
   if(e.length){h+='<h6>Exercices · '+e.length+'</h6>'+e.slice(0,12).map(function(r){return '<a class="it" href="#ex/'+r.e.id+'">'+tico(r.t,30)+'<span><b>'+esc(r.title)+'</b> <span class="muted small">'+LVL[r.e.lvl].n+' · '+r.e.id+'</span><small>'+snip(r,q)+'</small></span></a>'}).join('');
     if(e.length>12)h+='<a class="it" href="#find/'+encodeURIComponent(q)+'"><b>Voir les '+e.length+' exercices'+ico('arrow','sm')+'</b></a>';}
@@ -13568,6 +14439,7 @@ $('#q').addEventListener('keydown',function(ev){var its=$$('#sres .it');
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(!its.length)return;sIdx=(sIdx+(ev.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach(function(a,i){a.classList.toggle('act',i===sIdx)});its[sIdx].scrollIntoView({block:'nearest'});}
   else if(ev.key==='Enter'){var a=its[sIdx>=0?sIdx:0];if(a)location.hash=a.getAttribute('href');else if(this.value.trim())location.hash='#find/'+encodeURIComponent(this.value.trim());closeSearch();}});
 $('#palette').addEventListener('click',function(ev){if(ev.target===this||ev.target.closest('#closeSearch'))closeSearch();else if(ev.target.closest('.it'))closeSearch();});
+document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-opensearch]'))openSearch();});
 $('#openSearch').onclick=openSearch;$('#openSearch2').onclick=openSearch;
 document.addEventListener('keydown',function(ev){var tag=document.activeElement&&document.activeElement.tagName;
   if(ev.key==='Escape'&&!$('#palette').hidden){closeSearch();return;}
