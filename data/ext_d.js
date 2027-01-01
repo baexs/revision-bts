@@ -657,7 +657,8 @@ mcu -> "Serveur" : Wi-Fi / MQTT (mesures)
 a) Classer chaque flux : **énergie**, **information** ou **matière**.
 b) Quelles parties échangent avec l’**extérieur** du système ?
 c) Quelle partie **convertit** l’énergie solaire en énergie électrique ?
-d) Qu’apporte l’ibd par rapport au bdd ?`,R`L’air en mouvement est une matière (et une énergie) qui agit sur l’anémomètre.`,R`Les éléments entre guillemets hors du bloc sont extérieurs.`,R`a) - **Énergie** : rayonnement solaire, ps → reg, reg → bat, bat → mcu.
+d) Qu’apporte l’ibd par rapport au bdd ?`,R`L’air en mouvement est une matière (et une énergie) qui agit sur l’anémomètre.`,R`Les éléments entre guillemets hors du bloc sont extérieurs.`,R`a)
+- **Énergie** : rayonnement solaire, ps → reg, reg → bat, bat → mcu.
 - **Information** : I2C (T, P, H), impulsions de l’anémomètre, Wi-Fi / MQTT.
 - **Matière** : l’air en mouvement (vent) qui fait tourner l’anémomètre.
 b) **ps** (reçoit le soleil), **anemo** (reçoit le vent), **mcu** (envoie au serveur).
@@ -729,7 +730,8 @@ COMMANDE                        1,n ── CONTENIR (quantite) ── 0,n   PROD
 ~~~
 a) Écrire les **quatre** phrases correspondant aux cardinalités.
 b) Quel est le **type** de chaque association (1-n ou n-n) ?
-c) Dans quelle table ira la clé étrangère [[#idClient]] ?`,R`Phrase type : « Un(e) [entité] [verbe] au minimum …, au maximum … [autre entité] ».`,R`Une patte en x,1 → association 1-n.`,R`a) - Un **client** passe **au minimum 0, au maximum plusieurs** commandes.
+c) Dans quelle table ira la clé étrangère [[#idClient]] ?`,R`Phrase type : « Un(e) [entité] [verbe] au minimum …, au maximum … [autre entité] ».`,R`Une patte en x,1 → association 1-n.`,R`a)
+- Un **client** passe **au minimum 0, au maximum plusieurs** commandes.
 - Une **commande** est passée par **un et un seul** client.
 - Une **commande** contient **au minimum 1, au maximum plusieurs** produits.
 - Un **produit** est contenu dans **0 à plusieurs** commandes.

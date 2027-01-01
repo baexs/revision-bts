@@ -436,7 +436,8 @@ b) Quelle interface est **hors service** ?
 c) Le superviseur Zabbix est en 192.168.10.5. Écrire les règles de pare-feu (sens, protocole, port) nécessaires aux **requêtes** et aux **traps**.
 d) Traduire *authentication* et *privacy* dans ce contexte et expliquer pourquoi passer en **SNMPv3 authPriv**.`,R`v2c = option [[-v2c]] ; communauté = option [[-c]].`,R`ifOperStatus : up(1) / down(2).`,R`a) **SNMPv2c**, communauté **public** ; nom **SW-ATELIER** ; en fonctionnement depuis **47 jours 17 h 24 min**.
 b) L’interface **n° 2** (ifOperStatus.2 = **down(2)**).
-c) - Requêtes : **192.168.10.5 → 192.168.20.2, UDP 161** (autoriser aussi la réponse retour).
+c)
+- Requêtes : **192.168.10.5 → 192.168.20.2, UDP 161** (autoriser aussi la réponse retour).
 - Traps : **192.168.20.2 → 192.168.10.5, UDP 162**.
 d) *Authentication* = **authentification** (le message vient du bon utilisateur et n’a pas été modifié) ; *privacy* = **confidentialité** (message **chiffré**). En v2c, la communauté passe **en clair** : n’importe qui sur le réseau peut la capturer et interroger (voire modifier avec SET) les équipements. **authPriv** apporte les deux protections.`,4],
 [3,'Synchronisation NTP (doc en anglais)','@ntpen',R`Le document est la sortie de [[ntpq -p]] sur le serveur Linux « srv-supervision ».
@@ -530,7 +531,8 @@ c) Entité essentielle : jusqu’à **10 M€ ou 2 % du chiffre d’affaires mon
 [2,'Privacy by design : compter les visiteurs','',R`Une médiathèque veut connaître la **fréquentation** de chaque salle, heure par heure. Le premier projet propose des **caméras** qui enregistrent les vidéos sur un serveur **cloud** pendant **1 an**, avec un accès pour tous les agents.
 a) Quels principes du RGPD ce projet ne respecte-t-il pas ?
 b) Proposer une solution **privacy by design** en au moins **cinq** mesures.`,R`Le besoin est un **nombre** de personnes, pas leur image.`,R`Minimisation, traitement local, durée de conservation, accès, sécurité.`,R`a) **Minimisation** (on collecte des images alors qu’un nombre suffit), **limitation de la conservation** (1 an d’images), **limitation des accès** (tous les agents), **sécurité / localisation** des données (vidéos dans le cloud).
-b) - Capteurs **sans image** (barrières infrarouges, capteur de comptage 3D anonyme) ou caméra qui **compte en local** (**edge**) sans rien enregistrer ;
+b)
+- Capteurs **sans image** (barrières infrarouges, capteur de comptage 3D anonyme) ou caméra qui **compte en local** (**edge**) sans rien enregistrer ;
 - n’envoyer au serveur **que des compteurs** par salle et par heure ;
 - **aucune donnée personnelle** stockée → pas d’identification possible ;
 - conservation des statistiques limitée (ex : 2 ans) et **purge automatique** ;
@@ -650,7 +652,8 @@ c) Pour chaque test en échec, indiquer le **module à corriger** et une cause p
 d) Aucun test ne couvre **AC3**. Rédiger le test **IT-05** (description, prérequis, étapes, résultat attendu) — en français.
 e) Le client fait la recette avec la build 0.9. Quelle décision proposer : accepté, avec réserves, ou refusé ? Justifier.`,R`*Given / when / then* = étant donné / quand / alors. *Within* = en moins de.`,R`Le fuseau horaire est un problème typique d’interface entre modules.`,R`a) *User story* : « En tant que **responsable de serre**, je veux **recevoir une alerte SMS** quand la température **dépasse 35 °C**, afin de **réagir avant** que les plantes soient abîmées. » **AC2** : « Une fois une alerte envoyée, tant que la température reste au-dessus de 35 °C, **aucun nouveau SMS** ne doit être envoyé pendant **30 minutes**. »
 b) Chaque test vérifie un **échange entre deux modules** déjà testés séparément : IT-01 **ESP32 ↔ broker MQTT** ; IT-02 **broker ↔ API ↔ base de données** ; IT-03 **API / BDD ↔ service d’alerte ↔ passerelle SMS** ; IT-04 **service d’alerte** (logique anti-répétition) ↔ passerelle SMS.
-c) - IT-02 → **API** : l’horodatage est enregistré en **UTC** au lieu de l’heure locale (conversion de fuseau manquante, ou horloge / fuseau du serveur mal configuré → vérifier NTP et la configuration).
+c)
+- IT-02 → **API** : l’horodatage est enregistré en **UTC** au lieu de l’heure locale (conversion de fuseau manquante, ou horloge / fuseau du serveur mal configuré → vérifier NTP et la configuration).
 - IT-04 → **service d’alerte** : il ne **mémorise pas** l’heure du dernier SMS envoyé (temporisation de 30 min absente ou réinitialisée à chaque mesure).
 d)
 | IT-05 | Contenu |

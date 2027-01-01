@@ -277,7 +277,8 @@ cellen:['DT5 — Modem LTE-M / NB-IoT « CM-200 » : extrait de datasheet (en an
 ex:[
 /* ---------- 🟢 Échauffement ---------- */
 [1,'Qui publie, qui s’abonne ?','@serres',R`**Q1.** a) Quel équipement joue le rôle de **broker** ? b) Citer les **publieurs** et les **abonnés** du système (pour les mesures et pour la vanne). c) Sur quel port TCP le broker écoute-t-il **sans** chiffrement ? Et **avec** TLS ?`,R`Repère « qui envoie » (publish) et « qui veut recevoir » (subscribe). Un même client peut faire les deux.`,R`Le broker est le serveur central ; tous les autres sont des clients.`,R`a) Le **serveur 192.168.40.10** (Mosquitto) est le **broker**.
-b) - Mesures : les **ESP32 publient** [[serres/n/temp]] et [[serres/n/hum]] ; **Node-RED** et l’**application Python** sont **abonnés**.
+b)
+- Mesures : les **ESP32 publient** [[serres/n/temp]] et [[serres/n/hum]] ; **Node-RED** et l’**application Python** sont **abonnés**.
 - Vanne : **Node-RED publie** [[serres/n/vanne/cmd]] ; l’**ESP32 s’abonne** à ce topic, puis **publie** l’état sur [[serres/n/vanne/etat]].
 > Un ESP32 est donc à la fois **publieur** (mesures) et **abonné** (commandes).
 c) **1883** en clair, **8883** avec TLS.`,2],
@@ -371,7 +372,8 @@ d) **Cloud** (entraînement) : besoin de **beaucoup de calcul** et des données 
 a) Expliquer les deux problèmes de sécurité visibles.
 b) Proposer **quatre mesures** pour sécuriser le broker.
 c) Écrire les lignes de [[mosquitto.conf]] qui activent TLS sur 8883 et interdisent les connexions anonymes.`,R`Port 1883 = en clair. Que vaut le mot de passe ?`,R`Pense : chiffrement, authentification, autorisation (ACL), filtrage réseau.`,R`a) 1. Port **1883 = pas de chiffrement** : identifiants et données **lisibles** par toute personne qui capture le trafic. 2. Mot de passe **identique à l’identifiant** : trivial à deviner.
-b) - **TLS sur 8883** (certificat serveur signé par une AC interne) ;
+b)
+- **TLS sur 8883** (certificat serveur signé par une AC interne) ;
 - **mots de passe robustes et uniques** par objet (ou **certificats clients**) ;
 - **ACL par topic** : la serre 2 ne peut écrire que dans [[serres/2/#]] ;
 - **pare-feu / VLAN** : seul le VLAN IoT atteint le port 8883 ; 1883 fermé.
@@ -419,7 +421,8 @@ c.loop_forever()
 [3,'Autonomie d’un capteur NB-IoT (doc en anglais)','@cellen',R`Un capteur de niveau de cuve utilise le modem CM-200 et envoie **24 messages par jour**, selon l’usage recommandé du DT5. Pile : **2 600 mAh**.
 a) Calculer la charge consommée **par jour** (en mAh) en émission, en idle et en PSM.
 b) En déduire l’autonomie en jours, en appliquant la recommandation du document sur la capacité.
-c) Quel poste consomme le plus ? Proposer deux pistes pour augmenter l’autonomie.`,R`Charge (mAh) = courant (mA) × durée (h).`,R`PSM ≈ le reste de la journée : \(86\,400 \,\text{s} - 24 \times (2 + 10) \,\text{s}\).`,R`a) - Émission : \(24 \times 2 \,\text{s} = 48 \,\text{s} = 0{,}01333 \,\text{h} \times 220 \,\text{mA}\) = **2,93 mAh**
+c) Quel poste consomme le plus ? Proposer deux pistes pour augmenter l’autonomie.`,R`Charge (mAh) = courant (mA) × durée (h).`,R`PSM ≈ le reste de la journée : \(86\,400 \,\text{s} - 24 \times (2 + 10) \,\text{s}\).`,R`a)
+- Émission : \(24 \times 2 \,\text{s} = 48 \,\text{s} = 0{,}01333 \,\text{h} \times 220 \,\text{mA}\) = **2,93 mAh**
 - Idle : \(24 \times 10 \,\text{s} = 240 \,\text{s} = 0{,}0667 \,\text{h} \times 10 \,\text{mA}\) = **0,67 mAh**
 - PSM : \(86\,400 - 288 = 86\,112 \,\text{s} = 23{,}92 \,\text{h} \times 0{,}003 \,\text{mA}\) = **0,072 mAh**
 - **Total ≈ 3,67 mAh / jour**
@@ -524,7 +527,8 @@ d) Un compteur de **32 bits** (≈ 9 544 m³ avant le retour à 0), ou envoyer r
 | 2 | humidité, entier non signé, en demi-pourcents |
 | 3-4 | tension de la pile, entier non signé, en mV |
 | 5 | état : bit 0 = porte ouverte, bit 1 = pile faible |
-a) Décoder les quatre informations. b) Écrire la fonction Python [[decoder(data)]] qui renvoie ces valeurs, [[data]] étant de type [[bytes]].`,R`Il faut découper les octets selon le tableau, puis appliquer l’unité.`,R`0xFFCE commence par un bit à 1 : le nombre est négatif. On retire 65 536.`,R`a) - Température : 0xFFCE = 65 486 → \(65\,486 - 65\,536 = -50\) → **−5,0 °C**
+a) Décoder les quatre informations. b) Écrire la fonction Python [[decoder(data)]] qui renvoie ces valeurs, [[data]] étant de type [[bytes]].`,R`Il faut découper les octets selon le tableau, puis appliquer l’unité.`,R`0xFFCE commence par un bit à 1 : le nombre est négatif. On retire 65 536.`,R`a)
+- Température : 0xFFCE = 65 486 → \(65\,486 - 65\,536 = -50\) → **−5,0 °C**
 - Humidité : 0x9B = 155 → \(155 / 2\) = **77,5 %**
 - Pile : 0x0C6C = 3 180 mV = **3,18 V**
 - État : 0x01 = 0000 0001 → **porte ouverte**, pile correcte
@@ -562,7 +566,8 @@ b) 8 envoyés, 5 reçus → \(3 / 8\) = **37,5 %** de pertes.
 c) La **refuser** : son numéro n’est pas supérieur au dernier reçu. Cela protège contre le **rejeu** (un attaquant renvoie une ancienne trame enregistrée).
 d) Placer l’antenne de la passerelle **plus haut**, **ajouter une passerelle**, augmenter le **SF** (au prix de l’autonomie), ou répéter la dernière mesure dans le message suivant.`,4],
 [2,'Autonomie d’un capteur LoRaWAN','',R`Toutes les **15 minutes**, un capteur : mesure pendant **2 s** à **5 mA**, émet pendant **61,7 ms** à **40 mA**, puis dort à **6 µA**. Pile : 2 400 mAh, dont **80 %** utilisables.
-a) Calculer la charge de chaque phase pour un cycle, en mA·s. b) Quelle phase consomme le plus ? c) Calculer la consommation par jour puis l’autonomie. d) On réduit la mesure à **0,5 s** : de combien baisse la consommation ?`,R`Il faut comparer trois petites consommations, puis faire le total sur une journée.`,R`1 mAh = 3 600 mA·s. Il y a 96 cycles par jour.`,R`a) - Mesure : \(5 \times 2\) = **10 mA·s**
+a) Calculer la charge de chaque phase pour un cycle, en mA·s. b) Quelle phase consomme le plus ? c) Calculer la consommation par jour puis l’autonomie. d) On réduit la mesure à **0,5 s** : de combien baisse la consommation ?`,R`Il faut comparer trois petites consommations, puis faire le total sur une journée.`,R`\(1 \,\text{mAh} = 3\,600 \,\text{mA·s}\). Il y a 96 cycles par jour.`,R`a)
+- Mesure : \(5 \times 2\) = **10 mA·s**
 - Émission : \(40 \times 0{,}0617\) ≈ **2,47 mA·s**
 - Veille : \(0{,}006 \times 897{,}9\) ≈ **5,39 mA·s**
 - Total ≈ **17,86 mA·s**
