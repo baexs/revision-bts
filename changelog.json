@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.1.1",
+    "date": "2027-01-01",
+    "notes": [
+      "Le compte à rebours et le programme du jour visent maintenant le BTS : l’appli était restée bloquée sur l’examen blanc du 9 décembre.",
+      "Correction importante : l’appli parlait du « BTS de juin ». Les écrits communs commencent le mardi 11 mai 2027 (calendrier annoncé par le CNED). C’est un repère : la date de ton E4 est sur ta convocation, note-la dans « Mes épreuves » et tout s’adapte.",
+      "« Mon examen blanc » devient « Mes épreuves » : BTS ou examen blanc, la prochaine E4 notée règle ton programme du jour.",
+      "Texte corrigé : si tu utilises un compte, les dates de « Mes épreuves » se synchronisent avec ta progression. Sans compte, elles restent sur ton appareil.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.1.0",
     "date": "2026-12-17",
     "notes": [

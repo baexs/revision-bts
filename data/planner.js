@@ -33,6 +33,28 @@
     if (days <= 21) return { id: 'final', label: 'Consolidation', why: 'Moins de 3 semaines : priorité aux thèmes faibles, au niveau examen.' };
     return { id: 'fond', label: 'Travail de fond', why: 'Il reste du temps : on couvre tous les thèmes, en commençant par les moins vus.' };
   }
+  /* Date visée par le programme et le compte à rebours, sans rien écrire dans la progression :
+     1. la prochaine épreuve E4 notée dans « Mes épreuves » (examen blanc ou BTS) ;
+     2. sinon la date d'E4 réglée par l'élève (plan.btsDate) ;
+     3. sinon un simple REPÈRE : le premier jour des écrits communs du BTS 2027 (culture générale,
+        mardi 11 mai 2027, calendrier annoncé par le CNED). La date de l'E4 est sur la convocation.
+     exact = false tant que l'élève n'a pas noté sa vraie date. */
+  const WRITTEN = { first: '2027-05-11', last: '2027-05-28' };
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  function at(iso, h) { const p = iso.split('-'), t = String(h || '08:00').split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +t[0] || 0, +t[1] || 0, 0); }
+  function target(plan, list, now) {
+    now = now || Date.now();
+    const own = (Array.isArray(list) ? list : []).filter((x) => x && (x.k === 'e4' || x.k === 'phys') && ISO.test(x.d))
+      .map((x) => ({ x, t: at(x.d, x.h) })).filter((o) => daysUntil(now, o.t) >= 0).sort((a, b) => a.t - b.t)[0];
+    if (own) return { exact: true, own: true, label: own.x.l || 'Épreuve E4', iso: own.x.d, date: own.t };
+    const set = (plan && ISO.test(plan.btsDate || '')) ? plan.btsDate : '';
+    if (set) return { exact: true, label: 'Épreuve E4', iso: set, date: at(set) };
+    if (daysUntil(now, at(WRITTEN.first)) < 0 && daysUntil(now, at(WRITTEN.last)) >= 0) {
+      const d = new Date(now); d.setHours(23, 59, 0, 0);
+      return { exact: false, label: 'Écrits du BTS en cours', iso: '', date: d };
+    }
+    return { exact: false, label: 'Début des écrits du BTS', iso: '', date: at(WRITTEN.first) };
+  }
   // part du temps donnée à chaque activité
   const SHARE = {
     sprint: { err: 0.35, flash: 0.2, ex: 0.3, quiz: 0.15, lab: 0 },
@@ -163,5 +185,5 @@
     return { min, planned: sess.plan.total, steps: done, of: (sess.plan.steps || []).length, ok: L.ok || 0, ko: L.ko || 0, rate, fc: L.fc || 0, quiz: L.quiz || null, errOut: L.errOut || 0, xp: Math.max(0, (sess.xpEnd || 0) - (sess.xp0 || 0)), advice };
   }
 
-  return { plan, summary, weakness, daysUntil, phaseOf, rng, EX_MIN };
+  return { plan, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
 });

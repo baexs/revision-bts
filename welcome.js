@@ -22,7 +22,7 @@
     ['pen', 'Culture générale et expression', 'Synthèse, essai, lecture d’image et chrono d’épreuve.'],
     ['flask', 'Physique de l’E4', 'Tout le programme de l’option A, des exercices en contexte réseau et un générateur.'],
     ['sparkle', 'Formules lisibles', 'Des formules nettes partout, même hors connexion.'],
-    ['clock', 'Mon examen blanc', 'Dates, heures et salles de tes épreuves, avec compte à rebours.']
+    ['clock', 'Mes épreuves', 'Dates, heures et salles de tes épreuves, avec compte à rebours.']
   ];
 
   // À afficher ? (jamais si déjà vu sur cet appareil, jamais si l'appareil est connecté)

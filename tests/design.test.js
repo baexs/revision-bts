@@ -98,3 +98,11 @@ test('choix du thème : script anti-flash dans index.html, réglage dans l’app
   assert.match(js, /id="themeSel"/);
   assert.match(js, /prefers-color-scheme: light/);
 });
+
+test('appli : chaque champ branché avec .onchange / .onclick / .onsubmit existe bien dans une page', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'), html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const ids = [...new Set([...js.matchAll(/\$\('#([\w-]+)'\)\.on(?:change|click|submit|input)\s*=/g)].map((m) => m[1]))];
+  assert.ok(ids.length > 15, ids.length + ' champs');
+  const missing = ids.filter((id) => !js.includes('id="' + id + '"') && !html.includes('id="' + id + '"'));
+  assert.deepEqual(missing, []);
+});

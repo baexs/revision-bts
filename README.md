@@ -268,7 +268,7 @@ Onglet **Labo** : on pratique comme en TP, et chaque réussite est **vérifiée 
 
 L’écran **Aujourd’hui** propose chaque jour un programme (1 h 30 par défaut, réglable de 30 min à 3 h)
 calculé à partir de **tes erreurs**, de ton **taux de réussite par thème**, des **flashcards à revoir**
-et de la **date d’examen** (examen blanc du 9 décembre, ou BTS de juin avec une date réglable). Plus
+et de la **date d’examen** (celle notée dans « Mes épreuves », sinon le premier jour des écrits comme repère). Plus
 l’examen approche, plus le programme se concentre sur les erreurs et les réflexes ; loin de l’examen, il
 ajoute des labs et couvre les thèmes peu vus. **Commencer la séance** enchaîne les étapes (erreurs,
 exercices des thèmes faibles, lab, flashcards, quiz) puis affiche un **bilan** (durée, réussite, XP).
@@ -420,7 +420,7 @@ formats du chrono) et `data/ep_msujet.js` (générateur de sujets).
 **CGE (v1.6.1)** — espace « Culture générale et expression » (`data/ep_cge.js`) : questions sur corpus, essai,
 lecture d’image, modèles rédigés, connecteurs, et un **chrono d’épreuve** (3 h ou 4 h) qui enchaîne les étapes.
 
-**Mon examen blanc (v1.6.1)** — menu *Tableau de bord* : chaque élève saisit ses épreuves (date, heure, salle).
+**Mes épreuves (v1.6.1)** — menu *Tableau de bord* : chaque élève saisit ses épreuves (date, heure, salle).
 C’est stocké **uniquement sur son appareil** (localStorage), rien n’est dans le dépôt ni envoyé ; compte à rebours
 jusqu’à la prochaine épreuve (aussi rappelée sur l’accueil) et lien direct vers la partie de l’appli à réviser.
 

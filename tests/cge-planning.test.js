@@ -1,4 +1,4 @@
-// CGE (culture générale et expression) et page « Mon examen blanc »
+// CGE (culture générale et expression) et page « Mes épreuves »
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -63,11 +63,13 @@ test('chrono CGE : 3 h ou 4 h, étapes enchaînées automatiquement', () => {
   assert.match(js, /if\(p\[1\]==='chrono'\)return vChrono\(e,id==='cge'\?'cge':'oral'\)/);
 });
 
-test('Mon examen blanc : planning stocké sur l’appareil seulement, compte à rebours, liens', () => {
+test('Mes épreuves : planning dans la progression, texte honnête sur la synchronisation, compte à rebours, liens', () => {
   const js = read('app.js');
   assert.match(js, /case 'mesepreuves':vMesEp\(\)/);
   assert.match(js, /navA\('mesepreuves'/);
   assert.match(js, /S\.mesep\.push\(/, 'enregistré dans l’état local (localStorage)');
+  // le planning fait partie de la progression synchronisée : ne pas promettre qu'il reste sur l'appareil
+  assert.doesNotMatch(js, /envoyées nulle part/); assert.match(js, /Avec un compte, elles te suivent/);
   assert.match(js, /id="mecd"/, 'compte à rebours');
   for (const h of ['#blancs', '#t/phys', '#ep/u3', '#ep/u3/sujet', '#ep/u2', '#ep/cge', '#ep/oral']) assert.ok(js.includes("'" + h + "'"), 'lien ' + h);
   assert.match(js, /esc\(x\.s\)/); assert.match(js, /esc\(n\.l\|\|K\[1\]\)/);

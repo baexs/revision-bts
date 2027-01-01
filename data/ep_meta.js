@@ -1,6 +1,6 @@
 /* ===================== AUTRES ÉPREUVES DU BTS CIEL OPTION A ===================== */
 REV.epreuves.push(
-{id:'u3',short:'U3',name:'Mathématiques',kind:'épreuve écrite',color:'#3d8be0',icon:'chart',
+{id:'u3',short:'U3',name:'Mathématiques',kind:'le plus souvent en CCF',color:'#3d8be0',icon:'chart',
  pitch:'Suites, fonctions, dérivées, intégrales, complexes, probabilités et statistiques, matrices, numération et logique — toujours reliés à l’informatique et aux réseaux.',
  intro:R`Les maths du BTS CIEL ne sont pas « des maths pour les maths » : ce sont des **outils** pour les réseaux, l’électronique et la programmation. Chaque chapitre suit tes cours (règles algébriques, suites, fonctions, dérivation, calcul intégral, complexes, probabilités, statistiques, matrices, algèbre de Boole) et finit par des exercices corrigés pas à pas.
 Les formules s’affichent proprement, même hors connexion : par exemple \(u_n = u_0 + nr\) ou \(\int_a^b f(x)\,dx\).`,

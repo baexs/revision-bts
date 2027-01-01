@@ -654,3 +654,7 @@ table.vocab td:last-child{text-align:right;width:1%}
 .askopts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
 .dangerzone{margin-top:14px;border-color:color-mix(in srgb,var(--bad) 45%,var(--l2))}
 @media (prefers-reduced-motion:no-preference){.s-syncing i,.syncdot.s-syncing{animation:pulse 1.2s ease-in-out infinite}}
+
+/* date d’examen non confirmée */
+.exhint{margin:12px 0 0}.exhint a{text-decoration:underline;color:inherit}.exhint b{color:inherit}
+.hero .exhint{margin:0 0 14px}

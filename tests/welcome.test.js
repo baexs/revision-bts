@@ -66,7 +66,7 @@ test('étapes : nouveautés, choix équitable avec ou sans compte, lien confiden
     assert.match(h, /data-w="skip">Passer</);
     assert.match(h, /<h2 id="welT">/, 'titre relié au dialogue');
   }
-  for (const n of ['Connexion et synchronisation', 'Oral de maths', 'Culture générale et expression', 'Physique de l’E4', 'Formules lisibles', 'Mon examen blanc']) assert.ok(s1.includes(n), n);
+  for (const n of ['Connexion et synchronisation', 'Oral de maths', 'Culture générale et expression', 'Physique de l’E4', 'Formules lisibles', 'Mes épreuves']) assert.ok(s1.includes(n), n);
   assert.match(s2, /Retrouve ta progression partout/);
   // les trois choix ont exactement la même classe (même taille, même poids) : aucun n'est mis en avant
   const choices = [...s2.matchAll(/<button type="button" class="([^"]+)" data-w="(google|github|nologin)">/g)].map((m) => [m[2], m[1]]);

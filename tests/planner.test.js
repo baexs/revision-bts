@@ -5,7 +5,7 @@ const P = require('../data/planner.js');
 
 const NOW = new Date(2026, 11, 7, 18, 0, 0).getTime();
 const BLANC = new Date(2026, 11, 9, 8, 0, 0);
-const BTS = new Date(2027, 5, 1, 8, 0, 0);
+const BTS = new Date(2027, 4, 11, 8, 0, 0);
 function themes(rates) { return Object.keys(rates).map((id) => ({ id, name: id.toUpperCase(), rate: rates[id], prog: rates[id] == null ? 0 : rates[id], prio: 0 })); }
 function exercises(ids) { const out = []; for (const t of ids) for (let i = 1; i <= 30; i++) out.push({ id: t + '-' + i, t, lvl: 1 + (i % 3) }); return out; }
 const base = () => ({ now: NOW, exam: BLANC, minutes: 90, themes: themes({ ip: 40, sql: 90, uml: 85, secu: null }), exercises: exercises(['ip', 'sql', 'uml', 'secu']), errors: [], fcDue: 0, fcNew: 0 });
@@ -61,7 +61,7 @@ test('exercices déjà réussis exclus, programme stable dans la journée', () =
   assert.deepEqual(p1, Object.assign({}, p2));
 });
 
-test('BTS de juin : travail de fond avec un lab, sprint : pas de lab', () => {
+test('BTS : travail de fond avec un lab, sprint : pas de lab', () => {
   const labs = [{ id: 'vlan', title: 'VLAN', theme: 'ip', done: false, href: '#labo/net/vlan' }];
   const far = P.plan(Object.assign(base(), { exam: BTS, labs }));
   assert.equal(far.phase.id, 'fond');
@@ -75,4 +75,35 @@ test('bilan de séance', () => {
   const r = P.summary({ t0: NOW, plan, log: { ok: 6, ko: 2, fc: 10 }, doneSteps: { 0: 1 }, xp0: 100, xpEnd: 250 }, NOW + 47 * 60000);
   assert.equal(r.min, 47); assert.equal(r.rate, 75); assert.equal(r.xp, 150); assert.equal(r.steps, 1); assert.equal(r.fc, 10);
   assert.match(r.advice, /correcte/);
+});
+
+test('date visée : épreuve notée, puis date réglée, puis simple repère', () => {
+  const now = new Date(2027, 0, 1, 20, 0, 0).getTime();
+  // ancien réglage « examen blanc » (9 décembre 2026, passé) : on vise le BTS, sans rien demander
+  const d = P.target({ dur: 90, exam: 'blanc', btsDate: '' }, undefined, now);
+  assert.equal(d.exact, false);
+  assert.equal(P.daysUntil(now, d.date), 130);
+  assert.equal(P.phaseOf(P.daysUntil(now, d.date)).id, 'fond');
+  // date d'E4 réglée par l'élève
+  const s = P.target({ btsDate: '2027-05-18' }, [], now);
+  assert.ok(s.exact); assert.equal(s.iso, '2027-05-18');
+  // une épreuve E4 notée passe devant ; les épreuves passées ou d'une autre matière sont ignorées
+  const list = [{ k: 'e4', d: '2026-12-09', h: '08:00' }, { k: 'cge', d: '2027-01-05', h: '09:00' }, { k: 'e4', d: '2027-05-20', h: '08:00' }, { k: 'phys', d: '2027-02-10', h: '13:30', l: 'Blanc physique' }, { k: 'e4', d: 'n’importe quoi' }, null];
+  const o = P.target({ btsDate: '2027-05-18' }, list, now);
+  assert.equal(o.iso, '2027-02-10'); assert.equal(o.label, 'Blanc physique'); assert.ok(o.own && o.exact); assert.equal(o.date.getHours(), 13);
+});
+
+test('date visée : jamais « passée » pendant la période des écrits si la vraie date n’est pas notée', () => {
+  const during = new Date(2027, 4, 14, 10, 0, 0).getTime();
+  const d = P.target({}, [], during);
+  assert.equal(d.exact, false); assert.equal(P.daysUntil(during, d.date), 0);
+  const after = new Date(2027, 5, 10, 10, 0, 0).getTime();
+  assert.ok(P.daysUntil(after, P.target({}, [], after).date) < 0);
+});
+
+test('appli : plus de date d’examen écrite en dur, le repère est présenté comme tel', () => {
+  const js = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
+  assert.doesNotMatch(js, /2026-12-09|2027-06-01|BTS de juin/);
+  assert.match(js, /function examInfo\(\)\{return Planner\.target\(S\.plan,S\.mesep,Date\.now\(\)\);\}/);
+  assert.match(js, /premier jour des écrits communs/);
 });
