@@ -25,7 +25,7 @@ test('chaque exercice d’un thème rattaché est dans une seule baie', async ()
     const t = REV.themes[id], vus = [...r.chapitres.flat(), ...r.melange].sort((a, b) => a - b);
     assert.strictEqual(r.chapitres.length, t.fiche.length, id + ' : une liste par chapitre');
     assert.ok(r.chapitres.every((c) => c.length), id + ' : aucun chapitre vide');
-    assert.deepStrictEqual(vus, t.ex.map((_, i) => i + 1), id + ' : chaque exercice une fois, et une seule');
+    assert.deepStrictEqual(vus, Array.from(t.ex, (_, i) => i + 1), id + ' : chaque exercice une fois, et une seule');
   }
   assert.strictEqual(identifiant('proto', 7), 'proto-07');
 });
