@@ -1,6 +1,6 @@
 # Feuille de route
 
-Mise à jour : 1er janvier 2027 (version 2.2.0). Ce fichier est tenu à jour à chaque version.
+Mise à jour : 1er janvier 2027 (version 2.3.0). Ce fichier est tenu à jour à chaque version.
 
 La question posée pour chaque idée : **est-ce que ça fait gagner des points ou du temps à l'élève ?**
 Si la réponse est non, l'idée n'est pas faite.
@@ -11,36 +11,36 @@ Si la réponse est non, l'idée n'est pas faite.
 |---|---|
 | 2.1.1 | Le compte à rebours vise le BTS (il était bloqué sur un examen blanc passé). Date fausse corrigée : les écrits communs commencent en mai, pas en juin. |
 | 2.2.0 | Réponses immédiates dans la recherche et page « Outils rapides » : masques, conversions, ports, commandes, formules, glossaire. Redirection de port dans le simulateur réseau, avec un nouveau lab. |
+| 2.3.0 | Séances de 5 et 15 minutes, lancées en un appui depuis l'accueil. |
 
 ## En cours
 
-Rien : la prochaine version commence après la vérification de la 2.2.0 en ligne.
+« Je ne comprends pas l'énoncé » (rang 1 ci-dessous).
 
 ## À faire, du plus utile au moins utile
 
 | Rang | Idée | Pourquoi | Ce qu'il faut |
 |---|---|---|---|
-| 1 | **Séances de 5 et 15 minutes** | La plus courte dure 30 minutes : rien pour un trajet en bus. Petites révisions fréquentes = meilleure mémoire. | Étendre le programme du jour (`data/planner.js`), sans changer le format des données. |
-| 2 | **« Je ne comprends pas l'énoncé »** | Aujourd'hui : un seul indice, puis la correction. Un élève bloqué regarde la réponse et n'apprend pas. | Par étapes : ce qu'on te demande, ce qu'on te donne, par où commencer, indice, correction. Les exercices E4 ont déjà une version en mots simples à exploiter. |
-| 3 | **Objets connectés : plus d'exercices** | 18 exercices seulement, contre 44 à 78 dans les grands thèmes, alors que les sujets E4 2025 et 2026 parlent de LoRaWAN, de NFC et de capteurs. | LoRaWAN (charge utile, portée, autonomie), MQTT, NFC, lecture de documentation. |
-| 4 | **Oraux E5 et E6** | 2 exercices chacun. L'E6 pèse lourd dans la note finale. | Plan de présentation, questions de jury, chronomètre, suivi de projet (tâches, preuves, captures). |
-| 5 | **Sujets complets avec barème détaillé** | 6 sujets blancs existent ; le barème se fait à la louche par question. | Points par élément attendu, comme un correcteur. |
-| 6 | **Fiches à imprimer** | Réviser sans écran, la veille de l'épreuve. | Mise en page d'impression d'un thème sur 1 ou 2 pages. |
-| 7 | **Signaler une erreur** | Une erreur dans une correction fait perdre des points à toute la classe. | Bouton qui prépare un message à copier (numéro de l'exercice, version), sans envoi automatique ni donnée personnelle. |
-| 8 | **Anglais et CGE** | 2 à 4 exercices par chapitre. | Compréhension de documents techniques, entraînement au corpus. |
-| 9 | **Pages longues sur téléphone** | « Priorités » dépasse 5 500 pixels de haut, « S'entraîner » mélange 9 cartes, « Plus » répète le menu. | Regrouper, replier, retirer les doublons. |
-| 10 | **Schémas animés** | Comprendre une poignée de main TCP ou un VLAN en la voyant. | Seulement là où l'image aide plus que le texte. |
+| 1 | **« Je ne comprends pas l'énoncé »** | Aujourd'hui : un seul indice, puis la correction. Un élève bloqué regarde la réponse et n'apprend pas. | Par étapes : ce qu'on te demande, ce qu'on te donne, par où commencer, indice, correction. Les exercices E4 ont déjà une version en mots simples à exploiter. |
+| 2 | **Objets connectés : plus d'exercices** | 18 exercices seulement, contre 44 à 78 dans les grands thèmes, alors que les sujets E4 2025 et 2026 parlent de LoRaWAN, de NFC et de capteurs. | LoRaWAN (charge utile, portée, autonomie), MQTT, NFC, lecture de documentation. |
+| 3 | **Oraux E5 et E6** | 2 exercices chacun. L'E6 pèse lourd dans la note finale. | Plan de présentation, questions de jury, chronomètre, suivi de projet (tâches, preuves, captures). |
+| 4 | **Sujets complets avec barème détaillé** | 6 sujets blancs existent ; le barème se fait à la louche par question. | Points par élément attendu, comme un correcteur. |
+| 5 | **Fiches à imprimer** | Réviser sans écran, la veille de l'épreuve. | Mise en page d'impression d'un thème sur 1 ou 2 pages. |
+| 6 | **Signaler une erreur** | Une erreur dans une correction fait perdre des points à toute la classe. | Bouton qui prépare un message à copier (numéro de l'exercice, version), sans envoi automatique ni donnée personnelle. |
+| 7 | **Anglais et CGE** | 2 à 4 exercices par chapitre. | Compréhension de documents techniques, entraînement au corpus. |
+| 8 | **Pages longues sur téléphone** | « Priorités » dépasse 5 500 pixels de haut, « S'entraîner » mélange 9 cartes, « Plus » répète le menu. | Regrouper, replier, retirer les doublons. |
+| 9 | **Schémas animés** | Comprendre une poignée de main TCP ou un VLAN en la voyant. | Seulement là où l'image aide plus que le texte. |
 
 ## Résultat de l'audit (1er janvier 2027)
 
-**Élève débutant.** Les cours sont en mots simples, mais devant un énoncé il n'a qu'un indice, puis la réponse (rang 2).
+**Élève débutant.** Les cours sont en mots simples, mais devant un énoncé il n'a qu'un indice, puis la réponse (rang 1).
 
 **Élève avec 5 minutes sur son téléphone.** Il pouvait seulement lancer un quiz. La recherche ne répondait pas aux questions
-courtes : « enable secret » ou une formule ne donnaient rien, « /26 » renvoyait vers des cours. Corrigé en 2.2.0. Restent
-les séances courtes (rang 1).
+courtes : « enable secret » ou une formule ne donnaient rien, « /26 » renvoyait vers des cours. Corrigé en 2.2.0. Les
+séances courtes sont arrivées en 2.3.0.
 
 **Élève qui prépare l'E4 sur PC.** C'est le public le mieux servi : 562 exercices, 6 sujets blancs, 30 labs réseau, 12 captures,
-37 exercices de code. Le point faible est le thème des objets connectés (rang 3).
+37 exercices de code. Le point faible est le thème des objets connectés (rang 2).
 
 ### Contenu par épreuve
 

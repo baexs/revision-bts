@@ -107,3 +107,32 @@ test('appli : plus de date d’examen écrite en dur, le repère est présenté 
   assert.match(js, /function examInfo\(\)\{return Planner\.target\(S\.plan,S\.mesep,Date\.now\(\)\);\}/);
   assert.match(js, /premier jour des écrits communs/);
 });
+
+test('séance courte : 5 et 15 minutes tenues, quelle que soit la progression', () => {
+  const sets = { neuf: {}, cartes: { fcDue: 40, fcNew: 15 }, peu: { fcDue: 3, fcNew: 0 }, nouvelles: { fcDue: 0, fcNew: 15 }, erreurs: { errors: [{ id: 'ip-3', t: 'ip', lvl: 3 }, { id: 'sql-4', t: 'sql', lvl: 1 }], fcDue: 8 }, dures: { errors: [{ id: 'ip-3', t: 'ip', lvl: 9 }] } };
+  for (const k in sets) for (const m of [5, 15]) {
+    const p = P.short(Object.assign(base(), sets[k]), m);
+    assert.ok(p.steps.length >= 1 && p.short, k + ' ' + m);
+    assert.ok(p.total <= m + 1 && p.total >= m * 0.6, k + ', ' + m + ' min → ' + p.total);
+    assert.ok(p.steps.every((s) => s.min >= 1 && s.title && s.why), k);
+    assert.ok(!p.steps.some((s) => s.kind === 'lab'), 'pas de simulateur réseau sur téléphone');
+    if (m === 5) assert.ok(p.steps.every((s) => s.kind === 'flash' || s.kind === 'quiz'), '5 min : rien à rédiger');
+    for (const s of p.steps) { if (s.kind === 'flash') assert.equal(s.n, s.due + s.fresh); if (s.kind === 'quiz') assert.ok(s.n >= 2 && s.n <= 10); if (s.ids) assert.equal(s.ids.length, 1); }
+  }
+});
+
+test('séance courte : erreur d’abord, sinon le thème le plus faible ; cartes dues avant les nouvelles', () => {
+  const e = P.short(Object.assign(base(), { errors: [{ id: 'sql-4', t: 'sql', lvl: 1 }, { id: 'ip-3', t: 'ip', lvl: 2 }] }), 15);
+  assert.equal(e.steps[0].kind, 'err'); assert.deepEqual(e.steps[0].ids, ['ip-3']);
+  const x = P.short(base(), 15); assert.equal(x.steps[0].kind, 'ex'); assert.equal(x.steps[0].theme, P.plan(base()).focus[0]);
+  const c = P.short(Object.assign(base(), { fcDue: 40, fcNew: 15 }), 5); assert.deepEqual([c.steps[0].due, c.steps[0].fresh], [10, 0]);
+  const done = P.short(Object.assign(base(), { exercises: exercises(['ip']).map((y) => Object.assign(y, { last: 'ok' })) }), 15);
+  assert.ok(!done.steps.some((s) => s.kind === 'ex'), 'aucun exercice déjà réussi n’est reproposé');
+  assert.deepEqual(P.short(base(), 15), P.short(base(), 15));
+});
+
+test('séance courte : bilan sans reproche quand il n’y avait rien à noter', () => {
+  const plan = P.short(Object.assign(base(), { fcDue: 4 }), 5);
+  const r = P.summary({ t0: NOW, plan, log: { ok: 0, ko: 0, fc: 4, quiz: '3/3' }, doneSteps: { 0: 1, 1: 1 }, xp0: 0, xpEnd: 30 }, NOW + 5 * 60000);
+  assert.match(r.advice, /C’est fait/); assert.equal(r.quiz, '3/3'); assert.equal(r.steps, r.of);
+});

@@ -353,6 +353,10 @@ select.inp,input.inp{max-width:100%;min-width:0;background:var(--bg2);border:1px
 .pal-res .hint{padding:18px;color:var(--mut);font-size:14px}
 @keyframes fadeIn{from{opacity:0}}
 
+.qk-short{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qk-short>span{color:var(--mut);font-size:14.5px}
+@media (max-width:560px){.qk-short{flex-basis:100%}.qk-short>span{flex-basis:100%;margin-bottom:-4px}}
+
 /* ---------- outils rapides ---------- */
 .qk{border:1px solid var(--l2);border-radius:var(--r);background:var(--s1);padding:12px 14px;margin:6px 4px 10px}
 .qk h3{margin:0 0 6px;overflow-wrap:anywhere}

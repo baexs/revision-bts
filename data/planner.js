@@ -170,6 +170,43 @@
     return { minutes, total, daysLeft: days, phase: ph, steps, focus: focus.map((t) => t.id) };
   }
 
+  /* Séance courte (5 ou 15 minutes) : une seule pression et on commence. Mêmes données que plan().
+     15 min : une erreur à reprendre (sinon un exercice court du thème le plus faible), puis cartes et quiz.
+     5 min  : cartes dues, puis quelques questions. Tout se fait au téléphone, sans ordinateur. */
+  const CARD_DUE = 0.5, CARD_NEW = 1, QUESTION = 0.8;
+  function short(input, minutes) {
+    const now = input.now || Date.now(), days = daysUntil(now, input.exam), ph = phaseOf(days);
+    const themes = input.themes || [], byId = {}; for (const t of themes) byId[t.id] = t;
+    const ranked = themes.map((t) => ({ t, w: weakness(t) })).sort((a, b) => b.w - a.w || a.t.id.localeCompare(b.t.id)).map((x) => x.t);
+    const r = rng(new Date(now).toDateString() + '|court|' + minutes), steps = []; let left = minutes;
+    if (minutes >= 10) {
+      const room = minutes * 0.55, err = (input.errors || []).filter((e) => (ERR_MIN[e.lvl] || 6) <= room)
+        .sort((a, b) => weakness(byId[b.t] || {}) - weakness(byId[a.t] || {}) || (a.d || 0) - (b.d || 0))[0];
+      const known = new Set((input.errors || []).map((e) => e.id)); let ex = null;
+      if (!err) for (const t of ranked) {
+        ex = shuffled((input.exercises || []).filter((e) => e.t === t.id && e.last !== 'ok' && !known.has(e.id) && (EX_MIN[e.lvl] || 7) <= room), r)
+          .sort((a, b) => (a.last === 'ko') - (b.last === 'ko') || a.lvl - b.lvl)[0]; if (ex) break;
+      }
+      const it = err || ex;
+      if (it) {
+        const m = (err ? ERR_MIN : EX_MIN)[it.lvl] || 6, name = (byId[it.t] || { name: it.t }).name;
+        steps.push(err ? { kind: 'err', title: 'Reprendre une erreur : ' + name, why: 'Une erreur sort de la liste après 2 réussites.', min: m, ids: [it.id] }
+          : { kind: 'ex', title: 'Un exercice court : ' + name, why: 'C’est le thème où tu as le plus à gagner.', min: m, ids: [it.id], theme: it.t });
+        left -= m;
+      }
+    }
+    const budget = Math.min(left, 5), nDue = Math.min(input.fcDue || 0, Math.floor(budget / CARD_DUE));
+    const nNew = Math.max(0, Math.min(input.fcNew || 0, minutes >= 10 ? 3 : 2, Math.floor((budget - nDue * CARD_DUE) / CARD_NEW))), n = nDue + nNew;
+    if (n) {
+      const m = Math.max(1, Math.round(nDue * CARD_DUE + nNew * CARD_NEW));
+      steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
+      left -= m;
+    }
+    const q = Math.min(10, Math.floor(left / QUESTION));
+    if (input.quiz !== false && q >= 2) steps.push({ kind: 'quiz', title: 'Quiz : ' + q + ' questions', why: 'Sur les thèmes que tu maîtrises le moins.', min: Math.round(q * QUESTION), n: q });
+    return { minutes, short: true, total: steps.reduce((s, x) => s + x.min, 0), daysLeft: days, phase: ph, steps, focus: ranked.slice(0, 3).map((t) => t.id) };
+  }
+
   // Bilan d'une séance : à partir des compteurs enregistrés pendant la séance
   function summary(sess, now) {
     const min = Math.max(1, Math.round(((now || Date.now()) - sess.t0) / 60000));
@@ -178,12 +215,14 @@
     const rate = tried ? Math.round(100 * (L.ok || 0) / tried) : null;
     const done = (sess.plan.steps || []).filter((s, i) => (sess.doneSteps || {})[i]).length;
     let advice;
-    if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
+    const graded = (sess.plan.steps || []).some((s) => s.kind === 'err' || s.kind === 'ex');
+    if (!graded) advice = 'C’est fait. Quelques minutes souvent valent mieux qu’une longue séance de temps en temps.';
+    else if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
     else if (rate >= 80) advice = 'Très bonne séance. Demain, le programme passera à d’autres thèmes faibles.';
     else if (rate >= 50) advice = 'Séance correcte. Les exercices ratés sont dans « Mes erreurs » : ils reviendront en priorité demain.';
     else advice = 'Séance difficile : relis la fiche « En mots simples » des thèmes travaillés avant de refaire les erreurs.';
     return { min, planned: sess.plan.total, steps: done, of: (sess.plan.steps || []).length, ok: L.ok || 0, ko: L.ko || 0, rate, fc: L.fc || 0, quiz: L.quiz || null, errOut: L.errOut || 0, xp: Math.max(0, (sess.xpEnd || 0) - (sess.xp0 || 0)), advice };
   }
 
-  return { plan, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
+  return { plan, short, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
 });

@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Peu de temps ? Deux séances courtes démarrent en un appui depuis l’accueil ou « Aujourd’hui ». 5 minutes : les cartes que tu allais oublier, puis quelques questions. 15 minutes : une erreur à reprendre (ou un exercice court), des cartes et un quiz. Tout se fait au téléphone.",
+      "Le bilan d’une séance courte ne te reproche plus de n’avoir noté aucun exercice quand il n’y en avait pas.",
+      "Le message de fin de quiz tient compte du nombre de questions.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2027-01-01",
     "notes": [
