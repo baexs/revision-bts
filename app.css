@@ -358,6 +358,7 @@ select.inp,input.inp{max-width:100%;min-width:0;background:var(--bg2);border:1px
 @media (max-width:560px){.qk-short{flex-basis:100%}.qk-short>span{flex-basis:100%;margin-bottom:-4px}}
 
 .coach .co-s+.co-s{border-top:1px solid var(--l2);margin-top:12px;padding-top:10px}
+.coach.still{animation:none}
 .coach h4{margin:8px 0 6px;font:600 16px var(--disp)}
 .co-w{margin:0 0 10px;padding-left:20px}
 .co-w li{margin:5px 0}

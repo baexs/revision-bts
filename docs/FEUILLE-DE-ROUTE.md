@@ -33,7 +33,7 @@ Objets connectés : plus d'exercices (rang 1 ci-dessous).
 
 ## Résultat de l'audit (1er janvier 2027)
 
-**Élève débutant.** Les cours sont en mots simples, mais devant un énoncé il n'a qu'un indice, puis la réponse (2.4.0).
+**Élève débutant.** Les cours sont en mots simples, mais devant un énoncé il n'avait qu'un indice, puis la réponse. Corrigé en 2.4.0.
 
 **Élève avec 5 minutes sur son téléphone.** Il pouvait seulement lancer un quiz. La recherche ne répondait pas aux questions
 courtes : « enable secret » ou une formule ne donnaient rien, « /26 » renvoyait vers des cours. Corrigé en 2.2.0. Les
