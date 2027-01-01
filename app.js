@@ -119,7 +119,7 @@ function mathHtml(t,disp){var key=(disp?'D':'I')+t;if(KX.cache[key])return KX.ca
 /* ================= mini-markdown ================= */
 function inl(s){var keep=[],garde=function(h){keep.push(h);return '\u0001'+(keep.length-1)+'\u0001';};
   // code et formules mis de côté d'abord : le gras peut alors les entourer
-  s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
+  s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');}).replace(/`([^`\n]+)`/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
   if(window.katex||window.TeX)s=s.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return garde(a!=null?mathHtml(a,false):'<span class="mblock">'+mathHtml(b,true)+'</span>');});
   return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
     .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>')
@@ -172,7 +172,7 @@ var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home'
 // écran où ramène le bouton Retour quand on est arrivé directement ici
 function parentDe(r){var p=r.split('/'),t,e;switch(p[0]){
   case 'home':case 'themes':case 'train':case 'more':return null;
-  case 'labo':return p.length>1?'labo':null;
+  case 'labo':if(p[2]==='app'&&p[3])return 'ex/'+p[3];return p.length<2?null:p.length>3?(p[1]==='phys'?'labo':p.slice(0,3).join('/')):p.length===3&&/^(linux|capture)$/.test(p[1])?'labo/'+p[1]:p.length===3&&p[1]==='net'&&p[2]!=='labs'?'labo/net/labs':'labo';
   case 't':t=theme(p[1]);return t&&t.ep?'ep/'+t.ep:'themes';
   case 'ex':e=EXI[p[1]];return !e?'themes':e.blanc?'blanc/'+e.blanc:'t/'+e.t+'/ex';
   case 'ep':return p.length>2?'ep/'+p[1]:'themes';
@@ -202,7 +202,7 @@ var OBS=('IntersectionObserver' in window)?new IntersectionObserver(function(L){
 // o = {immersif, dock, retour} : écran plein (sans onglets), actions sous le pouce, bouton Retour propre à l'écran
 function setView(html,title,o){o=o||{};var r=curRoute(),B=document.body.classList;
   html=String(html).replace(/--tc2?:(#[0-9a-fA-F]{6})/g,function(m,c){return m.slice(0,m.indexOf(':')+1)+cable(c);});
-  V.innerHTML=html;VUE=r;RET=o.retour||null;
+  V.innerHTML=html;V.classList.remove('etabli');VUE=r;RET=o.retour||null;if(r.indexOf('labo/')===0&&title&&title!=='Labo')S.lastT=title;
   $('#topTitle').textContent=title||'Révision E4';document.title=(title?title+' · ':'')+'Révision E4';
   B.toggle('immersif',!!o.immersif);B.toggle('avecdock',!!o.dock);B.toggle('accueil',r==='home');
   var b=$('#tbBack'),p=RET||parentDe(r);b.hidden=!p;BARRE.classList.toggle('avecretour',!!p);
@@ -283,7 +283,7 @@ function vLabo(args){
   loadLab().then(function(){if(curRoute().split('/')[0]==='labo')LAB.route(args);}).catch(function(e){setView(vide('Le labo ne s’est pas chargé',esc(e.message),'<button type="button" class="btn pri big" id="labre">Réessayer</button>'),'Labo');$('#labre').onclick=route;});}
 window.REVAPI={get S(){return S;},save:save,addXP:addXP,toast:toast,md:md,esc:esc,ico:ico,gico:gico,setView:setView,confetti:confetti,centerOf:centerOf,
   renderNav:renderNav,EXI:EXI,theme:theme,labResult:labResult,labKind:labKind,lvlChip:lvlChip,checkBadges:checkBadges,version:function(){return VERSION;},
-  desk:function(){return DESK;},route:function(){return curRoute();},RM:RM,codeBlock:codeBlock};
+  desk:function(){return DESK;},route:function(){return curRoute();},RM:RM,codeBlock:codeBlock,lig:lig,noeud:noeud,tete:tete,typo:typo,F:F,demande:demande,demandeTexte:demandeTexte};
 
 /* ================= ACCUEIL ================= */
 function blancOf(id){return REV.blancs.filter(function(x){return x.id===+id;})[0];}
@@ -403,6 +403,9 @@ function quand(ms){return new Date(ms).toLocaleString('fr-FR',{day:'numeric',mon
 // une question importante : feuille qui remplace la boîte grise du navigateur. Renvoie une promesse de vrai ou faux.
 function demande(titre,texte,oui,danger){return new Promise(function(res){var ok=false,f=UI.feuille({titre:titre,html:'<p class="muted">'+texte+'</p><div class="askopts"><button type="button" class="btn big '+(danger?'danger':'pri')+'" data-oui>'+oui+'</button><button type="button" class="btn big" data-ferme data-autofocus>Annuler</button></div>',fermee:function(){res(ok);}});
   f.corps.querySelector('[data-oui]').onclick=function(){ok=true;f.ferme();};});}
+// une question qui attend un mot (nom d'un fichier, d'une topologie…)
+function demandeTexte(titre,label,valeur,oui){return new Promise(function(res){var v=null,f=UI.feuille({titre:titre,html:'<form><label class="champ">'+esc(label)+'<input class="inp" maxlength="60" autocomplete="off" data-autofocus></label><div class="askopts"><button type="submit" class="btn big pri">'+esc(oui)+'</button><button type="button" class="btn big" data-ferme>Annuler</button></div></form>',fermee:function(){res(v);}}),i=f.corps.querySelector('input');
+  i.value=valeur||'';i.select();f.corps.querySelector('form').onsubmit=function(e){e.preventDefault();v=i.value.trim()||null;f.ferme();};});}
 // tableau plus large que l'écran : il défile dans son cadre, la première colonne reste en vue
 function defile(r){requestAnimationFrame(function(){var L=$$('.tw',r).map(function(w){var t=$('table',w),n=t&&t.rows[0]?t.rows[0].cells.length:0;return [w,w.clientWidth>0&&(w.scrollWidth>w.clientWidth+2||(n>=4&&w.clientWidth<560))];});L.forEach(function(x){if(x[1]&&!x[0].classList.contains('defile')){x[0].classList.add('defile');x[0].tabIndex=0;}});});}
 function vTrain(){var errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),q=S.quiz[S.quiz.length-1],nE=EXL.length,x=exStats(EXL);
@@ -1404,6 +1407,7 @@ document.addEventListener('focusin',function(ev){if(!UI.large()&&/^(TEXTAREA|INP
 document.addEventListener('focusout',function(){document.body.classList.remove('clavier');});
 window.addEventListener('resize',function(){defile(V);});
 renderNav();route();checkBadges();if(checkWelcome()){S.ver=VERSION;save();}else checkWhatsNew();syncInit();
-var sp=$('#splash');if(sp){requestAnimationFrame(function(){setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},450);},RM?0:350);});}
+// l'écran de lancement part dès que le premier écran est prêt, même si la page est en arrière-plan
+var sp=$('#splash');if(sp)setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},RM?0:320);},0);
 window.__REV_CHECK=function(){return {epreuves:EPS.length,epThemes:EPT.length,epEx:EPX.length,vocab:(REV.vocab||[]).length,gens:GENS.length,themes:TH.length,ex:EXL.length,blancs:REV.blancs.length,quiz:REV.quiz.length,diagrams:(REV.diagrams||[]).length};};
 })();

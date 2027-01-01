@@ -75,8 +75,9 @@
   }
   const PROTO = { 1: 'ICMP', 6: 'TCP', 17: 'UDP' };
   const PORTN = { 20: 'FTP-data', 21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 67: 'DHCP serveur', 68: 'DHCP client', 80: 'HTTP', 110: 'POP3', 123: 'NTP', 143: 'IMAP', 161: 'SNMP', 162: 'SNMP trap', 443: 'HTTPS', 502: 'Modbus TCP', 1883: 'MQTT', 3306: 'MySQL', 3389: 'RDP', 8883: 'MQTT TLS' };
-  const C = { eth: '#60a5fa', vlan: '#a78bfa', arp: '#facc15', ip: '#34d399', tcp: '#fb923c', udp: '#f472b6', icmp: '#f472b6', mb: '#22d3ee', data: '#94a3b8', crc: '#f87171' };
-  const T = (c) => 'color-mix(in srgb,' + c + ' var(--tmix),var(--tmixc))'; // couleur lisible sur fond clair comme sombre
+  const F = (n) => 'var(--f-' + n + ')';
+  const C = { eth: F('bleu'), vlan: F('violet'), arp: F('jaune'), ip: F('vert'), tcp: F('orange'), udp: F('rose'), icmp: F('rose'), mb: F('aqua'), data: F('ardoise'), crc: F('rouge') };
+  const T = (c) => 'color-mix(in srgb,' + c + ' 82%,var(--tx))'; // couleur lisible sur fond clair comme sombre
   const macS = (b, o) => b.slice(o, o + 6).map(hex2).join(':');
   const ipS = (b, o) => b.slice(o, o + 4).join('.');
   // décodage automatique ; kind : 'auto' | 'eth' | 'ip' | 'rtu' | 'mbtcp'
@@ -146,7 +147,7 @@
     f.push([0, 1, 'Adresse esclave', b[0] + (b[0] === 0 ? ' (diffusion)' : ''), C.mb]);
     modbusPdu(b.slice(0, b.length - 2), 1, f, C.mb);
     const c = crc16(b.slice(0, b.length - 2)); const got = b[b.length - 2] | (b[b.length - 1] << 8);
-    f.push([b.length - 2, 2, 'CRC-16 (poids faible en premier)', hex2(b[b.length - 2]) + ' ' + hex2(b[b.length - 1]) + (c.crc === got ? ' ✔ correct' : ' ✖ incorrect : attendu ' + hex2(c.lo) + ' ' + hex2(c.hi)), C.crc]);
+    f.push([b.length - 2, 2, 'CRC-16 (poids faible en premier)', hex2(b[b.length - 2]) + ' ' + hex2(b[b.length - 1]) + (c.crc === got ? ', correct' : ', incorrect : attendu ' + hex2(c.lo) + ' ' + hex2(c.hi)), C.crc]);
     if (c.crc !== got) notes.push('CRC incorrect : la trame serait rejetée par l’esclave (erreur de transmission ou octet mal recopié).');
     return { fields: f, notes };
   }
@@ -192,13 +193,13 @@
       ({ ip: ipTool, trame: frameTool, modbus: modbusTool, conv: convTool })[t] ? ({ ip: ipTool, trame: frameTool, modbus: modbusTool, conv: convTool })[t]() : ipTool();
     },
   };
-  const tabs = (cur) => '<div class="seg" style="margin-bottom:14px">' + [['ip', 'IP / VLSM'], ['trame', 'Décodeur de trames'], ['modbus', 'Modbus + CRC'], ['conv', 'Conversions & DIP']].map(([k, l]) => '<a href="#labo/outil/' + k + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '<a href="#labo/uml">UML</a><a href="#labo/gen">Générateur</a></div>';
+  const tabs = (cur) => '<div class="seg">' + [['ip', 'IP / VLSM'], ['trame', 'Décodeur de trames'], ['modbus', 'Modbus'], ['conv', 'Conversions']].map(([k, l]) => '<a href="#labo/outil/' + k + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '</div>';
 
   /* ---------------- calculateur IP / VLSM ---------------- */
   function ipTool() {
     const st = L.store.get('tool:ip', { ip: '192.168.10.77/26', base: '172.16.0.0/22', needs: 'ADMIN 60\nPUBLIC 120\nSERVEURS 25\nIOT 12\nLIAISON 2' });
     let h = L.head('Calculateur IP, sous-réseaux et VLSM', [['Outils']]) + tabs('ip');
-    h += '<div class="lb-tool"><section class="lb-panel"><header>Adresse et masque</header><div class="body"><div class="lb-bar" style="background:none;border:0;padding:0 0 10px"><input class="lb-in mono" id="tip" value="' + esc(st.ip) + '" placeholder="192.168.1.10/24 ou 192.168.1.10 255.255.255.0" style="flex:1;min-width:220px"><button type="button" class="lb-btn pri" id="tgo">Calculer</button></div><div id="tres"></div></div></section>';
+    h += '<div class="lb-tool"><section class="lb-panel"><header>Adresse et masque</header><div class="body"><div class="lb-saisie"><input class="lb-in mono" id="tip" aria-label="Adresse et masque" value="' + esc(st.ip) + '" placeholder="192.168.1.10/24 ou 192.168.1.10 255.255.255.0"><button type="button" class="lb-btn pri" id="tgo">Calculer</button></div><div id="tres"></div></div></section>';
     h += '<section class="lb-panel"><header>Découpage VLSM</header><div class="body"><div class="lb-form"><label>Réseau de base</label><input class="lb-in mono" id="vbase" value="' + esc(st.base) + '"><label>Besoins<br><small>« nom hôtes » par ligne</small></label><textarea class="lb-in mono" id="vneeds" rows="6">' + esc(st.needs) + '</textarea></div><p><button type="button" class="lb-btn pri" id="vgo">Découper</button></p><div id="vres"></div></div></section></div>';
     API.setView(h, 'Calculateur IP');
     const calc = () => {
@@ -209,7 +210,7 @@
       L.store.set('tool:ip', Object.assign(st, { ip: raw }));
       const bits = (n) => { const s = A.ipBin(n).replace(/\./g, ''); return '<span class="n">' + s.slice(0, len).replace(/(.{8})/g, '$1.').replace(/\.$/, '') + '</span>' + (len % 8 === 0 && len && len < 32 ? '.' : '') + '<span class="h">' + s.slice(len).replace(/(.{8})/g, '$1.').replace(/\.$/, '') + '</span>'; };
       let o = '<div class="lb-kv"><span>Adresse</span><b>' + n2(r.ip) + ' (classe ' + r.cls + (r.priv ? ', privée RFC 1918' : ', publique') + ')</b><span>Masque</span><b>' + n2(r.mask) + ' (/' + len + ')</b><span>Masque générique</span><b>' + n2(r.wild) + '</b><span>Réseau</span><b>' + n2(r.net) + '</b><span>Diffusion</span><b>' + n2(r.bc) + '</b><span>Plage utilisable</span><b>' + n2(r.first) + ' → ' + n2(r.last) + '</b><span>Hôtes</span><b>' + r.hosts.toLocaleString('fr-FR') + '</b></div>';
-      o += '<h4 style="margin:14px 0 6px">Pas à pas en binaire</h4><div class="lb-bits">IP      ' + bits(r.ip) + '<br>Masque  ' + bits(r.mask) + '<br>Réseau  ' + bits(r.net) + '  ← IP ET masque (bits d’hôte à 0)<br>Diffus. ' + bits(r.bc) + '  ← bits d’hôte à 1</div>';
+      o += '<h4>Pas à pas en binaire</h4><div class="lb-bits">IP      ' + bits(r.ip) + '<br>Masque  ' + bits(r.mask) + '<br>Réseau  ' + bits(r.net) + '  ← IP ET masque (bits d’hôte à 0)<br>Diffus. ' + bits(r.bc) + '  ← bits d’hôte à 1</div>';
       o += '<p class="lb-note"><span style="color:var(--infot)">Bleu</span> : partie réseau (' + len + ' bits). <span style="color:var(--badt)">Rouge</span> : partie hôte (' + (32 - len) + ' bits) → 2<sup>' + (32 - len) + '</sup> − 2 = ' + r.hosts + ' adresses utilisables (on retire réseau et diffusion).</p>';
       show(o);
     };
@@ -222,7 +223,7 @@
       const r = vlsm(n2(b.ip), b.len, needs);
       let o = '';
       if (r.err) o += '<div class="lb-diag">' + esc(r.err) + '</div>';
-      o += '<div class="tw"><table class="lb-fields" style="width:100%"><tr><th>Réseau</th><th>Hôtes demandés</th><th>Préfixe</th><th>Adresse réseau</th><th>Plage</th><th>Diffusion</th><th>Perdues</th></tr>' + (r.plan || []).map((p) => '<tr><td><b>' + esc(p.nom) + '</b></td><td>' + p.hotes + '</td><td>/' + p.len + ' (' + n2(A.len2mask(p.len)) + ')</td><td>' + n2(p.net) + '</td><td>' + n2(p.first) + ' → ' + n2(p.last) + '</td><td>' + n2(p.bc) + '</td><td>' + p.perdues + '</td></tr>').join('') + '</table></div>';
+      o += '<div class="tw"><table class="lb-fields"><tr><th>Réseau</th><th>Hôtes demandés</th><th>Préfixe</th><th>Adresse réseau</th><th>Plage</th><th>Diffusion</th><th>Perdues</th></tr>' + (r.plan || []).map((p) => '<tr><td><b>' + esc(p.nom) + '</b></td><td>' + p.hotes + '</td><td>/' + p.len + ' (' + n2(A.len2mask(p.len)) + ')</td><td>' + n2(p.net) + '</td><td>' + n2(p.first) + ' → ' + n2(p.last) + '</td><td>' + n2(p.bc) + '</td><td>' + p.perdues + '</td></tr>').join('') + '</table></div>';
       if (!r.err) o += '<p class="lb-note">Méthode : on trie les besoins du plus grand au plus petit, on prend pour chacun le plus petit bloc 2<sup>n</sup> tel que 2<sup>n</sup> − 2 ≥ hôtes, et chaque bloc commence sur un multiple de sa taille. Utilisé : ' + r.used + ' / ' + r.total + ' adresses.</p>';
       box.innerHTML = o;
     };
@@ -241,9 +242,9 @@
   ];
   function frameTool() {
     let h = L.head('Décodeur de trames', [['Outils']]) + tabs('trame');
-    h += '<div class="lb-bar" style="margin-bottom:10px"><select class="lb-sel" id="fk"><option value="auto">Détection automatique</option><option value="eth">Ethernet II</option><option value="ip">IPv4 seul</option><option value="mbtcp">Modbus TCP (MBAP)</option><option value="rtu">Modbus RTU</option></select><select class="lb-sel" id="fs"><option value="">Exemples…</option>' + SAMPLES.map((s, i) => '<option value="' + i + '">' + esc(s[0]) + '</option>').join('') + '</select><span class="sp"></span><span class="lb-status">Colle une trame en hexadécimal (espaces, « 0x », « : » acceptés)</span></div>';
-    h += '<textarea class="lb-in mono" id="fhex" rows="3" style="width:100%">' + esc(L.store.get('tool:hex', SAMPLES[0][1])) + '</textarea>';
-    h += '<div class="lb-tool" style="margin-top:12px"><section class="lb-panel"><header>Octets</header><div class="body lb-hex" id="fbytes"></div></section><section class="lb-panel"><header>Champs</header><div class="body" id="ffields"></div></section></div>';
+    h += '<div class="lb-bar" style="margin-bottom:var(--e3)"><select class="lb-sel" id="fk"><option value="auto">Détection automatique</option><option value="eth">Ethernet II</option><option value="ip">IPv4 seul</option><option value="mbtcp">Modbus TCP (MBAP)</option><option value="rtu">Modbus RTU</option></select><select class="lb-sel" id="fs"><option value="">Exemples…</option>' + SAMPLES.map((s, i) => '<option value="' + i + '">' + esc(s[0]) + '</option>').join('') + '</select><span class="sp"></span><span class="lb-status">Colle une trame en hexadécimal (espaces, « 0x », « : » acceptés)</span></div>';
+    h += '<textarea class="lb-in mono" id="fhex" rows="3" aria-label="Octets en hexadécimal" style="width:100%">' + esc(L.store.get('tool:hex', SAMPLES[0][1])) + '</textarea>';
+    h += '<div class="lb-tool" style="margin-top:var(--e3)"><section class="lb-panel"><header>Octets</header><div class="body lb-hex" id="fbytes"></div></section><section class="lb-panel"><header>Champs</header><div class="body" id="ffields"></div></section></div>';
     API.setView(h, 'Décodeur de trames');
     const go = () => {
       const txt = document.getElementById('fhex').value; L.store.set('tool:hex', txt);
@@ -251,8 +252,8 @@
       if (!b) { document.getElementById('ffields').innerHTML = '<div class="lb-diag">Nombre impair de chiffres hexadécimaux.</div>'; return; }
       const d = decode(b, document.getElementById('fk').value);
       const owner = new Array(b.length).fill(-1); d.fields.forEach((f, i) => { for (let k = f[0]; k < f[0] + f[1] && k < b.length; k++) owner[k] = i; });
-      document.getElementById('fbytes').innerHTML = b.map((x, i) => '<span data-f="' + owner[i] + '" style="background:' + (owner[i] >= 0 ? d.fields[owner[i]][4] + '33' : 'transparent') + ';color:' + (owner[i] >= 0 ? T(d.fields[owner[i]][4]) : 'var(--mut)') + '">' + hex2(x) + '</span>').join(' ') + '<p class="lb-note">' + b.length + ' octets</p>';
-      document.getElementById('ffields').innerHTML = (d.notes.length ? '<p class="lb-note" style="margin-top:0">' + d.notes.map(esc).join('<br>') + '</p>' : '') + '<table class="lb-fields" style="width:100%">' + d.fields.map((f, i) => '<tr data-f="' + i + '"><td><span class="sw" style="background:' + f[4] + '"></span>' + esc(f[2]) + '</td><td class="mono">' + esc(String(f[3])) + '</td><td class="muted">' + f[1] + ' o</td></tr>').join('') + '</table>';
+      document.getElementById('fbytes').innerHTML = b.map((x, i) => '<span data-f="' + owner[i] + '" style="background:' + (owner[i] >= 0 ? 'color-mix(in srgb,' + d.fields[owner[i]][4] + ' 24%,transparent)' : 'transparent') + ';color:' + (owner[i] >= 0 ? 'var(--tx)' : 'var(--mut)') + '">' + hex2(x) + '</span>').join(' ') + '<p class="lb-note">' + b.length + ' octets</p>';
+      document.getElementById('ffields').innerHTML = (d.notes.length ? '<p class="lb-note">' + d.notes.map(esc).join('<br>') + '</p>' : '') + '<table class="lb-fields">' + d.fields.map((f, i) => '<tr data-f="' + i + '"><td><span class="sw" style="background:' + f[4] + '"></span>' + esc(f[2]) + '</td><td class="mono">' + esc(String(f[3])) + '</td><td class="muted">' + f[1] + ' o</td></tr>').join('') + '</table>';
     };
     document.getElementById('fhex').oninput = go; document.getElementById('fk').onchange = go;
     document.getElementById('fs').onchange = (e) => { if (e.target.value !== '') { document.getElementById('fhex').value = SAMPLES[+e.target.value][1]; go(); } };
@@ -280,13 +281,13 @@
       for (const k in st) { const el = document.getElementById('m_' + k); if (el) st[k] = el.type === 'number' ? +el.value : el.value; }
       L.store.set('tool:mb', st);
       const r = buildModbus(st);
-      let o = '<div class="lb-hex" style="font-size:16px">' + r.bytes.map((x, i) => {
-        let c = C.mb; if (st.mode === 'rtu') { if (i === 0) c = '#facc15'; else if (i >= r.bytes.length - 2) c = C.crc; } else if (i < 7) c = '#facc15';
+      let o = '<div class="lb-hex">' + r.bytes.map((x, i) => {
+        let c = C.mb; if (st.mode === 'rtu') { if (i === 0) c = C.arp; else if (i >= r.bytes.length - 2) c = C.crc; } else if (i < 7) c = C.arp;
         return '<span style="color:' + T(c) + '">' + hex2(x) + '</span>';
       }).join(' ') + '</div>';
-      o += '<p class="lb-note"><span style="color:' + T('#facc15') + '">Jaune</span> : ' + (st.mode === 'rtu' ? 'adresse de l’esclave' : 'en-tête MBAP (transaction, protocole 0, longueur, unité)') + ' · <span style="color:' + T(C.mb) + '">Bleu</span> : PDU (fonction + données)' + (st.mode === 'rtu' ? ' · <span style="color:' + T(C.crc) + '">Rouge</span> : CRC-16, octet de poids faible en premier' : '') + '. Total ' + r.bytes.length + ' octets.</p>';
+      o += '<p class="lb-note"><span style="color:' + T(C.arp) + '">Jaune</span> : ' + (st.mode === 'rtu' ? 'adresse de l’esclave' : 'en-tête MBAP (transaction, protocole 0, longueur, unité)') + ' · <span style="color:' + T(C.mb) + '">Turquoise</span> : PDU (fonction + données)' + (st.mode === 'rtu' ? ' · <span style="color:' + T(C.crc) + '">Rouge</span> : CRC-16, octet de poids faible en premier' : '') + '. Total ' + r.bytes.length + ' octets.</p>';
       if (st.mode === 'rtu') {
-        o += '<h4 style="margin:12px 0 4px">Calcul du CRC pas à pas</h4><table class="lb-fields lb-bits" style="width:100%"><tr><th>Octet</th><th>CRC après les 8 décalages</th></tr>' + r.crc.steps.map((s) => '<tr><td>' + hex2(s.byte) + '</td><td>0x' + s.after[7].toString(16).toUpperCase().padStart(4, '0') + '</td></tr>').join('') + '</table><p class="lb-note">Départ 0xFFFF ; pour chaque octet : CRC ⊕ octet, puis 8 fois « décaler à droite, et si le bit sorti vaut 1, ⊕ 0xA001 ». Résultat 0x' + r.crc.crc.toString(16).toUpperCase().padStart(4, '0') + ' → envoyé ' + hex2(r.crc.lo) + ' ' + hex2(r.crc.hi) + '.</p>';
+        o += '<h4>Calcul du CRC pas à pas</h4><table class="lb-fields lb-bits"><tr><th>Octet</th><th>CRC après les 8 décalages</th></tr>' + r.crc.steps.map((s) => '<tr><td>' + hex2(s.byte) + '</td><td>0x' + s.after[7].toString(16).toUpperCase().padStart(4, '0') + '</td></tr>').join('') + '</table><p class="lb-note">Départ 0xFFFF ; pour chaque octet : CRC ⊕ octet, puis 8 fois « décaler à droite, et si le bit sorti vaut 1, ⊕ 0xA001 ». Résultat 0x' + r.crc.crc.toString(16).toUpperCase().padStart(4, '0') + ' → envoyé ' + hex2(r.crc.lo) + ' ' + hex2(r.crc.hi) + '.</p>';
       }
       o += '<p><a class="lb-btn" href="#labo/outil/trame" id="mdec">' + ico('search', 'sm') + 'Ouvrir dans le décodeur</a></p>';
       document.getElementById('mout').innerHTML = o;
@@ -301,7 +302,7 @@
     let h = L.head('Conversions et interrupteurs DIP', [['Outils']]) + tabs('conv');
     h += '<div class="lb-tool"><section class="lb-panel"><header>Convertisseur (entier non signé, 32 bits max)</header><div class="body"><div class="lb-form">' +
       '<label>Décimal</label><input class="lb-in mono" id="cdec" value="202"><label>Hexadécimal</label><input class="lb-in mono" id="chex"><label>Binaire</label><input class="lb-in mono" id="cbin"><label>Octal</label><input class="lb-in mono" id="coct"></div><div id="cexp" class="lb-note"></div></div></section>' +
-      '<section class="lb-panel"><header>Interrupteurs DIP (8 bits)</header><div class="body"><p class="lb-note" style="margin-top:0">Exemple : adresse Modbus d’un esclave, réglée par 8 interrupteurs (1 = poids faible, à gauche).</p><div class="lb-dips" id="dips"></div><div style="margin-top:28px" class="lb-kv" id="dipv"></div><p><label class="lb-note"><input type="checkbox" id="dipmsb"> Interrupteur 1 = poids fort (MSB)</label></p></div></section></div>';
+      '<section class="lb-panel"><header>Interrupteurs DIP (8 bits)</header><div class="body"><p class="lb-note">Exemple : adresse Modbus d’un esclave, réglée par 8 interrupteurs (1 = poids faible, à gauche).</p><div class="lb-dips" id="dips"></div><div class="lb-kv" id="dipv"></div><p><label class="lb-note"><input type="checkbox" id="dipmsb"> Interrupteur 1 = poids fort (MSB)</label></p></div></section></div>';
     API.setView(h, 'Conversions');
     const set = (n, from) => {
       if (n === null || isNaN(n) || n < 0 || n > 0xffffffff) return;

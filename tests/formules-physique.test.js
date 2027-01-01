@@ -72,7 +72,7 @@ test('physique E4 : les manques du référentiel sont couverts, exercices 🟢�
   assert.ok(added.every((e) => e[4] && e[5] && e[6]), 'mots simples, coup de pouce et correction');
   assert.match(P.banner, /1 h 30[\s\S]*30 points[\s\S]*4 h 30[\s\S]*70 points/);
   assert.deepEqual(Array.from(P.tools, (t) => t[0]), ['#phys/gen', '#phys/chrono']);
-  assert.match(read('app.js'), /4 h 30, 70 pts<\/b> \+ physique <b>1 h 30, 30 pts/);
+  assert.match(read('app.js'), /partie physique est conseillée en 1 h 30 et notée sur 30 points, le domaine professionnel en 4 h 30[^']{0,40}70 points/);
   assert.ok(fs.existsSync(path.join(root, 'docs/couverture-physique-E4.md')), 'tableau de couverture');
 });
 

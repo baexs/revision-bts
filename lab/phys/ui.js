@@ -26,14 +26,13 @@
       return hub();
     },
   };
-  const tabs = (cur) => '<div class="seg" style="margin-bottom:12px">' + [['', 'Accueil'], ['oscillo', 'Oscilloscope'], ['rc', 'Filtre RC'], ['liaison', 'Bilans de liaison']].map(([k, l]) => '<a href="#labo/phys' + (k ? '/' + k : '') + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '</div>';
+  const tabs = (cur) => '<div class="seg">' + [['', 'Exercices'], ['oscillo', 'Oscilloscope'], ['rc', 'Filtre RC'], ['liaison', 'Bilans de liaison']].map(([k, l]) => '<a href="#labo/phys' + (k ? '/' + k : '') + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '</div>';
   function hub() {
-    const lv = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' }, tn = { oscillo: 'Oscilloscope', rc: 'Filtre RC', radio: 'Bilan radio', fiber: 'Bilan fibre' };
+    const tn = { oscillo: 'Oscilloscope', rc: 'Filtre RC', radio: 'Bilan radio', fiber: 'Bilan fibre' };
     let h = L.head('Physique interactive', [['Labo', '#labo']]) + tabs('');
-    h += '<p class="lead" style="margin-top:0">Trois instruments pour la partie physique de l’E4 : un oscilloscope relié à un générateur, un filtre RC avec son diagramme de Bode, et les bilans de liaison radio et fibre optique. Chaque outil a trois exercices guidés.</p>';
-    h += '<div class="tw"><table class="tbl" style="width:100%"><thead><tr><th>#</th><th>Exercice</th><th>Outil</th><th>Niveau</th><th>État</th></tr></thead><tbody>';
-    X.LIST.forEach((x, i) => { h += '<tr><td>' + (i + 1) + '</td><td><a href="#labo/phys/ex/' + x.id + '"><b>' + esc(x.title) + '</b></a></td><td><small>' + tn[x.tool] + '</small></td><td>' + API.lvlChip(x.lvl) + '<br><small class="muted">' + lv[x.lvl] + '</small></td><td>' + (L.done('phys:' + x.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : API.S.lab.fails['phys:' + x.id] ? '<span class="chip ko">à reprendre</span>' : '<span class="muted small">—</span>') + '</td></tr>'; });
-    API.setView(h + '</tbody></table></div>', 'Physique');
+    h += '<p class="lead">Trois instruments pour la partie physique de l’E4, et trois exercices guidés pour chacun.</p>' +
+      L.missions(X.LIST.map((x) => ({ key: 'phys:' + x.id, href: '#labo/phys/ex/' + x.id, title: x.title, lvl: x.lvl, sub: tn[x.tool] })), API.F('rose'));
+    API.setView(h, 'Physique');
   }
   function tool(which) {
     const st = merge(DEF, L.store.get('phys:state', {}));
@@ -53,7 +52,7 @@
     c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H, c };
   }
-  const COL = { bg: '#0b1410', grid: 'rgba(170,255,200,.13)', axis: 'rgba(170,255,200,.32)', ch1: '#facc15', ch2: '#22d3ee', txt: '#cbd5e1', mark: '#f472b6' };
+  const COL = { bg: '#0b1410', grid: 'rgba(170,255,200,.13)', axis: 'rgba(170,255,200,.32)', ch1: '#f2cb45', ch2: '#22c7b8', txt: '#cbd5e1', mark: '#f07fb0' };
 
   /* ---------------- générateur ---------------- */
   function genPanel(st, opts) {
@@ -88,7 +87,7 @@
   }
   function drawScope(root, st) {
     const scr = root.querySelector('#scr'); if (!scr) return;
-    const { g, W, H } = canvas(scr, 640, 512); const o = st.osc, gen = st.gen;
+    const { g, W, H } = canvas(scr, 640, scr.clientWidth > 560 ? 360 : 512); const o = st.osc, gen = st.gen;
     const win = 10 * o.tdiv, n = 1200;
     // déclenchement : premier front montant de la voie 1 au niveau choisi
     let t0 = 0; const per = 1 / Math.max(0.1, gen.f);
@@ -113,7 +112,7 @@
     const m1 = P.measure(v1, win), m2 = v2 ? P.measure(v2, win) : null;
     const row = (lab, f1, f2) => '<tr><th>' + lab + '</th><td>' + f1 + '</td>' + (m2 ? '<td>' + f2 + '</td>' : '') + '</tr>';
     const vv = (x) => x == null ? '—' : fr(x, 3) + ' V';
-    let h = '<table class="lb-fw"><tr><th>Mesure</th><th style="color:' + COL.ch1 + '">Voie 1</th>' + (m2 ? '<th style="color:' + COL.ch2 + '">Voie 2</th>' : '') + '</tr>';
+    let h = '<table class="lb-fw"><tr><th>Mesure</th><th><i class="sw" style="background:' + COL.ch1 + '"></i>Voie 1</th>' + (m2 ? '<th><i class="sw" style="background:' + COL.ch2 + '"></i>Voie 2</th>' : '') + '</tr>';
     h += row('Vpp (crête à crête)', vv(m1.vpp), m2 && vv(m2.vpp)) + row('Vmax', vv(m1.vmax), m2 && vv(m2.vmax)) + row('Vmin', vv(m1.vmin), m2 && vv(m2.vmin)) + row('Valeur moyenne', vv(m1.mean), m2 && vv(m2.mean)) + row('Valeur efficace', vv(m1.rms), m2 && vv(m2.rms));
     h += row('Période', m1.period ? P.eng(m1.period, 's') : '— (moins de 2 périodes)', m2 && (m2.period ? P.eng(m2.period, 's') : '—')) + row('Fréquence', m1.freq ? P.eng(m1.freq, 'Hz') : '—', m2 && (m2.freq ? P.eng(m2.freq, 'Hz') : '—'));
     if (gen.wave === 'pwm' || gen.wave === 'square') h += row('Rapport cyclique', m1.duty != null ? Math.round(m1.duty * 100) + ' %' : '—', m2 && (m2.duty != null ? Math.round(m2.duty * 100) + ' %' : '—'));
@@ -150,11 +149,11 @@
     host.innerHTML = '<div class="ph-rc"><section class="lb-panel"><header>Filtre RC' + (opts.lockRc ? '<span class="sp"></span><span class="chip">réglage imposé</span>' : '') + '</header><div class="body">' +
       '<div class="ph-schema" aria-hidden="true">' + schema(rc.kind) + '</div><div class="lb-form">' +
       '<label for="rk">Type</label><select class="lb-in" id="rk"' + dis + '><option value="lp"' + (rc.kind === 'lp' ? ' selected' : '') + '>Passe-bas (sortie aux bornes de C)</option><option value="hp"' + (rc.kind === 'hp' ? ' selected' : '') + '>Passe-haut (sortie aux bornes de R)</option></select>' +
-      '<label for="rr">R</label><div class="ph-row"><input type="range" id="rr" min="0" max="1000" value="' + logV(rc.r, 100, 1e6) + '"' + dis + '><input class="lb-in mono" id="rrv" value="' + P.eng(rc.r, 'Ω', 4) + '" style="width:110px"' + dis + ' aria-label="Valeur de R"></div>' +
-      '<label for="rc">C</label><div class="ph-row"><input type="range" id="rc" min="0" max="1000" value="' + logV(rc.c, 1e-9, 1e-5) + '"' + dis + '><input class="lb-in mono" id="rcv" value="' + P.eng(rc.c, 'F', 4) + '" style="width:110px"' + dis + ' aria-label="Valeur de C"></div>' +
+      '<label for="rr">R</label><div class="ph-row"><input type="range" id="rr" min="0" max="1000" value="' + logV(rc.r, 100, 1e6) + '"' + dis + '><input class="lb-in mono val" id="rrv" value="' + P.eng(rc.r, 'Ω', 4) + '"' + dis + ' aria-label="Valeur de R"></div>' +
+      '<label for="rc">C</label><div class="ph-row"><input type="range" id="rc" min="0" max="1000" value="' + logV(rc.c, 1e-9, 1e-5) + '"' + dis + '><input class="lb-in mono val" id="rcv" value="' + P.eng(rc.c, 'F', 4) + '"' + dis + ' aria-label="Valeur de C"></div>' +
       '</div><div class="ph-big" id="rcres"></div></div></section>' +
       '<section class="lb-panel"><header>Diagramme de Bode</header><div class="body"><div class="ph-bode" id="bode" role="img" aria-label="Diagramme de Bode : gain et phase en fonction de la fréquence"></div><div id="bres" class="ph-big"></div></div></section></div>' +
-      '<div id="rcbench" style="margin-top:12px"></div>';
+      '<div id="rcbench"></div>';
     const $ = (s) => host.querySelector(s);
     const paint = () => {
       const f = P.fc(rc);
@@ -189,21 +188,21 @@
     const f0 = 1, f1 = 1e6, lx = (f) => 46 + (W - 56) * Math.log10(f / f0) / Math.log10(f1 / f0);
     const hG = H * 0.55, hP = H - hG;
     const yG = (db) => 10 + (hG - 26) * (-db) / 60, yP = (ph) => hG + 10 + (hP - 30) * (90 - ph) / 180;
-    g.fillStyle = '#121417'; g.fillRect(0, 0, W, H); g.font = '11px ui-monospace,monospace';
-    for (let e = 0; e <= 6; e++) { const x = lx(Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.25)'; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, H - 18); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(['1', '10', '100', '1k', '10k', '100k', '1M'][e] + 'Hz', x - 12, H - 5); for (let k = 2; k < 10 && e < 6; k++) { const xx = lx(k * Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.08)'; g.beginPath(); g.moveTo(xx, 6); g.lineTo(xx, H - 18); g.stroke(); } }
-    for (const db of [0, -20, -40, -60]) { const y = yG(db); g.strokeStyle = 'rgba(148,163,184,.22)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(db + ' dB', 2, y + 4); }
-    for (const ph of [90, 45, 0, -45, -90]) { const y = yP(ph); g.strokeStyle = 'rgba(148,163,184,.18)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#94a3b8'; g.fillText(ph + '°', 8, y + 4); }
+    g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); g.font = '11px ui-monospace,monospace';
+    for (let e = 0; e <= 6; e++) { const x = lx(Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.25)'; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, H - 18); g.stroke(); g.fillStyle = '#93a7ba'; g.fillText(['1', '10', '100', '1k', '10k', '100k', '1M'][e] + 'Hz', x - 12, H - 5); for (let k = 2; k < 10 && e < 6; k++) { const xx = lx(k * Math.pow(10, e)); g.strokeStyle = 'rgba(148,163,184,.08)'; g.beginPath(); g.moveTo(xx, 6); g.lineTo(xx, H - 18); g.stroke(); } }
+    for (const db of [0, -20, -40, -60]) { const y = yG(db); g.strokeStyle = 'rgba(148,163,184,.22)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#93a7ba'; g.fillText(db + ' dB', 2, y + 4); }
+    for (const ph of [90, 45, 0, -45, -90]) { const y = yP(ph); g.strokeStyle = 'rgba(148,163,184,.18)'; g.beginPath(); g.moveTo(46, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = '#93a7ba'; g.fillText(ph + '°', 8, y + 4); }
     const N = 300;
-    g.strokeStyle = '#facc15'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= N; i++) { const f = f0 * Math.pow(f1 / f0, i / N); const y = Math.max(4, Math.min(hG - 8, yG(P.gainDb(rc, f)))); if (i) g.lineTo(lx(f), y); else g.moveTo(lx(f), y); } g.stroke();
-    g.strokeStyle = '#22d3ee'; g.beginPath(); for (let i = 0; i <= N; i++) { const f = f0 * Math.pow(f1 / f0, i / N); const y = yP(P.H(rc, f).phase); if (i) g.lineTo(lx(f), y); else g.moveTo(lx(f), y); } g.stroke(); g.lineWidth = 1;
+    g.strokeStyle = '#f2cb45'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= N; i++) { const f = f0 * Math.pow(f1 / f0, i / N); const y = Math.max(4, Math.min(hG - 8, yG(P.gainDb(rc, f)))); if (i) g.lineTo(lx(f), y); else g.moveTo(lx(f), y); } g.stroke();
+    g.strokeStyle = '#22c7b8'; g.beginPath(); for (let i = 0; i <= N; i++) { const f = f0 * Math.pow(f1 / f0, i / N); const y = yP(P.H(rc, f).phase); if (i) g.lineTo(lx(f), y); else g.moveTo(lx(f), y); } g.stroke(); g.lineWidth = 1;
     const fc = P.fc(rc);
-    if (fc > f0 && fc < f1) { g.strokeStyle = '#f472b6'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(lx(fc), 6); g.lineTo(lx(fc), H - 18); g.stroke(); g.setLineDash([]); g.fillStyle = '#f472b6'; g.fillText('fc', lx(fc) + 4, 18); g.beginPath(); g.arc(lx(fc), yG(-3), 4, 0, 7); g.fill(); }
+    if (fc > f0 && fc < f1) { g.strokeStyle = '#f07fb0'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(lx(fc), 6); g.lineTo(lx(fc), H - 18); g.stroke(); g.setLineDash([]); g.fillStyle = '#f07fb0'; g.fillText('fc', lx(fc) + 4, 18); g.beginPath(); g.arc(lx(fc), yG(-3), 4, 0, 7); g.fill(); }
     if (fg > f0 && fg < f1) { g.fillStyle = '#e2e8f0'; g.beginPath(); g.arc(lx(fg), Math.max(4, Math.min(hG - 8, yG(P.gainDb(rc, fg)))), 5, 0, 7); g.fill(); g.beginPath(); g.arc(lx(fg), yP(P.H(rc, fg).phase), 5, 0, 7); g.fill(); g.fillText('f générateur', lx(fg) + 6, hG - 12); }
-    g.fillStyle = '#facc15'; g.fillText('Gain (dB)', W - 80, 18); g.fillStyle = '#22d3ee'; g.fillText('Phase (°)', W - 80, hG + 22);
+    g.fillStyle = '#f2cb45'; g.fillText('Gain (dB)', W - 80, 18); g.fillStyle = '#22c7b8'; g.fillText('Phase (°)', W - 80, hG + 22);
   }
 
   /* ---------------- bilans de liaison ---------------- */
-  const SL = (id, label, v, min, max, step, unit) => '<label for="' + id + '">' + label + '</label><div class="ph-row"><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"><input class="lb-in mono" id="' + id + 'v" type="number" step="' + step + '" value="' + v + '" style="width:90px" aria-label="' + esc(label) + '"><span class="muted small">' + unit + '</span></div>';
+  const SL = (id, label, v, min, max, step, unit) => '<label for="' + id + '">' + label + '</label><div class="ph-row"><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"><input class="lb-in mono" id="' + id + 'v" type="number" step="' + step + '" value="' + v + '" aria-label="' + esc(label) + '"><span class="muted small">' + unit + '</span></div>';
   function linkBench(host, st, opts) {
     opts = opts || {}; const only = opts.only;
     const r = st.radio, fb = st.fiber;
@@ -253,7 +252,7 @@
     if (x.scenario && x.scenario.rc && x.tool === 'rc' && x.id === 'rc-bode') st.rc = Object.assign({}, x.scenario.rc);
     const saved = L.store.get(key, {}); let checked = null, sol = false;
     let h = L.head(x.title, [['Physique', '#labo/phys']], API.lvlChip(x.lvl));
-    h += '<section class="lb-panel"><header>Consignes</header><div class="body"><div class="rt">' + API.md(x.brief) + '</div><div id="pq"></div></div></section><div id="phhost" style="margin-top:12px"></div>';
+    h += '<section class="lb-panel"><header>Consignes</header><div class="body"><div class="rt">' + API.md(x.brief) + '</div><div id="pq"></div></div></section><div id="phhost" style="margin-top:var(--e3)"></div>';
     API.setView(h, x.title);
     const host = document.getElementById('phhost');
     if (x.tool === 'oscillo') bench(host, st, { hide: x.hideGen, lock: x.lockGen });
@@ -263,8 +262,8 @@
       const box = document.getElementById('pq'); if (!box) return;
       let q = '';
       const nChk = (x.checks || []).length;
-      if (nChk) q += '<h4 style="margin:12px 0 4px">Réglages à obtenir</h4>' + x.checks.map((c, i) => { const r = checked && checked.res[i]; return '<div class="lb-check' + (r ? (r.ok ? ' ok' : ' ko') : '') + '"><span class="st"></span><div>' + esc(c[0]) + (r && !r.ok && r.why ? '<div class="why">' + esc(r.why) + '</div>' : '') + '</div></div>'; }).join('');
-      q += '<h4 style="margin:12px 0 4px">Réponses</h4><div class="ph-qs">' + x.qs.map((qq, i) => { const r = checked && checked.res[nChk + i]; return '<label class="' + (r ? (r.ok ? 'ok' : 'ko') : '') + '"><span>' + esc(qq.q) + '</span><input class="lb-in mono" data-q="' + i + '" value="' + esc(saved[i] || '') + '" placeholder="' + (qq.unit ? 'en ' + qq.unit : 'nombre') + '" spellcheck="false" autocomplete="off">' + (r && !r.ok && r.why ? '<small class="why">' + esc(r.why) + '</small>' : '') + (sol ? '<small class="ok">Réponse : ' + esc(X.model(qq, x)) + '</small>' : '') + '</label>'; }).join('') + '</div>';
+      if (nChk) q += '<h4>Réglages à obtenir</h4>' + x.checks.map((c, i) => { const r = checked && checked.res[i]; return '<div class="lb-check' + (r ? (r.ok ? ' ok' : ' ko') : '') + '"><span class="st"></span><div>' + esc(c[0]) + (r && !r.ok && r.why ? '<div class="why">' + esc(r.why) + '</div>' : '') + '</div></div>'; }).join('');
+      q += '<h4>Réponses</h4><div class="ph-qs">' + x.qs.map((qq, i) => { const r = checked && checked.res[nChk + i]; return '<label class="' + (r ? (r.ok ? 'ok' : 'ko') : '') + '"><span>' + esc(qq.q) + '</span><input class="lb-in mono" data-q="' + i + '" value="' + esc(saved[i] || '') + '" placeholder="' + (qq.unit ? 'en ' + qq.unit : 'nombre') + '" spellcheck="false" autocomplete="off">' + (r && !r.ok && r.why ? '<small class="why">' + esc(r.why) + '</small>' : '') + (sol ? '<small class="ok">Réponse : ' + esc(X.model(qq, x)) + '</small>' : '') + '</label>'; }).join('') + '</div>';
       q += '<p class="io-actions"><button type="button" class="lb-btn pri" id="pchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="phint">' + ico('bulb', 'sm') + 'Indices</button><button type="button" class="lb-btn" id="psol"' + (checked ? '' : ' disabled title="Disponible après une vérification"') + '>' + ico('eye', 'sm') + 'Correction</button></p>';
       if (box.dataset.h) q += '<div class="call tip"><p>' + x.hints.map(esc).join('<br>') + '</p></div>';
       if (sol || (checked && checked.ok)) q += '<div class="call"><p>' + esc(x.explain) + '</p></div>';

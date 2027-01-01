@@ -94,15 +94,10 @@
   /* ------------------------- exercices sur capture ------------------------- */
   const done = (id) => L.done('cap:' + id);
   function list() {
-    const lv = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
     let h = L.head('Analyse de trames', [['Réseau', '#labo/net']], '<a class="lb-btn" href="#labo/net">' + ico('expand', 'sm') + 'Simulateur (sonde libre)</a>');
-    h += '<p class="lead" style="margin-top:0">Une capture façon Wireshark est prise sur un câble du réseau. À toi de lire les trames : liste, détail des couches, octets en hexadécimal, filtres d’affichage. La correction est calculée à partir de la capture elle-même.</p>';
-    h += '<div class="tw"><table class="tbl" style="width:100%"><thead><tr><th>#</th><th>Exercice</th><th>Niveau</th><th>Notions</th><th>État</th></tr></thead><tbody>';
-    X.LIST.forEach((x, i) => {
-      h += '<tr><td>' + (i + 1) + '</td><td><a href="#labo/capture/' + x.id + '"><b>' + esc(x.title) + '</b></a><br><small class="muted">' + x.qs.length + ' questions</small></td><td>' + API.lvlChip(x.lvl) + '<br><small class="muted">' + lv[x.lvl] + '</small></td><td><small>' + x.tags.map(esc).join(', ') + '</small></td><td>' +
-        (done(x.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : API.S.lab.fails['cap:' + x.id] ? '<span class="chip ko">à reprendre</span>' : '<span class="muted small">—</span>') + '</td></tr>';
-    });
-    API.setView(h + '</tbody></table></div>' + memo(), 'Analyse de trames');
+    h += '<p class="lead">Une capture façon Wireshark, prise sur un câble du réseau. À toi de lire les trames : liste, couches, octets, filtres. La correction est calculée à partir de la capture elle-même.</p>' +
+      L.missions(X.LIST.map((x) => ({ key: 'cap:' + x.id, href: '#labo/capture/' + x.id, title: x.title, lvl: x.lvl, sub: x.qs.length + ' questions, ' + x.tags.join(', ') })), API.F('orange'));
+    API.setView(h + memo(), 'Analyse de trames');
   }
   function memo() {
     return '<div class="lb-note"><b>Filtres d’affichage reconnus</b> : <span class="lb-k">arp</span> <span class="lb-k">icmp</span> <span class="lb-k">tcp</span> <span class="lb-k">udp</span> <span class="lb-k">dns</span> <span class="lb-k">dhcp</span> <span class="lb-k">http</span> <span class="lb-k">modbus</span> <span class="lb-k">vlan</span> <span class="lb-k">ipv6</span> <span class="lb-k">icmpv6</span> · champs <span class="lb-k">ip.addr</span> <span class="lb-k">ip.src</span> <span class="lb-k">ip.dst</span> <span class="lb-k">ip.ttl</span> <span class="lb-k">eth.addr</span> <span class="lb-k">tcp.port</span> <span class="lb-k">tcp.srcport</span> <span class="lb-k">tcp.dstport</span> <span class="lb-k">tcp.flags.syn</span> <span class="lb-k">tcp.flags.ack</span> <span class="lb-k">tcp.flags.reset</span> <span class="lb-k">tcp.len</span> <span class="lb-k">udp.port</span> <span class="lb-k">vlan.id</span> <span class="lb-k">dns.qry.name</span> <span class="lb-k">http.response.code</span> <span class="lb-k">modbus.func_code</span> · opérateurs <span class="lb-k">==</span> <span class="lb-k">!=</span> <span class="lb-k">&gt;</span> <span class="lb-k">&lt;</span> <span class="lb-k">&amp;&amp;</span> <span class="lb-k">||</span> <span class="lb-k">!</span> et parenthèses. Une adresse peut être un réseau : <span class="lb-k">ip.addr==192.168.1.0/24</span>.</div>';
@@ -113,8 +108,9 @@
     const topo = prep.net.devices.map((d) => { const a = prep.net.hostAddr(d); return '<li><b>' + esc(d.name) + '</b> <small class="muted">' + esc(window.NetEngine.TYPES[d.type].label) + (a ? ' · ' + A.n2ip(a.ip) + '/' + a.len : '') + '</small></li>'; }).join('');
     let h = L.head(x.title, [['Analyse de trames', '#labo/capture']], API.lvlChip(x.lvl));
     h += '<div class="wr-ex"><section class="lb-panel wr-q"><header>Consignes</header><div class="body"><div class="rt">' + API.md(x.brief) + '</div><details class="wr-topo"><summary>Équipements du réseau</summary><ul>' + topo + '</ul></details><div id="cqs"></div></div></section>';
-    h += '<section class="lb-panel wr-cap"><header>Capture' + (prep.net.topo.probes.length > 1 ? ' (' + prep.net.topo.probes.length + ' sondes)' : '') + '</header><div class="body" style="padding:0" id="cwire"></div></section></div>';
+    h += '<section class="lb-panel wr-cap"><header>Capture' + (prep.net.topo.probes.length > 1 ? ' (' + prep.net.topo.probes.length + ' sondes)' : '') + '</header><div class="body nu" id="cwire"></div></section></div>';
     API.setView(h, x.title);
+    L.volets(document.querySelector('.wr-ex'), [['Questions', '.wr-q'], ['Capture', '.wr-cap']]);
     mount(document.getElementById('cwire'), () => prep.rows, { names, file: 'capture-' + x.id });
     function paint() {
       const box = document.getElementById('cqs'); if (!box) return;
@@ -128,7 +124,7 @@
         if (showSol) q += '<div class="wr-sol">Réponse : <b>' + esc(X.model(qq, prep.expected[i])) + '</b></div>';
         q += '</div>';
       });
-      q += '<p style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button type="button" class="lb-btn pri" id="cchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="chint">' + ico('bulb', 'sm') + 'Indices</button><button type="button" class="lb-btn" id="csol"' + (checked ? '' : ' disabled title="Disponible après une vérification"') + '>' + ico('eye', 'sm') + 'Correction</button></p>';
+      q += '<p class="lb-actions"><button type="button" class="lb-btn pri" id="cchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="chint">' + ico('bulb', 'sm') + 'Indices</button><button type="button" class="lb-btn" id="csol"' + (checked ? '' : ' disabled title="Disponible après une vérification"') + '>' + ico('eye', 'sm') + 'Correction</button></p>';
       if (box.dataset.hints) q += '<div class="call tip"><p>' + x.qs.map((qq, i) => qq.hint ? (i + 1) + '. ' + esc(qq.hint) : '').filter(Boolean).join('<br>') + '</p></div>';
       if (showSol || (checked && checked.every((r) => r.ok))) q += '<div class="call"><p>' + esc(x.explain) + '</p></div>';
       box.innerHTML = q;

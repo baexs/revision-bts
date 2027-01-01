@@ -19,7 +19,7 @@
     cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/>',
   };
   const COLOR = { pc: 'var(--d-pc)', laptop: 'var(--d-laptop)', server: 'var(--d-server)', switch: 'var(--d-switch)', router: 'var(--d-router)', firewall: 'var(--d-firewall)', ap: 'var(--d-ap)', cloud: 'var(--d-cloud)' };
-  const PKT = { arp: '#facc15', icmp: '#f472b6', tcp: '#60a5fa', udp: '#4ade80', dhcp: '#34d399', dns: '#2dd4bf' };
+  const PKT = { arp: 'var(--f-jaune)', icmp: 'var(--f-rose)', tcp: 'var(--f-bleu)', udp: 'var(--f-vert)', dhcp: 'var(--f-aqua)', dns: 'var(--f-violet)' };
 
   let S = null;            // état de l'espace de travail courant
   const md = (s) => API.md(s);
@@ -37,16 +37,9 @@
 
   /* ============================== liste des labs ============================== */
   function labList() {
-    const lv = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
     let h = L.head('Labs réseau guidés', [['Réseau', '#labo/net']], '<a class="lb-btn" href="#labo/net">' + ico('expand', 'sm') + 'Simulateur libre</a>');
-    h += '<p class="lead" style="margin-top:0">Chaque lab part d’une topologie prête. Tu configures avec la CLI ou le Bureau des PC, puis <b>Vérifier</b> lance des tests réels dans le simulateur (ping, connexions TCP, DHCP…).</p>';
-    h += '<div class="tw"><table class="tbl" style="width:100%"><thead><tr><th>#</th><th>Lab</th><th>Niveau</th><th>Notions</th><th>État</th></tr></thead><tbody>';
-    LABS.LABS.forEach((l, i) => {
-      const ok = L.done('net:' + l.id), f = API.S.lab.fails['net:' + l.id], cur = L.store.get('net:lab:' + l.id);
-      h += '<tr><td>' + (i + 1) + '</td><td><a href="#labo/net/' + l.id + '"><b>' + esc(l.title) + '</b></a><br><small class="muted">' + esc(l.goal) + '</small></td><td>' + API.lvlChip(l.lvl) + '<br><small class="muted">' + lv[l.lvl] + '</small></td><td><small>' + l.tags.map(esc).join(', ') + '</small></td><td>' +
-        (ok ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : f ? '<span class="chip ko">à reprendre</span>' : cur ? '<span class="chip">en cours</span>' : '<span class="muted small">—</span>') + '</td></tr>';
-    });
-    h += '</tbody></table></div>';
+    h += '<p class="lead">Chaque lab part d’une topologie prête. Tu configures en ligne de commande ou depuis les PC, puis « Vérifier » lance de vrais tests dans le simulateur : ping, connexions TCP, DHCP.</p>' +
+      L.missions(LABS.LABS.map((l) => ({ key: 'net:' + l.id, href: '#labo/net/' + l.id, title: l.title, lvl: l.lvl, sub: l.goal, cours: L.store.get('net:lab:' + l.id) })), API.F('bleu'));
     API.setView(h, 'Labs réseau');
   }
 
@@ -62,13 +55,14 @@
     let h = L.head(lab ? lab.title : 'Simulateur réseau', lab ? [['Labs', '#labo/net/labs']] : [['Réseau']], lab ? '' : '<a class="lb-btn" href="#labo/net/labs">' + ico('target', 'sm') + 'Labs guidés</a>');
     h += '<div class="lb-net' + (lab ? ' guided' : '') + '">';
     h += '<div class="lb-bar" id="nbar"></div>';
-    if (lab) h += '<section class="lb-panel lb-ex" id="nlab"><header>Consignes<span class="sp"></span>' + API.lvlChip(lab.lvl) + '<button type="button" class="lb-btn" id="nfold" title="Replier les consignes">«</button></header><div class="body" id="nlabb"></div></section>';
-    h += '<div class="lb-canvas" id="ncv"><svg id="nsvg" aria-label="Topologie du réseau"></svg><div class="lb-palette" id="npal"></div><div class="lb-zoom"><button type="button" data-z="in" aria-label="Zoomer">+</button><button type="button" data-z="out" aria-label="Dézoomer">−</button><button type="button" data-z="fit" aria-label="Tout afficher">⤢</button></div><div class="lb-tip" id="ntip" hidden></div></div>';
+    if (lab) h += '<section class="lb-panel lb-ex" id="nlab"><header>Consignes<span class="sp"></span>' + API.lvlChip(lab.lvl) + '<button type="button" class="lb-btn" id="nfold" aria-label="Replier les consignes" aria-expanded="true">' + ico('chev', 'sm') + '</button></header><div class="body" id="nlabb"></div></section>';
+    h += '<div class="lb-canvas" id="ncv"><svg id="nsvg" aria-label="Topologie du réseau"></svg><div class="lb-palette" id="npal"></div><div class="lb-zoom"><button type="button" data-z="in" aria-label="Zoomer">+</button><button type="button" data-z="out" aria-label="Dézoomer">−</button><button type="button" data-z="fit" aria-label="Tout afficher">' + ico('expand', 'sm') + '</button></div><div class="lb-tip" id="ntip" hidden></div></div>';
     h += '<div class="lb-side"><section class="lb-panel" id="nside"></section></div>';
     h += '</div>';
     API.setView(h, lab ? lab.title : 'Simulateur réseau');
     const fold = document.getElementById('nfold');
-    if (fold) fold.onclick = () => { const g = document.querySelector('.lb-net'); g.classList.toggle('folded'); fold.textContent = g.classList.contains('folded') ? '»' : '«'; };
+    if (fold) fold.onclick = () => { const g = document.querySelector('.lb-net'); const plie = g.classList.toggle('folded'); fold.setAttribute('aria-expanded', String(!plie)); fold.setAttribute('aria-label', plie ? 'Montrer les consignes' : 'Replier les consignes'); };
+    S.v = L.volets(document.querySelector('.lb-net'), (lab ? [['Consignes', '#nlab']] : []).concat([['Réseau', '#ncv'], ['Équipement', '.lb-side']]), 0); S.vc = lab ? 1 : 0;
     bar(); palette(); if (lab) labPanel(); fit(); draw(); side();
     bindCanvas();
     // recadrage quand la zone change de taille (chargement du CSS, rotation du téléphone…)
@@ -108,10 +102,10 @@
     else if (n === 'sim') { S.simOn = !S.simOn; L.store.set('net:simOn', S.simOn); if (!S.simOn) { stopAnim(); S.sim.i = -1; draw(); } side(); }
     else if (n === 'ports') { S.showPorts = !S.showPorts; L.store.set('net:ports', S.showPorts); draw(); }
     else if (n === 'check') return verify();
-    else if (n === 'reset') { if (confirm('Repartir de la topologie de départ du lab ? Ta configuration actuelle sera perdue.')) { L.store.set(S.key, undefined); const lab = S.lab; L.mods.net.leave(); openWorkspace(lab); } return; }
-    else if (n === 'new') { if (confirm('Vider l’espace de travail ? (Enregistre d’abord si besoin.)')) { S.net = new E.Net({ devices: [], links: [] }); S.cons = {}; S.terms = {}; S.sel = null; changed(); side(); } }
+    else if (n === 'reset') { API.demande('Repartir de zéro ?', 'Ta configuration actuelle sera perdue.', 'Repartir', true).then((oui) => { if (oui && S) { L.store.set(S.key, undefined); const lab = S.lab; L.mods.net.leave(); openWorkspace(lab); } }); return; }
+    else if (n === 'new') { API.demande('Vider l’espace de travail ?', 'Enregistre d’abord ta topologie si tu veux la garder.', 'Vider', true).then((oui) => { if (oui && S) { S.net = new E.Net({ devices: [], links: [] }); S.cons = {}; S.terms = {}; S.sel = null; changed(); side(); } }); }
     else if (n === 'open') return openDialog();
-    else if (n === 'saveas') { const name = prompt('Nom de la topologie :', 'Ma topologie'); if (name) { const all = L.store.get('net:saved', {}); all[name] = { t: Date.now(), topo: S.net.toJSON() }; L.store.set('net:saved', all); API.toast('Topologie « ' + name + ' » enregistrée'); } }
+    else if (n === 'saveas') { API.demandeTexte('Enregistrer la topologie', 'Nom', 'Ma topologie', 'Enregistrer').then((name) => { if (name && S) { const all = L.store.get('net:saved', {}); all[name] = { t: Date.now(), topo: S.net.toJSON() }; L.store.set('net:saved', all); API.toast('Topologie « ' + name + ' » enregistrée'); } }); }
     else if (n === 'export') L.dl('topologie-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(S.net.toJSON(), null, 1), 'application/json');
     bar();
   }
@@ -128,13 +122,13 @@
     const all = L.store.get('net:saved', {}); const names = Object.keys(all).sort((a, b) => all[b].t - all[a].t);
     const s = document.getElementById('nside');
     s.innerHTML = '<header>Topologies enregistrées<span class="sp"></span><button type="button" class="lb-btn" data-o="close">Fermer</button></header><div class="body">' +
-      (names.length ? names.map((n) => '<div class="lb-check"><div style="flex:1"><b>' + esc(n) + '</b><div class="why">' + new Date(all[n].t).toLocaleString('fr-FR') + ' · ' + all[n].topo.devices.length + ' équipements</div></div><button type="button" class="lb-btn" data-o="load" data-k="' + esc(n) + '">Ouvrir</button><button type="button" class="lb-btn" data-o="rm" data-k="' + esc(n) + '">' + ico('x', 'sm') + '</button></div>').join('') : '<p class="muted">Aucune topologie enregistrée. Utilise « Enregistrer ».</p>') + '</div>';
+      (names.length ? names.map((n) => '<div class="lb-check"><div style="flex:1"><b>' + esc(n) + '</b><div class="why">' + new Date(all[n].t).toLocaleString('fr-FR') + ', ' + all[n].topo.devices.length + ' équipements</div></div><button type="button" class="lb-btn" data-o="load" data-k="' + esc(n) + '">Ouvrir</button><button type="button" class="lb-btn" data-o="rm" data-k="' + esc(n) + '">' + ico('x', 'sm') + '</button></div>').join('') : '<p class="muted">Aucune topologie enregistrée. Utilise « Enregistrer ».</p>') + '</div>';
     s.onclick = (e) => {
       const t = e.target.closest('[data-o]'); if (!t) return;
       const o = t.getAttribute('data-o'), k = t.getAttribute('data-k');
       if (o === 'close') side();
       else if (o === 'load') { S.net = new E.Net(JSON.parse(JSON.stringify(all[k].topo))); S.cons = {}; S.terms = {}; S.sel = null; fit(); changed(); side(); }
-      else if (o === 'rm' && confirm('Supprimer « ' + k + ' » ?')) { delete all[k]; L.store.set('net:saved', all); openDialog(); }
+      else if (o === 'rm') API.demande('Supprimer cette topologie ?', '« ' + esc(k) + ' » sera effacée de cet appareil.', 'Supprimer', true).then((oui) => { if (oui) { delete all[k]; L.store.set('net:saved', all); openDialog(); } });
     };
   }
 
@@ -226,7 +220,7 @@
     // paquets du mode simulation
     h += simLayer();
     h += '</g>';
-    if (!net.devices.length) h += '<text x="50%" y="55%" text-anchor="middle" style="fill:var(--mut);font:14px var(--sans)">Glisse un équipement depuis la palette, ou touche-le pour l’ajouter.</text>';
+    if (!net.devices.length) h += '<svg x="84" y="0" width="calc(100% - 84px)" height="100%" overflow="visible"><text x="50%" y="45%" text-anchor="middle" class="lb-vide"><tspan x="50%">Touche un équipement</tspan><tspan x="50%" dy="24">à gauche pour l’ajouter.</tspan></text></svg>';
     svg.innerHTML = h;
   }
   function deviceSub(d) {
@@ -240,7 +234,7 @@
     const cv = document.getElementById('ncv'), svg = document.getElementById('nsvg');
     const ptrs = new Map(); let drag = null, pinch = null;
     cv.querySelector('.lb-zoom').onclick = (e) => {
-      const z = e.target.getAttribute('data-z'); if (!z) return;
+      const zb = e.target.closest('[data-z]'), z = zb && zb.getAttribute('data-z'); if (!z) return;
       if (z === 'fit') { S.userView = false; fit(); } else zoomAt(z === 'in' ? 1.25 : 0.8, cvRect().width / 2, cvRect().height / 2);
       draw();
     };
@@ -311,9 +305,10 @@
   function tip(t) { const el = document.getElementById('ntip'); if (!el) return; el.hidden = !t; el.textContent = t || ''; }
   function delSel() {
     if (!S.sel) return API.toast('Sélectionne un équipement ou un câble');
-    if (S.sel.type === 'dev') { const d = S.net.dev(S.sel.id); if (!confirm('Supprimer ' + d.name + ' et ses câbles ?')) return; S.net.removeDevice(d.id); delete S.cons[d.id]; delete S.terms[d.id]; }
-    else S.net.disconnect(S.sel.id);
-    S.sel = null; changed(); side();
+    const fin = () => { S.sel = null; changed(); side(); };
+    if (S.sel.type !== 'dev') { S.net.disconnect(S.sel.id); return fin(); }
+    const d = S.net.dev(S.sel.id);
+    API.demande('Supprimer ' + d.name + ' ?', 'Ses câbles et sa configuration disparaissent aussi.', 'Supprimer', true).then((oui) => { if (oui && S) { S.net.removeDevice(d.id); delete S.cons[d.id]; delete S.terms[d.id]; fin(); } });
   }
 
   /* ---------------- câblage ---------------- */
@@ -334,10 +329,10 @@
     const pop = (ports, cb) => {
       closePop();
       const r = cvRect(); const div = document.createElement('div'); div.id = 'nportpop';
-      div.style.cssText = 'position:absolute;z-index:5;background:var(--s1);border:1px solid var(--l2);border-radius:var(--r);padding:8px;max-width:330px;max-height:240px;overflow:auto;box-shadow:0 8px 24px var(--shade)';
-      div.style.left = Math.min(r.width - 340, Math.max(6, e.clientX - r.left + 10)) + 'px';
-      div.style.top = Math.min(r.height - 200, Math.max(6, e.clientY - r.top - 10)) + 'px';
-      div.innerHTML = '<div style="font:700 12px var(--sans);color:var(--mut);margin-bottom:4px">Port de ' + esc(d.name) + '</div><div class="lb-ports">' +
+      div.className = 'lb-portpop'; void r;
+      div.style.left = Math.min(innerWidth - 312, Math.max(12, e.clientX + 10)) + 'px';
+      div.style.top = Math.min(innerHeight - 220, Math.max(12, e.clientY - 10)) + 'px';
+      div.innerHTML = '<b>Port de ' + esc(d.name) + '</b><div class="lb-ports">' +
         S.net.ports(d).filter((p) => !/^(Radio|Wireless)/.test(p)).map((p) => '<button type="button" data-p="' + p + '"' + (free.indexOf(p) < 0 ? ' class="used"' : '') + '>' + esc(E.shortIf(p)) + '</button>').join('') + '</div>';
       div.onclick = (ev) => { const b = ev.target.closest('[data-p]'); if (b) { closePop(); cb(b.getAttribute('data-p')); } };
       document.getElementById('ncv').appendChild(div);
@@ -374,13 +369,14 @@
     tabs.push(['ports', 'Ports']);
     if (S.simOn) tabs.push(['sim', 'Simulation']);
     let tab = S.tab[d.id] || tabs[0][0]; if (!tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
-    s.innerHTML = '<header>' + esc(TYPES[d.type].label) + ' · ' + esc(d.name) + '<span class="sp"></span></header><div class="lb-tabs">' + tabs.map((t) => '<button type="button" data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div><div class="body" id="nsb" style="padding:0;display:flex;flex-direction:column"></div>';
+    s.innerHTML = '<header>' + esc(d.name) + ' <small>' + esc(TYPES[d.type].label) + '</small></header><div class="lb-tabs">' + tabs.map((t) => '<button type="button" data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div><div class="body nu" id="nsb"></div>'; S.v.nomme(S.vc + 1, d.name);
     s.querySelector('.lb-tabs').onclick = (e) => { const t = e.target.closest('[data-tab]'); if (t) { S.tab[d.id] = t.getAttribute('data-tab'); side(); } };
     const body = document.getElementById('nsb');
     ({ lnx: lnxTab, cli: cliTab, desk: deskTab, ip: ipTab, srv: srvTab, wifi: wifiTab, fw: fwTab, ap: apTab, cloud: cloudTab, ports: portsTab, sim: (b) => simPanel(b, true) })[tab](body, d);
   }
   function helpPanel(s) {
-    s.innerHTML = '<header>Mode d’emploi</header><div class="body" style="font-size:13.5px;line-height:1.6">' +
+    S.v.nomme(S.vc + 1, 'Aide');
+    s.innerHTML = '<header>Mode d’emploi</header><div class="body">' +
       '<p><b>Ajouter</b> : glisse un équipement de la palette (ou touche-le).<br><b>Câbler</b> : bouton « Câbler » (touche C), clique deux équipements et choisis les ports.<br><b>Configurer</b> : clique un équipement → CLI (switch, routeur, pare-feu) ou Invite de commandes / Configuration IP (PC, serveur).<br><b>Déplacer</b> : glisse un équipement ; glisse le fond pour te déplacer ; molette ou pincement pour zoomer.<br><b>Supprimer</b> : sélection puis Suppr.</p>' +
       '<p><b>Mode simulation</b> : après un ping, un tracert ou un DHCP, regarde les trames voyager étape par étape (MAC, IP, VLAN, TTL) et la raison exacte d’une perte.</p>' +
       '<p class="muted">Simulation pédagogique : un sous-ensemble des commandes Cisco IOS, pas un vrai IOS. Les points sur les câbles : vert = port actif, rouge = inactif (survole pour la raison).</p></div>';
@@ -388,8 +384,8 @@
   function linkPanel(s) {
     const l = S.net.links.find((x) => x.id === S.sel.id); if (!l) { S.sel = null; return side(); }
     const a = S.net.dev(l.a.dev), b = S.net.dev(l.b.dev); const sa = S.net.portState(a, l.a.port), sb = S.net.portState(b, l.b.port);
-    const pr = S.net.hasProbe(l.id);
-    s.innerHTML = '<header>Câble ' + (l.kind === 'wifi' ? 'Wi-Fi' : 'Ethernet') + '</header><div class="body"><div class="lb-kv"><span>Extrémité A</span><b>' + esc(a.name + ' ' + l.a.port) + '</b><span>État</span><b class="' + (sa.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sa.up ? 'actif' : sa.reason) + '</b><span>Extrémité B</span><b>' + esc(b.name + ' ' + l.b.port) + '</b><span>État</span><b class="' + (sb.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sb.up ? 'actif' : sb.reason) + '</b></div><p style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn' + (pr ? ' on' : '') + '" id="nprobe">' + ico('search', 'sm') + (pr ? 'Retirer la sonde' : 'Poser une sonde (capture)') + '</button><button type="button" class="lb-btn warn" id="ndl">' + ico('x', 'sm') + 'Supprimer ce câble</button></p></div>';
+    const pr = S.net.hasProbe(l.id); S.v.nomme(S.vc + 1, 'Câble');
+    s.innerHTML = '<header>Câble ' + (l.kind === 'wifi' ? 'Wi-Fi' : 'Ethernet') + '</header><div class="body"><div class="lb-kv"><span>Extrémité A</span><b>' + esc(a.name + ' ' + l.a.port) + '</b><span>État</span><b class="' + (sa.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sa.up ? 'actif' : sa.reason) + '</b><span>Extrémité B</span><b>' + esc(b.name + ' ' + l.b.port) + '</b><span>État</span><b class="' + (sb.up ? 'lb-status ok' : 'lb-status ko') + '">' + esc(sb.up ? 'actif' : sb.reason) + '</b></div><p class="lb-actions"><button type="button" class="lb-btn' + (pr ? ' on' : '') + '" id="nprobe">' + ico('search', 'sm') + (pr ? 'Retirer la sonde' : 'Poser une sonde (capture)') + '</button><button type="button" class="lb-btn warn" id="ndl">' + ico('x', 'sm') + 'Supprimer ce câble</button></p></div>';
     document.getElementById('ndl').onclick = delSel;
     document.getElementById('nprobe').onclick = () => { S.net.setProbe(l.id, !pr); save(); draw(); bar(); if (!pr && !S.capOpen) { S.capOpen = true; capDock(); } side(); };
   }
@@ -448,7 +444,7 @@
     if (!S.capOpen) { if (dock) dock.remove(); g.classList.remove('capopen'); S.wire = null; bar(); return; }
     if (!dock) {
       dock = document.createElement('section'); dock.className = 'lb-panel wr-dock'; dock.id = 'ndock';
-      dock.innerHTML = '<header>Capture' + '<span class="sp"></span><span id="ndockn" style="text-transform:none;letter-spacing:0;font-weight:500"></span><button type="button" class="lb-btn" id="ndockx">Fermer</button></header><div class="body" style="padding:0" id="nwire"></div>';
+      dock.innerHTML = '<header>Capture' + '<span class="sp"></span><small id="ndockn"></small><button type="button" class="lb-btn" id="ndockx">Fermer</button></header><div class="body nu" id="nwire"></div>';
       g.appendChild(dock); g.classList.add('capopen');
       document.getElementById('ndockx').onclick = () => { S.capOpen = false; capDock(); };
       const names = (r) => { const a = S.net.dev(r.from), b = S.net.dev(r.to); return (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); };
@@ -461,7 +457,7 @@
   /* ---------------- formulaires des hôtes ---------------- */
   function ipTab(body, d) {
     const c = d.cfg;
-    body.innerHTML = '<div style="padding:12px"><div class="lb-form">' +
+    body.innerHTML = '<div class="lb-dedans"><div class="lb-form">' +
       '<label>Nom</label><input class="lb-in" id="fname" value="' + esc(d.name) + '">' +
       '<label>Mode</label><div><label><input type="radio" name="fm" value="static"' + (c.dhcp ? '' : ' checked') + '> Statique</label> &nbsp; <label><input type="radio" name="fm" value="dhcp"' + (c.dhcp ? ' checked' : '') + '> DHCP</label></div>' +
       '<label>Adresse IPv4</label><input class="lb-in mono" id="fip" value="' + esc(c.ip) + '" placeholder="192.168.1.10 ou 192.168.1.10/24"' + (c.dhcp ? ' disabled' : '') + '>' +
@@ -514,21 +510,21 @@
   function srvTab(body, d) {
     if (d.cfg.linux && window.LinuxBridge) {
       const sv = window.LinuxBridge.adapter.services(S.net, d);
-      body.innerHTML = '<div style="padding:12px;overflow:auto"><h4 style="margin:0 0 6px">Serveur Debian (Linux)</h4><p class="lb-note" style="margin-top:0">Les services sont pilotés depuis l’onglet <b>Terminal Linux</b> (systemctl, fichiers de configuration, pare-feu). État actuel :</p><ul style="font-size:13.5px;margin:6px 0">' +
+      body.innerHTML = '<div class="lb-dedans"><h4>Serveur Debian (Linux)</h4><p class="lb-note">Les services sont pilotés depuis l’onglet <b>Terminal Linux</b> (systemctl, fichiers de configuration, pare-feu). État actuel :</p><ul class="rt">' +
         [['dhcp', 'DHCP (isc-dhcp-server)'], ['dns', 'DNS (bind9)'], ['http', 'Web HTTP (apache2 / nginx)'], ['https', 'Web HTTPS'], ['ssh', 'SSH']].map(([k, l]) => '<li>' + (sv[k] ? '✅ ' : '⬜ ') + l + '</li>').join('') + '</ul>' +
         '<p><button type="button" class="lb-btn warn" id="lnxoff">Revenir au serveur simplifié</button></p></div>';
-      body.querySelector('#lnxoff').onclick = () => { if (!confirm('Supprimer le système Debian de ce serveur ? Sa configuration Linux sera perdue.')) return; delete d.cfg.linux; delete d.cfg.os; S.tab[d.id] = 'srv'; S.net.invalidate(); changed(); side(); };
+      body.querySelector('#lnxoff').onclick = () => { API.demande('Supprimer Debian ?', 'La configuration Linux de ce serveur sera perdue.', 'Supprimer', true).then((oui) => { if (oui && S) { delete d.cfg.linux; delete d.cfg.os; S.tab[d.id] = 'srv'; S.net.invalidate(); changed(); side(); } }); };
       return;
     }
     const c = d.cfg; const SV = [['http', 'Web HTTP (80)'], ['https', 'Web HTTPS (443)'], ['dns', 'DNS (53)'], ['dhcp', 'DHCP (67)'], ['ssh', 'SSH (22)'], ['ftp', 'FTP (21)'], ['smtp', 'SMTP (25)'], ['mqtt', 'MQTT (1883)'], ['mqtts', 'MQTT TLS (8883)'], ['mysql', 'MariaDB (3306)'], ['modbus', 'Modbus TCP (502)']];
-    let h = '<div style="padding:12px;overflow:auto"><h4 style="margin:0 0 6px">Services actifs</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13.5px">' +
+    let h = '<div class="lb-dedans"><h4>Services actifs</h4><div class="lb-svc">' +
       SV.map(([k, l]) => '<label><input type="checkbox" data-sv="' + k + '"' + (c.services[k] ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>';
-    h += '<h4 style="margin:14px 0 6px">Enregistrements DNS</h4><table class="lb-fw" style="width:100%"><tr><th>Nom</th><th>Adresse</th><th></th></tr>' + (c.dnsRecords || []).map((r, i) => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.ip) + '</td><td><button type="button" class="lb-btn" data-dnsrm="' + i + '">×</button></td></tr>').join('') +
+    h += '<h4>Enregistrements DNS</h4><table class="lb-fw"><tr><th>Nom</th><th>Adresse</th><th></th></tr>' + (c.dnsRecords || []).map((r, i) => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.ip) + '</td><td><button type="button" class="lb-btn" data-dnsrm="' + i + '" aria-label="Supprimer">' + ico('x', 'sm') + '</button></td></tr>').join('') +
       '<tr><td><input id="dnn" placeholder="www.lab.local"></td><td><input id="dni" placeholder="192.168.1.10"></td><td><button type="button" class="lb-btn" id="dnadd">+</button></td></tr></table>';
-    h += '<h4 style="margin:14px 0 6px">Pools DHCP <small class="muted">(service DHCP)</small></h4><table class="lb-fw" style="width:100%"><tr><th>Nom</th><th>Passerelle</th><th>DNS</th><th>Début</th><th>Masque</th><th>Max</th><th></th></tr>' +
+    h += '<h4>Pools DHCP <small class="muted">(service DHCP)</small></h4><table class="lb-fw"><tr><th>Nom</th><th>Passerelle</th><th>DNS</th><th>Début</th><th>Masque</th><th>Max</th><th></th></tr>' +
       (c.dhcpPools || []).map((p, i) => '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.gw) + '</td><td>' + esc(p.dns) + '</td><td>' + esc(p.start) + '</td><td>' + esc(p.mask) + '</td><td>' + esc(p.max) + '</td><td><button type="button" class="lb-btn" data-plrm="' + i + '">×</button></td></tr>').join('') +
       '<tr>' + ['pn', 'pg', 'pd', 'ps', 'pm', 'px'].map((k, i) => '<td><input id="' + k + '" placeholder="' + ['LAN', '192.168.1.1', '192.168.1.5', '192.168.1.100', '255.255.255.0', '50'][i] + '"></td>').join('') + '<td><button type="button" class="lb-btn" id="pladd">+</button></td></tr></table></div>';
-    if (window.LinuxBridge && window.TermCore && window.TermCore.mount) h = '<div style="padding:12px 12px 0"><p class="lb-note" style="margin:0">Serveur simplifié (cases à cocher). Pour un vrai serveur Debian (dhcpd.conf, zones bind9, Apache, pare-feu…) : <button type="button" class="lb-btn pri" id="lnxon">Installer Debian sur ce serveur</button></p></div>' + h;
+    if (window.LinuxBridge && window.TermCore && window.TermCore.mount) h = '<div class="lb-dedans"><p class="lb-note">Serveur simplifié (cases à cocher). Pour un vrai serveur Debian (dhcpd.conf, zones bind9, Apache, pare-feu…) : <button type="button" class="lb-btn pri" id="lnxon">Installer Debian sur ce serveur</button></p></div>' + h;
     body.innerHTML = h;
     const on = body.querySelector('#lnxon'); if (on) on.onclick = () => { window.LinuxBridge.create(d); S.tab[d.id] = 'lnx'; S.net.invalidate(); changed(); side(); API.toast('Debian installé : onglet Terminal Linux'); };
     body.onchange = (e) => { const k = e.target.getAttribute('data-sv'); if (k) { c.services[k] = e.target.checked; S.net.invalidate(); changed(); } };
@@ -546,16 +542,16 @@
   }
   function wifiTab(body, d) {
     const w = d.cfg.wifi || (d.cfg.wifi = { ssid: '', key: '' });
-    body.innerHTML = '<div style="padding:12px"><div class="lb-form"><label>SSID</label><input class="lb-in" id="wss" value="' + esc(w.ssid) + '"><label>Clé WPA2</label><input class="lb-in" id="wkey" type="password" value="' + esc(w.key) + '"></div><p><button type="button" class="lb-btn pri" id="wok">Se connecter</button></p><p class="lb-note">Câble le portable au point d’accès avec l’outil « Câbler » : la liaison n’est active que si le SSID et la clé correspondent.</p></div>';
+    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label>SSID</label><input class="lb-in" id="wss" value="' + esc(w.ssid) + '"><label>Clé WPA2</label><input class="lb-in" id="wkey" type="password" value="' + esc(w.key) + '"></div><p><button type="button" class="lb-btn pri" id="wok">Se connecter</button></p><p class="lb-note">Câble le portable au point d’accès avec l’outil « Câbler » : la liaison n’est active que si le SSID et la clé correspondent.</p></div>';
     body.querySelector('#wok').onclick = () => { w.ssid = body.querySelector('#wss').value; w.key = body.querySelector('#wkey').value; S.net.invalidate(); changed(); side(); API.toast('Paramètres Wi-Fi enregistrés'); };
   }
   function apTab(body, d) {
     // plusieurs SSID, chacun éventuellement associé à un VLAN (le port filaire devient alors un trunk 802.1Q)
     const list = S.net.apSsids(d).map((x) => Object.assign({}, x));
-    const row = (x, i) => '<tr><td><input data-s="' + i + '" data-k="ssid" value="' + esc(x.ssid) + '" aria-label="SSID"></td><td><input data-s="' + i + '" data-k="key" value="' + esc(x.key || '') + '" placeholder="ouvert" aria-label="Clé WPA2"></td><td><input data-s="' + i + '" data-k="vlan" value="' + esc(x.vlan || '') + '" placeholder="—" style="width:60px" aria-label="VLAN"></td><td><button type="button" class="lb-btn" data-rm="' + i + '" aria-label="Supprimer ce SSID">×</button></td></tr>';
-    body.innerHTML = '<div style="padding:12px;overflow:auto"><div class="lb-form"><label>Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"><label>VLAN natif</label><input class="lb-in" id="anat" value="' + esc(d.cfg.native || 1) + '" style="max-width:90px"></div>' +
-      '<h4 style="margin:14px 0 6px">SSID diffusés</h4><table class="lb-fw" style="width:100%"><tr><th>SSID</th><th>Clé WPA2</th><th>VLAN</th><th></th></tr>' + list.map(row).join('') + '</table>' +
-      '<p style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn" id="aadd">Ajouter un SSID</button><button type="button" class="lb-btn pri" id="aok">Appliquer</button></p>' +
+    const row = (x, i) => '<tr><td><input data-s="' + i + '" data-k="ssid" value="' + esc(x.ssid) + '" aria-label="SSID"></td><td><input data-s="' + i + '" data-k="key" value="' + esc(x.key || '') + '" placeholder="ouvert" aria-label="Clé WPA2"></td><td><input data-s="' + i + '" data-k="vlan" value="' + esc(x.vlan || '') + '" placeholder="—" style="width:60px" aria-label="VLAN"></td><td><button type="button" class="lb-btn" data-rm="' + i + '" aria-label="Supprimer ce SSID">' + ico('x', 'sm') + '</button></td></tr>';
+    body.innerHTML = '<div class="lb-dedans"><div class="lb-form"><label>Nom</label><input class="lb-in" id="anm" value="' + esc(d.name) + '"><label>VLAN natif</label><input class="lb-in" id="anat" value="' + esc(d.cfg.native || 1) + '" style="max-width:90px"></div>' +
+      '<h4>SSID diffusés</h4><table class="lb-fw"><tr><th>SSID</th><th>Clé WPA2</th><th>VLAN</th><th></th></tr>' + list.map(row).join('') + '</table>' +
+      '<p class="lb-actions"><button type="button" class="lb-btn" id="aadd">Ajouter un SSID</button><button type="button" class="lb-btn pri" id="aok">Appliquer</button></p>' +
       '<p class="lb-note">Sans VLAN, l’AP fait simplement le pont entre le Wi-Fi et son port filaire. Dès qu’un SSID a un <b>VLAN</b>, l’AP étiquette les trames en 802.1Q : le port du switch en face doit être en <b>trunk</b>. Un SSID sans VLAN utilise alors le VLAN natif.</p></div>';
     const read = () => { body.querySelectorAll('[data-s]').forEach((el) => { const x = list[+el.getAttribute('data-s')]; const k = el.getAttribute('data-k'); x[k] = k === 'vlan' ? (el.value.trim() ? +el.value.trim() : null) : el.value; }); };
     body.onclick = (e) => {
@@ -576,9 +572,9 @@
   }
   function cloudTab(body, d) {
     const ifs = TYPES.cloud.ports;
-    body.innerHTML = '<div style="padding:12px;overflow:auto"><p class="lb-note" style="margin-top:0">« Internet » simule le fournisseur d’accès : il répond pour <b>8.8.8.8</b> (DNS) et <b>www.exemple.com</b> (93.184.216.34, web) et <b>ignore les adresses privées</b> (il faut le NAT).</p><table class="lb-fw" style="width:100%"><tr><th>Interface</th><th>Adresse</th><th>Masque</th></tr>' +
+    body.innerHTML = '<div class="lb-dedans"><p class="lb-note">« Internet » simule le fournisseur d’accès : il répond pour <b>8.8.8.8</b> (DNS) et <b>www.exemple.com</b> (93.184.216.34, web) et <b>ignore les adresses privées</b> (il faut le NAT).</p><table class="lb-fw"><tr><th>Interface</th><th>Adresse</th><th>Masque</th></tr>' +
       ifs.map((p) => { const c = d.cfg.ifaces[p] || {}; return '<tr><td>' + p + '</td><td><input data-ci="' + p + '" data-k="ip" value="' + esc(c.ip || '') + '"></td><td><input data-ci="' + p + '" data-k="mask" value="' + esc(c.mask || '') + '"></td></tr>'; }).join('') +
-      '</table><h4 style="margin:14px 0 6px">Routes du FAI vers vos blocs publics</h4><table class="lb-fw" style="width:100%"><tr><th>Réseau</th><th>Masque</th><th>Via</th><th></th></tr>' +
+      '</table><h4>Routes du FAI vers vos blocs publics</h4><table class="lb-fw"><tr><th>Réseau</th><th>Masque</th><th>Via</th><th></th></tr>' +
       d.cfg.routes.map((r, i) => '<tr><td>' + esc(r.net) + '</td><td>' + esc(r.mask) + '</td><td>' + esc(r.via) + '</td><td><button type="button" class="lb-btn" data-rrm="' + i + '">×</button></td></tr>').join('') +
       '<tr><td><input id="rn" placeholder="198.51.100.0"></td><td><input id="rm" placeholder="255.255.255.0"></td><td><input id="rv" placeholder="203.0.113.2"></td><td><button type="button" class="lb-btn" id="radd">+</button></td></tr></table><p><button type="button" class="lb-btn pri" id="cok">Appliquer</button></p></div>';
     body.onclick = (e) => {
@@ -590,9 +586,9 @@
   function fwTab(body, d) {
     const rules = d.cfg.fw.rules; const ifs = ['any'].concat(TYPES.firewall.ports);
     const sel = (k, i, opts, v) => '<select data-r="' + i + '" data-k="' + k + '">' + opts.map((o) => '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
-    body.innerHTML = '<div style="padding:10px;overflow:auto"><p class="lb-note" style="margin-top:0">Pare-feu <b>à états</b> : les règles sont lues dans l’ordre, la première qui correspond s’applique ; <b>tout le reste est refusé</b>. Les réponses d’une connexion autorisée repassent automatiquement. Adresses : <span class="lb-k">any</span>, <span class="lb-k">192.168.1.0/24</span> ou <span class="lb-k">10.0.0.5</span>. Les interfaces se configurent dans la CLI.</p>' +
-      '<table class="lb-fw" style="width:100%"><tr><th>#</th><th>Entrée</th><th>Proto</th><th>Source</th><th>Destination</th><th>Port</th><th>Action</th><th></th></tr>' +
-      rules.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + sel('in', i, ifs, r.in || 'any') + '</td><td>' + sel('proto', i, ['any', 'tcp', 'udp', 'icmp'], r.proto || 'any') + '</td><td><input data-r="' + i + '" data-k="src" value="' + esc(r.src || 'any') + '"></td><td><input data-r="' + i + '" data-k="dst" value="' + esc(r.dst || 'any') + '"></td><td><input data-r="' + i + '" data-k="port" value="' + esc(r.port || 'any') + '" style="width:54px"></td><td>' + sel('action', i, ['allow', 'deny'], r.action) + '</td><td style="white-space:nowrap"><button type="button" class="lb-btn" data-up="' + i + '">↑</button><button type="button" class="lb-btn" data-rm="' + i + '">×</button></td></tr>').join('') +
+    body.innerHTML = '<div class="lb-dedans"><p class="lb-note">Pare-feu <b>à états</b> : les règles sont lues dans l’ordre, la première qui correspond s’applique ; <b>tout le reste est refusé</b>. Les réponses d’une connexion autorisée repassent automatiquement. Adresses : <span class="lb-k">any</span>, <span class="lb-k">192.168.1.0/24</span> ou <span class="lb-k">10.0.0.5</span>. Les interfaces se configurent dans la CLI.</p>' +
+      '<table class="lb-fw"><tr><th>#</th><th>Entrée</th><th>Proto</th><th>Source</th><th>Destination</th><th>Port</th><th>Action</th><th></th></tr>' +
+      rules.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + sel('in', i, ifs, r.in || 'any') + '</td><td>' + sel('proto', i, ['any', 'tcp', 'udp', 'icmp'], r.proto || 'any') + '</td><td><input data-r="' + i + '" data-k="src" value="' + esc(r.src || 'any') + '"></td><td><input data-r="' + i + '" data-k="dst" value="' + esc(r.dst || 'any') + '"></td><td><input data-r="' + i + '" data-k="port" value="' + esc(r.port || 'any') + '" style="width:54px"></td><td>' + sel('action', i, ['allow', 'deny'], r.action) + '</td><td style="white-space:nowrap"><button type="button" class="lb-btn" data-up="' + i + '">↑</button><button type="button" class="lb-btn" data-rm="' + i + '" aria-label="Supprimer">' + ico('x', 'sm') + '</button></td></tr>').join('') +
       '</table><p><button type="button" class="lb-btn" id="fwadd">' + ico('check', 'sm') + 'Ajouter une règle</button></p></div>';
     body.onchange = (e) => { const i = e.target.getAttribute('data-r'); if (i == null) return; let v = e.target.value.trim(); const k = e.target.getAttribute('data-k'); if ((k === 'src' || k === 'dst') && v !== 'any' && !A.cidr(v.includes('/') ? v : v + '/32')) { API.toast('Adresse invalide : ' + v); return side(); } rules[+i][k] = v; S.net.invalidate(); changed(); };
     body.onclick = (e) => {
@@ -608,7 +604,7 @@
       const extra = d.type === 'switch' ? (c.mode === 'trunk' ? 'trunk' + (c.allowed ? ' ' + CLI.vstr(c.allowed) : '') : 'VLAN ' + (c.access || 1)) : (c.ip ? c.ip + '/' + A.maskStr2len(c.mask) : '');
       return '<tr><td>' + esc(E.shortIf(p)) + '</td><td class="' + (st.up ? 'lb-status ok' : 'lb-status ko') + '">' + (st.up ? 'actif' : esc(st.reason)) + '</td><td>' + (ln ? esc(S.net.dev(ln.peer.dev).name + ' ' + E.shortIf(ln.peer.port)) : '—') + '</td><td>' + esc(extra) + '</td><td class="mono">' + E.macDot(S.net.macOfPort(d, p)) + '</td></tr>';
     });
-    body.innerHTML = '<div style="padding:10px;overflow:auto"><table class="lb-fw" style="width:100%"><tr><th>Port</th><th>État</th><th>Relié à</th><th>Config</th><th>MAC</th></tr>' + rows.join('') + '</table></div>';
+    body.innerHTML = '<div class="lb-dedans"><table class="lb-fw"><tr><th>Port</th><th>État</th><th>Relié à</th><th>Config</th><th>MAC</th></tr>' + rows.join('') + '</table></div>';
   }
 
   /* ============================== mode simulation ============================== */
@@ -670,33 +666,33 @@
     for (const e of st) {
       if (e.kind === 'tx') {
         const a = devPos(e.from.dev), b = devPos(e.to.dev); const k = frameKind(e.frame);
-        h += '<g class="lb-pkt"><line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (PKT[k] || '#fff') + '" stroke-width="3.5" opacity=".55"/>' +
-          '<rect x="' + ((a.x + b.x) / 2 - 11) + '" y="' + ((a.y + b.y) / 2 - 8) + '" width="22" height="16" rx="3" fill="' + (PKT[k] || '#fff') + '"><animate attributeName="x" from="' + (a.x - 11) + '" to="' + ((a.x + b.x) / 2 - 11) + '" dur="0.35s"/><animate attributeName="y" from="' + (a.y - 8) + '" to="' + ((a.y + b.y) / 2 - 8) + '" dur="0.35s"/></rect>' +
-          '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 + 4) + '" text-anchor="middle" style="font:700 9px var(--mono);fill:#05060b">' + k.toUpperCase().slice(0, 4) + '</text></g>';
+        h += '<g class="lb-pkt"><line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (PKT[k] || 'var(--tx)') + '" stroke-width="3.5" opacity=".55"/>' +
+          '<rect x="' + ((a.x + b.x) / 2 - 11) + '" y="' + ((a.y + b.y) / 2 - 8) + '" width="22" height="16" rx="3" fill="' + (PKT[k] || 'var(--tx)') + '"><animate attributeName="x" from="' + (a.x - 11) + '" to="' + ((a.x + b.x) / 2 - 11) + '" dur="0.35s"/><animate attributeName="y" from="' + (a.y - 8) + '" to="' + ((a.y + b.y) / 2 - 8) + '" dur="0.35s"/></rect>' +
+          '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 + 4) + '" text-anchor="middle" style="font:700 9px var(--mono);fill:var(--bg)">' + k.toUpperCase().slice(0, 4) + '</text></g>';
       } else if (e.kind === 'drop') {
         const p = devPos(e.at);
-        h += '<g><circle cx="' + (p.x + 26) + '" cy="' + (p.y - 24) + '" r="11" fill="#ef4444"/><path d="M' + (p.x + 21) + ' ' + (p.y - 29) + 'l10 10M' + (p.x + 31) + ' ' + (p.y - 29) + 'l-10 10" stroke="#fff" stroke-width="2.5"/></g>';
+        h += '<g><circle cx="' + (p.x + 26) + '" cy="' + (p.y - 24) + '" r="11" fill="var(--bad)"/><path d="M' + (p.x + 21) + ' ' + (p.y - 29) + 'l10 10M' + (p.x + 31) + ' ' + (p.y - 29) + 'l-10 10" stroke="#fff" stroke-width="2.5"/></g>';
       }
     }
     return h;
   }
   function simPanel(host, inTab) {
     const wrap = inTab ? host : host;
-    wrap.innerHTML = (inTab ? '' : '<header>Mode simulation<span class="sp"></span></header>') + '<div class="body" id="nsimp" style="' + (inTab ? 'flex:1;overflow:auto' : '') + '"></div>';
+    wrap.innerHTML = (inTab ? '' : '<header>Mode simulation<span class="sp"></span></header>') + '<div class="body" id="nsimp"></div>';
     renderSimList(document.getElementById('nsimp'));
   }
   function renderSimList(box) {
     const st = steps();
-    if (!st.length) { box.innerHTML = '<p class="muted" style="font-size:13.5px">Lance un <b>ping</b>, un <b>tracert</b>, un <b>curl</b> ou une demande <b>DHCP</b> depuis un PC (ou un ping depuis la CLI) : chaque trame apparaîtra ici et sur la topologie.</p>'; return; }
-    let h = '<div class="lb-bar" style="margin-bottom:8px"><button type="button" class="lb-btn" data-s="first">⏮</button><button type="button" class="lb-btn" data-s="prev">◀</button><button type="button" class="lb-btn ' + (S.sim.timer ? 'on' : '') + '" data-s="play">' + (S.sim.timer ? '⏸ Pause' : '▶ Lecture') + '</button><button type="button" class="lb-btn" data-s="next">▶|</button><span class="sp"></span><span class="lb-status">étape ' + Math.max(0, S.sim.i + 1) + '/' + st.length + '</span></div>';
+    if (!st.length) { box.innerHTML = '<p class="muted">Lance un <b>ping</b>, un <b>tracert</b>, un <b>curl</b> ou une demande <b>DHCP</b> depuis un PC (ou un ping depuis la CLI) : chaque trame apparaîtra ici et sur la topologie.</p>'; return; }
+    let h = '<div class="lb-bar lb-sim"><button type="button" class="lb-btn" data-s="first" aria-label="Revenir au début">' + ico('reset', 'sm') + '</button><button type="button" class="lb-btn" data-s="prev" aria-label="Étape précédente">' + ico('chev', 'sm g') + '</button><button type="button" class="lb-btn ' + (S.sim.timer ? 'on' : '') + '" data-s="play">' + (S.sim.timer ? ico('pause', 'sm') + 'Pause' : ico('play', 'sm') + 'Lecture') + '</button><button type="button" class="lb-btn" data-s="next" aria-label="Étape suivante">' + ico('chev', 'sm') + '</button><span class="sp"></span><span class="lb-status">étape ' + Math.max(0, S.sim.i + 1) + '/' + st.length + '</span></div>';
     const drops = (S.sim.drops || []).filter((d) => d.reason);
     if (drops.length) h += '<div class="lb-diag">' + esc(drops[0].reason) + '</div>';
-    h += '<table class="lb-ev" style="width:100%"><tr><th>Ét.</th><th>De → vers</th><th>Contenu</th></tr>';
+    h += '<table class="lb-ev"><tr><th>Ét.</th><th>De → vers</th><th>Contenu</th></tr>';
     st.forEach((grp, i) => {
       for (const e of grp) {
         if (e.kind === 'note') continue;
         const who = e.kind === 'tx' ? esc(S.net.dev(e.from.dev) ? S.net.dev(e.from.dev).name : '?') + ' → ' + esc(S.net.dev(e.to.dev) ? S.net.dev(e.to.dev).name : '?') : esc((S.net.dev(e.at) || {}).name || '');
-        h += '<tr data-i="' + i + '" class="' + (i === S.sim.i ? 'cur' : '') + '"><td>' + (i + 1) + '</td><td>' + who + '</td><td class="' + (e.kind === 'drop' ? 'drop' : '') + '">' + esc(e.kind === 'drop' ? '✖ ' + e.reason : frameSummary(e.frame) + (e.frame && e.frame.vlan != null ? ' [VLAN ' + e.frame.vlan + ']' : '')) + '</td></tr>';
+        h += '<tr data-i="' + i + '" class="' + (i === S.sim.i ? 'cur' : '') + '"><td>' + (i + 1) + '</td><td>' + who + '</td><td class="' + (e.kind === 'drop' ? 'drop' : '') + '">' + esc(e.kind === 'drop' ? 'Perdue : ' + e.reason : frameSummary(e.frame) + (e.frame && e.frame.vlan != null ? ' [VLAN ' + e.frame.vlan + ']' : '')) + '</td></tr>';
       }
     });
     h += '</table>';
@@ -729,10 +725,10 @@
   function labPanel() {
     const box = document.getElementById('nlabb'); if (!box) return; const lab = S.lab;
     let h = '<h3>' + esc(lab.goal) + '</h3><div class="rt">' + md(lab.brief) + '</div>';
-    h += '<h4 style="margin:14px 0 4px">Critères de réussite</h4>';
+    h += '<h4>Critères de réussite</h4>';
     h += lab.checks.map((c, i) => { const r = S.checked && S.checked.res[i]; return '<div class="lb-check' + (r ? (r.ok ? ' ok' : ' ko') : '') + '"><span class="st"></span><div>' + esc(c[0]) + (r && !r.ok && r.why ? '<div class="why">' + esc(r.why) + '</div>' : '') + '</div></div>'; }).join('');
-    h += '<p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn pri" data-g="check">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" data-g="hint">' + ico('bulb', 'sm') + 'Indice ' + Math.min(S.hintN + 1, lab.hints.length) + '/' + lab.hints.length + '</button><button type="button" class="lb-btn" data-g="sol"' + (S.tried ? '' : ' disabled title="Disponible après une première vérification"') + '>' + ico('eye', 'sm') + 'Correction</button></p>';
-    if (S.hintN > 0) h += '<div class="call tip"><p>' + lab.hints.slice(0, S.hintN).map((x) => '💡 ' + esc(x)).join('<br>') + '</p></div>';
+    h += '<p class="lb-actions"><button type="button" class="lb-btn pri" data-g="check">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" data-g="hint">' + ico('bulb', 'sm') + 'Indice ' + Math.min(S.hintN + 1, lab.hints.length) + ' sur ' + lab.hints.length + '</button><button type="button" class="lb-btn" data-g="sol"' + (S.tried ? '' : ' disabled title="Disponible après une première vérification"') + '>' + ico('eye', 'sm') + 'Correction</button></p>';
+    if (S.hintN > 0) h += L.indices(lab.hints.slice(0, S.hintN));
     if (S.showSol) h += '<div class="call"><p><b>Correction</b></p><div class="rt">' + md(LABS.solText(lab)) + '</div><p>' + esc(lab.explain || '') + '</p></div>';
     if (S.checked && S.checked.ok) h += '<div class="call tip"><p><b>Lab réussi !</b> ' + esc(lab.explain || '') + '</p></div>';
     box.innerHTML = h;

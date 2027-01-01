@@ -217,11 +217,10 @@
   function hub(LX) {
     const done = LX.LABS.filter((l) => L.done('linux:' + l.id)).length;
     let h = L.head('Administration Linux', [['Linux', '#labo/linux']], '<a class="lb-btn" href="#labo/terminal">' + ico('keyboard', 'sm') + 'Terminal libre</a>');
-    h += '<p class="lead" style="margin-top:0">' + LX.LABS.length + ' labs sur un serveur Debian simulé : comptes et droits, services et journaux, scripts et cron, DHCP, DNS, Apache/Nginx, HTTPS, SSH, pare-feu. Chaque lab part d’une machine préparée ; la vérification lit l’état réel du système (et teste depuis un PC du réseau). <b>' + done + ' / ' + LX.LABS.length + '</b> réussis.</p>';
+    h += '<p class="lead">Un serveur Debian simulé, à administrer comme un vrai. Chaque lab part d’une machine préparée ; la vérification lit l’état réel du système et teste depuis un PC du réseau.' + (done ? ' Déjà ' + done + ' sur ' + LX.LABS.length + '.' : '') + '</p>';
     for (const cat of LX.CATS) {
       const L2 = LX.LABS.filter((l) => l.cat === cat); if (!L2.length) continue;
-      h += '<h3 style="margin:18px 0 6px">' + esc(cat) + '</h3><div class="tw"><table class="tbl" style="width:100%"><tbody>' +
-        L2.map((l) => '<tr><td><a href="#labo/linux/' + l.id + '"><b>' + esc(l.title) + '</b></a><br><small class="muted">' + esc(l.goal) + '</small></td><td style="width:1%;white-space:nowrap">' + API.lvlChip(l.lvl) + '</td><td style="width:1%;white-space:nowrap">' + (L.done('linux:' + l.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+      h += '<h2>' + esc(cat) + '</h2>' + L.missions(L2.map((l) => ({ key: 'linux:' + l.id, href: '#labo/linux/' + l.id, title: l.title, lvl: l.lvl, sub: l.goal, cours: L.store.get('linux:' + l.id) })), API.F('ardoise'));
     }
     h += '<p class="lb-note">Dans le terminal : <span class="lb-k">help</span> liste les commandes, <span class="lb-k">nano FICHIER</span> ouvre l’éditeur, <span class="lb-k">poste …</span> simule un PC du réseau, <span class="lb-k">avance 1j</span> fait passer le temps (cron). Un serveur Linux peut aussi être ajouté dans le simulateur réseau (onglet Services d’un serveur).</p>';
     API.setView(h, 'Administration Linux');
@@ -234,24 +233,25 @@
     if (st && st.snap) { t = new TC.TermSim(); t.restore(st.snap); } else t = LX.build(lab);
     S = { key, lab, LX, t, hist: (st && st.hist) || [], hint: 0, showSol: false, last: null, tries: 0 };
     let h = L.head(lab.title, [['Linux', '#labo/linux']], API.lvlChip(lab.lvl) + '<button type="button" class="lb-btn" id="lxreset">' + ico('reset', 'sm') + 'Machine neuve</button>');
-    h += '<div class="lb-code with-ex lx-lab" style="grid-template-rows:minmax(0,1fr)"><section class="lb-panel lb-ex"><header>Consignes<span class="sp"></span><span class="lb-status">' + esc(lab.cat) + '</span></header><div class="body" id="lxex"></div></section>';
-    h += '<section class="lb-panel" style="grid-column:span 2"><header>srv-ciel — Debian 12 (simulation)<span class="sp"></span><span class="lb-status">help · nano · poste</span></header><div class="body" id="lxterm" style="padding:0;display:flex;flex-direction:column;min-height:0"></div></section></div>';
+    h += '<div class="lb-code with-ex seul lx-lab"><section class="lb-panel lb-ex"><header>Consignes<span class="sp"></span><span class="lb-status">' + esc(lab.cat) + '</span></header><div class="body" id="lxex"></div></section>';
+    h += '<section class="lb-panel"><header>srv-ciel <small>Debian 12 simulé</small><span class="sp"></span><span class="lb-status aide">« help » liste les commandes</span></header><div class="body nu" id="lxterm"></div></section></div>';
     API.setView(h, lab.title);
+    L.volets(document.querySelector('.lb-code'), [['Consignes', '.lb-ex'], ['Terminal', '.lb-panel:last-child']]);
     S.term = TC.mount(document.getElementById('lxterm'), () => S.t, {
       welcome: 'Serveur Debian SIMULÉ — rien n’agit sur ton ordinateur. Utilisateur « etudiant » (sudo). « help » pour les commandes.\n',
       history: S.hist, onHistory: (hh) => { S.hist = hh; }, onExec: save,
     });
     setTimeout(() => S && S.term && S.term.focus(), 60);
-    document.getElementById('lxreset').onclick = () => { if (confirm('Repartir de la machine de départ du lab ? Toutes tes modifications sur ce serveur seront perdues.')) { L.store.set(key, undefined); L.mods.linux.leave(); open(LX, lab); } };
+    document.getElementById('lxreset').onclick = () => { API.demande('Repartir d’une machine neuve ?', 'Toutes tes modifications sur ce serveur seront perdues.', 'Repartir', true).then((oui) => { if (oui) { L.store.set(key, undefined); L.mods.linux.leave(); open(LX, lab); } }); };
     panel();
   }
   function panel() {
     const box = document.getElementById('lxex'); if (!box || !S) return;
     const lab = S.lab, r = S.last;
-    let h = '<div class="rt">' + API.md(lab.brief) + '</div><h4 style="margin:12px 0 4px">Critères</h4>';
+    let h = '<div class="rt">' + API.md(lab.brief) + '</div><h4>Critères</h4>';
     h += lab.checks.map((c, i) => '<div class="lb-check' + (r ? (r.res[i].ok ? ' ok' : ' ko') : '') + '"><span class="st" aria-hidden="true"></span><div>' + esc(c[0]) + (r && !r.res[i].ok && r.res[i].why ? '<div class="why">' + esc(r.res[i].why) + '</div>' : '') + '<span class="sr-only">' + (r ? (r.res[i].ok ? ' : réussi' : ' : à faire') : '') + '</span></div></div>').join('');
-    h += '<p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn pri" id="lxchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="lxhint"' + (S.hint >= lab.hints.length ? ' disabled' : '') + '>' + ico('bulb', 'sm') + 'Indice</button><button type="button" class="lb-btn" id="lxsol"' + (S.tries ? '' : ' disabled title="Vérifie au moins une fois"') + '>' + ico('eye', 'sm') + (S.showSol ? 'Masquer la solution' : 'Solution') + '</button></p>';
-    if (S.hint) h += '<div class="call tip"><p>' + lab.hints.slice(0, S.hint).map((x) => '💡 ' + esc(x)).join('<br>') + '</p></div>';
+    h += '<p class="lb-actions"><button type="button" class="lb-btn pri" id="lxchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="lxhint"' + (S.hint >= lab.hints.length ? ' disabled' : '') + '>' + ico('bulb', 'sm') + 'Indice</button><button type="button" class="lb-btn" id="lxsol"' + (S.tries ? '' : ' disabled title="Vérifie au moins une fois"') + '>' + ico('eye', 'sm') + (S.showSol ? 'Masquer la solution' : 'Solution') + '</button></p>';
+    if (S.hint) h += L.indices(lab.hints.slice(0, S.hint));
     if (r && r.ok) h += '<div class="call tip"><p><b>Réussi !</b> ' + esc(lab.explain || '') + '</p></div>';
     else if (S.showSol) h += '<div class="rt">' + API.md(S.LX.solText(lab)) + '</div><p class="lb-note">' + esc(lab.explain || '') + '</p>';
     box.innerHTML = h;

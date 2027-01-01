@@ -90,11 +90,11 @@
   function show(kind) {
     cur = { kind, ex: GEN[kind].make(), done: false };
     const st = L.store.get('gen:stats', {}); const s = st[kind] || { ok: 0, n: 0 };
-    let h = L.head('Générateur : ' + GEN[kind].label, [['Générateur']]);
-    h += '<div class="seg" style="margin-bottom:14px">' + Object.keys(GEN).map((k) => '<a href="#labo/gen/' + k + '" class="' + (k === kind ? 'on' : '') + '">' + GEN[k].label + '</a>').join('') + '</div>';
-    h += '<section class="card lb-gen"><div class="lb-status">Série : ' + s.ok + ' réussi(s) sur ' + s.n + '</div><div class="q rt">' + API.md(cur.ex.q) + '</div><div class="fields">' +
-      cur.ex.fields.map((f) => '<label for="g_' + f.k + '">' + esc(f.label) + '</label><span><input class="lb-in mono" id="g_' + f.k + '" autocomplete="off" inputmode="' + (f.type === 'ip' ? 'decimal' : f.type ? 'text' : 'decimal') + '" style="width:200px"> ' + esc(f.unit || '') + '</span>').join('') + '</div>' +
-      '<p style="margin-top:14px;display:flex;gap:8px"><button type="button" class="lb-btn pri" id="gok">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="gnext">' + ico('arrow', 'sm') + 'Nouvel exercice</button></p><div class="res" id="gres"></div></section>';
+    let h = L.head(GEN[kind].label, [['Générateur']]);
+    h += '<div class="seg">' + Object.keys(GEN).map((k) => '<a href="#labo/gen/' + k + '" class="' + (k === kind ? 'on' : '') + '">' + GEN[k].label + '</a>').join('') + '</div>';
+    h += '<section class="lb-gen"><div class="q">' + API.md(cur.ex.q) + '</div><div class="fields">' +
+      cur.ex.fields.map((f) => '<label for="g_' + f.k + '">' + esc(f.label) + '</label><span><input class="lb-in mono" id="g_' + f.k + '" autocomplete="off" inputmode="' + (f.type === 'ip' ? 'decimal' : f.type ? 'text' : 'decimal') + '" style="width:200px;max-width:100%"> ' + esc(f.unit || '') + '</span>').join('') + '</div>' +
+      '<div class="row" style="margin-top:var(--e5)"><button type="button" class="btn pri" id="gok">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="btn" id="gnext">Un autre</button><span class="lb-status">' + (s.n ? s.ok + ' sur ' + s.n + ' dans cette série' : '') + '</span></div><div class="res" id="gres"></div></section>';
     API.setView(h, 'Générateur');
     document.getElementById('gok').onclick = verify;
     document.getElementById('gnext').onclick = () => show(kind);
@@ -108,7 +108,7 @@
       const v = document.getElementById('g_' + f.k).value; const ok = checkField(f, v, ex.ans[f.k]); all = all && ok;
       document.getElementById('g_' + f.k).style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
       const exp = typeof ex.ans[f.k] === 'number' ? fr(ex.ans[f.k], 3) : ex.ans[f.k];
-      rows.push((ok ? '✔ ' : '✖ ') + f.label + ' : ' + (ok ? 'juste' : 'attendu ' + exp + (f.unit ? ' ' + f.unit : '')));
+      rows.push(f.label + ' : ' + (ok ? 'juste' : 'attendu ' + exp + (f.unit ? ' ' + f.unit : '')));
     }
     cur.done = true;
     const st = L.store.get('gen:stats', {}); const s = st[cur.kind] || (st[cur.kind] = { ok: 0, n: 0 }); s.n++; if (all) s.ok++; L.store.set('gen:stats', st);

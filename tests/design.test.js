@@ -1,5 +1,5 @@
-// Design « baie de brassage » (direction A) : contrastes WCAG des jetons dans les deux thèmes,
-// polices embarquées hors ligne, icônes, absence de l'ancienne palette violet/rose/orange.
+// Design « Le fil » : contrastes WCAG des jetons dans les deux thèmes, un seul système de couleurs,
+// polices embarquées hors ligne, icônes, absence des anciennes palettes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -15,7 +15,7 @@ function tokens(css, sel) {
     const before = css[i - 1];
     if (i > 0 && before !== '\n' && before !== '}' && before !== '\r') { i++; continue; }
     const end = css.indexOf('}', i);
-    for (const m of css.slice(i + sel.length + 1, end).matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase();
+    for (const m of css.slice(i + sel.length + 1, end).matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6}\b|var\(--[\w-]+\))/g)) out[m[1]] = m[2].toLowerCase();
     i = end;
   }
   return out;
@@ -28,13 +28,17 @@ const lum = (h) => {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-const col = (t, k) => (k[0] === '#' ? k : t[k]);
+// un jeton peut renvoyer à un autre : --d-pc: var(--f-bleu)
+const col = (t, k) => { let v = k[0] === '#' ? k : t[k]; for (let i = 0; i < 5 && v && v.startsWith('var('); i++) v = t[v.slice(6, -1)]; return v; };
 
 // Texte (4,5:1 minimum, WCAG AA) et éléments graphiques (3:1, WCAG 1.4.11)
 const TEXT = [['tx', 'bg'], ['tx', 's1'], ['tx', 'bg2'], ['tx2', 's1'], ['tx2', 's2'], ['mut', 'bg'], ['mut', 's1'], ['mut', 's2'], ['mut', 'bg2'],
   ['mut2', 's1'], ['blue', 's1'], ['blue', 'bg'], ['okt', 's1'], ['badt', 's1'], ['warnt', 's1'], ['infot', 's1'], ['hors', 's1'],
-  ['codetx', 'code'], ['tx', 'cv'], ['mut', 'cv'], ['#ffffff', 'btn'], ['#ffffff', 'btn2'], ['#ffffff', 'ok2'], ['#ffffff', 'bad2']];
+  ['codetx', 'code'], ['tx', 'cv'], ['mut', 'cv'], ['btx', 'btn'], ['contx', 'con'], ['mut2', 'bg'], ['okt', 'bg'], ['badt', 'bg'], ['warnt', 'bg'], ['infot', 'bg'],
+  ...['k', 's', 'n', 'c', 'f', 't', 'p', 'o'].map((x) => ['sy-' + x, 'code']), ['#ffffff', 'btn2'], ['#ffffff', 'ok2'], ['#ffffff', 'bad2']];
 const GRAPH = ['d-pc', 'd-laptop', 'd-server', 'd-switch', 'd-router', 'd-firewall', 'd-ap', 'd-cloud', 'wifi', 'mut2', 'ok', 'amber'];
+// les douze fibres (thèmes) se lisent sur le fond de page comme sur les panneaux
+const FIBRES = ['bleu', 'orange', 'vert', 'marron', 'ardoise', 'encre', 'rouge', 'jaune', 'violet', 'rose', 'aqua', 'citron'];
 
 for (const [name, t] of [['sombre', dark], ['clair', light]]) {
   test('contrastes du thème ' + name + ' (texte ≥ 4,5:1, tracés ≥ 3:1)', () => {
@@ -44,7 +48,8 @@ for (const [name, t] of [['sombre', dark], ['clair', light]]) {
       const r = ratio(col(t, a), col(t, b));
       if (r < 4.5) bad.push(a + ' sur ' + b + ' = ' + r.toFixed(2));
     }
-    for (const g of GRAPH) { const r = ratio(t[g], t.cv); if (r < 3) bad.push(g + ' sur le canevas = ' + r.toFixed(2)); }
+    for (const g of GRAPH) { const r = ratio(col(t, g), col(t, 'cv')); if (r < 3) bad.push(g + ' sur le canevas = ' + r.toFixed(2)); }
+    for (const f of FIBRES) for (const b of ['bg', 's1']) { assert.ok(t['f-' + f], 'fibre ' + f); const r = ratio(t['f-' + f], t[b]); if (r < 3) bad.push('fibre ' + f + ' sur ' + b + ' = ' + r.toFixed(2)); }
     assert.deepEqual(bad, []);
   });
 }
@@ -56,7 +61,11 @@ test('le thème clair redéfinit bien les surfaces et le texte', () => {
 
 test('polices embarquées : présentes, déclarées, en cache hors ligne et dans l’appli Windows', () => {
   const faces = [...read('app.css').matchAll(/url\((fonts\/[\w.-]+\.woff2)\)/g)].map((m) => m[1]);
-  assert.ok(faces.length >= 5, 'au moins 5 @font-face');
+  assert.deepEqual(faces.sort(), ['barlow-400', 'barlow-600', 'jetbrains-mono-400', 'jetbrains-mono-700'].map((n) => 'fonts/' + n + '.woff2'));
+  // aucune page ne demande une police qui n'est plus livrée
+  for (const p of ['app.css', 'lab/lab.css', 'index.html', 'confidentialite.html', 'connexion-appli.html', 'desktop/splash.html', 'sw.js']) {
+    for (const m of read(p).matchAll(/fonts\/([\w.-]+\.woff2)/g)) assert.ok(fs.existsSync(path.join(root, 'fonts', m[1])), p + ' : ' + m[1]);
+  }
   const sw = read('sw.js');
   for (const f of faces) {
     const b = fs.readFileSync(path.join(root, f));
@@ -95,7 +104,8 @@ test('choix du thème : script anti-flash dans index.html, réglage dans l’app
   const head = html.slice(0, html.indexOf('app.css'));
   assert.match(head, /btsE4theme/, 'le thème est appliqué avant le chargement de la CSS');
   assert.match(js, /function setTheme\(/);
-  assert.match(js, /id="themeSel"/);
+  assert.match(js, /data-act="theme"',\[\['auto','Automatique'\],\['light','Clair'\],\['dark','Sombre'\]\]/, 'les trois choix sont dans les réglages');
+  assert.match(js, /case 'theme':[^\n]*setTheme\(/, 'et ils appliquent le thème');
   assert.match(js, /prefers-color-scheme: light/);
 });
 

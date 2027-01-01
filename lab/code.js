@@ -32,15 +32,10 @@
     const groups = { python: [], c: [], cpp: [], sql: [] };
     EX.LIST.forEach((e) => groups[e.lang].push(e));
     let h = L.head('Exercices de code auto-corrigés', [['Programmer']]);
-    h += '<p class="lead" style="margin-top:0">Ton code est exécuté sur des <b>tests</b> (dont des tests cachés). Chaque test raté donne un indice ciblé ; la solution se débloque après une première tentative.</p>';
+    h += '<p class="lead">Ton code est exécuté sur des <b>tests</b>, dont certains sont cachés. Chaque test raté donne un indice ; la solution s’ouvre après un premier essai.</p>';
     for (const [k, title] of [['python', 'Python'], ['cpp', 'C++'], ['c', 'C'], ['sql', 'SQL']]) {
       if (!groups[k].length) continue;
-      h += '<h2>' + title + '</h2><div class="tw"><table class="tbl" style="width:100%"><tbody>';
-      for (const e of groups[k]) {
-        const ok = L.done('code:' + e.id);
-        h += '<tr><td style="width:40%"><a href="#labo/code/ex/' + e.id + '"><b>' + esc(e.title) + '</b></a></td><td>' + API.lvlChip(e.lvl) + '</td><td><small>' + esc(e.theme) + '</small></td><td>' + (ok ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : '') + '</td></tr>';
-      }
-      h += '</tbody></table></div>';
+      h += '<h2>' + title + '</h2>' + L.missions(groups[k].map((e) => ({ key: 'code:' + e.id, href: '#labo/code/ex/' + e.id, title: e.title, lvl: e.lvl, sub: e.theme })), API.F('citron'));
     }
     API.setView(h, 'Exercices de code');
   }
@@ -66,7 +61,7 @@
     const ex = o.ex || null, app = o.app || null;
     const lang = ex ? ex.lang : o.lang;
     const key = ex ? 'code:ex:' + ex.id : app ? 'code:app:' + app.id : 'code:free:' + lang;
-    S = { lang, ex, app, key, db: null, dbKey: (ex && ex.db) || o.db || L.store.get('code:db', 'serre'), wasm: null, wasmSrc: null, tries: 0, showSol: false, running: false, stdin: L.store.get('code:stdin:' + lang, '') };
+    S = { lang, ex, app, key, db: null, dbKey: (ex && ex.db) || o.db || L.store.get('code:db', 'serre'), wasm: null, wasmSrc: null, tries: 0, showSol: false, running: false, stdin: ex ? L.store.get('code:stdin:' + ex.id, (ex.tests && ex.tests[0] && ex.tests[0].stdin) || '') : L.store.get('code:stdin:' + lang, '') };
     const title = ex ? ex.title : app ? app.title : 'Éditeur ' + LANG[lang];
     const crumbs = ex ? [['Programmer'], ['Exercices', '#labo/code/ex']] : app ? [['Exercice de l’appli', '#ex/' + app.id]] : [['Programmer']];
     let h = L.head(title, crumbs, ex ? API.lvlChip(ex.lvl) : '');
@@ -74,11 +69,12 @@
     h += '<div class="lb-code' + (side ? ' with-ex' : '') + '">';
     h += '<div class="lb-bar" id="cbar"></div>';
     if (side) h += '<section class="lb-panel lb-ex"><header>' + (ex ? 'Énoncé' : 'Exercice') + '</header><div class="body" id="cex"></div></section>';
-    h += '<section class="lb-panel"><header><span id="cfile"></span><span class="sp"></span><span class="lb-status" id="csave"></span></header><div class="body lb-ed" id="ced" style="padding:0"></div></section>';
+    h += '<section class="lb-panel"><header><span id="cfile"></span><span class="sp"></span><span class="lb-status" id="csave"></span></header><div class="body lb-ed" id="ced"></div></section>';
     h += '<div class="lb-right' + (side ? ' stack' : '') + '" id="cright"></div>';
     h += '</div>';
     API.setView(h, title);
     bar(); right(); if (side) exPanel();
+    S.v = L.volets(document.querySelector('.lb-code'), (side ? [['Énoncé', '.lb-ex']] : []).concat([['Code', '.lb-panel:has(#ced)'], [ex ? 'Tests' : lang === 'sql' ? 'Résultat' : 'Console', '.lb-right']]), 0); S.vr = side ? 2 : 1;
     const code = L.store.get(S.key, ex ? ex.starter : app ? starterFor(app) : STARTER[lang]);
     S.ed = window.LabCM.create({ parent: document.getElementById('ced'), doc: code, lang: lang === 'c' ? 'cpp' : lang, onChange: () => { clearTimeout(S.st); S.st = setTimeout(saveCode, 400); const c = document.getElementById('csave'); if (c) c.textContent = 'modifié'; }, onRun: () => (ex ? test() : run()) });
     fileLabel();
@@ -101,7 +97,7 @@
     else h += '<span class="chip">' + LANG[S.lang] + '</span>';
     if (S.lang === 'sql') h += '<select class="lb-sel" id="cdb">' + Object.keys(DB.DBS).map((k) => '<option value="' + k + '"' + (k === S.dbKey ? ' selected' : '') + '>' + esc(DB.DBS[k].label) + '</option>').join('') + '</select><button type="button" class="lb-btn" data-c="dbreset" title="Recharger la base d’origine">' + ico('reset', 'sm') + 'Base d’origine</button>';
     h += '<span class="sp"></span>';
-    if (S.ex) h += '<button type="button" class="lb-btn pri" data-c="test" title="Ctrl+Entrée">' + ico('check', 'sm') + 'Tester mon code</button>';
+    if (S.ex) h += '<button type="button" class="lb-btn pri" data-c="test" title="Ctrl+Entrée">' + ico('check', 'sm') + 'Tester</button>';
     if (isC) h += '<button type="button" class="lb-btn" data-c="compile">' + ico('sync', 'sm') + 'Compiler</button>';
     h += '<button type="button" class="lb-btn' + (S.ex ? '' : ' pri') + '" data-c="run" title="' + (S.ex ? '' : 'Ctrl+Entrée') + '">' + ico('play', 'sm') + 'Exécuter</button>';
     h += '<button type="button" class="lb-btn warn" data-c="stop" id="cstop" disabled>' + ico('pause', 'sm') + 'Arrêter</button>';
@@ -117,7 +113,7 @@
     else if (c === 'test') test();
     else if (c === 'compile') compile(true);
     else if (c === 'stop') { RUN.python.stop(); RUN.cpp.stop(); }
-    else if (c === 'reset') { if (confirm('Remettre le code de départ ? Ton code actuel sera remplacé.')) { S.ed.set(S.ex ? S.ex.starter : S.app ? starterFor(S.app) : STARTER[S.lang]); saveCode(); } }
+    else if (c === 'reset') { API.demande('Remettre le code de départ ?', 'Ton code actuel sera remplacé.', 'Remettre', true).then((oui) => { if (oui && S) { S.ed.set(S.ex ? S.ex.starter : S.app ? starterFor(S.app) : STARTER[S.lang]); saveCode(); } }); }
     else if (c === 'dl') L.dl((S.ex ? S.ex.id : 'programme') + '.' + EXT[S.lang], S.ed.get());
     else if (c === 'dbreset') loadDb(true);
     else if (c === 'cmp') compare();
@@ -127,16 +123,16 @@
   function right() {
     const r = document.getElementById('cright'); if (!r) return;
     const isSql = S.lang === 'sql';
-    let h = '<section class="lb-panel"><header>' + (isSql ? 'Résultat' : 'Console') + '<span class="sp"></span><span class="lb-status" id="cstat"></span><button type="button" class="lb-btn" id="cclr" title="Effacer">' + ico('x', 'sm') + '</button></header><div class="body" id="cout" style="padding:0;display:flex;flex-direction:column"></div></section>';
-    if (S.ex) h += '<section class="lb-panel"><header>Tests</header><div class="body" id="ctests"><p class="muted" style="font-size:13.5px">Clique « Tester mon code » (Ctrl+Entrée). Les tests cachés vérifient les cas limites.</p></div></section>';
+    let h = '<section class="lb-panel"><header>' + (isSql ? 'Résultat' : 'Console') + '<span class="sp"></span><span class="lb-status" id="cstat"></span><button type="button" class="lb-btn" id="cclr" title="Effacer">' + ico('x', 'sm') + '</button></header><div class="body nu" id="cout"></div></section>';
+    if (S.ex) h += '<section class="lb-panel"><header>Tests</header>' + (isSql || !(S.ex.tests || []).some((t) => t.stdin) ? '' : '<label class="lb-essai" for="cstdin">Saisies envoyées par « Exécuter », une par ligne<textarea class="lb-in mono" id="cstdin" rows="2" spellcheck="false">' + esc(S.stdin) + '</textarea></label>') + '<div class="body" id="ctests"><p class="muted">Touche « Tester » (Ctrl+Entrée). Les tests cachés vérifient les cas limites.</p></div></section>';
     else if (isSql) h += '<section class="lb-panel"><header>Schéma de la base</header><div class="body lb-schema" id="cschema"></div></section>';
-    else h += '<section class="lb-panel"><header>Entrée standard <small style="text-transform:none;letter-spacing:0;font-weight:500">' + (RUN.ISO ? '(facultatif : saisie interactive dans la console)' : '(une ligne par input() / cin)') + '</small></header><div class="body" style="padding:0"><textarea class="lb-in mono" id="cstdin" style="width:100%;height:100%;min-height:80px;border:0;border-radius:0;resize:none" placeholder="Lignes envoyées au programme">' + esc(S.stdin) + '</textarea></div></section>';
+    else h += '<section class="lb-panel"><header>Entrée standard <small>' + (RUN.ISO ? '(facultatif : saisie interactive dans la console)' : '(une ligne par input() / cin)') + '</small></header><div class="body nu"><textarea class="lb-stdin lb-in mono" id="cstdin" placeholder="Lignes envoyées au programme">' + esc(S.stdin) + '</textarea></div></section>';
     r.innerHTML = h;
     const out = document.getElementById('cout');
-    if (isSql) { out.innerHTML = '<div class="lb-sqlres" id="csql" style="padding:10px 12px;overflow:auto;flex:1"></div>'; }
+    if (isSql) { out.innerHTML = '<div class="lb-sqlres" id="csql"></div>'; }
     else { S.con = L.term(out, { prompt: () => S.awaitInput ? '' : '', exec: (l) => { if (S.awaitInput) { const f = S.awaitInput; S.awaitInput = null; f(l); } return ''; } }, {}); S.con.input.placeholder = 'saisie (quand le programme attend une valeur)'; }
     document.getElementById('cclr').onclick = () => { if (S.con) S.con.clear(); const q = document.getElementById('csql'); if (q) q.innerHTML = ''; };
-    const sd = document.getElementById('cstdin'); if (sd) sd.oninput = () => { S.stdin = sd.value; L.store.set('code:stdin:' + S.lang, sd.value); };
+    const sd = document.getElementById('cstdin'); if (sd) sd.oninput = () => { S.stdin = sd.value; L.store.set('code:stdin:' + (S.ex ? S.ex.id : S.lang), sd.value); };
   }
   function status(t, cls) { const s = document.getElementById('cstat'); if (s) { s.textContent = t || ''; s.className = 'lb-status ' + (cls || ''); } }
   function busy(on) { S.running = on; const b = document.getElementById('cstop'); if (b) b.disabled = !on; }
@@ -163,7 +159,7 @@
     return runC();
   }
   async function runPy(code) {
-    busy(true); print('▶ python programme.py', 'dim'); status('exécution…', 'run');
+    S.v.va(S.vr); busy(true); print('$ python programme.py', 'dim'); status('exécution…', 'run');
     const st = streamer();
     const r = await RUN.python.run(code, {
       stdin: RUN.ISO ? (S.stdin || '') : (S.stdin || ''), onOut: st.out, onErr: st.err, onEcho: (s) => print(s.replace(/\n$/, ''), 'stdin'),
@@ -183,22 +179,23 @@
     const m = String(err || '').match(/File "programme\.py", line (\d+)/g); if (!m) return;
     const n = +m[m.length - 1].match(/(\d+)$/)[1]; if (n) S.ed.goto(n);
   }
+  const compilo = () => API.demande('Télécharger le compilateur ?', 'C’est la première compilation sur cet appareil. Le compilateur Clang fait environ 27 Mo à télécharger (96 Mo une fois installé), puis il reste disponible hors connexion.', 'Télécharger');
   async function compile(show) {
     const code = S.ed.get();
-    if (S.wasm && S.wasmSrc === code) { if (show) { print('✔ Déjà compilé (aucune modification).', 'okl'); } return true; }
+    if (S.wasm && S.wasmSrc === code) { if (show) { print('Déjà compilé, aucune modification.', 'okl'); } return true; }
     if (!RUN.cpp.loaded && !API.desk() && !L.store.get('cc:ok')) {
-      if (!confirm('Première compilation : le compilateur Clang (≈ 96 Mo, environ 27 Mo compressés) va être téléchargé puis gardé pour le hors-ligne. Continuer ?')) return false;
+      if (!await compilo()) return false;
       L.store.set('cc:ok', 1);
     }
     busy(true); status('compilation…', 'run');
-    print('▶ ' + (S.lang === 'c' ? 'clang -std=c11 -Wall main.c' : 'clang++ -std=c++17 -Wall main.cpp') + ' -o programme', 'dim');
+    print('$ ' + (S.lang === 'c' ? 'clang -std=c11 -Wall main.c' : 'clang++ -std=c++17 -Wall main.cpp') + ' -o programme', 'dim');
     const r = await RUN.cpp.compile(code, S.lang, (d, t) => status('téléchargement du compilateur ' + Math.round(100 * d / (t || 1)) + ' %', 'run'));
     busy(false);
     showDiags(r);
     if (!r.ok) { status('compilation échouée', 'ko'); S.wasm = null; return false; }
     S.wasm = r.wasm; S.wasmSrc = code;
     status('compilé en ' + r.ms + ' ms', 'ok');
-    if (show) print('✔ Compilation réussie (' + Math.round(r.wasm.length / 1024) + ' Ko).', 'okl');
+    if (show) print('Compilation réussie (' + Math.round(r.wasm.length / 1024) + ' Ko).', 'okl');
     return true;
   }
   function showDiags(r) {
@@ -221,7 +218,7 @@
     const t = tips.find(([re]) => re.test(msg)); return t ? t[1] : '';
   }
   async function runC() {
-    busy(true); print('▶ ./programme', 'dim'); status('exécution…', 'run');
+    S.v.va(S.vr); busy(true); print('$ ./programme', 'dim'); status('exécution…', 'run');
     const st = streamer();
     const r = await RUN.cpp.run(S.wasm, { stdin: S.stdin || '', onOut: st.out, onErr: st.err, onEcho: (s) => print(s.replace(/\n$/, ''), 'stdin'), onInput: RUN.ISO ? () => { st.end(); return ask(); } : null });
     st.end(); busy(false);
@@ -247,7 +244,7 @@
   }
   function schemaPanel() {
     const box = document.getElementById('cschema'); if (!box || !S.db) return;
-    box.innerHTML = DB.schema(S.db).map((t) => '<div style="margin-bottom:6px"><b>' + esc(t.name) + '</b> (' + t.cols.map((c) => (c.pk ? '<u>' + esc(c.name) + '</u>' : esc(c.name)) + (t.fks.some((f) => f.from === c.name) ? ' → ' + esc(t.fks.find((f) => f.from === c.name).table) : '')).join(', ') + ')</div>').join('') + '<div class="muted" style="font-family:var(--sans);margin-top:6px">Souligné = clé primaire · → = clé étrangère</div>';
+    box.innerHTML = DB.schema(S.db).map((t) => '<div><b>' + esc(t.name) + '</b> (' + t.cols.map((c) => (c.pk ? '<u>' + esc(c.name) + '</u>' : esc(c.name)) + (t.fks.some((f) => f.from === c.name) ? ' → ' + esc(t.fks.find((f) => f.from === c.name).table) : '')).join(', ') + ')</div>').join('') + '<div class="muted" style="font-family:var(--sans);margin-top:6px">Souligné = clé primaire · → = clé étrangère</div>';
   }
   function sqlOut(html) { const q = document.getElementById('csql'); if (q) q.innerHTML = html; }
   function sqlTable(sets) {
@@ -256,6 +253,7 @@
   }
   async function runSql(code) {
     if (!S.db) await loadDb();
+    S.v.va(S.vr);
     const r = RUN.sql.run(S.db, code);
     if (!r.ok) { status('erreur SQL', 'ko'); sqlOut('<div class="lb-diag">' + esc(r.error) + esc(sqlTip(r.error)) + '</div>'); return r; }
     if (/^\s*(insert|update|delete|create|drop|alter)/im.test(code)) { S.dbLog.push(code); L.store.set('sql:' + S.dbKey, { log: S.dbLog.slice(-40) }); schemaPanel(); }
@@ -276,12 +274,12 @@
       return;
     }
     const ex = S.ex;
-    let h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="chip">' + esc(ex.theme) + '</span>' + (L.done('code:' + ex.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : '') + '</div>';
+    let h = '<div class="row"><span class="chip">' + esc(ex.theme) + '</span>' + (L.done('code:' + ex.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : '') + '</div>';
     h += '<div class="rt">' + API.md(ex.enonce) + '</div>';
-    h += '<h4 style="margin:12px 0 4px">Objectifs</h4><ul style="margin:0;padding-left:20px;font-size:14px">' + ex.goals.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>';
-    if (ex.files) h += '<h4 style="margin:12px 0 4px">Fichier fourni</h4>' + Object.keys(ex.files).map((f) => '<div class="lb-frame"><b>' + esc(f) + '</b>\n' + esc(ex.files[f]) + '</div>').join('');
+    h += '<h4>Objectifs</h4><ul class="rt">' + ex.goals.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>';
+    if (ex.files) h += '<h4>Fichier fourni</h4>' + Object.keys(ex.files).map((f) => '<div class="lb-frame"><b>' + esc(f) + '</b>\n' + esc(ex.files[f]) + '</div>').join('');
     if (ex.lang === 'sql') h += '<p class="lb-note">Base : <b>' + esc(DB.DBS[ex.db].label) + '</b></p>';
-    h += '<p style="margin-top:12px"><button type="button" class="lb-btn" id="csol"' + (S.tries ? '' : ' disabled title="Disponible après une première tentative"') + '>' + ico('eye', 'sm') + (S.showSol ? 'Masquer la solution' : 'Voir une solution') + '</button></p>';
+    h += '<p class="lb-actions"><button type="button" class="lb-btn" id="csol"' + (S.tries ? '' : ' disabled title="Disponible après une première tentative"') + '>' + ico('eye', 'sm') + (S.showSol ? 'Masquer la solution' : 'Voir une solution') + '</button></p>';
     if (S.showSol) h += API.codeBlock(ex.solution, ex.lang === 'python' ? 'py' : ex.lang === 'sql' ? 'sql' : 'cpp') + '<p class="lb-note">' + esc(ex.explain) + '</p>';
     box.innerHTML = h;
     const b = document.getElementById('csol'); if (b) b.onclick = () => { S.showSol = !S.showSol; exPanel(); };
@@ -297,10 +295,10 @@
   }
   async function test() {
     if (S.running) return;
-    saveCode();
+    saveCode(); S.v.va(S.vr);
     const ex = S.ex; const code = S.ed.get();
     if ((ex.lang === 'c' || ex.lang === 'cpp') && !RUN.cpp.loaded && !API.desk() && !L.store.get('cc:ok')) {
-      if (!confirm('Première compilation : le compilateur Clang (≈ 96 Mo, environ 27 Mo compressés) va être téléchargé puis gardé pour le hors-ligne. Continuer ?')) return;
+      if (!await compilo()) return;
       L.store.set('cc:ok', 1);
     }
     busy(true); status('tests en cours…', 'run');
@@ -315,8 +313,8 @@
     } else {
       const n = r.res.filter((x) => x.ok).length;
       status(n + '/' + r.res.length + ' tests réussis', r.ok ? 'ok' : 'ko');
-      box.innerHTML = '<div class="lb-tests">' + r.res.map((t) => '<div class="lb-test ' + (t.ok ? 'ok' : 'ko') + '"><b>' + (t.ok ? '✔ ' : '✖ ') + esc(t.name) + '</b>' +
-        (!t.ok ? '<div class="why">💡 ' + esc(t.timeout ? 'Le programme ne s’est pas terminé à temps : boucle infinie ? ' + (t.hint || '') : (t.why ? t.why + ' — ' : '') + (t.hint || '')) + '</div>' +
+      box.innerHTML = '<div class="lb-tests">' + r.res.map((t) => '<div class="lb-test ' + (t.ok ? 'ok' : 'ko') + '"><b>' + esc(t.name) + '</b>' +
+        (!t.ok ? '<div class="why">' + esc(t.timeout ? 'Le programme ne s’est pas terminé à temps : boucle infinie ? ' + (t.hint || '') : (t.why ? t.why + ' — ' : '') + (t.hint || '')) + '</div>' +
           (!t.hidden ? (t.stdin ? '<pre>Entrée :\n' + esc(t.stdin.trim()) + '</pre>' : '') + '<pre>Attendu :\n' + esc(String(t.expect || '').trim()) + '\n\nObtenu :\n' + esc(String(t.got || '').trim() || '(rien)') + (t.err ? '\n\n' + esc(String(t.err).trim().slice(0, 400)) : '') + '</pre>' : '') : '') + '</div>').join('') + '</div>' +
         (r.ok ? '<div class="call tip"><p><b>Bravo, tous les tests passent !</b> ' + esc(ex.explain) + '</p></div>' : '');
     }
@@ -335,7 +333,7 @@
       if (!a.ok) { sqlOut('<div class="lb-diag">Ta requête : ' + esc(a.error) + '</div>'); return; }
       const key = (r) => JSON.stringify((r.sets[r.sets.length - 1] || { values: [] }).values.map((x) => JSON.stringify(x)).sort());
       const same = key(a) === key(b);
-      sqlOut('<div class="call ' + (same ? 'tip' : 'warn') + '"><p>' + (same ? '✔ Même résultat que la correction.' : '✖ Résultat différent de la correction.') + '</p></div><h4>Ton résultat</h4>' + sqlTable(a.sets) + '<h4>Résultat de la correction</h4>' + sqlTable(b.sets) + API.codeBlock(sol, 'sql'));
+      sqlOut('<div class="call ' + (same ? 'tip' : 'warn') + '"><p>' + (same ? 'Même résultat que la correction.' : 'Résultat différent de la correction.') + '</p></div><h4>Ton résultat</h4>' + sqlTable(a.sets) + '<h4>Résultat de la correction</h4>' + sqlTable(b.sets) + API.codeBlock(sol, 'sql'));
       return;
     }
     print('— Exécution de la correction —', 'dim');

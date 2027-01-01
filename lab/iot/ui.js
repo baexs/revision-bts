@@ -35,7 +35,7 @@
     leave() { stop(); },
   };
   function stop() { if (RUN) { cancelAnimationFrame(RUN.raf); RUN = null; } }
-  const tabs = (cur) => '<div class="seg" style="margin-bottom:12px">' + [['', 'Carte ESP32'], ['mqtt', 'Broker MQTT'], ['modbus', 'Bus Modbus'], ['ex', 'Exercices']].map(([k, l]) => '<a href="#labo/iot' + (k ? '/' + k : '') + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '</div>';
+  const tabs = (cur) => '<div class="seg">' + [['', 'Carte ESP32'], ['mqtt', 'Broker MQTT'], ['modbus', 'Bus Modbus'], ['ex', 'Exercices']].map(([k, l]) => '<a href="#labo/iot' + (k ? '/' + k : '') + '" class="' + (k === cur ? 'on' : '') + '">' + l + '</a>').join('') + '</div>';
 
   /* ======================= carte et composants ======================= */
   function compHTML(c) {
@@ -58,9 +58,11 @@
       '<section class="lb-panel io-code"><header>Programme (C++ Arduino)<span class="sp"></span><span class="lb-status" id="iost"></span></header><div class="io-ed" id="ioed"></div>' +
       '<div class="lb-bar io-ctl"><button type="button" class="lb-btn pri" data-a="run">' + ico('play', 'sm') + 'Téléverser et exécuter</button><button type="button" class="lb-btn" data-a="stop">' + ico('pause', 'sm') + 'Arrêter</button>' +
       '<label class="lb-btn">Vitesse <select id="iosp"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option></select></label>' + (opts.extraBtns || '') + '<span class="sp"></span><span class="io-time" id="iot">t = 0,000 s</span></div></section>' +
-      '<section class="lb-panel io-board"><header>' + esc(BD.BOARDS.esp32.label) + ' et composants</header><div class="body"><div class="io-comps">' + comps.map(compHTML).join('') + '</div></div></section>' +
+      '<section class="lb-panel io-board"><header>' + esc(BD.BOARDS.esp32.label) + ' et composants</header><div class="body"><div class="io-comps">' + comps.map(compHTML).join('') + '</div>' + (opts.note ? '<p class="lb-note">' + opts.note + '</p>' : '') + '</div></section>' +
       '<section class="lb-panel io-ser"><header>Moniteur série (115200 bauds)<span class="sp"></span><button type="button" class="lb-btn" data-a="clr">Effacer</button></header><pre class="io-serial" id="ioser" aria-live="polite"></pre></section></div>';
-    const $ = (s) => host.querySelector(s);
+    const $ = (s) => host.querySelector(s), wb = host.firstChild;
+    if (opts.brief) wb.prepend(opts.brief);
+    const vol = L.volets(wb, (opts.brief ? [['Consignes', '.io-brief']] : []).concat([['Code', '.io-code'], ['Carte', '.io-board'], ['Moniteur', '.io-ser']]), 0), vc = opts.brief ? 2 : 1;
     const ed = window.LabCM ? window.LabCM.create({ parent: $('#ioed'), doc: opts.code, lang: 'cpp', onChange: () => { if (opts.onChange) opts.onChange(ed.get()); }, onRun: () => start() }) : null;
     let board = null, shown = 0, shownLen = 0, serialBox = $('#ioser'), stick = true;
     // défilement automatique, sauf si l'utilisateur remonte lire d'anciennes lignes
@@ -71,14 +73,14 @@
       // les réglages courants des entrées sont conservés
       board = new BD.Board({ board: 'esp32', comps, broker: opts.broker || new MQ.Broker() });
       const err = board.load(ed ? ed.get() : opts.code);
-      if (err) { setStatus('Erreur ligne ' + (err.line || '?'), 'ko'); serialBox.textContent = '✖ Erreur de compilation, ligne ' + (err.line || '?') + ' : ' + err.msg; if (ed && err.line) ed.goto(err.line); return; }
-      setStatus('En cours', 'ok');
+      if (err) { setStatus('Erreur ligne ' + (err.line || '?'), 'ko'); serialBox.textContent = 'Erreur de compilation, ligne ' + (err.line || '?') + ' : ' + err.msg; if (ed && err.line) ed.goto(err.line); return; }
+      setStatus('En cours', 'ok'); vol.va(vc);
       let last = performance.now();
       const frame = (now) => {
         const sp = +($('#iosp') || { value: 1 }).value || 1;
         const dt = Math.min(100, now - last) * sp; last = now;
         board.run(dt); paint();
-        if (board.error) { setStatus('Erreur ligne ' + (board.error.line || '?'), 'ko'); serialBox.textContent += '\n✖ Erreur à l’exécution, ligne ' + (board.error.line || '?') + ' : ' + board.error.msg; RUN = null; return; }
+        if (board.error) { setStatus('Erreur ligne ' + (board.error.line || '?'), 'ko'); serialBox.textContent += '\nErreur à l’exécution, ligne ' + (board.error.line || '?') + ' : ' + board.error.msg; RUN = null; return; }
         RUN = { raf: requestAnimationFrame(frame) };
       };
       RUN = { raf: requestAnimationFrame(frame) };
@@ -130,19 +132,18 @@
   /* ======================= page libre ======================= */
   function freeBoard() {
     let h = L.head('Carte ESP32 virtuelle', [['IoT', '#labo/iot']], '<a class="lb-btn" href="#labo/iot/ex">' + ico('target', 'sm') + 'Exercices</a>');
-    h += tabs('') + '<div id="iowb"></div><p class="lb-note">Simulation pédagogique : un sous-ensemble du C++ Arduino est interprété en temps virtuel (millis(), delay(), interruptions, Wi-Fi et MQTT simulés). Bibliothèques : Serial, WiFi, PubSubClient, LiquidCrystal_I2C. Les messages MQTT vont au broker de l’onglet « Broker MQTT ».</p>';
+    h += tabs('') + '<div id="iowb"></div>';
     API.setView(h, 'Carte ESP32');
     broker = broker || new MQ.Broker();
-    workbench(document.getElementById('iowb'), { comps: KIT, code: L.store.get('iot:free', DEMO), onChange: (c) => L.store.set('iot:free', c), broker });
+    workbench(document.getElementById('iowb'), { note: 'Simulation pédagogique : un sous-ensemble du C++ Arduino est interprété en temps virtuel (millis(), delay(), interruptions, Wi-Fi et MQTT simulés). Bibliothèques : Serial, WiFi, PubSubClient, LiquidCrystal_I2C. Les messages MQTT vont au broker de l’onglet « Broker MQTT ».', comps: KIT, code: L.store.get('iot:free', DEMO), onChange: (c) => L.store.set('iot:free', c), broker });
   }
 
   /* ======================= liste et page d'exercice ======================= */
   function list() {
-    const lv = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' }, kind = { code: 'Programme C++', mqtt: 'MQTT', modbus: 'Modbus' };
+    const kind = { code: 'Programme C++', mqtt: 'MQTT', modbus: 'Modbus' };
     let h = L.head('Exercices IoT et bus de terrain', [['IoT', '#labo/iot']]) + tabs('ex');
-    h += '<div class="tw"><table class="tbl" style="width:100%"><thead><tr><th>#</th><th>Exercice</th><th>Type</th><th>Niveau</th><th>État</th></tr></thead><tbody>';
-    X.LIST.forEach((x, i) => { h += '<tr><td>' + (i + 1) + '</td><td><a href="#labo/iot/ex/' + x.id + '"><b>' + esc(x.title) + '</b></a><br><small class="muted">' + x.tags.map(esc).join(', ') + '</small></td><td><small>' + kind[x.kind] + '</small></td><td>' + API.lvlChip(x.lvl) + '<br><small class="muted">' + lv[x.lvl] + '</small></td><td>' + (L.done('iot:' + x.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : API.S.lab.fails['iot:' + x.id] ? '<span class="chip ko">à reprendre</span>' : '<span class="muted small">—</span>') + '</td></tr>'; });
-    API.setView(h + '</tbody></table></div>', 'Exercices IoT');
+    h += L.missions(X.LIST.map((x) => ({ key: 'iot:' + x.id, href: '#labo/iot/ex/' + x.id, title: x.title, lvl: x.lvl, sub: kind[x.kind] + ' : ' + x.tags.join(', ') })), API.F('aqua'));
+    API.setView(h, 'Objets connectés');
   }
   function checksHTML(r) { return r.res.map((c) => '<div class="lb-check ' + (c.ok ? 'ok' : 'ko') + '"><span class="st"></span><div>' + esc(c.label) + (c.ok || !c.why ? '' : '<div class="why">' + esc(c.why) + '</div>') + '</div></div>').join(''); }
   function exercise(x) {
@@ -155,14 +156,14 @@
     document.getElementById('iohint').onclick = () => { extra.innerHTML = extra.dataset.h ? '' : '<div class="call tip"><p>' + x.hints.map(esc).join('<br>') + '</p></div>'; extra.dataset.h = extra.dataset.h ? '' : '1'; };
     const result = (r, label) => { chk.innerHTML = checksHTML(r); tried = true; document.getElementById('iosol').disabled = false; L.result(key, x.title, r.ok, xp, '#labo/iot/ex/' + x.id); if (!r.ok) API.toast(r.res.filter((c) => c.ok).length + '/' + r.res.length + ' ' + (label || 'critères validés')); };
     if (x.kind === 'code') {
-      const wb = workbench(document.getElementById('iowb'), { comps: x.comps, code: L.store.get(key + ':code', x.starter), onChange: (c) => L.store.set(key + ':code', c), extraBtns: '<button type="button" class="lb-btn" data-a="reset">' + ico('reset', 'sm') + 'Code de départ</button>' ,
-        onAction: (k, ed) => { if (k === 'reset' && confirm('Remettre le code de départ ? Ton code actuel sera perdu.')) { ed.set(x.starter); L.store.set(key + ':code', x.starter); } } });
+      const wb = workbench(document.getElementById('iowb'), { brief: document.querySelector('.io-brief'), comps: x.comps, code: L.store.get(key + ':code', x.starter), onChange: (c) => L.store.set(key + ':code', c), extraBtns: '<button type="button" class="lb-btn" data-a="reset">' + ico('reset', 'sm') + 'Code de départ</button>' ,
+        onAction: (k, ed) => { if (k === 'reset') API.demande('Remettre le code de départ ?', 'Ton code actuel sera perdu.', 'Remettre', true).then((oui) => { if (oui) { ed.set(x.starter); L.store.set(key + ':code', x.starter); } }); } });
       document.getElementById('iocheck').onclick = () => {
         chk.innerHTML = '<p class="muted">Exécution du scénario de test (' + (x.duration / 1000).toFixed(1) + ' s simulées)…</p>';
         setTimeout(() => { const r = X.runCode(x, wb.code); result(X.grade(x, r)); if (r.error && r.error.line && wb.editor) wb.editor.goto(r.error.line); }, 20);
       };
-      document.getElementById('iosol').onclick = () => { extra.innerHTML = '<div class="call"><p><b>Une solution possible</b></p>' + API.codeBlock(x.solution, 'cpp') + '<p><button type="button" class="lb-btn" id="iouse">Copier dans l’éditeur</button></p></div>'; document.getElementById('iouse').onclick = () => { if (confirm('Remplacer ton code par la solution ?')) wb.code = x.solution; }; };
-      if (x.script && x.script.length) extra.insertAdjacentHTML('beforebegin', '<p class="lb-note" style="margin-top:6px">Scénario de vérification : ' + x.script.map((e) => (e.t / 1000).toFixed(1).replace('.', ',') + ' s → ' + (e.mqtt ? 'message MQTT « ' + esc(e.mqtt.payload) + ' » sur ' + esc(e.mqtt.topic) : esc(e.name) + ' = ' + (typeof e.v === 'number' && e.v <= 1 && e.name === 'Potentiomètre' ? Math.round(e.v * 100) + ' %' : e.v === 1 && /BP|Bouton/.test(e.name) ? 'appuyé' : e.v === 0 && /BP|Bouton/.test(e.name) ? 'relâché' : esc(e.v)))).join(' · ') + '.</p>');
+      document.getElementById('iosol').onclick = () => { extra.innerHTML = '<div class="call"><p><b>Une solution possible</b></p>' + API.codeBlock(x.solution, 'cpp') + '<p><button type="button" class="lb-btn" id="iouse">Copier dans l’éditeur</button></p></div>'; document.getElementById('iouse').onclick = () => { API.demande('Remplacer ton code ?', 'La solution prend la place de ton programme.', 'Remplacer', true).then((oui) => { if (oui) wb.code = x.solution; }); }; };
+      if (x.script && x.script.length) extra.insertAdjacentHTML('beforebegin', '<p class="lb-note">Scénario de vérification : ' + x.script.map((e) => (e.t / 1000).toFixed(1).replace('.', ',') + ' s → ' + (e.mqtt ? 'message MQTT « ' + esc(e.mqtt.payload) + ' » sur ' + esc(e.mqtt.topic) : esc(e.name) + ' = ' + (typeof e.v === 'number' && e.v <= 1 && e.name === 'Potentiomètre' ? Math.round(e.v * 100) + ' %' : e.v === 1 && /BP|Bouton/.test(e.name) ? 'appuyé' : e.v === 0 && /BP|Bouton/.test(e.name) ? 'relâché' : esc(e.v)))).join(' · ') + '.</p>');
       return;
     }
     if (x.kind === 'mqtt') return mqttExercise(x, result);
@@ -174,15 +175,15 @@
     opts = opts || {};
     let cur = opts.client || 'supervision';
     host.innerHTML = '<div class="io-mq"><section class="lb-panel"><header>Client MQTT</header><div class="body">' +
-      '<div class="lb-form"><label>Identifiant</label><div style="display:flex;gap:6px"><input class="lb-in" id="mqid" value="' + esc(cur) + '" style="flex:1"><button type="button" class="lb-btn" id="mqcon">Connecter</button></div>' +
-      '<label>S’abonner</label><div style="display:flex;gap:6px;flex-wrap:wrap"><input class="lb-in mono" id="mqf" placeholder="aquarium/+/temp" style="flex:1;min-width:150px"><select class="lb-in" id="mqsq" aria-label="QoS de l’abonnement"><option>0</option><option>1</option><option>2</option></select><button type="button" class="lb-btn" id="mqsub">S’abonner</button></div>' +
-      '<label>Publier</label><div style="display:grid;gap:6px"><input class="lb-in mono" id="mqt" placeholder="aquarium/bassin1/consigne"><div style="display:flex;gap:6px;flex-wrap:wrap"><input class="lb-in mono" id="mqp" placeholder="message" style="flex:1;min-width:100px"><select class="lb-in" id="mqq" aria-label="QoS de la publication"><option value="0">QoS 0</option><option value="1">QoS 1</option><option value="2">QoS 2</option></select><label class="lb-btn"><input type="checkbox" id="mqr"> retain</label><button type="button" class="lb-btn pri" id="mqpub">Publier</button></div></div></div>' +
+      '<div class="lb-form"><label>Identifiant</label><div class="lb-l"><input class="lb-in" id="mqid" value="' + esc(cur) + '"><button type="button" class="lb-btn" id="mqcon">Connecter</button></div>' +
+      '<label>S’abonner</label><div class="lb-l"><input class="lb-in mono" id="mqf" placeholder="aquarium/+/temp"><select class="lb-in" id="mqsq" aria-label="QoS de l’abonnement"><option>0</option><option>1</option><option>2</option></select><button type="button" class="lb-btn" id="mqsub">S’abonner</button></div>' +
+      '<label>Publier</label><div class="lb-pile"><input class="lb-in mono" id="mqt" placeholder="aquarium/bassin1/consigne"><div class="lb-l"><input class="lb-in mono" id="mqp" placeholder="message"><select class="lb-in" id="mqq" aria-label="QoS de la publication"><option value="0">QoS 0</option><option value="1">QoS 1</option><option value="2">QoS 2</option></select><label class="lb-btn"><input type="checkbox" id="mqr"> retain</label><button type="button" class="lb-btn pri" id="mqpub">Publier</button></div></div></div>' +
       '<div id="mqmsg" class="io-mqmsg"></div></div></section>' +
-      '<section class="lb-panel"><header>Broker : paquets échangés<span class="sp"></span><button type="button" class="lb-btn" id="mqclr">Effacer</button></header><div class="body" style="padding:0"><div class="io-mqlog" id="mqlog"></div></div></section></div>';
+      '<section class="lb-panel"><header>Broker : paquets échangés<span class="sp"></span><button type="button" class="lb-btn" id="mqclr">Effacer</button></header><div class="body nu"><div class="io-mqlog" id="mqlog"></div></div></section></div>';
     const $ = (s) => host.querySelector(s);
     const msg = (t, ko) => { $('#mqmsg').innerHTML = '<p class="lb-status ' + (ko ? 'ko' : 'ok') + '">' + esc(t) + '</p>' + inbox(); };
-    const inbox = () => { const c = br.clients[cur]; if (!c) return '<p class="muted small">Client « ' + esc(cur) + ' » non connecté.</p>'; return '<p class="small"><b>' + esc(cur) + '</b> — abonnements : ' + (c.subs.map((s) => '<span class="lb-k">' + esc(s.filter) + ' (QoS ' + s.qos + ')</span>').join(' ') || 'aucun') + '</p>' + (c.got && c.got.length ? '<table class="lb-fw" style="width:100%"><tr><th>Topic</th><th>Message</th><th>QoS</th></tr>' + c.got.slice(-12).reverse().map((m) => '<tr><td class="mono">' + esc(m.topic) + '</td><td>' + esc(m.payload) + (m.retain ? ' <span class="chip">retenu</span>' : '') + '</td><td>' + m.qos + '</td></tr>').join('') + '</table>' : '<p class="muted small">Aucun message reçu.</p>'); };
-    const paintLog = () => { const L2 = br.log.slice(-200); $('#mqlog').innerHTML = L2.length ? L2.map((l) => '<div class="' + (l.dir === '→' ? 'in' : 'out') + '"><span class="who">' + esc(l.client) + (l.dir === '→' ? ' → broker' : ' ← broker') + '</span><span><b>' + esc(l.type) + '</b> ' + esc(l.info) + '</span></div>').join('') : '<p class="muted" style="padding:10px">Aucun paquet pour l’instant.</p>'; $('#mqlog').scrollTop = 1e9; };
+    const inbox = () => { const c = br.clients[cur]; if (!c) return '<p class="muted small">Client « ' + esc(cur) + ' » non connecté.</p>'; return '<p class="small"><b>' + esc(cur) + '</b> — abonnements : ' + (c.subs.map((s) => '<span class="lb-k">' + esc(s.filter) + ' (QoS ' + s.qos + ')</span>').join(' ') || 'aucun') + '</p>' + (c.got && c.got.length ? '<table class="lb-fw"><tr><th>Topic</th><th>Message</th><th>QoS</th></tr>' + c.got.slice(-12).reverse().map((m) => '<tr><td class="mono">' + esc(m.topic) + '</td><td>' + esc(m.payload) + (m.retain ? ' <span class="chip">retenu</span>' : '') + '</td><td>' + m.qos + '</td></tr>').join('') + '</table>' : '<p class="muted small">Aucun message reçu.</p>'); };
+    const paintLog = () => { const L2 = br.log.slice(-200); $('#mqlog').innerHTML = L2.length ? L2.map((l) => '<div class="' + (l.dir === '→' ? 'in' : 'out') + '"><span class="who">' + esc(l.client) + (l.dir === '→' ? ' → broker' : ' ← broker') + '</span><span><b>' + esc(l.type) + '</b> ' + esc(l.info) + '</span></div>').join('') : '<p class="muted">Aucun paquet pour l’instant.</p>'; $('#mqlog').scrollTop = 1e9; };
     const gui = new Set();           // clients pilotés par ce panneau (la carte ESP32 lit sa propre boîte)
     br.onDeliver = (cid, m) => { const c = br.clients[cid]; if (c) { (c.got = c.got || []).push(m); if (gui.has(cid)) c.inbox = []; } };
     host.addEventListener('click', (e) => {
@@ -200,7 +201,7 @@
   function mqttPage() {
     broker = broker || new MQ.Broker();
     let h = L.head('Broker MQTT', [['IoT', '#labo/iot']]) + tabs('mqtt');
-    h += '<p class="lead" style="margin-top:0">Un broker MQTT simulé : connecte des clients, abonne-les (jokers <span class="lb-k">+</span> et <span class="lb-k">#</span>), publie en QoS 0, 1 ou 2, avec ou sans <i>retain</i>, et observe chaque paquet. La carte ESP32 (onglet « Carte ») publie sur ce même broker.</p><div id="mqhost"></div>';
+    h += '<p class="lead">Un broker MQTT simulé : connecte des clients, abonne-les (jokers <span class="lb-k">+</span> et <span class="lb-k">#</span>), publie en QoS 0, 1 ou 2, avec ou sans <i>retain</i>, et observe chaque paquet. La carte ESP32 (onglet « Carte ») publie sur ce même broker.</p><div id="mqhost"></div>';
     API.setView(h, 'Broker MQTT');
     mqttPanel(document.getElementById('mqhost'), broker);
   }
@@ -209,7 +210,7 @@
     if (x.id === 'mqtt-filtre') {
       extra.innerHTML = '<section class="lb-panel"><header>Ton filtre</header><div class="body"><input class="lb-in mono" id="mqans" placeholder="filtre d’abonnement" style="width:100%" value="' + esc(L.store.get('iot:' + x.id + ':a', '')) + '"><div id="mqlive" class="io-live"></div></div></section>';
       const inp = document.getElementById('mqans'), live = document.getElementById('mqlive');
-      const show = () => { const f = inp.value.trim(); L.store.set('iot:' + x.id + ':a', f); const e = f ? MQ.validFilter(f) : ''; live.innerHTML = e ? '<p class="lb-status ko">' + esc(e) + '</p>' : x.topics.map((t) => '<div class="' + (f && MQ.match(f, t) ? 'hit' : '') + '"><span>' + (f && MQ.match(f, t) ? '✔ reçu' : '— ignoré') + '</span> <code>' + esc(t) + '</code></div>').join(''); };
+      const show = () => { const f = inp.value.trim(); L.store.set('iot:' + x.id + ':a', f); const e = f ? MQ.validFilter(f) : ''; live.innerHTML = e ? '<p class="lb-status ko">' + esc(e) + '</p>' : x.topics.map((t) => '<div class="' + (f && MQ.match(f, t) ? 'hit' : '') + '"><span>' + (f && MQ.match(f, t) ? 'reçu' : 'ignoré') + '</span> <code>' + esc(t) + '</code></div>').join(''); };
       inp.addEventListener('input', show); show();
       document.getElementById('iocheck').onclick = () => { const g = X.gradeFilter(x, inp.value); result({ ok: g.ok, res: [{ label: 'Le filtre reçoit exactement les températures', ok: g.ok, why: g.why }] }); };
       document.getElementById('iosol').onclick = () => { document.getElementById('ioextra').innerHTML = '<div class="call"><p>Réponse : <code>' + esc(x.answer) + '</code> — « + » remplace un seul niveau (le nom du bassin).</p></div>'; };
@@ -224,17 +225,17 @@
   /* ======================= Modbus ======================= */
   function modbusPanel(host, b, opts) {
     opts = opts || {};
-    const regs = (s) => '<table class="lb-fw" style="width:100%"><tr><th>Registre</th><th>Adresse</th><th>Valeur</th><th>Rôle</th></tr>' + s.hr.map((v, i) => '<tr><td>' + (40001 + i) + '</td><td>' + i + '</td><td class="mono" data-r="' + s.unit + ':' + i + '">' + v + '</td><td><small>' + esc(s.labels[40001 + i] || '') + '</small></td></tr>').filter((r, i) => i < 6).join('') + '</table>';
+    const regs = (s) => '<table class="lb-fw"><tr><th>Registre</th><th>Adresse</th><th>Valeur</th><th>Rôle</th></tr>' + s.hr.map((v, i) => '<tr><td>' + (40001 + i) + '</td><td>' + i + '</td><td class="mono" data-r="' + s.unit + ':' + i + '">' + v + '</td><td><small>' + esc(s.labels[40001 + i] || '') + '</small></td></tr>').filter((r, i) => i < 6).join('') + '</table>';
     host.innerHTML = '<div class="io-mb"><section class="lb-panel"><header>Esclaves sur le bus RS-485</header><div class="body">' + b.slaves.map((s) => '<details' + (opts.open === s.unit ? ' open' : '') + '><summary><b>Adresse ' + s.unit + '</b> — ' + esc(s.name) + '</summary>' + (opts.showRegs === false ? '<p class="muted small">Contenu des registres masqué pendant l’exercice.</p>' : regs(s)) + '</details>').join('') + '</div></section>' +
       '<section class="lb-panel"><header>Maître Modbus : construire et envoyer</header><div class="body"><div class="lb-form">' +
       '<label>Mode</label><select class="lb-in" id="mbmode"><option value="rtu">RTU (RS-485, avec CRC)</option><option value="tcp">TCP (en-tête MBAP, port 502)</option></select>' +
-      '<label>Esclave / unité</label><input class="lb-in" id="mbsl" value="1" style="max-width:90px">' +
+      '<label>Esclave / unité</label><input class="lb-in" id="mbsl" value="1" size="8">' +
       '<label>Fonction</label><select class="lb-in" id="mbfn"><option value="3">03 — lire des registres de maintien</option><option value="4">04 — lire des registres d’entrée</option><option value="1">01 — lire des bobines</option><option value="6">06 — écrire un registre</option><option value="16">16 — écrire plusieurs registres</option><option value="5">05 — écrire une bobine</option></select>' +
-      '<label>Adresse (0 = 40001)</label><input class="lb-in" id="mbad" value="0" style="max-width:90px">' +
-      '<label>Quantité / valeur</label><input class="lb-in" id="mbq" value="1" style="max-width:140px" placeholder="1, ou 250, ou 1 2 3">' +
-      '</div><p style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn" id="mbbuild">Construire la trame</button></p>' +
-      '<label class="small" for="mbhex">Trame (octets en hexadécimal) — tu peux aussi l’écrire à la main</label><input class="lb-in mono" id="mbhex" style="width:100%" placeholder="03 03 00 01 00 01 D4 28">' +
-      '<p style="margin-top:8px"><button type="button" class="lb-btn pri" id="mbsend">' + ico('sync', 'sm') + 'Envoyer sur le bus</button></p><div id="mbres"></div></div></section></div>';
+      '<label>Adresse (0 = 40001)</label><input class="lb-in" id="mbad" value="0" size="8">' +
+      '<label>Quantité / valeur</label><input class="lb-in" id="mbq" value="1" size="8" placeholder="1, ou 250, ou 1 2 3">' +
+      '</div><p class="lb-actions"><button type="button" class="lb-btn" id="mbbuild">Construire la trame</button></p>' +
+      '<label class="lb-champ" for="mbhex">Trame en hexadécimal, à construire ou à écrire à la main</label><input class="lb-in mono plein" id="mbhex" placeholder="03 03 00 01 00 01 D4 28">' +
+      '<p class="lb-actions"><button type="button" class="lb-btn pri" id="mbsend">' + ico('sync', 'sm') + 'Envoyer sur le bus</button></p><div id="mbres"></div></div></section></div>';
     const $ = (s) => host.querySelector(s);
     $('#mbbuild').onclick = () => {
       const fn = +$('#mbfn').value, q = $('#mbq').value.trim();
@@ -258,14 +259,14 @@
   function modbusPage() {
     bus = bus || X.newBus('aquarium');
     let h = L.head('Bus Modbus', [['IoT', '#labo/iot']]) + tabs('modbus');
-    h += '<p class="lead" style="margin-top:0">Trois esclaves virtuels de l’aquarium sont branchés sur le bus. Construis une trame (RTU ou TCP), envoie-la et lis la réponse : registres, exceptions, CRC, comme sur une vraie installation.</p><div id="mbhost"></div>';
+    h += '<p class="lead">Trois esclaves virtuels de l’aquarium sont branchés sur le bus. Construis une trame (RTU ou TCP), envoie-la et lis la réponse : registres, exceptions, CRC, comme sur une vraie installation.</p><div id="mbhost"></div>';
     API.setView(h, 'Bus Modbus');
     modbusPanel(document.getElementById('mbhost'), bus, { open: 1 });
   }
   function modbusExercise(x, result) {
     const b = X.newBus(x.slaves);
     const host = document.getElementById('iowb');
-    host.innerHTML = '<div id="mbhost"></div>' + (x.value ? '<section class="lb-panel" style="margin-top:12px"><header>Ta réponse</header><div class="body"><label>' + esc(x.ask) + ' <input class="lb-in" id="mbans" style="max-width:140px"></label></div></section>' : '');
+    host.innerHTML = '<div id="mbhost"></div>' + (x.value ? '<section class="lb-panel io-rep"><header>Ta réponse</header><div class="body"><label>' + esc(x.ask) + ' <input class="lb-in" id="mbans" size="8"></label></div></section>' : '');
     modbusPanel(document.getElementById('mbhost'), b, { showRegs: false });
     document.getElementById('iocheck').onclick = () => result(X.gradeModbus(x, b, (document.getElementById('mbans') || {}).value));
     document.getElementById('iosol').onclick = () => { const w = x.want; const fr = TC.buildModbus({ mode: w.mode, slave: w.unit, fn: w.fc, addr: w.addr, qty: w.qty || 1, val: 250, tid: 1 }); document.getElementById('ioextra').innerHTML = '<div class="call"><p>Trame attendue : <code>' + MB.hex(fr.bytes) + '</code><br>' + esc(x.hints[x.hints.length - 1]) + '</p></div>'; };

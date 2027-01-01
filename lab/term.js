@@ -499,8 +499,8 @@
   };
   function list() {
     let h = L.head('Exercices du terminal Linux', [['Terminal', '#labo/terminal']]);
-    h += '<p class="lead" style="margin-top:0">Chaque exercice démarre sur une machine neuve ; la vérification lit l’état réel du système simulé (fichiers, droits, comptes, règles iptables testées avec des paquets).</p><div class="tw"><table class="tbl" style="width:100%"><tbody>' +
-      TEX.map((e) => '<tr><td><a href="#labo/terminal/ex/' + e.id + '"><b>' + esc(e.title) + '</b></a></td><td>' + API.lvlChip(e.lvl) + '</td><td>' + (L.done('code:' + e.id) ? '<span class="chip ok">' + ico('check', 'sm') + 'réussi</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+    h += '<p class="lead">Chaque exercice démarre sur une machine neuve. La vérification lit l’état réel du système : fichiers, droits, comptes, règles de pare-feu testées avec des paquets.</p>' +
+      L.missions(TEX.map((e) => ({ key: 'code:' + e.id, href: '#labo/terminal/ex/' + e.id, title: e.title, lvl: e.lvl })), API.F('ardoise'));
     API.setView(h, 'Terminal Linux');
   }
   function save() { if (S) L.store.set(S.key, S.t.snapshot()); }
@@ -512,11 +512,12 @@
     const title = ex ? ex.title : app ? app.title : 'Terminal Linux (simulé)';
     let h = L.head(title, [['Terminal', '#labo/terminal'], ex ? ['Exercices', '#labo/terminal/ex'] : null].filter(Boolean),
       (ex ? API.lvlChip(ex.lvl) : '') + (!ex && !app ? '<a class="lb-btn" href="#labo/terminal/ex">' + ico('target', 'sm') + 'Exercices</a>' : '') + '<button type="button" class="lb-btn" id="treset">' + ico('reset', 'sm') + 'Machine neuve</button>');
-    h += '<div class="lb-code' + (ex || app ? ' with-ex' : '') + '" style="grid-template-rows:minmax(0,1fr)">';
+    h += '<div class="lb-code' + (ex || app ? ' with-ex' : '') + ' seul">';
     if (ex || app) h += '<section class="lb-panel lb-ex"><header>' + (ex ? 'Consigne' : 'Exercice') + '</header><div class="body" id="tex"></div></section>';
-    h += '<section class="lb-panel" style="grid-column:span ' + (ex || app ? 2 : 2) + '"><header>srv-ciel — Debian (simulation)<span class="sp"></span><span class="lb-status">tapez « help »</span></header><div class="body" id="tterm" style="padding:0;display:flex;flex-direction:column"></div></section>';
+    h += '<section class="lb-panel"><header>srv-ciel <small>Debian simulé</small><span class="sp"></span><span class="lb-status aide">« help » liste les commandes</span></header><div class="body nu" id="tterm"></div></section>';
     h += '</div>';
     API.setView(h, title);
+    if (ex || app) L.volets(document.querySelector('.lb-code'), [['Consigne', '.lb-ex'], ['Terminal', '.lb-panel:last-child']]);
     const welcome = 'Terminal Linux SIMULÉ du labo — aucune commande n’agit sur ton ordinateur.\nUtilisateur « etudiant » (membre de sudo). Tape « help » pour la liste des commandes, « nano FICHIER » pour éditer.\n';
     // avec les extensions Linux (lab/linux/ui.js) : éditeur nano, mots de passe masqués, Ctrl+C
     const term = root.TermCore && root.TermCore.mount
@@ -526,7 +527,7 @@
         complete: (l) => completeT(l),
       }, { welcome, history: S.t.history });
     setTimeout(() => term.focus(), 50);
-    document.getElementById('treset').onclick = () => { if (confirm('Repartir d’une machine neuve ? Fichiers, comptes et règles iptables seront réinitialisés.')) { L.store.set(key, undefined); L.mods.terminal.leave(); open(o); } };
+    document.getElementById('treset').onclick = () => { API.demande('Repartir d’une machine neuve ?', 'Fichiers, comptes et règles de pare-feu reviennent à leur état de départ.', 'Repartir', true).then((oui) => { if (oui) { L.store.set(key, undefined); L.mods.terminal.leave(); open(o); } }); };
     if (ex || app) panel();
   }
   function completeT(line) {
@@ -541,10 +542,10 @@
     const box = document.getElementById('tex'); if (!box) return;
     if (S.app) { box.innerHTML = '<div class="rt">' + API.md(S.app.ctx || '', S.app.docs) + API.md(S.app.q, S.app.docs) + '</div><p class="lb-note">Tape tes règles avec <span class="lb-k">sudo iptables …</span>, liste-les avec <span class="lb-k">sudo iptables -L -n --line-numbers</span> et teste-les avec <span class="lb-k">paquet INPUT tcp 203.0.113.9 192.168.1.20 22</span>.</p><p><a class="lb-btn" href="#ex/' + esc(S.app.id) + '">' + ico('back', 'sm') + 'Retour à l’exercice</a></p>'; return; }
     const ex = S.ex; const r = S.last;
-    let h = '<div class="rt">' + API.md(ex.enonce) + '</div><h4 style="margin:12px 0 4px">Critères</h4>';
+    let h = '<div class="rt">' + API.md(ex.enonce) + '</div><h4>Critères</h4>';
     h += ex.checks.map((c, i) => '<div class="lb-check' + (r ? (r.res[i].ok ? ' ok' : ' ko') : '') + '"><span class="st"></span><div>' + esc(c[0]) + '</div></div>').join('');
-    h += '<p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="lb-btn pri" id="tchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="thint">' + ico('bulb', 'sm') + 'Indice</button><button type="button" class="lb-btn" id="tsol"' + (S.tries ? '' : ' disabled') + '>' + ico('eye', 'sm') + 'Solution</button></p>';
-    if (S.hint) h += '<div class="call tip"><p>' + ex.hints.slice(0, S.hint).map((x) => '💡 ' + esc(x)).join('<br>') + '</p></div>';
+    h += '<p class="lb-actions"><button type="button" class="lb-btn pri" id="tchk">' + ico('check', 'sm') + 'Vérifier</button><button type="button" class="lb-btn" id="thint">' + ico('bulb', 'sm') + 'Indice</button><button type="button" class="lb-btn" id="tsol"' + (S.tries ? '' : ' disabled') + '>' + ico('eye', 'sm') + 'Solution</button></p>';
+    if (S.hint) h += L.indices(ex.hints.slice(0, S.hint));
     if (S.showSol) h += API.codeBlock(ex.solution, 'sh');
     if (r && r.ok) h += '<div class="call tip"><p><b>Réussi !</b></p></div>';
     box.innerHTML = h;

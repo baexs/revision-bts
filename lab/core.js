@@ -51,7 +51,7 @@
       DB[k] = v; clearTimeout(saveT);
       saveT = setTimeout(() => {
         try { localStorage.setItem(KEY, JSON.stringify(DB)); }
-        catch (e) { API.toast('Stockage local plein : supprime d’anciennes topologies (Labo → Simulateur → Ouvrir)'); }
+        catch (e) { API.toast('Stockage local plein : supprime d’anciennes topologies dans le simulateur, bouton Ouvrir'); }
       }, 300);
     },
     flush() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignoré */ } },
@@ -133,8 +133,37 @@
   }
 
   /* ---------------- petits utilitaires d'interface ---------------- */
+  // le chemin (2e argument) n'est plus affiché : la flèche de retour mène au même endroit
   function head(title, crumbs, extra) {
-    return '<div class="lb-head"><div><div class="lb-crumb"><a href="#labo">Labo</a>' + (crumbs || []).map((c) => ' / ' + (c[1] ? '<a href="' + c[1] + '">' + esc(c[0]) + '</a>' : esc(c[0]))).join('') + '</div><h1>' + esc(title) + '</h1></div><span class="sp"></span>' + (extra || '') + '</div>';
+    return '<header class="lb-head"><h1>' + API.typo(esc(title)) + '</h1>' + (extra ? '<div class="lb-extra">' + extra + '</div>' : '') + '</header>';
+  }
+  const NIVEAU = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
+  // liste de missions : une station pleine quand c'est réussi, cerclée quand c'est à reprendre
+  function missions(items, tc) {
+    return '<div class="liste cols">' + items.map((x) => {
+      const ok = done(x.key), f = API.S.lab.fails[x.key], cours = !ok && !f && x.cours;
+      const etat = ok ? 'réussi' : f ? 'à reprendre' : cours ? 'commencé' : '';
+      return API.lig(x.href, esc(x.title), [NIVEAU[x.lvl], x.sub].filter(Boolean).map(esc).join(', ') + (etat ? '<span class="sr">, ' + etat + '</span>' : ''), { tc: tc || API.F('aqua'), n: ok ? API.noeud('plein', 'check') : API.noeud(f || cours ? '' : 'vide'), v: f && !ok ? 'À reprendre' : cours ? 'Commencé' : '' });
+    }).join('') + '</div>';
+  }
+  // boutons d'une mission et indices : même présentation partout
+  const indices = (l) => '<div class="call tip">' + l.map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
+  /* Sur téléphone, un établi montre un volet à la fois (consignes, réseau, console…).
+     volets = [[libellé, sélecteur], …] ; l'établi garde tout à l'écran sur PC. */
+  function volets(grille, liste, depart) {
+    if (!grille) return { va() {}, nomme() {} };
+    const barre = document.createElement('div'); barre.className = 'volets'; barre.setAttribute('role', 'tablist');
+    barre.innerHTML = liste.map((v, i) => '<button type="button" role="tab" data-v="' + i + '">' + esc(v[0]) + '</button>').join('');
+    grille.classList.add('a-volets'); grille.after(barre); document.getElementById('view').classList.add('etabli');
+    liste.forEach((v, i) => { const e = grille.querySelector(v[1]); if (e) e.dataset.volet = i; });
+    const va = (i) => {
+      grille.querySelectorAll('[data-volet]').forEach((e) => e.classList.toggle('vu', +e.dataset.volet === i));
+      barre.querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
+      if (innerWidth < 900) window.dispatchEvent(new Event('resize'));
+    };
+    barre.onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) va(+b.dataset.v); };
+    va(depart || 0);
+    return { va, nomme: (i, t) => { const b = barre.children[i]; if (b) b.textContent = t; } };
   }
   function dl(name, text, mime) {
     const a = document.createElement('a');
@@ -162,61 +191,50 @@
   ];
   function hub() {
     need(NET.concat(['lab/codeex.js', 'lab/linux/labs.js'])).then(() => {
-      const labs = window.NetLabs.LABS, ex = (window.CodeEx && window.CodeEx.LIST) || [];
-      const lx = (window.LinuxLabs && window.LinuxLabs.LABS) || []; const lxDone = lx.filter((l) => done('linux:' + l.id)).length;
-      const nDone = labs.filter((l) => done('net:' + l.id)).length;
-      const cDone = ex.filter((e) => done('code:' + e.id)).length;
-      const it = (href, i, t, s, k) => '<a class="lb-item" href="' + href + '">' + ico(i, 'sm') + '<span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' + (k ? '<span class="k">' + k + '</span>' : '') + '</a>';
-      let h = '<div class="eyebrow" style="--tc:#34d399">' + ico('flask', 'sm') + 'Labo d’entraînement</div><h1>Labo</h1><p class="lead">Pratiquer comme en TP : configurer un réseau, programmer, filtrer, diagnostiquer. Tout fonctionne hors connexion et chaque réussite est vérifiée automatiquement.</p>';
-      h += '<div class="lb-hub">';
-      h += '<section class="lb-sec"><h3>' + ico('grid', 'sm') + 'Réseau</h3><p>Simulateur façon Packet Tracer : CLI Cisco, VLAN, routage, NAT, ACL, DHCP, capture des trames.</p>' +
-        it('#labo/net', 'expand', 'Simulateur libre', 'Construis ta propre topologie', '') +
-        it('#labo/net/labs', 'target', 'Labs guidés auto-corrigés', labs.length + ' labs du switch au sujet blanc', nDone + '/' + labs.length) +
-        it('#labo/capture', 'search', 'Analyse de trames (Wireshark)', 'Captures à décortiquer, filtres d’affichage', capDone() + '/' + CAP_N) + '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('pen', 'sm') + 'Programmer</h3><p>Code exécuté dans l’appli : Python, SQL, C et C++ (vrai compilateur).</p>' +
-        it('#labo/code/ex', 'check', 'Exercices de code auto-corrigés', ex.length + ' exercices avec tests cachés', cDone + '/' + ex.length) +
-        it('#labo/code/python', 'play', 'Python', 'Console avec input() / print()', '') +
-        it('#labo/code/sql', 'grid', 'SQL', 'Bases d’exemple tirées des sujets', '') +
-        it('#labo/code/cpp', 'play', 'C / C++', 'Clang 22, C++17', '') +
-        '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('keyboard', 'sm') + 'Administration Linux</h3><p>Serveur Debian simulé : comptes, droits, services, journaux, scripts, cron, DHCP, DNS, web, SSH, pare-feu.</p>' +
-        it('#labo/linux', 'target', 'Labs d’administration auto-corrigés', lx.length + ' labs, du compte utilisateur au HTTPS', lxDone + '/' + lx.length) +
-        it('#labo/terminal', 'keyboard', 'Terminal Linux libre', 'Avec éditeur nano, sudo, systemctl, apt…', '') +
-        it('#labo/terminal/ex', 'check', 'Exercices rapides du terminal', 'Fichiers, droits, iptables', '') + '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('bolt', 'sm') + 'IoT et bus de terrain</h3><p>Carte ESP32 virtuelle programmée en C++, broker MQTT et bus Modbus.</p>' +
-        it('#labo/iot', 'play', 'Carte ESP32 virtuelle', 'LED, bouton, capteurs, LCD, interruptions', '') +
-        it('#labo/iot/ex', 'check', 'Exercices IoT auto-corrigés', 'Programmes, MQTT, trames Modbus', iotDone() + '/' + IOT_N) +
-        it('#labo/iot/mqtt', 'sync', 'Broker MQTT', 'Topics, jokers, QoS, retain', '') +
-        it('#labo/iot/modbus', 'grid', 'Bus Modbus', 'Esclaves virtuels RTU et TCP', '') + '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('chart', 'sm') + 'Physique interactive</h3><p>Instruments de mesure et calculs de la partie physique de l’E4.</p>' +
-        it('#labo/phys/oscillo', 'chart', 'Oscilloscope et générateur', '2 voies, calibres, mesures automatiques', '') +
-        it('#labo/phys/rc', 'sync', 'Filtre RC et diagramme de Bode', 'fc, gain, déphasage en direct', '') +
-        it('#labo/phys/liaison', 'grid', 'Bilans de liaison', 'Radio (Friis) et fibre optique', '') +
-        it('#labo/phys', 'check', 'Exercices guidés de physique', '3 par outil', physDone() + '/' + PHYS_N) + '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('dice', 'sm') + 'Outils</h3><p>Calculer, décoder, vérifier — avec l’explication pas à pas.</p>' +
-        it('#labo/outil/ip', 'grid', 'Calculateur IP / sous-réseaux / VLSM', 'Explication en binaire', '') +
-        it('#labo/outil/trame', 'search', 'Décodeur de trames', 'Ethernet, IP, TCP, UDP, Modbus', '') +
-        it('#labo/outil/modbus', 'sync', 'Constructeur Modbus + CRC', 'RTU et TCP', '') +
-        it('#labo/outil/conv', 'chart', 'Conversions et interrupteurs DIP', 'Binaire, hexa, décimal', '') +
-        it('#labo/uml', 'pen', 'Éditeur UML vérifié', 'Cas d’utilisation, séquence', '') + '</section>';
-      h += '<section class="lb-sec"><h3>' + ico('bolt', 'sm') + 'Générateur d’exercices</h3><p>Exercices aléatoires corrigés, à l’infini.</p>' +
-        it('#labo/gen/masque', 'dice', 'Masques et CIDR', '', '') + it('#labo/gen/sousreseau', 'dice', 'Sous-réseaux', '', '') +
-        it('#labo/gen/conversion', 'dice', 'Conversions bin / hexa / déc', '', '') + it('#labo/gen/db', 'dice', 'Décibels (dB, dBm)', '', '') +
-        it('#labo/gen/can', 'dice', 'Conversion analogique-numérique', '', '') + it('#labo/gen/serie', 'dice', 'Temps de transmission série', '', '') +
-        '<div class="lb-note" style="margin:6px 0 0">Réussis : <b>' + (API.S.lab.gen || 0) + '</b></div></section>';
-      h += '</div>';
+      const labs = window.NetLabs.LABS, ex = (window.CodeEx && window.CodeEx.LIST) || [], lx = (window.LinuxLabs && window.LinuxLabs.LABS) || [], tx = (window.TermCore && window.TermCore.TEX) || [];
+      const F = API.F, n = (l, p) => l.filter((x) => done(p + x.id)).length;
+      // une famille de missions : station vide, entamée ou pleine, et le compte à droite
+      const fam = (href, t, s, c, k, tot) => API.lig(href, esc(t), esc(s), { tc: F(c), n: k >= tot ? API.noeud('plein', 'check') : API.noeud(k ? '' : 'vide'), v: k + ' sur ' + tot });
+      const out = (href, i, t, s) => API.lig(href, esc(t), esc(s), { ic: i });
+      let h = API.tete('Labo', 'Pratiquer comme en TP : configurer, programmer, filtrer, dépanner. Chaque réussite est vérifiée automatiquement, et tout marche hors connexion.');
+      h += '<h2>Missions corrigées</h2><div class="liste cols">' +
+        fam('#labo/net/labs', 'Réseau', 'VLAN, routage, NAT, ACL, DHCP', 'bleu', n(labs, 'net:'), labs.length) +
+        fam('#labo/capture', 'Analyse de trames', 'Captures façon Wireshark', 'orange', capDone(), CAP_N) +
+        fam('#labo/code/ex', 'Programmation', 'Python, C, C++ et SQL', 'citron', n(ex, 'code:'), ex.length) +
+        fam('#labo/linux', 'Administration Linux', 'Comptes, services, web, SSH, pare-feu', 'ardoise', n(lx, 'linux:'), lx.length) +
+        fam('#labo/terminal/ex', 'Terminal', 'Fichiers, droits, iptables', 'ardoise', n(tx, 'code:'), tx.length) +
+        fam('#labo/iot/ex', 'Objets connectés', 'ESP32, MQTT, trames Modbus', 'aqua', iotDone(), IOT_N) +
+        fam('#labo/phys', 'Physique', 'Oscilloscope, filtre RC, bilans de liaison', 'rose', physDone(), PHYS_N) + '</div>';
+      h += '<h2>Essayer librement</h2><div class="liste cols">' +
+        out('#labo/net', 'expand', 'Simulateur réseau', 'Construis ta topologie, configure en CLI Cisco') +
+        out('#labo/terminal', 'keyboard', 'Serveur Linux', 'Debian simulé, avec nano, sudo, systemctl, apt') +
+        out('#labo/code/python', 'pen', 'Python', 'Console avec input() et print()') +
+        out('#labo/code/sql', 'grid', 'SQL', 'Bases d’exemple prêtes à interroger') +
+        out('#labo/code/cpp', 'pen', 'C et C++', 'Vrai compilateur, Clang 22') +
+        out('#labo/iot', 'bolt', 'Carte ESP32', 'LED, bouton, capteurs, écran, interruptions') +
+        out('#labo/iot/mqtt', 'sync', 'Broker MQTT', 'Topics, jokers, QoS, retain') +
+        out('#labo/iot/modbus', 'grid', 'Bus Modbus', 'Esclaves virtuels RTU et TCP') +
+        out('#labo/phys/oscillo', 'chart', 'Oscilloscope', 'Deux voies, générateur, mesures') +
+        out('#labo/phys/rc', 'chart', 'Filtre RC', 'Fréquence de coupure, gain, diagramme de Bode') +
+        out('#labo/phys/liaison', 'chart', 'Bilans de liaison', 'Radio et fibre optique') + '</div>';
+      h += '<h2>Calculer et vérifier</h2><div class="liste cols">' +
+        out('#labo/outil/ip', 'grid', 'Sous-réseaux et VLSM', 'Le calcul, expliqué en binaire') +
+        out('#labo/outil/trame', 'search', 'Décodeur de trames', 'Ethernet, IP, TCP, UDP, Modbus') +
+        out('#labo/outil/modbus', 'sync', 'Trames Modbus', 'RTU et TCP, avec le CRC') +
+        out('#labo/outil/conv', 'chart', 'Conversions', 'Binaire, hexadécimal, interrupteurs DIP') +
+        out('#labo/uml', 'pen', 'Schémas UML', 'Cas d’utilisation et séquence, vérifiés') + '</div>';
+      const g = API.S.lab.gen || 0;
+      h += '<h2>Exercices au hasard</h2><p class="muted">Des valeurs nouvelles à chaque fois.' + (g ? ' Déjà ' + g + ' réussi' + (g > 1 ? 's' : '') + '.' : '') + '</p><div class="row lb-puces">' +
+        [['masque', 'Masques et CIDR'], ['sousreseau', 'Sous-réseaux'], ['conversion', 'Conversions'], ['db', 'Décibels'], ['can', 'Conversion analogique'], ['serie', 'Transmission série']].map((x) => '<a class="btn" href="#labo/gen/' + x[0] + '">' + x[1] + '</a>').join('') + '</div>';
       h += offlineBlock();
       API.setView(h, 'Labo');
       const b = document.getElementById('lbOffline'); if (b) b.onclick = prefetch;
     }).catch(fail);
   }
   function offlineBlock() {
-    const desk = API.desk();
-    let h = '<div class="lb-note"><b>Hors connexion.</b> ';
-    if (desk) h += 'Dans l’application Windows, tous les moteurs sont installés avec l’appli : rien à télécharger.';
-    else h += 'Les moteurs lourds ne sont téléchargés <b>qu’à la première utilisation</b>, puis gardés en cache. Pour tout préparer d’un coup (avant un trajet sans réseau) : <button type="button" class="lb-btn" id="lbOffline">' + ico('install', 'sm') + 'Télécharger les moteurs (≈ 110 Mo)</button> <span id="lbOffSt" class="lb-status"></span>';
-    h += '<br>Poids : éditeur 0,6 Mo · Python 13 Mo · SQLite 0,7 Mo · compilateur C/C++ 96 Mo (≈ 27 Mo compressés).</div>';
-    return h;
+    if (API.desk()) return '<h2>Hors connexion</h2><p class="muted">Dans l’application Windows, tous les moteurs sont déjà installés : rien à télécharger.</p>';
+    return '<h2>Hors connexion</h2><p class="muted">Les moteurs lourds se téléchargent à la première utilisation, puis restent sur l’appareil : Python 13 Mo, compilateur C et C++ 96 Mo. Pour tout préparer avant un trajet sans réseau :</p>' +
+      '<div class="row"><button type="button" class="btn" id="lbOffline">' + ico('install', 'sm') + 'Tout télécharger, environ 110 Mo</button><span id="lbOffSt" class="lb-status" role="status"></span></div>';
   }
   async function prefetch() {
     const st = document.getElementById('lbOffSt'); const all = [];
@@ -229,7 +247,7 @@
     }
     st.textContent = 'Prêt : le Labo fonctionne maintenant hors connexion.'; st.className = 'lb-status ok';
   }
-  function fail(e) { API.setView('<div class="empty"><b>Labo indisponible</b>' + esc(e.message) + '</div>', 'Labo'); }
+  function fail(e) { API.setView('<div class="empty"><b>Labo indisponible</b>' + esc(e.message) + '<a class="btn" href="#labo">Revenir au Labo</a></div>', 'Labo'); }
 
   /* ---------------- routeur du Labo ---------------- */
   let current = null;
@@ -242,13 +260,15 @@
     const key = a0 === 'ex' ? 'code' : a0;
     const files = MODS[key];
     if (!files) return hub();
-    API.setView('<div class="empty"><b>Chargement…</b>' + esc(a0) + '</div>', 'Labo');
+    // l'attente ne s'affiche que si elle dure : pas de clignotement quand tout est déjà chargé
+    const att = setTimeout(() => API.setView('<div class="lb-att"><p class="muted">Ouverture du labo</p><div class="charge"></div></div>', 'Labo'), 160), ici = API.route();
     need(files).then(() => {
+      clearTimeout(att); if (API.route() !== ici) return;
       const m = LAB.mods[key]; if (!m) throw new Error('Module absent : ' + key);
       current = m; m.render(args);
-    }).catch(fail);
+    }).catch((e) => { clearTimeout(att); fail(e); });
   }
   function leave() { if (current && current.leave) { try { current.leave(); } catch (e) { /* ignoré */ } } current = null; store.flush(); }
 
-  window.LAB = { API, mods: {}, need, load, store, term, head, dl, result, done, route, leave, q, esc, ico };
+  window.LAB = { API, mods: {}, need, load, store, term, head, missions, indices, volets, NIVEAU, dl, result, done, route, leave, q, esc, ico };
 })();
