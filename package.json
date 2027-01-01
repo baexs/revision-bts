@@ -19,6 +19,7 @@
     "start": "npm run sync-version && electron .",
     "build:win": "npm run sync-version && electron-builder --win --x64 --publish never",
     "build:lab": "node scripts/build-lab.js",
+    "build:trois": "node scripts/build-trois.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "build:icons": "node scripts/build-icons.js"
   },
@@ -40,7 +41,8 @@
     "electron-builder": "^26.18.0",
     "esbuild": "0.28.2",
     "pyodide": "314.0.8",
-    "sql.js": "1.17.0"
+    "sql.js": "1.17.0",
+    "three": "0.188.0"
   },
   "build": {
     "appId": "fr.baexs.revision-e4",
@@ -78,6 +80,7 @@
       "data/**",
       "vendor/**",
       "lab/**",
+      "local/**",
       "icons/**",
       "fonts/**",
       "package.json",
