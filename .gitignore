@@ -17,3 +17,6 @@ cours/
 *.pem
 *.key
 supabase/.temp/
+
+# captures des maquettes de la refonte (locales)
+maquettes/captures/
