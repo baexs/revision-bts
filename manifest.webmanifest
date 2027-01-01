@@ -20,6 +20,7 @@
     { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
+    { "name": "Outils rapides", "short_name": "Outils", "url": "./index.html#outils", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Quiz éclair", "short_name": "Quiz", "url": "./index.html#quiz", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Sujets blancs", "short_name": "Sujets", "url": "./index.html#blancs", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Mes erreurs", "short_name": "Erreurs", "url": "./index.html#err", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }

@@ -414,11 +414,13 @@
         this._flush(s, d, iface, a.spa);
       }
     }
+    // adresse publique d'un NAT statique (fixe, ou celle de l'interface pour une redirection de port)
+    _staticGlobal(d, st) { if (!st.iface) return A.ip2n(st.outside); const i = this.l3ifaces(d).find((x) => x.name === st.iface); return i ? i.ip : null; }
     // adresse publique d'un NAT statique / d'un pool : le routeur répond à l'ARP sur l'interface outside
     _natGlobal(d, iface, ipn) {
       if (TYPES[d.type].kind !== 'router' || !d.cfg.nat) return false;
       const c = (d.cfg.ifaces || {})[iface.name]; if (!c || c.nat !== 'outside') return false;
-      if (d.cfg.nat.statics.some((s) => A.ip2n(s.outside) === ipn)) return true;
+      if (d.cfg.nat.statics.some((s) => !s.iface && A.ip2n(s.outside) === ipn)) return true;
       for (const k in d.cfg.nat.pools) { const p = d.cfg.nat.pools[k]; if (ipn >= A.ip2n(p.start) && ipn <= A.ip2n(p.end)) return true; }
       return false;
     }
@@ -814,7 +816,12 @@
       const l4 = ip.tcp || ip.udp; const lport = ip.icmp ? ip.icmp.id : l4 ? l4.sport : 0;
       for (const st of nat.statics) {
         if (A.ip2n(st.inside) === ip.src) {
-          const g = A.ip2n(st.outside);
+          const g = this._staticGlobal(d, st);
+          if (st.proto) {                                     // redirection de port : seule la réponse de CE service est traduite
+            if (ip.proto !== st.proto || lport !== st.lport || g === null) continue;
+            s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'Redirection de port (retour) : ' + st.inside + ':' + st.lport + ' → ' + A.n2ip(g) + ':' + st.gport });
+            ip.src = g; ip[st.proto] = Object.assign({}, l4, { sport: st.gport }); return true;
+          }
           if (!tbl.some((t) => t.static && t.il === ip.src)) tbl.push({ static: true, proto: '-', il: ip.src, ig: g });
           s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'NAT statique : ' + A.n2ip(ip.src) + ' → ' + st.outside });
           ip.src = g; return true;
@@ -854,6 +861,11 @@
         return;
       }
       for (const st of d.cfg.nat.statics) {
+        if (st.proto) {
+          if (ip.proto !== st.proto || gport !== st.gport || this._staticGlobal(d, st) !== ip.dst) continue;
+          s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'Redirection de port : ' + A.n2ip(ip.dst) + ':' + gport + ' → ' + st.inside + ':' + st.lport });
+          ip.dst = A.ip2n(st.inside); ip[st.proto] = Object.assign({}, l4, { dport: st.lport }); return;
+        }
         if (A.ip2n(st.outside) === ip.dst) {
           s.ev.push({ t: s.t, kind: 'note', at: d.id, note: 'NAT statique retour : ' + st.outside + ' → ' + st.inside });
           if (!tbl.some((t) => t.static && t.il === A.ip2n(st.inside))) tbl.push({ static: true, proto: '-', il: A.ip2n(st.inside), ig: ip.dst });

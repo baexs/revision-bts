@@ -153,10 +153,10 @@ var IO=('IntersectionObserver' in window)&&!RM?new IntersectionObserver(function
 function reveal(){var els=$$('#view .rv');els.forEach(function(el,i){el.style.setProperty('--d',Math.min(i,8)*0.04+'s');if(IO)IO.observe(el);else el.classList.add('in');});}
 
 /* ================= navigation ================= */
-var GROUP={compte:'more',confidentialite:'more',bienvenue:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
+var GROUP={outils:'home',compte:'more',confidentialite:'more',bienvenue:'more',phys:'themes',ep:'themes',mesepreuves:'home',home:'home',today:'home',seance:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',train:'train',blancs:'train',blanc:'train',cible:'train',quiz:'train',prio:'train',flash:'train',pomo:'train',exam:'train',err:'err',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',labo:'labo'};
 function renderNav(){
   var errN=Object.keys(S.err).length+labFailN(),h='';
-  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mes épreuves');
+  h+='<h6>Tableau de bord</h6>'+navA('home','home','Accueil')+navA('today','target','Aujourd’hui',sessActive()?'<span class="cnt hot">'+(S.sess.i+1)+'/'+S.sess.plan.steps.length+'</span>':'')+navA('prio','star','Priorités')+navA('mesepreuves','clock','Mes épreuves')+navA('outils','calc','Outils rapides');
   h+='<h6>Thèmes</h6>';
   TH.forEach(function(t){h+='<a href="#t/'+t.id+'" data-r="t/'+t.id+'" style="'+tc(t)+'">'+tico(t,28)+'<span class="lbl">'+esc(t.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(thProg(t))+'</a>';});
   if(EPS.length){h+='<h6>Autres épreuves</h6>';EPS.forEach(function(e){h+='<a href="#ep/'+e.id+'" data-r="ep/'+e.id+'" style="--tc:'+e.color+';--tc2:'+e.color+'"><span class="tico" style="--tc:'+e.color+';--tc2:'+e.color+';--s:28px">'+ico(e.icon)+'</span><span class="lbl">'+esc(e.short+' · '+e.name)+'</span>'+(function(p){return '<span class="mini'+(p>=80?' full':p>0?' on':'')+'" title="'+p+' %"></span>';})(epProg(e.id))+'</a>';});}
@@ -180,7 +180,7 @@ var V=$('#view'),first=true;
 function setView(html,title){html=String(html).replace(/--tc2?:(#[0-9a-fA-F]{6})/g,function(m,c){return m.slice(0,m.indexOf(':')+1)+cable(c);});V.innerHTML=html;$('#topTitle').textContent=title||'Révision E4';document.title=(title?title+' · ':'')+'Révision E4';reveal();}
 function route(){
   var h=curRoute(),p=h.split('/');closeSearch();
-  if(h&&['home','save','more','themes','train'].indexOf(p[0])<0){S.last='#'+h;save();}
+  if(h&&['home','save','more','themes','train','outils'].indexOf(p[0])<0){S.last='#'+h;save();}
   var chapScroll=p[0]==='t'&&p[2]==='cours'&&p[4]!=null;
   var run=function(){
     if(p[0]!=='exam')enterExam(false);
@@ -189,7 +189,7 @@ function route(){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'ep':vEp(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView('<div class="empty"><b>Oups</b>'+esc(e.message)+'</div>');}
     markNav();paintPomo();paintSess();if(!chapScroll)window.scrollTo(0,0);
   };
@@ -234,7 +234,7 @@ var cdTimer=null;
 function vHome(){
   var g=globalProg(),att=exStats(EXL),errN=Object.keys(S.err).length;
   var weak=TH.map(function(t){var x=exStats(t.exs),st=S.th[t.id]||{};return {t:t,x:x,score:(st.mai?2:0)+(st.revu?1:0)+(x.rate==null?0:x.rate/50)};}).sort(function(a,b){return a.score-b.score}).slice(0,4);
-  var h='<section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div>'+examHint(examInfo())+'<div class="row">';
+  var h='<button type="button" class="qk-home rv" data-opensearch>'+ico('search')+'<span><b>Une question de 10 secondes ?</b><small>Masque, conversion, port, commande, formule, mot d’anglais</small></span></button><section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div>'+examHint(examInfo())+'<div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
   var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
@@ -352,6 +352,7 @@ function vTrain(){var errN=Object.keys(S.err).length;
     '</div>','S’entraîner');}
 function vMore(){setView('<div class="eyebrow">'+ico('dots','sm')+'Plus</div><h1>Plus</h1>'+installBanner()+'<div class="grid g2" style="margin-top:22px">'+
     modeCard('#mesepreuves','clock','#f0a92c','#d97706','Mes épreuves','Dates, heures et salles de tes épreuves, compte à rebours')+
+    modeCard('#outils','calc','#34d399','#047857','Outils rapides','Masques, conversions, ports, commandes, formules, glossaire')+
     modeCard('#compte','sync','#7dd3fc','#0369a1','Compte (facultatif)','Retrouver ta progression sur tous tes appareils')+
     modeCard('#confidentialite','eye','#a5b4fc','#4f46e5','Confidentialité','Ce qui est stocké, où, pourquoi, comment tout supprimer')+
     modeCard('#bienvenue','sparkle','#fcd34d','#d97706','Bienvenue dans la 2.x','Revoir la présentation des nouveautés')+
@@ -416,6 +417,70 @@ function exCard(e,opt){opt=opt||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},inErr=!
 function solHTML(e){return '<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction détaillée</div><div class="rt">'+md(e.sol,e.docs)+'</div><p class="muted small" style="margin:10px 0 0">'+ico('trophy','sm')+' Barème indicatif : <b>'+e.pts+' point'+(e.pts>1?'s':'')+'</b></p></div><div class="selfeval"><span class="muted small">Ta réponse était…</span><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button><button type="button" class="btn bad" data-act="ko">'+ico('x')+'Je me suis trompé</button></div>';}
 function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{};setView('<a class="btn sm ghost" href="#t/'+e.t+'/ex" style="margin-bottom:14px">'+ico('back','sm')+esc(t.name||'')+'</a>'+exCard(e),e.title);}
 
+/* ================= OUTILS RAPIDES : une question de 10 secondes ================= */
+var QK=window.Quick,QKS=[['calc','Calculer'],['masques','Masques'],['ports','Ports et HTTP'],['commandes','Commandes'],['formules','Formules'],['glossaire','Glossaire']];
+var QEX=['192.168.10.77/26','60 machines','202 en binaire','port 443','25 Mo à 10 Mbit/s','20 dBm','enable secret','fréquence de coupure'];
+if(QK)QK.setLexicon(REV.vocab||[]);
+var QT={port:['ports','Port'],http:['ports','Code HTTP'],cmd:['commandes','Commande'],for:['formules','Formule'],sig:['glossaire','Sigle'],mot:['glossaire','Anglais']};
+function qkHref(r){return r.type==='outil'?r.d[2]:'#outils/'+QT[r.type][0]+'/'+encodeURIComponent(r.type==='cmd'?r.d[2]:r.type==='for'?r.d.id:String(r.d[0]===undefined?r.d.en:r.d[0]));}
+// carte de calcul : chaque valeur se copie d'un appui, la méthode se déplie
+function qkCard(c,o){o=o||{};var t=o.href?'<a class="it qk-t" href="'+esc(o.href)+'"><b>'+esc(c.title)+'</b>'+ico('arrow','sm')+'</a>':'<h3>'+esc(c.title)+'</h3>';
+  return '<section class="qk">'+t+(c.rows.length?'<dl>'+c.rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd><button type="button" data-copy="'+esc(r[1])+'" title="Copier">'+esc(r[1])+'</button></dd></div>';}).join('')+'</dl>':'')+(c.note?'<p class="qk-n">'+inl(c.note)+'</p>':'')+(c.how&&c.how.length?'<details'+(o.open?' open':'')+'><summary>La méthode à écrire</summary><ol>'+c.how.map(function(h){return '<li>'+inl(h)+'</li>';}).join('')+'</ol></details>':'')+(c.href?'<a class="qk-l" href="'+esc(c.href)+'">'+esc(c.link)+ico('arrow','sm')+'</a>':'')+'</section>';}
+function qkRef(r){var d=r.d,a,b,c;
+  if(r.type==='port'){a='<b class="m">'+d[0]+'</b>';b=esc(d[2]+' ('+d[1]+')');c=esc(d[3]);}
+  else if(r.type==='http'){a='<b class="m">'+d[0]+'</b>';b=esc(d[1]);c=esc(d[2]);}
+  else if(r.type==='cmd'){a='';b='<code>'+esc(d[2])+'</code>';c=esc(d[3]+' · '+QK.SYS[d[0]]+(QK.MODE[d[1]]?', '+QK.MODE[d[1]]:''));}
+  else if(r.type==='for'){a='';b=esc(d.n);c=mathHtml(d.f,false);}
+  else if(r.type==='sig'){a='<b class="m">'+esc(d[0])+'</b>';b=esc(d[1]);c=esc(d[2]);}
+  else if(r.type==='mot'){a='';b=esc(d.en)+' : '+esc(d.fr);c='<i lang="en">'+esc(d.ex||'')+'</i>';}
+  else{a='';b=esc(d[0]);c=esc(d[1]);}
+  return '<a class="it qk-r" href="'+esc(qkHref(r))+'"><span><b>'+a+(a?' ':'')+b+'</b><small>'+c+'</small></span></a>';}
+function qkAnswer(q,max,open){if(!QK)return {h:'',n:0};var A=QK.answer(q,max),e=encodeURIComponent(q.slice(0,200)),
+  cards=A.cards.map(function(c){return qkCard(c,{href:open?'':'#outils/calc/'+e,open:open});}).join(''),
+  refs=A.refs.length?'<div class="qk-rs">'+A.refs.map(qkRef).join('')+(A.more&&!open?'<a class="it qk-m" href="#outils/calc/'+e+'">'+A.more+' autre'+(A.more>1?'s':'')+' réponse'+(A.more>1?'s':'')+ico('arrow','sm')+'</a>':'')+'</div>':'';
+  return {h:A.refFirst?refs+cards:cards+refs,n:A.cards.length+A.refs.length};}
+function qkChips(list){return '<div class="qk-ex">'+list.map(function(x){return '<button type="button" data-qk="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>';}
+function qkTable(head,rows){return '<div class="tw"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function qkNone(q){return '<div class="call"><p>Rien pour « '+esc(q)+' ». Essaie un mot plus court, ou <button type="button" class="qk-link" data-qksearch="'+esc(q)+'">cherche-le dans les cours</button>.</p></div>';}
+var QSYS='cisco';
+function qkBody(sec,q){var hit=function(types){if(!q)return null;return QK.find(q).filter(function(r){return types.indexOf(r.type)>=0;});},R=QK.REF,h='',L;
+  if(sec==='calc'){if(!q)return '<p class="muted">Quelques exemples à essayer :</p>'+qkChips(QEX.concat(['192.168.1.0/24 en 4','/20','-5','2,4 GHz','c0 a8 0a 0a','404']));var A=qkAnswer(q,30,true);return A.n?A.h:qkNone(q);}
+  if(sec==='masques'){var n=String(q||'').replace(/\D/g,'');L=QK.masks().filter(function(m){return !q||String(m.len)===n||m.mask.indexOf(q)>=0||m.wild.indexOf(q)>=0;});
+    return L.length?qkTable(['Préfixe','Masque','Masque générique','Machines'],L.map(function(m){return ['<b>/'+m.len+'</b>',esc(m.mask),esc(m.wild),esc(QK.nf(m.hosts))];}))+'<div class="call tip"><p>À savoir refaire sans cette table : machines = 2<sup>32 − préfixe</sup> − 2, et masque générique = 255 − chaque nombre du masque.</p></div>':qkNone(q);}
+  if(sec==='ports'){L=hit(['port','http']);var P=L?L.filter(function(r){return r.type==='port';}).map(function(r){return r.d;}):R.PORTS,H=L?L.filter(function(r){return r.type==='http';}).map(function(r){return r.d;}):R.HTTP;
+    if(P.length)h+=qkTable(['Port','Service','À quoi ça sert'],P.map(function(p){return ['<b>'+p[0]+'</b><br><small class="muted">'+esc(p[1])+'</small>',esc(p[2]),esc(p[3])];}));
+    if(H.length)h+='<h2>Codes de réponse HTTP</h2><p class="muted">2xx : réussi. 3xx : va voir ailleurs. 4xx : erreur du client. 5xx : erreur du serveur.</p>'+qkTable(['Code','Nom','Ce que ça veut dire'],H.map(function(p){return ['<b>'+p[0]+'</b>',esc(p[1]),esc(p[2])];}));
+    return h||qkNone(q);}
+  if(sec==='commandes'){L=hit(['cmd']);L=L?L.map(function(r){return r.d;}):R.CMDS.filter(function(c){return c[0]===QSYS;});
+    if(!q)h+='<div class="seg" role="group" aria-label="Système">'+Object.keys(QK.SYS).map(function(k){return '<button type="button" data-qsys="'+k+'"'+(k===QSYS?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+QK.SYS[k]+'</button>';}).join('')+'</div>';
+    return L.length?h+'<ul class="qk-c">'+L.map(function(c){var m=QK.MODE[c[1]];return '<li><div>'+(q||m?'<small>'+esc((q?QK.SYS[c[0]]:'')+(q&&m?' · ':'')+(m||''))+'</small>':'')+'<code>'+esc(c[2])+'</code><p>'+esc(c[3])+'</p></div><button type="button" class="btn sm" data-copy="'+esc(c[2])+'" aria-label="Copier la commande '+esc(c[2])+'">Copier</button></li>';}).join('')+'</ul>':qkNone(q);}
+  if(sec==='formules'){var ex=R.FORMULAS.filter(function(f){return f.id===q;});L=ex.length?ex:q?hit(['for']).map(function(r){return r.d;}):R.FORMULAS;
+    return L.length?(q?'':'<p class="muted">Ouvre une formule, remplis ce que tu connais et <b>laisse vide ce que tu cherches</b>. Tu peux écrire 4,7k, 100n ou 20 mA.</p>')+L.map(function(f){return '<details class="qk-f" data-f="'+f.id+'"'+(L.length===1?' open':'')+'><summary><span>'+esc(f.n)+'</span>'+mathHtml(f.f,false)+'</summary><div class="qk-in">'+f.v.map(function(v){return '<label><span>'+esc(v[1])+(v[2]?' <small>('+esc(v[2])+')</small>':'')+'</span><input class="inp" data-v="'+v[0]+'" autocomplete="off" autocapitalize="none" spellcheck="false"'+(f.s[v[0]]?' placeholder="vide = à calculer"':'')+'></label>';}).join('')+'</div><p class="qk-o" aria-live="polite"></p><div class="row"><button type="button" class="btn sm" data-qfex>Voir un exemple</button><button type="button" class="btn sm ghost" data-qfclr>Effacer</button></div>'+(f.note?'<p class="qk-n">'+inl(f.note)+'</p>':'')+'</details>';}).join(''):qkNone(q);}
+  L=hit(['sig','mot']);var G=L?L.filter(function(r){return r.type==='sig';}).map(function(r){return r.d;}):R.SIGLES.slice().sort(function(a,b){return a[0].localeCompare(b[0],'fr');}),M=L?L.filter(function(r){return r.type==='mot';}).map(function(r){return r.d;}):[];
+  if(G.length)h+='<dl class="qk-g">'+G.map(function(s){return '<div><dt>'+esc(s[0])+'</dt><dd><b>'+esc(s[1])+'</b><p>'+esc(s[2])+'</p></dd></div>';}).join('')+'</dl>';
+  if(M.length)h+='<h2>Mots d’anglais</h2>'+qkTable(['Anglais','Français','Exemple'],M.map(function(m){return ['<b lang="en">'+esc(m.en)+'</b>',esc(m.fr),'<i lang="en">'+esc(m.ex||'')+'</i>'];}));
+  return h||qkNone(q);}
+var QPH={calc:'192.168.10.77/26, 0xCA, port 443, vlan…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
+function vOutils(sec,q){if(!QK)return vHome();if(!QKS.some(function(x){return x[0]===sec;})){sec='calc';q='';}
+  var fid=sec==='formules'&&QK.REF.FORMULAS.filter(function(f){return f.id===q;})[0];
+  setView('<div class="eyebrow">'+ico('calc','sm')+'Réponse immédiate</div><h1>Outils rapides</h1><p class="lead">Tape ce que tu cherches : adresse, nombre, port, commande, formule, sigle ou mot d’anglais.</p>'+
+    '<nav class="seg qk-tabs" aria-label="Outils">'+QKS.map(function(x){return '<a href="#outils/'+x[0]+'"'+(x[0]===sec?' class="on" aria-current="page"':'')+'>'+x[1]+'</a>';}).join('')+'</nav>'+
+    '<input id="qkq" class="inp qk-q" type="search" data-sec="'+sec+'" value="'+esc(fid?fid.n:q||'')+'" placeholder="'+esc(QPH[sec])+'" aria-label="'+(sec==='calc'?'Ta question':'Filtrer')+'" autocomplete="off" autocapitalize="none" spellcheck="false">'+
+    '<div id="qkb" class="rt">'+qkBody(sec,q)+'</div>','Outils rapides');
+  if(sec==='calc'&&!q&&window.matchMedia&&matchMedia('(hover:hover)').matches)$('#qkq').focus();}
+function qkSolve(box){var inp={},o=$('.qk-o',box),n=0;$$('input[data-v]',box).forEach(function(i){inp[i.getAttribute('data-v')]=i.value;if(i.value.trim())n++;});if(!n){o.innerHTML='';return;}
+  var r=QK.solve(box.getAttribute('data-f'),inp);o.innerHTML=r.err?'<span class="muted">'+esc(r.err)+'</span>':esc(r.name)+' = <button type="button" data-copy="'+esc(r.text)+'" title="Copier">'+esc(r.text)+'</button><small>avec '+esc(r.used)+'</small>';}
+function copyText(t){t=String(t).replace(/\u202f/g,' ');var ok=function(){toast('Copié : '+(t.length>40?t.slice(0,40)+'…':t));},old=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var d=false;try{d=document.execCommand('copy');}catch(e){}a.remove();if(d)ok();else toast('Copie impossible : sélectionne le texte à la main');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
+document.addEventListener('input',function(ev){var t=ev.target;if(t.id==='qkq')$('#qkb').innerHTML=qkBody(t.getAttribute('data-sec'),t.value.trim());else if(t.matches&&t.matches('.qk-f input[data-v]'))qkSolve(t.closest('.qk-f'));});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-copy],[data-qk],[data-qksearch],[data-qsys],[data-qfex],[data-qfclr]');if(!b)return;
+  if(b.hasAttribute('data-copy'))copyText(b.getAttribute('data-copy'));
+  else if(b.hasAttribute('data-qk')){var v=b.getAttribute('data-qk'),pal=!$('#palette').hidden,i=pal?$('#q'):$('#qkq');i.value=v;if(pal)doSearch();else $('#qkb').innerHTML=qkBody(i.getAttribute('data-sec'),v);}
+  else if(b.hasAttribute('data-qksearch')){$('#q').value=b.getAttribute('data-qksearch');openSearch();}
+  else if(b.hasAttribute('data-qsys')){QSYS=b.getAttribute('data-qsys');$('#qkb').innerHTML=qkBody('commandes','');}
+  else{var box=b.closest('.qk-f'),f=QK.REF.FORMULAS.filter(function(x){return x.id===box.getAttribute('data-f');})[0],un=Object.keys(f.s)[0];
+    $$('input[data-v]',box).forEach(function(i){var k=i.getAttribute('data-v'),u=f.v.filter(function(y){return y[0]===k;})[0][2];i.value=b.hasAttribute('data-qfclr')||k===un?'':QK.si(f.ex[k],u).replace(/\u202f/g,' ');});qkSolve(box);}});
+
 /* ================= RECHERCHE ================= */
 var IDX=null;
 function buildIdx(){IDX=[];
@@ -430,9 +495,9 @@ function findEx(q){return match(q).filter(function(r){return r.k==='e'}).map(fun
 function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),txt=r.raw.replace(/\s+/g,' ');return esc((s>0?'…':'')+txt.slice(s,s+140)+'…');}
 var sIdx=-1;
 function doSearch(){var q=$('#q').value.trim(),box=$('#sres');
-  if(q.length<2){box.innerHTML='<div class="hint">Tape au moins 2 caractères. Raccourci : <kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd>.</div>';return;}
-  var res=match(q),f=res.filter(function(r){return r.k==='f'}).slice(0,8),e=res.filter(function(r){return r.k==='e'}),h='';
-  if(!res.length)h='<div class="hint"><b>Aucun résultat.</b> Essaie « masque », « JOIN », « FORWARD »…</div>';
+  if(q.length<2){box.innerHTML='<div class="hint">Un cours, un exercice… ou une question de 10 secondes :'+(QK?qkChips(QEX):'')+'<a class="qk-l it" href="#outils">Tous les outils rapides'+ico('arrow','sm')+'</a></div>';sIdx=-1;return;}
+  var res=match(q),f=res.filter(function(r){return r.k==='f'}).slice(0,8),e=res.filter(function(r){return r.k==='e'}),A=qkAnswer(q,4),h=A.n?'<h6>Réponse rapide</h6>'+A.h:'';
+  if(!res.length&&!A.n)h='<div class="hint"><b>Aucun résultat.</b> Essaie « masque », « JOIN », « FORWARD »…</div>';
   if(f.length)h+='<h6>Cours</h6>'+f.map(function(r){return '<a class="it" href="#t/'+r.t.id+'/cours/1/'+r.i+'">'+tico(r.t,30)+'<span><b>'+esc(r.title)+'</b><small>'+snip(r,q)+'</small></span></a>'}).join('');
   if(e.length){h+='<h6>Exercices · '+e.length+'</h6>'+e.slice(0,12).map(function(r){return '<a class="it" href="#ex/'+r.e.id+'">'+tico(r.t,30)+'<span><b>'+esc(r.title)+'</b> <span class="muted small">'+LVL[r.e.lvl].n+' · '+r.e.id+'</span><small>'+snip(r,q)+'</small></span></a>'}).join('');
     if(e.length>12)h+='<a class="it" href="#find/'+encodeURIComponent(q)+'"><b>Voir les '+e.length+' exercices'+ico('arrow','sm')+'</b></a>';}
@@ -444,6 +509,7 @@ $('#q').addEventListener('keydown',function(ev){var its=$$('#sres .it');
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(!its.length)return;sIdx=(sIdx+(ev.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach(function(a,i){a.classList.toggle('act',i===sIdx)});its[sIdx].scrollIntoView({block:'nearest'});}
   else if(ev.key==='Enter'){var a=its[sIdx>=0?sIdx:0];if(a)location.hash=a.getAttribute('href');else if(this.value.trim())location.hash='#find/'+encodeURIComponent(this.value.trim());closeSearch();}});
 $('#palette').addEventListener('click',function(ev){if(ev.target===this||ev.target.closest('#closeSearch'))closeSearch();else if(ev.target.closest('.it'))closeSearch();});
+document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-opensearch]'))openSearch();});
 $('#openSearch').onclick=openSearch;$('#openSearch2').onclick=openSearch;
 document.addEventListener('keydown',function(ev){var tag=document.activeElement&&document.activeElement.tagName;
   if(ev.key==='Escape'&&!$('#palette').hidden){closeSearch();return;}

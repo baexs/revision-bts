@@ -38,6 +38,11 @@ const TERMES = [
   'système de management de la sécurité de l’information',
   'loi des nœuds et la loi des mailles',
   'ip nat inside source list',
+  'agence nationale de la sécurité des systèmes d’information',
+  'commission nationale de l’informatique et des libertés',
+  'règlement général sur la protection des données',
+  'expression des besoins et identification des objectifs de sécurité',
+  'responsable de la sécurité des systèmes d’information',
 ];
 // mots : au moins 2 lettres, minuscules, apostrophes unifiées, termes officiels retirés
 function words(text) {

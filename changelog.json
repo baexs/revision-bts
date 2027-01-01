@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.2.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Réponses immédiates : tape ta question dans la recherche (touche / sur PC) et la réponse s’affiche. « 192.168.10.77/26 », « 60 machines », « 202 en binaire », « port 443 », « 25 Mo à 10 Mbit/s », « 20 dBm », « enable secret »… Chaque valeur se copie d’un appui et la méthode à écrire sur ta copie est donnée.",
+      "Nouvelle page « Outils rapides » : calculs, table des masques, 45 ports et 18 codes HTTP, 134 commandes Cisco, Linux, Windows et SQL, 32 formules qui calculent la valeur que tu laisses vide, 97 sigles expliqués et le lexique d’anglais. Tout fonctionne hors connexion.",
+      "Simulateur réseau : la redirection de port (ip nat inside source static tcp…) fonctionne vraiment, avec un nouveau lab « Deux serveurs, une adresse publique ».",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.1.1",
     "date": "2027-01-01",
     "notes": [

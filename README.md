@@ -538,6 +538,16 @@ consentement OAuth.
 - **Données** : la progression est dans `%APPDATA%\Révision E4` (clé `btsE4rev.v1`, même
   format que la version web). Elle n’est pas effacée à la désinstallation.
 
+## Outils rapides
+
+La recherche (touche `/`) et la page `#outils` répondent tout de suite : adresse IP et masque, conversions, débits, dBm, ports,
+commandes, formules, sigles, mots d’anglais. Le moteur est `data/quick.js` (sans affichage, testé sous Node) et les fiches sont
+dans `data/quickref.js`. Pour ajouter une commande, un port, une formule ou un sigle : compléter `data/quickref.js`, puis lancer
+`node --test tests/quick.test.js` (les commandes Cisco y sont tapées dans le simulateur, les requêtes SQL exécutées, chaque
+formule recalculée dans les deux sens).
+
+La suite prévue est dans [docs/FEUILLE-DE-ROUTE.md](docs/FEUILLE-DE-ROUTE.md).
+
 ## Raccourcis clavier (PC)
 
 Appuie sur **?** dans l’application : `/` recherche, `H` accueil, `T` thèmes, `F` flashcards,

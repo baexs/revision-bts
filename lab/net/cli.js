@@ -130,8 +130,23 @@
   add('C', 'ip access-list extended <WORD>', (c, a) => namedAcl(c, 'extended', a[0]), RT);
   add('C', 'no ip access-list standard <WORD>', (c, a) => { delete c.d.cfg.acls[a[0]]; }, RT);
   add('C', 'no ip access-list extended <WORD>', (c, a) => { delete c.d.cfg.acls[a[0]]; }, RT);
-  add('C', 'ip nat inside source static <IP> <IP>', (c, a) => { c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => s.inside !== a[0]); c.d.cfg.nat.statics.push({ inside: a[0], outside: a[1] }); }, RT);
-  add('C', 'no ip nat inside source static <IP> <IP>', (c, a) => { c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => s.inside !== a[0]); }, RT);
+  // redirection de port : « static tcp <ip interne> <port> <ip publique | interface X> <port> »
+  const portNat = (proto) => (c, a) => {
+    const byIf = a.length === 5 || !/^\d+\./.test(a[2]), lport = +a[1], gport = +a[a.length - 1];
+    if (!(lport > 0 && lport < 65536 && gport > 0 && gport < 65536)) return '% Invalid port number';
+    const r = { inside: a[0], proto, lport, gport }; if (byIf) { r.iface = ifName(a[a.length - 2]); r.outside = ''; } else r.outside = a[2];
+    const same = (s) => s.proto === proto && s.gport === gport && (s.iface || s.outside) === (r.iface || r.outside);
+    c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => !same(s)); c.d.cfg.nat.statics.push(r); c.net.invalidate();
+  };
+  const noPortNat = (proto) => (c, a) => { c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => !(s.proto === proto && s.inside === a[0] && s.lport === +a[1] && s.gport === +a[a.length - 1])); c.net.invalidate(); };
+  for (const pr of ['tcp', 'udp']) {
+    add('C', 'ip nat inside source static ' + pr + ' <IP> <NUM> <IP> <NUM>', portNat(pr), RT);
+    add('C', 'ip nat inside source static ' + pr + ' <IP> <NUM> interface <IF> <NUM>', portNat(pr), RT);
+    add('C', 'no ip nat inside source static ' + pr + ' <IP> <NUM> <IP> <NUM>', noPortNat(pr), RT);
+    add('C', 'no ip nat inside source static ' + pr + ' <IP> <NUM> interface <IF> <NUM>', noPortNat(pr), RT);
+  }
+  add('C', 'ip nat inside source static <IP> <IP>', (c, a) => { c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => s.proto || s.inside !== a[0]); c.d.cfg.nat.statics.push({ inside: a[0], outside: a[1] }); }, RT);
+  add('C', 'no ip nat inside source static <IP> <IP>', (c, a) => { c.d.cfg.nat.statics = c.d.cfg.nat.statics.filter((s) => s.proto || s.inside !== a[0]); }, RT);
   add('C', 'ip nat inside source list <WORD> interface <IF> overload', (c, a) => natRule(c, { acl: a[0], iface: ifName(a[1]), overload: true }), RT);
   add('C', 'ip nat inside source list <WORD> interface <IF>', (c, a) => natRule(c, { acl: a[0], iface: ifName(a[1]), overload: true }), RT);
   add('C', 'ip nat inside source list <WORD> pool <WORD> overload', (c, a) => natRule(c, { acl: a[0], pool: a[1], overload: true }), RT);
@@ -241,6 +256,9 @@
   add('C', 'no spanning-tree vlan <VLIST>', (c, a) => { const s = stpCfg(c); for (const v of vlist(a[0]) || []) if (s.off.indexOf(v) < 0) s.off.push(v); return '↳ Labo : attention, sans Spanning Tree une boucle provoque une tempête de diffusion.'; }, SW);
   add('C', 'spanning-tree mode <WORD>', (c, a) => { const m = a[0].toLowerCase(); if (['pvst', 'rapid-pvst', 'mst'].indexOf(m) < 0) return '% Invalid input detected (pvst, rapid-pvst)'; stpCfg(c).mode = m; return m === 'mst' ? '↳ Labo : MST est accepté mais simulé comme PVST.' : ''; }, SW);
   add('IR', 'spanning-tree portfast', (c) => { eachIf(c, (i) => { i.portfast = true; }); return '%Warning: portfast should only be enabled on ports connected to a single\n host. Connecting hubs, concentrators, switches, bridges, etc... to this\n interface  when portfast is enabled, can cause temporary bridging loops.\n Use with CAUTION'; }, SW);
+  add('IR', 'spanning-tree bpduguard enable', (c) => { eachIf(c, (i) => { i.bpduguard = true; }); return '↳ Labo : enregistré. Sur un vrai commutateur, le port se couperait s’il recevait un BPDU ; ici la coupure n’est pas simulée.'; }, SW);
+  add('IR', 'spanning-tree bpduguard disable', (c) => eachIf(c, (i) => { i.bpduguard = false; }), SW);
+  add('IR', 'no spanning-tree bpduguard', (c) => eachIf(c, (i) => { i.bpduguard = false; }), SW);
   add('IR', 'no spanning-tree portfast', (c) => eachIf(c, (i) => { i.portfast = false; }), SW);
   add('IR', 'spanning-tree cost <NUM>', (c, a) => eachIf(c, (i) => { i.stpCost = +a[0]; }), SW);
   add('IR', 'no spanning-tree cost', (c) => eachIf(c, (i) => { delete i.stpCost; }), SW);
@@ -643,6 +661,7 @@
         if (i.stpCost) L.push(' spanning-tree cost ' + i.stpCost);
         if (i.stpPrio != null) L.push(' spanning-tree port-priority ' + i.stpPrio);
         if (i.portfast) L.push(' spanning-tree portfast');
+        if (i.bpduguard) L.push(' spanning-tree bpduguard enable');
       } else {
         if (i.vlan) L.push(' encapsulation dot1Q ' + i.vlan);
         L.push(i.ip ? ' ip address ' + i.ip + ' ' + i.mask : ' no ip address');
@@ -666,7 +685,7 @@
       for (const v of svis) { const s = c.svi[v] || { shutdown: true }; L.push('interface Vlan' + v, s.ip ? ' ip address ' + s.ip + ' ' + s.mask : ' no ip address'); if (s.shutdown) L.push(' shutdown'); L.push('!'); }
       if (c.defaultGw) L.push('ip default-gateway ' + c.defaultGw, '!');
     } else {
-      for (const st of c.nat.statics) L.push('ip nat inside source static ' + st.inside + ' ' + st.outside);
+      for (const st of c.nat.statics) L.push('ip nat inside source static ' + (st.proto ? st.proto + ' ' + st.inside + ' ' + st.lport + ' ' + (st.iface ? 'interface ' + st.iface : st.outside) + ' ' + st.gport : st.inside + ' ' + st.outside));
       for (const p in c.nat.pools) { const x = c.nat.pools[p]; L.push('ip nat pool ' + p + ' ' + x.start + ' ' + x.end + ' netmask ' + x.mask); }
       for (const r of c.nat.rules) L.push('ip nat inside source list ' + r.acl + (r.iface ? ' interface ' + r.iface : ' pool ' + r.pool) + (r.overload ? ' overload' : ''));
       if (c.ospf) {
@@ -818,7 +837,8 @@
       if (e.static) o += pad('---', 5) + pad(A.n2ip(e.ig), 22) + pad(A.n2ip(e.il), 22) + pad('---', 22) + '---\n';
       else o += pad(e.proto, 5) + pad(A.n2ip(e.ig) + ':' + e.gp, 22) + pad(A.n2ip(e.il) + ':' + e.lp, 22) + pad(A.n2ip(e.ol) + ':' + e.lp, 22) + A.n2ip(e.ol) + ':' + e.gp + '\n';
     }
-    for (const st of d.cfg.nat.statics) if (!t.some((e) => e.static && A.n2ip(e.il) === st.inside)) o += pad('---', 5) + pad(st.outside, 22) + pad(st.inside, 22) + pad('---', 22) + '---\n';
+    for (const st of d.cfg.nat.statics) if (st.proto) { const g = net._staticGlobal(d, st); o += pad(st.proto, 5) + pad((g === null ? '?' : A.n2ip(g)) + ':' + st.gport, 22) + pad(st.inside + ':' + st.lport, 22) + pad('---', 22) + '---\n'; }
+    for (const st of d.cfg.nat.statics) if (!st.proto && !t.some((e) => e.static && A.n2ip(e.il) === st.inside)) o += pad('---', 5) + pad(st.outside, 22) + pad(st.inside, 22) + pad('---', 22) + '---\n';
     return o.replace(/\n$/, '');
   }
   function showBinding(net, d) {

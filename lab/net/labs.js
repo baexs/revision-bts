@@ -346,6 +346,27 @@ Configure un **NAT statique** 192.168.50.10 ↔ 203.0.113.3 (inside / outside), 
       explain: 'Le NAT statique est une traduction 1 pour 1 permanente : elle fonctionne dans les deux sens, contrairement au PAT qui n’autorise que les connexions initiées de l’intérieur.',
     },
     {
+      id: 'redirection-port', lvl: 3, tags: ['NAT', 'PAT', 'serveur'], title: 'Redirection de port : deux serveurs, une adresse publique',
+      goal: 'Publier deux serveurs internes avec la seule adresse publique de la box.',
+      brief: R(`R1 n’a qu’**une** adresse publique : **203.0.113.2** (interface Gi0/1). Derrière lui :
+- **WEB** (192.168.50.10) : site en HTTP, port **80** ;
+- **CAM** (192.168.50.20) : interface d’administration en HTTP, port **80** aussi.
+Le PAT existe déjà (les postes sortent sur Internet). Ajoute **deux redirections de port** : le port public **80** mène à WEB, le port public **8080** mène à CAM. Les autres ports doivent rester fermés.`),
+      devices: [['router', 'R1', 380, 150], ['cloud', 'Internet', 640, 150], ['switch', 'SW1', 300, 290], ['server', 'WEB', 160, 400, PCIP('192.168.50.10', '255.255.255.0', '192.168.50.1', { services: { http: true, https: true } })], ['server', 'CAM', 440, 400, PCIP('192.168.50.20', '255.255.255.0', '192.168.50.1', { services: { http: true, https: false } })]],
+      links: [['R1', G(1), 'Internet', 'Ethernet0'], ['R1', G(0), 'SW1', G(1)], ['SW1', FA(1), 'WEB', NIC], ['SW1', FA(2), 'CAM', NIC]],
+      setup: (net) => { net.dev('Internet').cfg.ifaces.Ethernet0 = { ip: '203.0.113.1', mask: '255.255.255.252', shutdown: false }; },
+      pre: { R1: 'en\nconf t\naccess-list 1 permit 192.168.50.0 0.0.0.255\nip nat inside source list 1 interface g0/1 overload\nint g0/0\nip add 192.168.50.1 255.255.255.0\nip nat inside\nno shut\nint g0/1\nip add 203.0.113.2 255.255.255.252\nip nat outside\nno shut\nip route 0.0.0.0 0.0.0.0 203.0.113.1' },
+      checks: [
+        ['Internet ouvre http://203.0.113.2 (WEB)', (h) => { const r = h.net.tcp('Internet', '203.0.113.2', 80); const t = h.cfg('R1').nat.statics.some((s) => s.proto === 'tcp' && s.gport === 80 && s.lport === 80 && s.inside === '192.168.50.10'); return ok(r.ok && t, r.ok ? 'Le port public 80 doit mener à 192.168.50.10, port 80.' : r.reason); }],
+        ['Internet ouvre http://203.0.113.2:8080 (CAM)', (h) => { const r = h.net.tcp('Internet', '203.0.113.2', 8080); const t = h.cfg('R1').nat.statics.some((s) => s.proto === 'tcp' && s.gport === 8080 && s.lport === 80 && s.inside === '192.168.50.20'); return ok(r.ok && t, r.ok ? 'Le port public 8080 doit mener à 192.168.50.20, port 80.' : r.reason); }],
+        ['Le port 443 reste fermé depuis Internet', (h) => ok(!h.net.tcp('Internet', '203.0.113.2', 443).ok && !h.cfg('R1').nat.statics.some((s) => !s.proto), 'Ne publie que les ports demandés : pas de NAT statique complet.')],
+        ['Les serveurs sortent toujours sur Internet (PAT)', (h) => h.ping('CAM', '8.8.8.8')],
+      ],
+      hints: ['La commande se lit de gauche à droite : adresse interne, port interne, adresse publique, port public.', 'Les deux serveurs écoutent sur le port 80 : c’est le port **public** qui les distingue.', 'ip nat inside source static tcp 192.168.50.10 80 203.0.113.2 80'],
+      sol: { R1: 'en\nconf t\nip nat inside source static tcp 192.168.50.10 80 203.0.113.2 80\nip nat inside source static tcp 192.168.50.20 80 203.0.113.2 8080\nend' },
+      explain: 'La redirection de port associe un port de l’adresse publique à une machine et un port internes. Tout port non redirigé reste injoignable depuis Internet. En production, on placerait ces serveurs dans une DMZ et on n’exposerait pas une interface d’administration sans VPN.',
+    },
+    {
       id: 'acl-standard', lvl: 2, tags: ['ACL', 'sécurité'], title: 'ACL standard : protéger le réseau des serveurs',
       goal: 'Interdire le réseau invité vers les serveurs, autoriser l’administration.',
       brief: R(`R1 relie trois réseaux : **ADMIN** 192.168.10.0/24 (Gi0/0), **INVITÉS** 192.168.30.0/24 (Gi0/1), **SERVEURS** 192.168.20.0/24 (Gi0/2).

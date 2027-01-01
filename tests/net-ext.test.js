@@ -193,3 +193,19 @@ test('CLI : filtre « | include » et retour du mode routeur OSPF', () => {
   const c = cli(r, 'R1', 'en\nconf t\nrouter ospf 1\nnetwork 10.0.0.0 0.0.0.255 area 0\nexit\nhostname R9');
   assert.doesNotMatch(c, /Invalid/); assert.equal(r.dev('R9').cfg.ospf.nets.length, 1);
 });
+
+test('redirection de port : commande, traduction dans les deux sens, affichage, suppression', () => {
+  const { Console } = require('../lab/net/cli.js'), L = require('../lab/net/labs.js');
+  const lab = L.LABS.find((l) => l.id === 'redirection-port'), net = L.build(lab), c = new Console(net, net.dev('R1').id);
+  const run = (t) => t.split('\n').map((l) => c.exec(l)).join('\n');
+  assert.equal(net.tcp('Internet', '203.0.113.2', 8080).ok, false);
+  run('en\nconf t\nip nat inside source static tcp 192.168.50.20 80 interface g0/1 8080\nend');
+  assert.equal(net.tcp('Internet', '203.0.113.2', 8080).ok, true);
+  assert.equal(net.tcp('Internet', '203.0.113.2', 80).ok, false, 'seul le port redirigé est ouvert');
+  assert.match(run('show running-config'), /ip nat inside source static tcp 192\.168\.50\.20 80 interface GigabitEthernet0\/1 8080/);
+  assert.match(run('show ip nat translations'), /tcp\s+203\.0\.113\.2:8080\s+192\.168\.50\.20:80/);
+  assert.match(run('conf t\nip nat inside source static tcp 192.168.50.20 80 203.0.113.2 99999'), /Invalid port/);
+  run('no ip nat inside source static tcp 192.168.50.20 80 interface g0/1 8080\nend');
+  assert.equal(net.tcp('Internet', '203.0.113.2', 8080).ok, false);
+  assert.equal(net.ping('CAM', '8.8.8.8').ok, true, 'le PAT marche toujours');
+});
