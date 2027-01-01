@@ -370,6 +370,10 @@ select.inp,input.inp{max-width:100%;min-width:0;background:var(--bg2);border:1px
 .pal-res .hint{padding:18px;color:var(--mut);font-size:14px}
 @keyframes fadeIn{from{opacity:0}}
 
+.qk-short{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qk-short>span{color:var(--mut);font-size:14.5px}
+@media (max-width:560px){.qk-short{flex-basis:100%}.qk-short>span{flex-basis:100%;margin-bottom:-4px}}
+
 /* ---------- outils rapides ---------- */
 .qk{border:1px solid var(--l2);border-radius:var(--r);background:var(--s1);padding:12px 14px;margin:6px 4px 10px}
 .qk h3{margin:0 0 6px;overflow-wrap:anywhere}
@@ -858,7 +862,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '2.2.0';
+window.APP_VERSION = '2.3.0';
 
 </script>
 <script>
@@ -10217,6 +10221,43 @@ REV.diagrams.push(
     return { minutes, total, daysLeft: days, phase: ph, steps, focus: focus.map((t) => t.id) };
   }
 
+  /* Séance courte (5 ou 15 minutes) : une seule pression et on commence. Mêmes données que plan().
+     15 min : une erreur à reprendre (sinon un exercice court du thème le plus faible), puis cartes et quiz.
+     5 min  : cartes dues, puis quelques questions. Tout se fait au téléphone, sans ordinateur. */
+  const CARD_DUE = 0.5, CARD_NEW = 1, QUESTION = 0.8;
+  function short(input, minutes) {
+    const now = input.now || Date.now(), days = daysUntil(now, input.exam), ph = phaseOf(days);
+    const themes = input.themes || [], byId = {}; for (const t of themes) byId[t.id] = t;
+    const ranked = themes.map((t) => ({ t, w: weakness(t) })).sort((a, b) => b.w - a.w || a.t.id.localeCompare(b.t.id)).map((x) => x.t);
+    const r = rng(new Date(now).toDateString() + '|court|' + minutes), steps = []; let left = minutes;
+    if (minutes >= 10) {
+      const room = minutes * 0.55, err = (input.errors || []).filter((e) => (ERR_MIN[e.lvl] || 6) <= room)
+        .sort((a, b) => weakness(byId[b.t] || {}) - weakness(byId[a.t] || {}) || (a.d || 0) - (b.d || 0))[0];
+      const known = new Set((input.errors || []).map((e) => e.id)); let ex = null;
+      if (!err) for (const t of ranked) {
+        ex = shuffled((input.exercises || []).filter((e) => e.t === t.id && e.last !== 'ok' && !known.has(e.id) && (EX_MIN[e.lvl] || 7) <= room), r)
+          .sort((a, b) => (a.last === 'ko') - (b.last === 'ko') || a.lvl - b.lvl)[0]; if (ex) break;
+      }
+      const it = err || ex;
+      if (it) {
+        const m = (err ? ERR_MIN : EX_MIN)[it.lvl] || 6, name = (byId[it.t] || { name: it.t }).name;
+        steps.push(err ? { kind: 'err', title: 'Reprendre une erreur : ' + name, why: 'Une erreur sort de la liste après 2 réussites.', min: m, ids: [it.id] }
+          : { kind: 'ex', title: 'Un exercice court : ' + name, why: 'C’est le thème où tu as le plus à gagner.', min: m, ids: [it.id], theme: it.t });
+        left -= m;
+      }
+    }
+    const budget = Math.min(left, 5), nDue = Math.min(input.fcDue || 0, Math.floor(budget / CARD_DUE));
+    const nNew = Math.max(0, Math.min(input.fcNew || 0, minutes >= 10 ? 3 : 2, Math.floor((budget - nDue * CARD_DUE) / CARD_NEW))), n = nDue + nNew;
+    if (n) {
+      const m = Math.max(1, Math.round(nDue * CARD_DUE + nNew * CARD_NEW));
+      steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
+      left -= m;
+    }
+    const q = Math.min(10, Math.floor(left / QUESTION));
+    if (input.quiz !== false && q >= 2) steps.push({ kind: 'quiz', title: 'Quiz : ' + q + ' questions', why: 'Sur les thèmes que tu maîtrises le moins.', min: Math.round(q * QUESTION), n: q });
+    return { minutes, short: true, total: steps.reduce((s, x) => s + x.min, 0), daysLeft: days, phase: ph, steps, focus: ranked.slice(0, 3).map((t) => t.id) };
+  }
+
   // Bilan d'une séance : à partir des compteurs enregistrés pendant la séance
   function summary(sess, now) {
     const min = Math.max(1, Math.round(((now || Date.now()) - sess.t0) / 60000));
@@ -10225,14 +10266,16 @@ REV.diagrams.push(
     const rate = tried ? Math.round(100 * (L.ok || 0) / tried) : null;
     const done = (sess.plan.steps || []).filter((s, i) => (sess.doneSteps || {})[i]).length;
     let advice;
-    if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
+    const graded = (sess.plan.steps || []).some((s) => s.kind === 'err' || s.kind === 'ex');
+    if (!graded) advice = 'C’est fait. Quelques minutes souvent valent mieux qu’une longue séance de temps en temps.';
+    else if (rate == null) advice = 'Aucun exercice noté pendant la séance : pense à cliquer « J’ai réussi » ou « Je me suis trompé » après la correction.';
     else if (rate >= 80) advice = 'Très bonne séance. Demain, le programme passera à d’autres thèmes faibles.';
     else if (rate >= 50) advice = 'Séance correcte. Les exercices ratés sont dans « Mes erreurs » : ils reviendront en priorité demain.';
     else advice = 'Séance difficile : relis la fiche « En mots simples » des thèmes travaillés avant de refaire les erreurs.';
     return { min, planned: sess.plan.total, steps: done, of: (sess.plan.steps || []).length, ok: L.ok || 0, ko: L.ko || 0, rate, fc: L.fc || 0, quiz: L.quiz || null, errOut: L.errOut || 0, xp: Math.max(0, (sess.xpEnd || 0) - (sess.xp0 || 0)), advice };
   }
 
-  return { plan, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
+  return { plan, short, summary, weakness, daysUntil, phaseOf, target, rng, EX_MIN };
 });
 
 </script>
@@ -14166,6 +14209,7 @@ function vHome(){
   var weak=TH.map(function(t){var x=exStats(t.exs),st=S.th[t.id]||{};return {t:t,x:x,score:(st.mai?2:0)+(st.revu?1:0)+(x.rate==null?0:x.rate/50)};}).sort(function(a,b){return a.score-b.score}).slice(0,4);
   var h='<button type="button" class="qk-home rv" data-opensearch>'+ico('search')+'<span><b>Une question de 10 secondes ?</b><small>Masque, conversion, port, commande, formule, mot d’anglais</small></span></button><section class="hero rv"><div><div class="eyebrow" style="--tc:#f9a8d4">'+ico('flame','sm')+esc(examInfo().label)+' · '+esc(fmtDay(examInfo().date))+'</div><h1>Prêt(e) pour l’E4&nbsp;?</h1><p class="lead">6 h d’écrit : domaine professionnel <b>4 h 30, 70 pts</b> + physique <b>1 h 30, 30 pts</b>. Chaque exercice compte.</p><div class="cd" id="cd"></div>'+examHint(examInfo())+'<div class="row">';
   h+=sessActive()?'<a class="btn pri big" href="#seance">'+ico('play')+'Continuer la séance ('+(S.sess.i+1)+'/'+S.sess.plan.steps.length+')</a>':'<a class="btn pri big" href="#today">'+ico('play')+'Programme du jour ('+hm(S.plan.dur)+')</a>';
+  if(!sessActive())h+='<span class="qk-short"><span>Peu de temps ?</span>'+shortBtns()+'</span>';
   if(S.last)h+='<a class="btn" href="'+esc(S.last)+'">'+ico('back')+'Reprendre où j’en étais</a>';
   var fd=fcDueCount();h+='<a class="btn" href="#quiz">'+ico('bolt')+'Quiz éclair</a><a class="btn" href="#flash">'+ico('cards')+'Flashcards'+(fd?' <span class="cnt hot">'+fd+'</span>':'')+'</a></div></div>'+ring(g)+'</section>'+mepBanner()+goalCard();
   h+='<div class="grid g4 keep2" style="margin-top:16px">';
@@ -14219,11 +14263,12 @@ function sessActive(){return S.sess&&!S.sess.over&&S.sess.day===dayKey();}
 function hm(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';}
 function vToday(){var P=todayPlan(),E=examInfo(),run=sessActive();
   var h='<div class="eyebrow" style="--tc:#60a5fa">'+ico('target','sm')+esc(P.phase.label)+'</div><h1>Aujourd’hui</h1>';
-  h+='<p class="lead">'+esc(fmtDay(new Date()))+'. '+(P.daysLeft>0?esc(E.label)+' dans <b>'+P.daysLeft+' jour'+(P.daysLeft>1?'s':'')+'</b> ('+esc(fmtDay(E.date))+').':P.daysLeft===0?esc(E.label)+' <b>aujourd’hui</b> : bonne chance !':esc(E.label)+' : c’est passé.')+' '+esc(P.phase.why)+'</p>'+examHint(E);
+  h+='<p class="lead">'+esc(fmtDay(new Date()).replace(/^./,function(c){return c.toUpperCase();}))+'. '+(P.daysLeft>0?esc(E.label)+' dans <b>'+P.daysLeft+' jour'+(P.daysLeft>1?'s':'')+'</b> ('+esc(fmtDay(E.date))+').':P.daysLeft===0?esc(E.label)+' <b>aujourd’hui</b> : bonne chance !':esc(E.label)+' : c’est passé.')+' '+esc(P.phase.why)+'</p>'+examHint(E);
   h+='<div class="card row" style="margin:20px 0"><label class="row" style="gap:8px">Durée de la séance <select class="inp" id="pdur">'+[30,45,60,90,120,150,180].map(function(v){return '<option value="'+v+'"'+(v===S.plan.dur?' selected':'')+'>'+hm(v)+'</option>'}).join('')+'</select></label>';
   // date notée dans « Mes épreuves » : c'est là qu'elle se change, pas à deux endroits
   h+=E.own?'<span class="row" style="gap:8px">Date visée : <b>'+esc(fmtDay(E.date))+'</b> <a class="btn sm" href="#mesepreuves">Modifier</a></span>':'<label class="row" style="gap:8px">Date de ton E4 <input class="inp" type="date" id="pbts" value="'+esc(E.iso)+'"></label>';
   h+='</div>';
+  if(!run)h+='<div class="card row" style="margin:0 0 20px"><div style="flex:1;min-width:200px"><b>Peu de temps ?</b><br><span class="muted small">Une séance courte, faisable au téléphone : elle démarre tout de suite.</span></div>'+shortBtns()+'</div>';
   h+='<div class="card rv"><div class="row"><h3 style="margin:0">Programme du jour</h3><span class="sp"></span><span class="chip">'+P.steps.length+' étapes · '+hm(P.total)+'</span></div><ol class="plan">';
   P.steps.forEach(function(s,i){var k=KIND[s.kind],dn=run&&S.sess.doneSteps[i];h+='<li class="'+(dn?'done':'')+(run&&S.sess.i===i?' cur':'')+'">'+gico(k[0],k[1],k[2],40)+'<div><b>'+esc(s.title)+'</b><small>'+esc(s.why)+'</small></div><span class="min">'+s.min+' min</span></li>';});
   h+='</ol>';
@@ -14234,30 +14279,36 @@ function vToday(){var P=todayPlan(),E=examInfo(),run=sessActive();
   setView(h,'Aujourd’hui');
   $('#pdur').onchange=function(){S.plan.dur=+this.value;save();vToday();};
   var pb=$('#pbts');if(pb)pb.onchange=function(){if(this.value===''||/^\d{4}-\d{2}-\d{2}$/.test(this.value)){S.plan.btsDate=this.value;save();vToday();}};
-  var g=$('#pgo');if(g)g.onclick=function(){S.sess={day:dayKey(),plan:P,i:0,t0:Date.now(),xp0:S.g.xp,log:{ok:0,ko:0,fc:0,errOut:0},doneSteps:{}};save();location.hash='#seance';};
+  var g=$('#pgo');if(g)g.onclick=function(){sessStart(P);};
   var st=$('#pstop');if(st)st.onclick=function(){if(confirm('Abandonner la séance en cours ? Ce que tu as fait reste enregistré.')){S.sess=null;save();vToday();paintSess();}};}
-function sessNext(){var s=S.sess;if(!s)return;s.doneSteps[s.i]=1;s.i++;if(s.i>=s.plan.steps.length){s.over=true;s.xpEnd=S.g.xp;var r=Planner.summary(s,Date.now());S.sessHist=(S.sessHist||[]).concat([{d:Date.now(),min:r.min,ok:r.ok,ko:r.ko,fc:r.fc,xp:r.xp,steps:r.steps}]).slice(-40);s.result=r;}save();if(curRoute()==='seance')vSeance();else location.hash='#seance';}
+function sessStart(P){S.sess={day:dayKey(),plan:P,i:0,t0:Date.now(),xp0:S.g.xp,log:{ok:0,ko:0,fc:0,errOut:0},doneSteps:{}};save();sessOpen();}
+// séance courte : cartes et quiz s'ouvrent tout seuls, sans écran intermédiaire
+function sessOpen(){var s=S.sess,st=s.plan.steps[s.i];if(!s.over&&s.plan.short&&st&&(st.kind==='flash'||st.kind==='quiz')){sessLaunch(st);return;}if(curRoute()==='seance')vSeance();else location.hash='#seance';}
+function shortBtns(){return [5,15].map(function(m){return '<button type="button" class="btn" data-short="'+m+'">'+ico('clock')+m+' min</button>';}).join('');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-short]');if(!b)return;var P=Planner.short(planInput(),+b.getAttribute('data-short'));if(!P.steps.length){toast('Rien à revoir pour l’instant : tout est à jour');return;}sessStart(P);});
+function sessNext(){var s=S.sess;if(!s)return;s.doneSteps[s.i]=1;s.i++;if(s.i>=s.plan.steps.length){s.over=true;s.xpEnd=S.g.xp;var r=Planner.summary(s,Date.now());S.sessHist=(S.sessHist||[]).concat([{d:Date.now(),min:r.min,ok:r.ok,ko:r.ko,fc:r.fc,xp:r.xp,steps:r.steps}]).slice(-40);s.result=r;}save();sessOpen();}
 function vSeance(){var s=S.sess;
   if(!s||s.day!==dayKey()){setView('<div class="empty">'+gico('target','#60a5fa','#2563eb',64)+'<b>Pas de séance en cours</b>Le programme du jour t’attend dans « Aujourd’hui ».<br><a class="btn pri" href="#today" style="margin-top:14px">Voir le programme</a></div>','Séance');return;}
   if(s.over){var r=s.result||Planner.summary(s,Date.now());
     var h='<div class="eyebrow" style="--tc:#4ade80">'+ico('trophy','sm')+'Bilan de la séance</div><h1>Séance terminée</h1><p class="lead">'+esc(r.advice)+'</p>';
-    h+='<div class="grid g4 keep2" style="margin-top:20px">'+statCard('clock','#7dd3fc','#0369a1',r.min+'<small> min</small>','prévu : '+r.planned+' min')+statCard('check','#4ade80','#15803d',r.ok+'<small>/ '+(r.ok+r.ko)+'</small>','exercices réussis')+statCard('cards','#c4b5fd','#6d28d9',r.fc,'flashcards révisées')+statCard('sparkle','#fcd34d','#d97706','+'+r.xp,'XP gagnés')+'</div>';
+    h+='<div class="grid g4 keep2" style="margin-top:20px">'+statCard('clock','#7dd3fc','#0369a1',r.min+'<small> min</small>','prévu : '+r.planned+' min')+(s.plan.steps.some(function(x){return x.kind==='ex'||x.kind==='err'})?statCard('check','#4ade80','#15803d',r.ok+'<small>/ '+(r.ok+r.ko)+'</small>','exercices réussis'):statCard('bolt','#fcd34d','#d97706',r.quiz||'—','quiz'))+statCard('cards','#c4b5fd','#6d28d9',r.fc,'flashcards révisées')+statCard('sparkle','#fcd34d','#d97706','+'+r.xp,'XP gagnés')+'</div>';
     h+='<div class="card rv" style="margin-top:16px"><h3 style="margin:0 0 10px">Détail</h3><ol class="plan">'+s.plan.steps.map(function(x,i){var k=KIND[x.kind];return '<li class="'+(s.doneSteps[i]?'done':'')+'">'+gico(k[0],k[1],k[2],36)+'<div><b>'+esc(x.title)+'</b><small>'+(s.doneSteps[i]?'Fait':'Passé')+'</small></div><span class="min">'+x.min+' min</span></li>';}).join('')+'</ol>'+(r.quiz?'<p class="muted small">Quiz : '+r.quiz+'</p>':'')+(r.errOut?'<p class="muted small">'+r.errOut+' exercice(s) sorti(s) de « Mes erreurs ».</p>':'')+'</div>';
-    h+='<div class="row" style="margin-top:18px"><a class="btn pri" href="#today">'+ico('back')+'Retour à Aujourd’hui</a><a class="btn" href="#err">Mes erreurs</a></div>';
+    h+='<div class="row" style="margin-top:18px"><a class="btn pri" href="#today">'+ico('back')+'Retour à Aujourd’hui</a>'+(s.plan.short?'<button type="button" class="btn" data-short="5">'+ico('clock')+'Encore 5 min</button>':'')+'<a class="btn" href="#err">Mes erreurs</a></div>';
     setView(h,'Bilan de la séance');if(!s.cele&&r.ok>=r.ko){s.cele=1;save();confetti(innerWidth/2,innerHeight/3,80);}paintSess();return;}
   var st=s.plan.steps[s.i],k=KIND[st.kind],n=s.plan.steps.length,el=Math.round((Date.now()-s.t0)/60000);
   var h2='<div class="sesshead">'+gico(k[0],k[1],k[2],44)+'<div style="flex:1;min-width:0"><div class="muted small">Étape '+(s.i+1)+' sur '+n+' · '+st.min+' min prévues · '+el+' min écoulées</div><h1 style="margin:2px 0 0">'+esc(st.title)+'</h1></div></div>'+bar(s.i/n)+'<p class="lead" style="margin-top:12px">'+esc(st.why)+'</p>';
   if(st.kind==='err'||st.kind==='ex'){var L=(st.ids||[]).map(function(id){return EXI[id]}).filter(Boolean);
     h2+='<p class="muted small">Fais chaque exercice, ouvre la correction, puis indique si tu as réussi : c’est ce qui alimente le bilan et « Mes erreurs ».</p><div style="margin-top:14px">'+L.map(function(e){return exCard(e)}).join('')+'</div>';}
   else if(st.kind==='flash')h2+='<div class="card" style="margin-top:16px"><p>'+st.n+' carte(s) : retourne chaque carte, puis dis si c’était facile.</p><button type="button" class="btn pri big" id="sgo">'+ico('cards')+'Lancer les flashcards</button></div>';
-  else if(st.kind==='quiz')h2+='<div class="card" style="margin-top:16px"><p>10 questions sur les thèmes travaillés aujourd’hui.</p><button type="button" class="btn pri big" id="sgo">'+ico('bolt')+'Lancer le quiz</button></div>';
+  else if(st.kind==='quiz')h2+='<div class="card" style="margin-top:16px"><p>'+(st.n||10)+' questions sur les thèmes travaillés aujourd’hui.</p><button type="button" class="btn pri big" id="sgo">'+ico('bolt')+'Lancer le quiz</button></div>';
   else if(st.kind==='lab')h2+='<div class="card" style="margin-top:16px"><p>Le lab s’ouvre dans le simulateur ; reviens ici avec la barre « Séance en cours » quand tu as cliqué « Vérifier ».</p><a class="btn pri big" href="'+esc(st.href)+'">'+ico('flask')+'Ouvrir le lab</a></div>';
   h2+='<div class="row" style="margin-top:20px"><a class="btn ghost" href="#today">'+ico('back','sm')+'Programme</a><span class="sp"></span><button type="button" class="btn" id="sskip">Passer cette étape</button><button type="button" class="btn pri" id="snext">'+(s.i+1<n?'Étape suivante'+ico('arrow'):'Terminer et voir le bilan')+'</button></div>';
   setView(h2,'Séance');
   $('#snext').onclick=sessNext;$('#sskip').onclick=function(){S.sess.i++;if(S.sess.i>=n){S.sess.i--;sessNext();return;}save();vSeance();window.scrollTo(0,0);};
-  var g=$('#sgo');if(g)g.onclick=function(){
+  var g=$('#sgo');if(g)g.onclick=function(){sessLaunch(st);};}
+function sessLaunch(st){var s=S.sess;
     if(st.kind==='flash'){var due=fcDueList('all').slice(0,st.due||st.n).map(function(c){return c.id}),nw=shuffle(fcNewList('all')).slice(0,Math.min(fcNewLeft(),st.fresh||0)).map(function(c){return c.id});FCS={th:'all',queue:due.concat(nw),done:0,sess:true};if(!FCS.queue.length){toast('Plus de carte à revoir : étape validée');sessNext();return;}fcNext();location.hash='#flash';}
-    else{var foc=s.plan.focus||[],pool=REV.quiz.filter(function(q){return foc.indexOf(q[0])>=0});if(pool.length<10)pool=REV.quiz.slice();QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false,sess:true};location.hash='#quiz';}};}
+    else{var foc=s.plan.focus||[],pool=REV.quiz.filter(function(q){return foc.indexOf(q[0])>=0});if(pool.length<10)pool=REV.quiz.slice();QZ={list:shuffle(pool).slice(0,st.n||10),i:0,score:0,res:[],done:false,sess:true};if(curRoute()==='quiz')vQuiz();else location.hash='#quiz';}}
 function sessBackBtn(){return sessActive()?'<button type="button" class="btn pri" data-sessnext>'+ico('play')+'Continuer la séance</button>':'';}
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-sessnext]')){if(FCS)FCS.sess=false;if(QZ)QZ.sess=false;sessNext();}});
 function paintSess(){var b=$('#sessBar'),on=sessActive()&&curRoute()!=='seance'&&curRoute()!=='today'&&!document.body.classList.contains('exam');
@@ -14490,11 +14541,11 @@ var QZ=null,QTH='all';
 function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse();
     var h='<div class="eyebrow">'+ico('bolt','sm')+'Mode rapide</div><h1>Quiz éclair</h1><p class="lead">10 questions tirées au hasard ('+REV.quiz.length+' dans la banque). Réponse immédiate et explication.</p>';
-    if(QZ&&QZ.done){var pc=Math.round(100*QZ.score/QZ.list.length);h+='<div class="card rv" style="margin:22px 0;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+ring(pc)+'<div><div class="kpi">'+QZ.score+'<small>/ '+QZ.list.length+'</small></div><p class="muted" style="margin:6px 0 0">'+(QZ.score>=9?'Excellent, tu es prêt(e) !':QZ.score>=7?'Bien joué, encore un petit effort.':QZ.score>=5?'Moyen : relis les explications.':'Courage : relis les fiches puis recommence.')+'</p></div>'+(QZ.sess?'<span class="sp"></span>'+sessBackBtn():'')+'</div>';}
+    if(QZ&&QZ.done){var pc=Math.round(100*QZ.score/QZ.list.length);h+='<div class="card rv" style="margin:22px 0;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+ring(pc)+'<div><div class="kpi">'+QZ.score+'<small>/ '+QZ.list.length+'</small></div><p class="muted" style="margin:6px 0 0">'+(pc>=90?'Excellent, tu es prêt(e) !':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'Moyen : relis les explications.':'Courage : relis les fiches puis recommence.')+'</p></div>'+(QZ.sess?'<span class="sp"></span>'+sessBackBtn():'')+'</div>';}
     h+='<div class="card row" style="margin:22px 0"><select class="inp" id="qth" aria-label="Thème du quiz">'+thOptions(QTH||'all','Tout le programme E4')+'</select><span class="sp"></span><button type="button" class="btn pri big" id="qgo">'+ico('bolt')+(QZ?'Nouveau quiz':'Lancer le quiz')+'</button></div>';
-    if(hist.length)h+='<h2>Derniers scores</h2><div class="card">'+hist.map(function(q){return '<div class="statrow"><span class="muted small">'+new Date(q.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(q.s/q.n,q.s>=7?'#22c55e':q.s>=5?'#fbbf24':'#f43f5e')+'<b style="text-align:right">'+q.s+'/'+q.n+'</b></div>'}).join('')+'</div>';
+    if(hist.length)h+='<h2>Derniers scores</h2><div class="card">'+hist.map(function(q){return '<div class="statrow"><span class="muted small">'+new Date(q.d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>'+bar(q.s/q.n,q.s/q.n>=.7?'#22c55e':q.s/q.n>=.5?'#fbbf24':'#f43f5e')+'<b style="text-align:right">'+q.s+'/'+q.n+'</b></div>'}).join('')+'</div>';
     setView(h,'Quiz éclair');
-    if(QZ&&QZ.done&&QZ.score>=7&&!QZ.celebrated){QZ.celebrated=true;setTimeout(function(){confetti(innerWidth/2,innerHeight/3,80)},250);}
+    if(QZ&&QZ.done&&QZ.score>=.7*QZ.list.length&&!QZ.celebrated){QZ.celebrated=true;setTimeout(function(){confetti(innerWidth/2,innerHeight/3,80)},250);}
     $('#qgo').onclick=function(){var th=$('#qth').value,pool=REV.quiz.filter(function(q){return thSel(th,q[0])});QTH=th;if(!pool.length){toast('Pas de questions pour ce thème');return;}QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false};vQuiz();};
     return;}
   var q=QZ.list[QZ.i],t=theme(q[0])||{},order=shuffle(q[2].map(function(o,i){return i}));
@@ -14868,7 +14919,7 @@ V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if
   else if(act==='eagain'){S.examCur=null;save();route();}
   else if(act==='updcheck'){checkUpdatesNow();}
   else if(act==='whatsnew'){loadChangelog().then(function(l){showWhatsNew(l,'Historique des versions');});}
-  else if(act==='qnext'){QZ.answered=false;QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;S.g.quizDone++;if(QZ.score===QZ.list.length)S.g.quizPerfect++;if(QZ.sess&&sessActive())S.sess.log.quiz=QZ.score+'/'+QZ.list.length;addXP(10);S.quiz.push({d:Date.now(),s:QZ.score,n:QZ.list.length});if(S.quiz.length>60)S.quiz=S.quiz.slice(-60);save();}vQuiz();}
+  else if(act==='qnext'){QZ.answered=false;QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;S.g.quizDone++;if(QZ.score===QZ.list.length&&QZ.list.length>=10)S.g.quizPerfect++;if(QZ.sess&&sessActive())S.sess.log.quiz=QZ.score+'/'+QZ.list.length;addXP(10);S.quiz.push({d:Date.now(),s:QZ.score,n:QZ.list.length});if(S.quiz.length>60)S.quiz=S.quiz.slice(-60);save();}vQuiz();}
 });
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
