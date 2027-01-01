@@ -420,8 +420,19 @@ function exCard(e,opt){opt=opt||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},inErr=!
   if(e.simple)h+='<div class="simplebox"><span class="si">'+ico('chat','sm')+'</span><div class="rt"><b class="h">Ce qu’on te demande en mots simples</b>'+md(e.simple)+'</div></div>';
   h+='<textarea class="ans" data-act="ans" aria-label="Ta réponse" placeholder="Écris ta réponse ici (sauvegarde automatique)…" spellcheck="false">'+esc(s.a||'')+'</textarea>';
   var lk=labKind(e);
-  h+='<div class="eact"><button type="button" class="btn" data-act="hint">'+ico('bulb')+'Indice</button><button type="button" class="btn" data-act="sol">'+ico('eye')+'Correction</button>'+(lk?'<a class="btn" href="#labo/ex/'+e.id+'">'+ico('flask')+'Ouvrir dans le labo</a>':'')+(opt.next?'<span class="sp"></span><button type="button" class="btn pri" data-act="next">Suivant'+ico('arrow')+'</button>':'')+'</div>';
-  return h+'<div class="slot-h"></div><div class="slot-s"></div></article>';}
+  h+='<div class="eact"><button type="button" class="btn" data-act="coach" aria-expanded="false">'+ico('chat')+'Je ne comprends pas</button><button type="button" class="btn" data-act="hint">'+ico('bulb')+'Indice</button><button type="button" class="btn" data-act="sol">'+ico('eye')+'Correction</button>'+(lk?'<a class="btn" href="#labo/ex/'+e.id+'">'+ico('flask')+'Ouvrir dans le labo</a>':'')+(opt.next?'<span class="sp"></span><button type="button" class="btn pri" data-act="next">Suivant'+ico('arrow')+'</button>':'')+'</div>';
+  return h+'<div class="slot-c"></div><div class="slot-h"></div><div class="slot-s"></div></article>';}
+/* « Je ne comprends pas l'énoncé » : une aide à la fois, la correction en dernier */
+function coachSteps(e){var C=window.Coach,t=theme(e.t)||{},out=[],docs=C.documents(e),giv=C.given(e.ctx,e.q),w=C.wants(e.q,e.sol);
+  out.push(['Ce qu’on attend de toi','<ul class="co-w">'+w.map(function(x){return '<li>'+(x.part?'<b class="co-p">'+esc(x.part)+'</b> ':'')+(x.verb?'<b>'+esc(x.verb)+'</b> : ':'')+inl(x.what)+'</li>';}).join('')+'</ul>'+(docs.length?'<p><b>À lire d’abord :</b> '+docs.map(esc).join(' · ')+'</p>':'')+(giv.length?'<p><b>Données repérées</b> <span class="muted small">(vérifie qu’il n’en manque pas)</span></p><p class="co-d">'+giv.map(function(x){return '<code>'+esc(x)+'</code>';}).join(' ')+'</p>':'')]);
+  var c=C.chapter(e,t.fiche),f=c&&t.fiche[c.i];
+  if(f)out.push(['Le cours le plus proche','<p><b>'+esc(f.h)+'</b></p>'+md(String(f.simple||'').split('\n')[0])+'<p><a class="btn sm" href="#t/'+e.t+'/cours/1/'+c.i+'">'+ico('book','sm')+'Ouvrir ce chapitre</a></p>']);
+  if(e.hint)out.push(['Un indice',md(e.hint,e.docs)]);
+  var b=C.start(e.sol);if(b)out.push(['Le début de la correction','<p class="muted small">Lis-le, puis essaie de finir seul.</p>'+md(b,e.docs)]);
+  return out;}
+function coachHTML(e,n){var L=coachSteps(e),h='<div class="reveal hint coach" role="status"><div class="rh">'+ico('chat','sm')+'Aide par étapes · '+n+' sur '+L.length+'</div>';
+  L.slice(0,n).forEach(function(s,i){h+='<section class="co-s"><h4>'+(i+1)+'. '+s[0]+'</h4><div class="rt">'+s[1]+'</div></section>';});
+  return h+'<div class="row">'+(n<L.length?'<button type="button" class="btn pri" data-act="coachnext" data-n="'+(n+1)+'">Toujours bloqué ? Étape suivante</button>':'<span class="muted small">C’était la dernière aide. Essaie d’écrire une réponse, même incomplète, avant d’ouvrir la correction.</span>')+'</div></div>';}
 function solHTML(e){return '<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction détaillée</div><div class="rt">'+md(e.sol,e.docs)+'</div><p class="muted small" style="margin:10px 0 0">'+ico('trophy','sm')+' Barème indicatif : <b>'+e.pts+' point'+(e.pts>1?'s':'')+'</b></p></div><div class="selfeval"><span class="muted small">Ta réponse était…</span><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button><button type="button" class="btn bad" data-act="ko">'+ico('x')+'Je me suis trompé</button></div>';}
 function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{};setView('<a class="btn sm ghost" href="#t/'+e.t+'/ex" style="margin-bottom:14px">'+ico('back','sm')+esc(t.name||'')+'</a>'+exCard(e),e.title);}
 
@@ -895,6 +906,8 @@ function vConfid(){var h='<div class="eyebrow">'+ico('eye','sm')+'Tes données</
 V.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
   var act=b.getAttribute('data-act'),card=b.closest('.ex'),id=card&&card.getAttribute('data-id'),e=id&&EXI[id];
   if(act==='hint'&&e){var sl=$('.slot-h',card);if(sl.innerHTML){sl.innerHTML='';return;}sl.innerHTML='<div class="reveal hint"><div class="rh">'+ico('bulb','sm')+'Indice</div><div class="rt">'+md(e.hint,e.docs)+'</div></div>';ex(id).h=1;save();}
+  else if(act==='coach'&&e){var sc=$('.slot-c',card),on=!sc.innerHTML;sc.innerHTML=on?coachHTML(e,1):'';b.setAttribute('aria-expanded',on);}
+  else if(act==='coachnext'&&e){var n=+b.getAttribute('data-n')||1,cs=$('.slot-c',card);cs.innerHTML=coachHTML(e,n);if(coachSteps(e)[n-1][0]==='Un indice'){ex(id).h=1;save();}var nb=$('[data-act="coachnext"]',cs)||$('[data-act="coach"]',card);nb.focus({preventScroll:true});}
   else if(act==='sol'&&e){var ss=$('.slot-s',card);if(ss.innerHTML){ss.innerHTML='';return;}ss.innerHTML=solHTML(e);ex(id).s=1;save();}
   else if((act==='ok'||act==='ko')&&e){var s=ex(id);s[act]=(s[act]||0)+1;s.last=act;
     if(sessActive()&&curRoute()==='seance'){S.sess.log[act]=(S.sess.log[act]||0)+1;}

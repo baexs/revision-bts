@@ -357,6 +357,13 @@ select.inp,input.inp{max-width:100%;min-width:0;background:var(--bg2);border:1px
 .qk-short>span{color:var(--mut);font-size:14.5px}
 @media (max-width:560px){.qk-short{flex-basis:100%}.qk-short>span{flex-basis:100%;margin-bottom:-4px}}
 
+.coach .co-s+.co-s{border-top:1px solid var(--l2);margin-top:12px;padding-top:10px}
+.coach h4{margin:8px 0 6px;font:600 16px var(--disp)}
+.co-w{margin:0 0 10px;padding-left:20px}
+.co-w li{margin:5px 0}
+.co-d{display:flex;flex-wrap:wrap;gap:6px}
+.coach .row{margin-top:12px}
+
 /* ---------- outils rapides ---------- */
 .qk{border:1px solid var(--l2);border-radius:var(--r);background:var(--s1);padding:12px 14px;margin:6px 4px 10px}
 .qk h3{margin:0 0 6px;overflow-wrap:anywhere}

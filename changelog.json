@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Nouveau bouton « Je ne comprends pas » dans les exercices. L’aide vient étape par étape : ce qu’on attend de toi, les données repérées dans l’énoncé, le cours le plus proche, un indice, puis seulement le début de la correction.",
+      "Chaque mot de consigne est expliqué : « justifier », « calculer », « proposer »… avec ce qu’il faut écrire sur la copie.",
+      "Si l’appli n’est pas sûre du bon chapitre, elle n’en propose pas.",
+      "Ta progression est conservée."
+    ]
+  },
+  {
     "version": "2.3.0",
     "date": "2027-01-01",
     "notes": [
