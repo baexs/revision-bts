@@ -50,7 +50,7 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - [x] 5. Toutes les zones rattachées à la main : 18 zones, 166 baies, 835 voyants. Les chapitres sans exercice n’ont pas de baie (4).
 - [x] 6. Quatre intrus, liste complète (avec les intrus), salle à l'aube, aperçu sur l'accueil et dans Progression. Hors ligne essayé avec le serveur arrêté.
 - [x] 7. Version 3.1.0 préparée, tests, installateur Windows local (`3.1.0-beta.1`, voir plus bas).
-- [ ] 8. Examen blanc en plein écran, sur une autre branche.
+- [x] 8. Examen blanc en plein écran : branche `examen-blanc` (version 3.2.0, non publiée), détails dans son `docs/EXAMEN-BLANC.md`.
 
 ## Demandé avec le premier accord
 

@@ -1,7 +1,7 @@
 # Bilan de la nuit du 2 janvier 2027
 
 **Rien n'est publié.** Pas de fusion dans `main`, pas de tag `v`. La classe utilise toujours la 3.0.0.
-Tout est sur GitHub, branche `reseau-3d`. Supabase et la connexion n'ont pas été touchés. Rien n'a été installé.
+Tout est sur GitHub : la 3.1 dans la branche `reseau-3d`, l'examen blanc (3.2) dans `examen-blanc`. Supabase et la connexion n'ont pas été touchés. Rien n'a été installé.
 
 ## Fini
 
@@ -16,7 +16,15 @@ Tout est sur GitHub, branche `reseau-3d`. Supabase et la connexion n'ont pas ét
 9. **Hors ligne** : essayé avec le serveur arrêté. La salle, l'aperçu et l'exercice s'ouvrent.
 10. **Installateur Windows local** : `dist-desktop\Revision-E4-Setup-3.1.0-beta.1.exe`. Je l'ai ouvert sans l'installer, avec un profil à part : la salle marche.
 
-## Vérifié
+### En plus : l'examen blanc (3.2), branche `examen-blanc`
+
+- **Épreuve** : une question à la fois, le dossier technique à côté, le document utile ouvert tout seul. Temps conseillé, questions à revoir, chrono.
+- **Correction** : ta copie à côté du corrigé, et 480 éléments à cocher pour les 158 questions. Les points s'additionnent.
+- **Bilan** : points perdus, parties, thèmes, questions trop longues, note de la fois d'avant.
+- Une épreuve commencée ou notée avec la 3.1 se termine dans la 3.2. Le format des passages enregistrés ne change pas.
+- 348 tests sur 348 sur cette branche, et une épreuve commencée serveur arrêté.
+
+## Vérifié (3.1)
 
 - 344 tests sur 344, dont connexion, fusion, RLS et sécurité. Anti-copie : 0 recopie.
 - Le parcours entier rejoué sur un écran PC et au format téléphone, à la souris, au doigt et au clavier.
@@ -28,6 +36,8 @@ Tout est sur GitHub, branche `reseau-3d`. Supabase et la connexion n'ont pas ét
 - Aucun vrai lecteur d'écran (NVDA, TalkBack, VoiceOver).
 - Pas de simulation de daltonisme : les états se distinguent par leur forme, je n'ai pas contrôlé les couleurs.
 - L'installateur lui-même n'a pas été lancé, pour ne pas toucher à ton appli installée.
+- **Examen blanc** : essayé au format téléphone, mais pas sur un vrai téléphone avec le clavier ouvert. Pas essayé dans l'appli Windows.
+- **Le barème de l'examen blanc** : j'ai réparti les points moi-même d'après les corrigés. Un test vérifie les totaux, mais personne n'a relu la répartition. L'écran précise que ce n'est pas un barème officiel.
 
 ## Mes choix
 
@@ -66,3 +76,4 @@ La progression y est vide : cette adresse est séparée de la vraie appli.
 ## La suite
 
 Si tes tests sont bons, il reste ton accord pour publier la 3.1.0. Je relancerai d'abord tous les tests.
+L'examen blanc reste à part : il pourra sortir ensuite en 3.2, après tes essais.
