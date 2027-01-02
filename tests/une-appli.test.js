@@ -45,3 +45,33 @@ test('la salle, la liste et les pages utilisent les mêmes actions', () => {
   assert.match(app, /cle&&!lu\?'cours'/, 'le cours est mis en avant tant qu’il n’est pas lu');
   assert.match(app, /'Commencer'\)/); assert.match(app, /'Voir le cours'/);
 });
+
+test('mise en forme : italique et multiplicités UML rendues, jamais d’astérisque perdu', () => {
+  const src = /function inl\(s\)\{[\s\S]*?\n(?=function |\/\/ )/.exec(app)[0], ctx = { window: {}, typo: (x) => x, esc: (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;'), ico: () => '' }; vm.createContext(ctx); vm.runInContext(src + ';this.inl=inl', ctx);
+  assert.strictEqual(ctx.inl('HTTP est **sans état** (*stateless*) : voir.'), 'HTTP est <strong>sans état</strong> (<em>stateless</em>) : voir.');
+  assert.strictEqual(ctx.inl('une Serre **1 —— 0..*** Capteur'), 'une Serre <strong>1 —— 0..*</strong> Capteur');
+  assert.strictEqual(ctx.inl('2 * 3 * 4, COUNT(*) et 0 2 * * *'), '2 * 3 * 4, COUNT(*) et 0 2 * * *');
+  assert.strictEqual(ctx.inl('la table {{cours:4.3}}. Ensuite'), 'la table. <span class="chip src">4.3</span> Ensuite');
+});
+
+test('cartes d’une baie : noter une carte passe à la suivante, au doigt comme au clavier', () => {
+  // l'adresse est #flash/<thème>/<chapitre> : une comparaison exacte avec « flash » bloquait sur la première carte
+  const corps = /function surCartes\(\)\{[^\n]*\}\r?\nfunction fcNext\(\)\{[^\n]*\}/.exec(app)[0];
+  for (const route of ['flash', 'flash/web/0']) {
+    const ctx = { peint: 0, fin: 0, curRoute: () => route, FCS: { queue: ['a'], cur: 'z' } }; vm.createContext(ctx);
+    vm.runInContext('function fcPaint(){peint++}function vFlash(){fin++}function anime(f){f()}' + corps + ';fcNext();fcNext();', ctx);
+    assert.deepStrictEqual([ctx.peint, ctx.fin], [1, 1], route);
+  }
+  assert.ok(!/curRoute\(\)===?'flash'/.test(app) && !/r==='flash'&&FCS/.test(app));
+});
+
+test('questions « 1. … 2. … » : une réponse par partie en maths et en anglais, sans rien perdre', () => {
+  const src = app.replace(/\r/g, ''), ctx = {}; vm.createContext(ctx);
+  vm.runInContext(/function qParts[\s\S]*?\n(?=function dockHTML)/.exec(src)[0], ctx);
+  const q = '1. Exprimer \\(u_n\\). 2. Calculer \\(2. 3\\).', P = ctx.qParts(q, 'u3').p;
+  assert.strictEqual(P.map((p) => p.k + ':' + p.t).join('|'), '1:Exprimer \\(u_n\\).|2:Calculer \\(2. 3\\).');
+  assert.strictEqual(ctx.qParts(q).p.length, 1, 'ailleurs : énoncé en un bloc');
+  assert.strictEqual(ctx.ansSplit(P, ctx.ansJoin(P, ['x = 3', 'y\n\nz'])).join('|'), 'x = 3|y\n\nz');
+  assert.strictEqual(ctx.ansSplit(P, 'une ancienne réponse').join('|'), 'une ancienne réponse|', 'réponse écrite avant : gardée');
+  for (const t in REV.themes) for (const e of REV.themes[t].ex) { const r = ctx.qParts(e[3] || e.q, REV.themes[t].ep); assert.ok(r.p.every((p) => p.t), t); }
+});

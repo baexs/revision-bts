@@ -20,11 +20,12 @@
   var ONGLETS = [
     ['jour', 'Aujourd’hui', 'Une seule chose à faire : continuer là où tu en étais.'],
     ['cours', 'Cours', 'Les douze thèmes de l’E4, la physique, les maths, l’anglais et la culture générale.'],
-    ['exos', 'S’exercer', 'Exercices corrigés, quiz, flashcards et sujets blancs.'],
+    ['exos', 'S’exercer', 'Exercices corrigés, quiz, cartes et sujets blancs.'],
     ['flask', 'Labo', 'Réseau, code, Linux, trames et objets connectés, corrigés automatiquement.'],
     ['moi', 'Moi', 'Ta progression, les dates de tes épreuves, tes notes et les réglages.']
   ];
-  var FIBRES = ['bleu', 'orange', 'vert', 'marron', 'ardoise', 'encre', 'rouge', 'jaune', 'violet', 'rose', 'aqua', 'citron'];
+  // une baie en exemple : trois exercices réussis, un à revoir, deux à faire
+  var LEDS = ['ok', 'ok', 'ko', 'ok', 'non', 'non'];
 
   // À afficher ? (jamais si déjà vu sur cet appareil, jamais si l'appareil est connecté)
   function shouldShow(get, connected) {
@@ -46,9 +47,10 @@
     var h = '<div class="wb-top"><span class="wb-count" aria-live="polite">Étape ' + (step + 1) + ' sur ' + STEPS + '</span>' +
       '<button type="button" class="btn ghost wb-skip" data-w="skip">Passer</button></div><div class="wb-step">';
     if (step === 0) {
-      h += '<div class="wb-fil" aria-hidden="true">' + FIBRES.map(function (c, i) { return '<i style="--c:var(--f-' + c + ');--n:' + i + '"></i>'; }).join('') + '</div>' +
+      h += '<div class="bandeau lu wb-baie" aria-hidden="true"><b>DNS et DHCP</b><div class="leds" style="--n:6">' + LEDS.map(function (c, i) { return '<i class="' + c + '" style="--k:' + i + '"></i>'; }).join('') + '</div></div>' +
         '<h2 id="welT">Bienvenue dans Révision E4</h2>' +
         '<p class="lead">Tout le BTS CIEL option A au même endroit. L’appli te dit quoi réviser aujourd’hui, et te mène jusqu’au jour de tes épreuves.</p>' +
+        '<p>La salle, c’est ta progression. Chaque baie est un chapitre : son bandeau s’allume quand tu as lu le cours. Chaque voyant est un exercice, turquoise s’il est réussi, corail s’il est à revoir.</p>' +
         '<p class="muted small">Gratuit, sans publicité, utilisable sans connexion. Si tu t’en servais déjà, ta progression est conservée.</p>';
     } else if (step === 1) {
       h += '<h2 id="welT">Cinq onglets, c’est tout</h2><ul class="wb-news">';

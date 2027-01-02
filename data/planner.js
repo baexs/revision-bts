@@ -119,7 +119,7 @@
       const n = nDue + nNew;
       if (n > 0) {
         const m = Math.max(3, Math.round(nDue * 0.5 + nNew));
-        steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: (nDue ? nDue + ' à revoir aujourd’hui (répétition espacée)' : '') + (nDue && nNew ? ', ' : '') + (nNew ? nNew + ' nouvelle' + (nNew > 1 ? 's' : '') : '') + '.', min: m, n, due: nDue, fresh: nNew });
+        steps.push({ kind: 'flash', title: n + ' carte' + (n > 1 ? 's' : ''), why: (nDue ? nDue + ' à revoir aujourd’hui (répétition espacée)' : '') + (nDue && nNew ? ', ' : '') + (nNew ? nNew + ' nouvelle' + (nNew > 1 ? 's' : '') : '') + '.', min: m, n, due: nDue, fresh: nNew });
         used += m;
       }
     }
@@ -205,7 +205,7 @@
     const nNew = Math.max(0, Math.min(input.fcNew || 0, minutes >= 10 ? 3 : 2, Math.floor((budget - nDue * CARD_DUE) / CARD_NEW))), n = nDue + nNew;
     if (n) {
       const m = Math.max(1, Math.round(nDue * CARD_DUE + nNew * CARD_NEW));
-      steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
+      steps.push({ kind: 'flash', title: n + ' carte' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
       left -= m;
     }
     const q = Math.min(10, Math.floor(left / QUESTION));

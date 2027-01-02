@@ -123,7 +123,7 @@ function inl(s){var keep=[],garde=function(h){keep.push(h);return '\u0001'+(keep
   s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');}).replace(/`([^`\n]+)`/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
   if(window.katex||window.TeX)s=s.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return garde(a!=null?mathHtml(a,false):'<span class="mblock">'+mathHtml(b,true)+'</span>');});
   s=s.replace(/\s*(\{\{(?:hors|cours:[^}]+)\}\})\s*([.,])(?=\s|$)/g,'$2 $1'); // le point reste collé à sa phrase, l'étiquette vient après
-  return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
+  return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*(?!\*)/g,'<strong>$1</strong>').replace(/(^|[\s(«’'>;\/])\*([A-Za-zÀ-ÿ«](?:[^*\n<]{0,160}?[^\s*<])?)\*(?=[\s).,;:!?»<&\/]|$)/g,'$1<em>$2</em>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
     .replace(/[✔✘]/g,function(c){return '<span class="'+(c==='✔'?'vrai':'faux')+'" role="img" aria-label="'+(c==='✔'?'oui':'non')+'">'+ico(c==='✔'?'check':'x','sm')+'</span>';})
     .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>')
     .replace(/\u0001(\d+)\u0001/g,function(_,k){return keep[k];});}
@@ -190,7 +190,7 @@ function renderNav(){
   var g=GROUP[curRoute().split('/')[0]]||'home',errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),n=function(x){return x?'<span class="cnt">'+x+'</span>':'';},point=function(c,p){return noeud(p>=80?'plein':p>0?'':'vide');};
   var sous={home:function(){return navA('today','Programme du jour')+navA('mesepreuves','Mes épreuves')+navA('prio','Priorités')+navA('outils','Outils rapides');},
     themes:function(){return TH.map(function(t){return navA('t/'+t.id,esc(court(t)),tc(t),'',point(t,thProg(t)));}).join('')+EPS.map(function(e){return navA('ep/'+e.id,esc(court(e)),'--tc:'+cable(e.color),'',point(e,epProg(e.id)));}).join('');},
-    train:function(){return navA('err','Mes erreurs','',n(errN))+navA('flash','Flashcards','',n(fd))+navA('quiz','Quiz éclair')+navA('cible','Révision ciblée')+navA('blancs','Sujets blancs')+navA('pomo','Pomodoro');},
+    train:function(){return navA('err','Mes erreurs','',n(errN))+navA('flash','Cartes','',n(fd))+navA('quiz','Quiz éclair')+navA('cible','Révision ciblée')+navA('blancs','Sujets blancs')+navA('pomo','Pomodoro');},
     labo:function(){return navA('labo/net','Simulateur réseau')+navA('labo/capture','Analyse de trames')+navA('labo/code/ex','Programmation')+navA('labo/terminal','Terminal Linux')+navA('labo/iot','Objets connectés')+navA('labo/phys','Physique');},
     more:function(){return navA('stats','Progression')+navA('badges','Niveau et badges')+navA('notes','Mes notes')+navA('compte','Compte')+navA('settings','Réglages');}};
   $('#nav').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'" data-g="'+x[0]+'">'+ico(x[1])+'<span>'+x[2]+'</span></a>'+(x[0]===g?'<div class="sous">'+sous[g]()+'</div>':'');}).join('');
@@ -296,7 +296,10 @@ function reprise(){var E=S.examCur,b=E&&blancOf(E.id);
   if(sessActive()){var s=S.sess,st=s.plan.steps[s.i];return {h:'#seance',t:st.title,l:'Étape '+(s.i+1)+' sur '+s.plan.steps.length+' de ta séance, '+st.min+' min.',c:KIND[st.kind][1],a:'Continuer'};}
   var p=String(S.last||'').replace(/^#/,'').split('/'),t,e;
   if(p[0]==='ex'&&(e=EXI[p[1]])){t=theme(e.t)||{};var se=S.ex[e.id]||{};
-    if(se.last==='ok'&&!e.blanc){var L=t.exs||[],nx=L.slice(L.indexOf(e)+1).filter(function(x){return !(S.ex[x.id]||{}).ok;})[0];if(!nx)return null;return {h:'#ex/'+nx.id,t:nx.title,l:'L’exercice suivant en '+t.name+'.',c:cable(t.color),a:'Continuer'};}
+    if(se.last==='ok'&&!e.blanc){var bx=baieDe(e.t,0,e.id),B=bx?bx.b.ex:[],k=B.indexOf(e.id),sv=B.slice(k+1).concat(B.slice(0,k)).filter(function(i){return rzEtat(i)!==2;})[0],ch=bx&&!sv&&bx.b.chap>=0?bx.b.chap+1:-1,fs=(t.fiche||[])[ch];
+      // on reste dans la baie tant qu'il y reste un exercice, puis on passe au cours suivant
+      if(sv)return {h:'#ex/'+sv,t:EXI[sv].title,l:'L’exercice suivant.',c:cable(t.color),a:'Continuer'};if(fs&&!coursLu(t.id,ch))return {h:coursH(t.id,ch),t:fs.h,l:'Le chapitre suivant.',c:cable(t.color),a:'Continuer'};
+      var L=t.exs||[],nx=L.slice(L.indexOf(e)+1).filter(function(x){return !(S.ex[x.id]||{}).ok;})[0];if(!nx)return null;return {h:'#ex/'+nx.id,t:nx.title,l:'L’exercice suivant en '+t.name+'.',c:cable(t.color),a:'Continuer'};}
     return {h:'#ex/'+e.id,t:e.title,l:(se.a?'Ta réponse est commencée. ':'')+t.name+', niveau '+LVL[e.lvl].n.toLowerCase()+'.',c:cable(t.color),a:'Continuer'};}
   if(p[0]==='t'&&(t=theme(p[1]))){var f=(t.fiche||[])[+p[4]];
     if(p[2]==='cours'&&f)return {h:S.last,t:f.h,l:'Chapitre '+(+p[4]+1)+' sur '+t.fiche.length+' du cours '+t.name+'.',c:cable(t.color),a:'Continuer'};
@@ -466,7 +469,7 @@ function baieActions(b){var A=[],cle=coursCle(b),lu=cle&&coursLu(b.t,b.chap),res
 function baieBtns(x,sauf){var A=baieActions(x.b).filter(function(a){return a.k!==sauf;});if(!A.some(function(a){return a.pri;})&&A[0])A[0].pri=true;
   return '<div class="actes">'+A.map(function(a){var c=' class="btn big'+(a.pri?' pri':'')+'"';return a.h?'<a'+c+' href="'+a.h+'" data-lx="'+x.h+'">'+a.t+'</a>':'<button type="button"'+c+' data-labos="'+x.h+'">'+a.t+'</button>';}).join('')+'</div>';}
 function baieDeH(h){return baies().filter(function(x){return x.h===h;})[0]||null;}
-function labosFeuille(b){UI.feuille({titre:'Labos',html:'<p class="muted" style="margin-top:0">'+esc(b.nom)+'</p><div class="liste">'+Reseau.labos(b.t,b.chap).map(function(l){var f=l.cle&&S.lab.done[l.cle];return lig(l.h,esc(l.t),l.cle?(f?'Réussi':'À faire'):'Outil libre',{tc:f?'var(--ok)':'',n:noeud(f?'plein':'vide',f?'check':'')});}).join('')+'</div>'});}
+function labosFeuille(b){var L=Reseau.labos(b.t,b.chap);if(L.length===1){location.hash=L[0].h;return;}UI.feuille({titre:'Labos',html:'<p class="muted" style="margin-top:0">'+esc(b.nom)+'</p><div class="liste">'+Reseau.labos(b.t,b.chap).map(function(l){var f=l.cle&&S.lab.done[l.cle];return lig(l.h,esc(l.t),l.cle?(f?'Réussi':'À faire'):'Outil libre',{tc:f?'var(--ok)':'',n:noeud(f?'plein':'vide',f?'check':'')});}).join('')+'</div>'});}
 /* le bandeau : la même plaque que dans la salle. Allumé quand le cours est lu ; dessous, un voyant par exercice.
    o = {h: titre en h1, ici: exercice ouvert, sous: phrase} */
 function voyants(ids,ici){return '<ol class="leds'+(ids.length>10?' long':'')+'" style="--n:'+ids.length+';--m:'+Math.ceil(ids.length/2)+'" aria-label="Exercices">'+ids.map(function(i){var e=rzEtat(i);return '<li><a href="#ex/'+i+'" class="'+['non','ko','ok'][e]+(i===ici?' ici" aria-current="true':'')+'" aria-label="'+esc(rzTitre(i))+', '+['pas encore fait','à revoir','réussi'][e]+'" title="'+esc(rzTitre(i))+'"></a></li>';}).join('')+'</ol>';}
@@ -484,7 +487,7 @@ function vChapitre(t,i){var c=t.fiche[i],L=t.fiche,ids=exChap(t.id,i),x=baieDe(t
   h+=x?bandeau(x,{h:esc(c.h),ids:ids}):'<header class="bandeau'+(coursLu(t.id,i)?' lu':'')+'"><a class="bd-z" href="#t/'+t.id+'">'+ico('retour','sm')+'<span>'+esc(t.name)+'</span></a><h1>'+esc(c.h)+'</h1></header>';
   h+='<div class="cours-g"><nav class="somm" aria-label="Chapitres"><b>'+esc(t.name)+'</b><ol>'+L.map(function(f,k){return '<li><a href="'+coursH(t.id,k)+'" data-remplace'+(k===i?' class="ici" aria-current="page"':'')+'><i class="bdm'+(coursLu(t.id,k)?' lu':'')+'"></i><span>'+esc(f.h)+'</span></a></li>';}).join('')+'</ol></nav><div class="chaps"><section class="chap" id="chap'+i+'">'+(c.cov&&c.cov!=='cours'&&!/^\s*\{\{hors\}\}/.test(c.simple||'')?'<p>'+covChip({cov:c.cov})+'</p>':'');
   SECS.forEach(function(s,k){if(!c[s[0]])return;h+='<details class="sec '+s[0]+'"'+(k===0||s[0]==='memo'?' open':'')+'><summary><span class="si">'+ico(s[1])+'</span>'+s[2]+ico('chev','chev')+'</summary><div class="body rt">'+md(c[s[0]],t.docs)+'</div></details>';
-    if(k===0)(DIAG[t.id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption>'+d.svg+'</figure>';});});
+    if(k===0)(DIAG[t.id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption><div class="dv" tabindex="0" role="group" aria-label="Schéma : '+esc(d.title)+'">'+d.svg+'</div></figure>';});});
   h+='</section><section class="suite" id="finchap"><button type="button" class="lumarque'+(coursLu(t.id,i)?' on':'')+'" data-lu="'+t.id+':'+i+'" aria-pressed="'+coursLu(t.id,i)+'"><i class="bdm"></i><span>'+(coursLu(t.id,i)?'Cours lu':'Marquer ce cours comme lu')+'</span></button>'+
     (x?'<h2>Et maintenant</h2>'+baieBtns(x,'cours'):'')+'</section><nav class="voisins" aria-label="Chapitres voisins">'+(i>0?'<a href="'+coursH(t.id,i-1)+'" data-remplace="retour"><small>Chapitre précédent</small><b>'+esc(L[i-1].h)+'</b></a>':'<a href="#t/'+t.id+'"><small>Tous les chapitres</small><b>'+esc(t.name)+'</b></a>')+(i<n-1?'<a class="apres" href="'+coursH(t.id,i+1)+'" data-remplace><small>Chapitre suivant</small><b>'+esc(L[i+1].h)+'</b></a>':'')+'</nav></div></div></article>';
   setView(h,'Chapitre '+(i+1)+' sur '+n);var ici=$('.somm .ici');if(ici)ici.scrollIntoView({block:'nearest'});suitLecture(t.id,i);}
@@ -516,7 +519,7 @@ function planInput(){var prioN={};REV.prio.forEach(function(p){prioN[p.t]=(prioN
     fcDue:fcDueCount(),fcNew:Math.min(fcNewLeft(),fcNewList('all').length),
     labs:PLAN_LABS.map(function(l){return {id:l[0],title:l[1],theme:l[2],href:'#labo/net/'+l[0],done:!!S.lab.done['net:'+l[0]]};})};}
 function todayPlan(){return Planner.plan(planInput());}
-var KIND={err:['retry','var(--bad)','Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Flashcards'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
+var KIND={err:['retry','var(--bad)','Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Cartes'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
 function sessActive(){return S.sess&&!S.sess.over&&S.sess.day===dayKey();}
 function hm(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';}
 function vToday(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),E=examInfo(),d=Planner.daysUntil(Date.now(),E.date);
@@ -555,7 +558,7 @@ function vSeance(){var s=S.sess;
   if(st.kind==='err'||st.kind==='ex'){var L=(st.ids||[]).map(function(id){return EXI[id];}).filter(Boolean),k=Math.min(s.k||0,L.length-1),e=L[k];
     if(!e){sessNext();return;}
     setView(sessFil(s)+exCard(e,{duo:1,suite:'seance',note:'Exercice '+(k+1)+' sur '+L.length+' de cette étape'})+bas,'Étape '+(s.i+1)+' sur '+n,{immersif:1,dock:1});}
-  else{var g=st.kind==='flash'?[pl(st.n,'carte')+' : retourne chaque carte, puis dis si c’était facile.','Lancer les flashcards']:st.kind==='quiz'?[(st.n||10)+' questions sur les thèmes travaillés aujourd’hui.','Lancer le quiz']:['Le lab s’ouvre dans le simulateur. Quand tu as cliqué sur « Vérifier », reviens ici avec la barre « Séance en cours ».','Ouvrir le lab'];
+  else{var g=st.kind==='flash'?[pl(st.n,'carte')+' : retourne chaque carte, puis dis si c’était facile.','Lancer les cartes']:st.kind==='quiz'?[(st.n||10)+' questions sur les thèmes travaillés aujourd’hui.','Lancer le quiz']:['Le lab s’ouvre dans le simulateur. Quand tu as cliqué sur « Vérifier », reviens ici avec la barre « Séance en cours ».','Ouvrir le lab'];
     setView('<div class="etroit" style="'+tcS+'">'+sessFil(s)+tete(esc(st.title),esc(st.why))+'<p>'+g[0]+'</p>'+(st.kind==='lab'?'<a class="btn pri big" href="'+esc(st.href)+'">'+g[1]+'</a>':'<button type="button" class="btn pri big" id="sgo">'+g[1]+'</button>')+bas+'</div>','Étape '+(s.i+1)+' sur '+n,{immersif:1});}
   $('#snext').onclick=sessNext;$('#sskip').onclick=function(){S.sess.i++;S.sess.k=0;if(S.sess.i>=n){S.sess.i--;sessNext();return;}save();vSeance();window.scrollTo(0,0);};
   var go=$('#sgo');if(go)go.onclick=function(){sessLaunch(st);};}
@@ -593,7 +596,7 @@ function defile(r){insecables(r);requestAnimationFrame(function(){var L=$$('.tw'
 function vTrain(){var errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),q=S.quiz[S.quiz.length-1],nE=EXL.length,x=exStats(EXL);
   setView(tete('S’exercer','Ce qui fait progresser : refaire ses erreurs, et se tester sans regarder le cours.')+'<div class="liste cols">'+
     lig('#err','Mes erreurs',errN?'À refaire jusqu’à deux réussites':'Rien à refaire pour l’instant',{tc:'var(--bad)',n:noeud(errN?'':'vide'),v:errN||''})+
-    lig('#flash','Flashcards',fd?'À revoir aujourd’hui':'Répétition espacée : chaque carte revient au bon moment',{tc:F('violet'),v:fd||''})+
+    lig('#flash','Cartes',fd?'À revoir aujourd’hui':'Répétition espacée : chaque carte revient au bon moment',{tc:F('violet'),v:fd||''})+
     lig('#quiz','Quiz éclair','10 questions, réponse immédiate',{tc:F('orange'),v:q?q.s+' sur '+q.n:''})+
     lig('#cible','Révision ciblée','Un thème, un niveau, tirage au hasard',{tc:F('bleu'),v:x.att?x.att+' sur '+nE:''})+
     lig('#blancs','Sujets blancs',REV.blancs.length+' sujets complets, libres ou en conditions d’examen',{tc:F('jaune')})+
@@ -660,24 +663,26 @@ function exList(list,page,base,filters){
   if(pages>1){h+='<nav class="pager" aria-label="Pages">';for(var i=1;i<=pages;i++)h+='<button type="button" class="'+(i===page?'on':'')+'" data-act="page" data-href="'+base+i+'"'+(i===page?' aria-current="page"':'')+' aria-label="Page '+i+'">'+i+'</button>';h+='</nav>';}
   return h;}
 // découpe une question « a) … b) … » : une station du fil et un champ de réponse par partie
-function qParts(q){q=String(q||'');
+// en maths et en anglais, les parties sont numérotées « 1. … 2. … » (num) ; ailleurs, une liste numérotée est un énoncé
+function qParts(q,num){q=String(q||'');
   // le code, les formules et les tableaux sont masqués : un « b) » n'y coupe jamais la question
   var m=q.replace(/~~~[\s\S]*?(?:~~~|$)|\[\[[\s\S]*?\]\]|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|^[ \t]*\|.*$/gm,function(x){return x.replace(/[^\n]/g,'_');}),at=[],r,x;
   for(var c=97;c<109;c++){r=new RegExp('(^|\\s)'+String.fromCharCode(c)+'\\)\\s','g');r.lastIndex=at.length?at[at.length-1]+2:0;x=r.exec(m);if(!x)break;at.push(x.index+x[1].length);}
+  var nb=at.length<2&&num;if(nb)for(at=[],c=1;c<10;c++){r=new RegExp('(^|\\s)'+c+'\\.\\s','g');r.lastIndex=at.length?at[at.length-1]+2:0;x=r.exec(m);if(!x)break;at.push(x.index+x[1].length);}
   if(at.length<2)return {lead:'',p:[{k:'',t:q}]};
-  var lead=q.slice(0,at[0]).trim(),P=at.map(function(d,k){return {k:String.fromCharCode(97+k),t:q.slice(d+2,at[k+1]).trim()};});
+  var lead=q.slice(0,at[0]).trim(),P=at.map(function(d,k){return {k:nb?String(k+1):String.fromCharCode(97+k),t:q.slice(d+2,at[k+1]).trim()};});
   // un passage en gras à cheval sur deux parties : on ne découpe pas
   if([lead].concat(P.map(function(p){return p.t;})).some(function(t){return t.split('**').length%2===0;})||P.some(function(p){return !p.t;}))return {lead:'',p:[{k:'',t:q}]};
   return {lead:lead.replace(/\s*\*\*Q\d*\.\*\*$/,''),p:P};}
 // la réponse reste un seul texte dans la progression (même format qu'avant) : « a) …\n\nb) … »
 function ansJoin(P,v){if(P.length<2)return v[0]||'';return v.some(function(x){return x.trim();})?P.map(function(p,i){return p.k+') '+(v[i]||'');}).join('\n\n'):'';}
-function ansSplit(P,a){a=String(a||'');var out=P.map(function(){return '';}),k=0;if(P.length<2||!/^a\)/.test(a)){out[0]=a;return out;}
+function ansSplit(P,a){a=String(a||'');var out=P.map(function(){return '';}),k=0;if(P.length<2||a.slice(0,2)!==P[0].k+')'){out[0]=a;return out;}
   a=a.slice(2).replace(/^ /,'');for(var i=1;i<P.length;i++){var m=a.match(new RegExp('(?:^|\\n\\n?)'+P[i].k+'\\) ?'));if(!m)continue;out[k]=a.slice(0,m.index);a=a.slice(m.index+m[0].length);k=i;}out[k]=a;return out;}
 function dockHTML(e,etat,o){
   if(etat==='sol')return '<button type="button" class="btn" data-act="ko">À refaire</button><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button>';
   if(etat==='note')return o&&o.suite?(RZX===e.id?'<button type="button" class="btn'+(o.suite==='fin'?' pri':'')+'" data-rz="voyant">Voir son voyant</button>':'')+(RZX===e.id&&o.suite==='fin'?'':'<button type="button" class="btn pri" data-act="next">'+(o.suite==='fin'?'Retour à la liste':'Exercice suivant')+'</button>'):'';
   return '<button type="button" class="btn" data-act="coach" aria-expanded="false">Je ne comprends pas</button><button type="button" class="btn pri" data-act="sol">Correction</button>';}
-function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
+function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q,t.ep),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
   var h='<article class="ex'+(o.duo?' duo':'')+'" id="x-'+e.id+'" data-id="'+e.id+'" data-suite="'+(o.suite||'')+'" style="'+tc(t)+'"><div class="eg">'+(o.duo?'<h1>'+esc(e.title)+'</h1>':'<h2 class="et">'+esc(e.title)+'</h2>')+
     '<div class="eh">'+lvlChip(e.lvl)+'<span>'+pl(e.pts,'point')+'</span>'+(s.last==='ok'?'<span class="chip ok">'+ico('check')+'Réussi</span>':'')+(er?'<span class="chip ko">À refaire'+refaits(er)+'</span>':'')+(o.note?'<span>'+o.note+'</span>':'')+'<span class="id">'+e.id+'</span></div>'+
     '<div class="en rt">'+(e.ctx?md(e.ctx,e.docs):'')+(Q.lead?md(Q.lead,e.docs):'')+'</div></div><div class="ed">';
@@ -751,7 +756,7 @@ function qkBody(sec,q){var hit=function(types){if(!q)return null;return QK.find(
   if(G.length)h+='<dl class="qk-g">'+G.map(function(s){return '<div><dt>'+esc(s[0])+'</dt><dd><b>'+esc(s[1])+'</b><p>'+esc(s[2])+'</p></dd></div>';}).join('')+'</dl>';
   if(M.length)h+='<h2>Mots d’anglais</h2>'+qkTable(['Anglais','Français','Exemple'],M.map(function(m){return ['<b lang="en">'+esc(m.en)+'</b>',esc(m.fr),'<i lang="en">'+esc(m.ex||'')+'</i>'];}));
   return h||qkNone(q);}
-var QPH={calc:'192.168.10.77/26, 0xCA, port 443, vlan…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
+var QPH={calc:'192.168.10.77/26, port 443…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
 function vOutils(sec,q){if(!QK)return vHome();if(!QKS.some(function(x){return x[0]===sec;})){sec='calc';q='';}
   var fid=sec==='formules'&&QK.REF.FORMULAS.filter(function(f){return f.id===q;})[0];
   setView('<div class="etroit">'+tete('Outils rapides','Tape ce que tu cherches : adresse, nombre, port, commande, formule, sigle ou mot d’anglais.')+
@@ -789,7 +794,7 @@ function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),d=s
   return esc((s>0?'…':'')+txt.slice(0,140)+(txt.length>140?'…':''));}
 var sIdx=-1;
 // écrans de l'appli trouvés par leur nom, pour aller partout depuis Ctrl+K
-var LIEUX=[['home','Aujourd’hui','accueil'],['today','Programme du jour','seance planning'],['mesepreuves','Mes épreuves','date convocation salle examen compte a rebours'],['err','Mes erreurs','refaire rates'],['flash','Flashcards','cartes memoire revision espacee'],['quiz','Quiz éclair','qcm'],['cible','Révision ciblée','hasard'],['blancs','Sujets blancs','examen annale'],['pomo','Pomodoro','minuteur concentration'],['labo','Labo','tp pratique'],['labo/net','Simulateur réseau','packet tracer cisco topologie'],['labo/capture','Analyse de trames','wireshark capture'],['labo/terminal','Terminal Linux','bash shell'],['labo/code/ex','Exercices de code','python sql c++'],['ep/u3/sujet','Sujet d’oral de maths','u3'],['ep/cge/chrono','Chrono de CGE','francais'],['ep/u3/ecrit','Chrono de l’écrit de maths','u3'],['outils','Outils rapides','calculatrice masque port'],['stats','Progression','statistiques'],['badges','Niveau et badges','xp serie'],['notes','Mes notes','carnet'],['prio','Priorités','points faibles'],['compte','Compte et synchronisation','connexion google github'],['settings','Réglages','parametres theme sombre clair taille texte mise a jour'],['save','Sauvegarde','exporter importer'],['confidentialite','Confidentialité','rgpd donnees'],['themes','Cours','themes chapitres']];
+var LIEUX=[['home','Aujourd’hui','accueil'],['today','Programme du jour','seance planning'],['mesepreuves','Mes épreuves','date convocation salle examen compte a rebours'],['err','Mes erreurs','refaire rates'],['flash','Cartes','cartes memoire revision espacee'],['quiz','Quiz éclair','qcm'],['cible','Révision ciblée','hasard'],['blancs','Sujets blancs','examen annale'],['pomo','Pomodoro','minuteur concentration'],['labo','Labo','tp pratique'],['labo/net','Simulateur réseau','packet tracer cisco topologie'],['labo/capture','Analyse de trames','wireshark capture'],['labo/terminal','Terminal Linux','bash shell'],['labo/code/ex','Exercices de code','python sql c++'],['ep/u3/sujet','Sujet d’oral de maths','u3'],['ep/cge/chrono','Chrono de CGE','francais'],['ep/u3/ecrit','Chrono de l’écrit de maths','u3'],['outils','Outils rapides','calculatrice masque port'],['stats','Progression','statistiques'],['badges','Niveau et badges','xp serie'],['notes','Mes notes','carnet'],['prio','Priorités','points faibles'],['compte','Compte et synchronisation','connexion google github'],['settings','Réglages','parametres theme sombre clair taille texte mise a jour'],['save','Sauvegarde','exporter importer'],['confidentialite','Confidentialité','rgpd donnees'],['themes','Cours','themes chapitres']];
 function lieux(q){var w=terms(q);if(!w.length)return [];return LIEUX.concat(TH.concat(EPT).map(function(t){return ['t/'+t.id,t.name,t.abbr||'',t];}),EPS.map(function(e){return ['ep/'+e.id,e.name,e.short,e];})).filter(function(l){var n=norm(l[1]+' '+l[2]);return w.every(function(x){return (' '+n).indexOf(' '+x)>=0||(x.length>3&&n.indexOf(x)>=0);});}).slice(0,4);}
 function doSearch(){var q=$('#q').value.trim(),box=$('#sres');
   if(q.length<2){var R=reprise();box.innerHTML=(R?'<h6>Reprendre</h6><a class="it" href="'+esc(R.h)+'" style="--tc:'+R.c+'">'+noeud()+'<span><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></span></a>':'')+(QK?'<h6>Une réponse en 10 secondes</h6>'+qkChips(QEX):'')+'<h6>Aller à</h6>'+['today','err','flash','labo','mesepreuves'].map(function(r){return lieuIt(LIEUX.filter(function(l){return l[0]===r;})[0]);}).join('');sIdx=-1;return;}
@@ -860,7 +865,7 @@ var QZ=null,QTH='all';
 function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse(),fini=QZ&&QZ.done,pc=fini?Math.round(100*QZ.score/QZ.list.length):0;
     var h='<div class="etroit">';
-    if(fini)h+=qFil()+'<div class="note" id="qnote"><b>'+QZ.score+'</b><span>sur '+QZ.list.length+'</span></div><p class="lead">'+(pc>=90?'Excellent, c’est acquis.':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'C’est moyen : relis les explications des questions ratées.':'Relis les fiches des thèmes ratés, puis recommence.')+'</p>'+
+    if(fini)h+=qFil()+'<div class="note" id="qnote"><b>'+QZ.score+'</b><span>sur '+QZ.list.length+'</span></div><p class="lead">'+(pc>=90?'Excellent, c’est acquis.':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'C’est moyen : relis les explications des questions ratées.':(QZ.baie?'Relis le cours, puis recommence.':'Relis les cours des thèmes ratés, puis recommence.'))+'</p>'+
       (QZ.res.some(function(r){return !r;})?'<h2>À revoir</h2><div class="liste">'+QZ.list.map(function(q,i){if(QZ.res[i])return '';var t=theme(q[0])||{};return lig(chapQuiz(q),inl(q[1]),'<b>'+inl(q[2][q[3]])+'</b>',{tc:cable(t.color),cls:'qz-r'});}).join('')+'</div>':'');
     else h+=tete('Quiz éclair','Dix questions au hasard parmi '+REV.quiz.length+'. Tu vois la réponse et son explication tout de suite.');
     if(fini&&QZ.baie)h+=suiteBaie(QZ.baie,'quiz')+'<h2>Un autre quiz</h2>';
@@ -926,7 +931,7 @@ function sayBtn(text,label){if(!canSpeak())return '';return '<button type="butto
 function epCard(e){var p=epProg(e.id),n=epThemes(e.id).length;return lig('#ep/'+e.id,esc(e.name),esc(e.short)+', '+pl(n,'chapitre'),{tc:cable(e.color),n:station(p),v:p?p+' %':''});}
 function vEp(p){
   var id=p[0],e=epOf(id);
-  if(!e){setView(tete('Les autres épreuves','L’E4 n’est qu’une partie du BTS. Ici, le même format : cours en mots simples, pièges, exercices corrigés et flashcards.')+'<div class="liste cols">'+EPS.map(epCard).join('')+'</div><p class="muted small">Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
+  if(!e){setView(tete('Les autres épreuves','L’E4 n’est qu’une partie du BTS. Ici, le même format : cours en mots simples, pièges, exercices corrigés et cartes.')+'<div class="liste cols">'+EPS.map(epCard).join('')+'</div><p class="muted small">Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
   if(p[1]==='gen')return vGen(e,p[2]);
   if(p[1]==='vocab')return vVocab(e,p[2]);
   if(p[1]==='grille')return vGrille(e,id==='u3'?'moral':'oral');
@@ -976,7 +981,7 @@ function vVocab(e,th){var L=REV.vocab||[];var ths=epThemes(e.id).filter(function
   var h=tete('Lexique d’anglais',L.length+' mots et expressions techniques, avec leur prononciation, hors connexion.');
   if(!canSpeak())h+='<div class="call warn"><p>La synthèse vocale n’est pas disponible sur ce navigateur : le lexique reste consultable.</p></div>';
   else if(!enVoice())h+='<div class="call warn"><p>Aucune voix anglaise trouvée : la lecture utilisera la voix par défaut. Sous Windows, ouvre Paramètres, Heure et langue, Voix, puis ajoute une voix anglaise.</p></div>';
-  h+='<div class="row" style="margin:var(--e4) 0"><select class="inp" id="vth" aria-label="Thème du lexique"><option value="all">Tous les thèmes ('+L.length+')</option>'+ths.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><input class="inp" id="vq" placeholder="Filtrer" aria-label="Filtrer le lexique" style="flex:1 1 140px"><a class="btn pri" href="#flash" data-act="vflash" data-th="'+(th==='all'?'ep:'+e.id:th)+'">Réviser en flashcards</a></div>';
+  h+='<div class="row" style="margin:var(--e4) 0"><select class="inp" id="vth" aria-label="Thème du lexique"><option value="all">Tous les thèmes ('+L.length+')</option>'+ths.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><input class="inp" id="vq" placeholder="Filtrer" aria-label="Filtrer le lexique" style="flex:1 1 140px"><a class="btn pri" href="#flash" data-act="vflash" data-th="'+(th==='all'?'ep:'+e.id:th)+'">Réviser en cartes</a></div>';
   h+='<table class="vocab"><thead><tr><th>Anglais</th><th>Français</th><th>Exemple</th><th><span class="sr">Écouter</span></th></tr></thead><tbody>'+list.map(function(v){return '<tr data-v="'+esc((v[1]+' '+v[2]).toLowerCase())+'"><td><b lang="en">'+esc(v[1])+'</b></td><td>'+esc(v[2])+'</td><td class="muted small" lang="en">'+esc(v[3]||'')+'</td><td>'+sayBtn(v[1]+(v[3]?'. '+v[3]:''),'')+'</td></tr>'}).join('')+'</tbody></table>';
   setView(h,'Lexique d’anglais');
   $('#vth').onchange=function(){voisin('#ep/'+e.id+'/vocab/'+this.value,'plat');};
@@ -1172,7 +1177,7 @@ function actes(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INP
     if(act==='ko'){S.err[id]={n:0,d:Date.now()};msg='Il t’attend dans « Mes erreurs ».'+(function(x){return x&&coursCle(x.b)?' <a class="lien" href="'+coursH(x.b.t,x.b.chap)+'">Relire le cours</a>':'';})(e.blanc?null:baieDe(e.t,0,id));addXP(2,b);}
     else{addXP(s.ok===1?[0,10,20,30][e.lvl]:3,b);if(S.err[id]){S.err[id].n=(S.err[id].n||0)+1;if(S.err[id].n>=2){delete S.err[id];S.g.errOut++;if(sessActive())S.sess.log.errOut=(S.sess.log.errOut||0)+1;msg='Il sort de « Mes erreurs ».';}else msg='Encore une réussite et il sort de « Mes erreurs ».';}}
     save();var sv=$('.slot-v',card);sv.innerHTML=verdict(act==='ok',act==='ok'?'Réussi':'Noté, à refaire',msg);eclate(sv,act==='ok');
-    $('.dock',card).innerHTML=dockHTML(e,'note',{suite:card.getAttribute('data-suite')});sv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});var bs=$('.dock .btn',card);if(bs)bs.focus({preventScroll:true});renderNav();}
+    $$('[data-voisin]:not([data-sens])',V).forEach(function(n){n.hidden=true;});$('.dock',card).innerHTML=dockHTML(e,'note',{suite:card.getAttribute('data-suite')});sv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});var bs=$('.dock .btn',card);if(bs)bs.focus({preventScroll:true});renderNav();}
   else if(act==='next'){if(card)exSuite(card);else nextCible();}
   else if(act==='page'){location.hash=b.getAttribute('data-href');}
   else if(act==='flvl'){filt.lvl=+b.getAttribute('data-v');rafraichit();}
@@ -1227,7 +1232,7 @@ V.addEventListener('toggle',function(ev){if(ev.target.classList&&ev.target.class
 V.addEventListener('click',actes);
 function vConfid(){var h='<div class="etroit">'+tete('Confidentialité','En mots simples : ce que l’appli garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.')+
   '<div class="rt">'+md(R`## Sans compte (par défaut)
-- Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
+- Ta progression (exercices, cartes, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
 - Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.
 - Ces données restent sur ton appareil tant que tu ne les effaces pas.
 - Pour tout effacer : Moi, puis Sauvegarde, puis « Tout effacer » (ou efface les données du site dans ton navigateur, ou désinstalle l’appli Windows).
@@ -1259,7 +1264,7 @@ function empile(r){$$('table',r).forEach(function(t){var c=$$('thead th',t).map(
 /* ================= événements ================= */
 var aT=null;V.addEventListener('input',function(ev){var b=ev.target;if(b.getAttribute('data-act')!=='ans')return;var card=b.closest('.ex'),id=card.getAttribute('data-id'),L=$$('.ans',card),li=b.closest('.et-s'),on=!!b.value.trim();
   li.classList.toggle('fait',on);$('.noeud',li).classList.toggle('plein',on);
-  var Q=qParts(EXI[id].q).p,v=L.map(function(x){return x.value;});clearTimeout(aT);aT=setTimeout(function(){ex(id).a=ansJoin(Q,v);save();},300);});
+  var Q=qParts(EXI[id].q,(theme(EXI[id].t)||{}).ep).p,v=L.map(function(x){return x.value;});clearTimeout(aT);aT=setTimeout(function(){ex(id).a=ansJoin(Q,v);save();},300);});
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
@@ -1299,8 +1304,8 @@ var BADGES=[
  ['quiz10','Sans faute','Un quiz éclair à 10/10','star',function(b){return b.perfect>=1}],
  ['exam1','Premier examen','Terminer un sujet en mode examen','paper',function(b){return b.exams>=1}],
  ['exam14','Mention bien','Obtenir 14/20 ou plus en mode examen','trophy',function(b){return b.best>=14}],
- ['fc50','Mémoire vive','50 flashcards révisées','cards',function(b){return b.fc>=50}],
- ['fc200','Mémoire d’éléphant','200 flashcards révisées','cards',function(b){return b.fc>=200}],
+ ['fc50','Mémoire vive','50 cartes révisées','cards',function(b){return b.fc>=50}],
+ ['fc200','Mémoire d’éléphant','200 cartes révisées','cards',function(b){return b.fc>=200}],
  ['pomo4','Concentration','4 pomodoros terminés','clock',function(b){return b.pomo>=4}],
  ['err10','Ardoise propre','Sortir 10 exercices de « Mes erreurs »','retry',function(b){return b.errOut>=10}],
  ['revu','Tour complet','Marquer les '+TH.length+' thèmes « Revu »','grid',function(b){return b.revu>=TH.length}],
@@ -1327,7 +1332,7 @@ function vBadges(){var L=lvlInfo(S.g.xp),st=streak(),td=todayXP(),cs=['bleu','or
   BADGES.slice().sort(function(a,b){return (S.g.badges[b[0]]?1:0)-(S.g.badges[a[0]]?1:0);}).forEach(function(x,i){var got=S.g.badges[x[0]];h+='<div class="badge'+(got?' got':'')+'" style="--tc:'+F(cs[i%cs.length])+'"><span class="bico">'+ico(x[3])+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small><em>'+(got?'Le '+new Date(got).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'Pas encore')+'</em></div>';});
   h+='</div><h2>Les 28 derniers jours</h2><div class="heat">';
   var d=new Date();d.setDate(d.getDate()-27);for(var i=0;i<28;i++){var k=dayKey(d),v=S.g.days[k]||0,lv=v===0?0:v<S.g.goal/2?1:v<S.g.goal?2:3;h+='<span class="hc l'+lv+'" title="'+d.toLocaleDateString('fr-FR')+' : '+v+' XP"></span>';d.setDate(d.getDate()+1);}
-  h+='</div><p class="muted small">Un point par jour : plus il est vif, plus tu as révisé.</p><details class="sec" style="margin-top:var(--e5)"><summary><span>Comment gagner de l’XP</span>'+ico('chev','chev')+'</summary><div class="body"><ul class="xprules"><li>Exercice réussi : <b>10, 20 ou 30</b> selon le niveau, 3 si tu l’avais déjà réussi</li><li>Exercice raté : <b>2</b>, l’effort compte</li><li>Bonne réponse au quiz : <b>5</b>, quiz terminé : <b>10</b></li><li>Flashcard : <b>3 à 5</b></li><li>Pomodoro terminé : <b>15</b></li><li>Mode examen : <b>50, plus 5 fois la note</b></li><li>Thème revu : <b>20</b>, maîtrisé : <b>50</b></li></ul></div></details>';
+  h+='</div><p class="muted small">Un point par jour : plus il est vif, plus tu as révisé.</p><details class="sec" style="margin-top:var(--e5)"><summary><span>Comment gagner de l’XP</span>'+ico('chev','chev')+'</summary><div class="body"><ul class="xprules"><li>Exercice réussi : <b>10, 20 ou 30</b> selon le niveau, 3 si tu l’avais déjà réussi</li><li>Exercice raté : <b>2</b>, l’effort compte</li><li>Bonne réponse au quiz : <b>5</b>, quiz terminé : <b>10</b></li><li>Carte : <b>3 à 5</b></li><li>Pomodoro terminé : <b>15</b></li><li>Mode examen : <b>50, plus 5 fois la note</b></li><li>Thème revu : <b>20</b>, maîtrisé : <b>50</b></li></ul></div></details>';
   setView(h,'Niveau et badges');}
 
 /* ================= FLASHCARDS (répétition espacée) ================= */
@@ -1354,16 +1359,18 @@ function vFlash(){
   if(FCS&&FCS.queue&&FCS.cur){return fcPaint();}
   if(FCS&&FCS.baie&&FCS.end){setView('<div class="etroit">'+tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. '+(FCS.libre?'Tu les connaissais déjà : leur prochain passage ne change pas.':'Les suivantes reviendront au bon moment, toutes seules.'))+suiteBaie(FCS.baie,'cartes')+'</div>','Cartes');return;}
   var th=(FCS&&FCS.th)||'all',due=fcDueList(th).length,nw=Math.min(fcNewLeft(),fcNewList(th).length),fin=FCS&&FCS.end,h='<div class="etroit" style="--tc:'+F('violet')+'">';
-  h+=fin?tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. Les suivantes reviendront au bon moment, toutes seules.')+(FCS.sess?'<div class="row" style="margin-bottom:var(--e5)">'+sessBackBtn()+'</div>':''):tete('Flashcards','Une carte ratée revient dans 10 minutes. Une carte réussie revient de plus en plus tard : 1 jour, 3 jours, une semaine…');
+  h+=fin?tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. Les suivantes reviendront au bon moment, toutes seules.')+(FCS.sess?'<div class="row" style="margin-bottom:var(--e5)">'+sessBackBtn()+'</div>':''):tete('Cartes','Une carte ratée revient dans 10 minutes. Une carte réussie revient de plus en plus tard : 1 jour, 3 jours, une semaine…');
   h+=nombres([[due,'à revoir maintenant'],[nw,'nouvelles aujourd’hui'],[Object.keys(S.fc.cards).length+'<small>sur '+FC.length+'</small>','déjà vues']]);
   h+='<button type="button" class="btn '+(fin&&FCS.sess?'':'pri ')+'big" id="fgo"'+(due+nw?'':' disabled')+'>'+(due+nw?'Réviser '+pl(due+nw,'carte'):'Rien à réviser pour l’instant')+'</button>';
   h+='<div class="mepform" style="margin-top:var(--e6)"><label class="champ mewide">Sur quoi ?<select class="inp" id="fth">'+thOptions(th,'Tous les thèmes de l’E4')+'</select></label><label class="champ mewide">Nouvelles cartes par jour<select class="inp" id="fnew">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label></div></div>';
-  setView(h,'Flashcards');
+  setView(h,'Cartes');
   $('#fth').onchange=function(){FCS={th:this.value};vFlash();};
   $('#fnew').onchange=function(){S.fc.newPerDay=+this.value;save();vFlash();};
   $('#fgo').onclick=function(){var th2=$('#fth').value,q=fcDueList(th2).map(function(c){return c.id}).concat(shuffle(fcNewList(th2)).slice(0,fcNewLeft()).map(function(c){return c.id}));FCS={th:th2,queue:q,done:0,total:q.length};FCS.cur=FCS.queue.shift();FCS.flip=false;anime(vFlash);};}
 var FCB=null,FCN=0,FCT=['#f','Encore','Difficile','Bien','Facile'];
-function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;if(curRoute()==='flash')anime(vFlash);return;}FCS.cur=FCS.queue.shift();FCS.flip=false;if(curRoute()==='flash')fcPaint();}
+// la page des cartes : #flash, ou #flash/<thème>/<chapitre> quand on vient d'une baie
+function surCartes(){return /^flash(\/|$)/.test(curRoute());}
+function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;if(surCartes())anime(vFlash);return;}FCS.cur=FCS.queue.shift();FCS.flip=false;if(surCartes())fcPaint();}
 function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},tot=FCS.done+FCS.queue.length+1,s=S.fc.cards[c.id],L=c.b.split('\n'),r1=L[0].replace(/\*\*/g,''),gros=L[0].length<46&&!/~~~|\||\\[([]|\[\[|^\s*([-•]|\d+[.)]) /.test(L[0]),reste=gros?L.slice(1).join('\n'):'';
   var h='<h1 class="sr">Cartes</h1>'+(FCS.baie?bandeau(baieDeH(FCS.baie),{ids:[]}):'')+'<div class="carte" style="'+tc(t)+'"><div class="scene"><div class="fc'+(FCS.flip?' flip':'')+'" tabindex="0" role="button" aria-pressed="'+!!FCS.flip+'" aria-label="Carte : toucher pour voir la réponse"><div class="fc-in"><div class="fc-face front"'+(FCS.flip?' aria-hidden="true"':'')+'><div class="fc-q rt'+(plain(c.f).length>90?' long':'')+'"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="fc-tip"><span>'+esc(t.name||'')+(s?'':', nouvelle')+'</span><span class="sp"></span>'+(c.sf?sayBtn(c.sf,''):'')+'</div></div>'+
     '<div class="fc-face back"'+(FCS.flip?'':' aria-hidden="true"')+'><div class="fc-rq rt">'+md(c.f.split('\n')[0].replace(/\*\*/g,''))+'</div><div class="rt fc-a"'+(c.sb?' lang="en"':'')+'>'+(gros?'<div class="fc-a gros">'+inl(r1)+'</div>'+md(reste):md(c.b))+'</div><div class="fc-tip"><span>'+esc(t.name||'')+'</span><span class="sp"></span>'+(c.sb?sayBtn(c.sb,''):'')+'</div></div></div></div></div>';
@@ -1464,15 +1471,15 @@ function vNotes(){var ids=TH.concat(EPT).filter(function(t){return (S.notes[t.id
   setView(h,'Mes notes');}
 
 /* ================= RACCOURCIS CLAVIER ================= */
-var KEYS=[['/ ou Ctrl+K','Chercher, ou aller partout'],['?','Afficher cette aide'],['H','Aujourd’hui'],['T','Cours'],['X','S’exercer'],['F','Flashcards'],['Q','Quiz éclair'],['E','Mes erreurs'],['B','Niveau et badges'],['N','Mes notes'],['P','Démarrer ou arrêter le Pomodoro'],['I','Indice de l’exercice affiché'],['C','Correction de l’exercice affiché'],['R ou Z','J’ai réussi, ou à refaire'],['← ou →','Exercice ou page d’avant, d’après'],['1 à 4 ou A à D','Répondre au quiz'],['Espace','Retourner une flashcard'],['1 à 4','Noter une flashcard, de Encore à Facile'],['Entrée','Question ou carte suivante'],['Échap','Fermer une fenêtre']];
+var KEYS=[['/ ou Ctrl+K','Chercher, ou aller partout'],['?','Afficher cette aide'],['H','Aujourd’hui'],['T','Cours'],['X','S’exercer'],['F','Cartes'],['Q','Quiz éclair'],['E','Mes erreurs'],['B','Niveau et badges'],['N','Mes notes'],['P','Démarrer ou arrêter le Pomodoro'],['I','Indice de l’exercice affiché'],['C','Correction de l’exercice affiché'],['R ou Z','J’ai réussi, ou à refaire'],['← ou →','Exercice ou page d’avant, d’après'],['1 à 4 ou A à D','Répondre au quiz'],['Espace','Retourner une carte'],['1 à 4','Noter une carte, de Encore à Facile'],['Entrée','Question ou carte suivante'],['Échap','Fermer une fenêtre']];
 function helpOpen(){UI.feuille({titre:'Raccourcis clavier',html:'<table class="keys">'+KEYS.map(function(k){return '<tr><td>'+k[0].split(' ou ').map(function(x){return '<kbd>'+esc(x)+'</kbd>'}).join(' ou ')+'</td><td>'+esc(k[1])+'</td></tr>'}).join('')+'</table>'});}
 function visibleCard(){var best=null,bv=0;$$('#view .ex[data-id]').forEach(function(c){var r=c.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>bv){bv=v;best=c;}});return best;}
 document.addEventListener('keydown',function(ev){
   var tag=document.activeElement&&document.activeElement.tagName,typing=/INPUT|TEXTAREA|SELECT/.test(tag)||!!(document.activeElement&&document.activeElement.isContentEditable)||curRoute().indexOf('labo/')===0;
   if(typing||ev.ctrlKey||ev.metaKey||ev.altKey||!$('#palette').hidden||UI.ouverte()||document.querySelector('.wel'))return;
   var k=ev.key,r=curRoute();
-  if(r==='flash'&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
-  if(r==='quiz'&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
+  if(/^flash(\/|$)/.test(r)&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
+  if(/^quiz(\/|$)/.test(r)&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
   if(k==='?'){helpOpen();return;}
   var go={h:'#home',t:'#themes',x:'#train',f:'#flash',q:'#quiz',e:'#err',b:'#badges'}[k.toLowerCase()];
   if(go&&!(k.toLowerCase()==='e'&&r.indexOf('exam')===0)){location.hash=go;return;}
@@ -1526,7 +1533,7 @@ function vSettings(){
     ligne('Apparence','',seg('data-act="theme"',[['dark','Sombre'],['light','Clair'],['auto','Selon l’appareil']],themeMode()),1)+
     ligne('Taille du texte','Change tout l’appli, tout de suite.',seg('data-act="taille"',TAILLES,taille()),1)+
     ligne('Objectif quotidien','','<select class="inp" id="goalSel" aria-label="Objectif quotidien">'+goalOptions()+'</select>')+
-    ligne('Nouvelles flashcards par jour','','<select class="inp" id="fnewSet" aria-label="Nouvelles flashcards par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select>')+
+    ligne('Nouvelles cartes par jour','','<select class="inp" id="fnewSet" aria-label="Nouvelles cartes par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select>')+
     '<h2>Version '+esc(VERSION)+'</h2><p class="muted" style="margin:0 0 var(--e2)">'+envName()+'. <span id="updStatus" role="status">'+esc(updText(UPD))+'</span></p><div class="row"><button type="button" class="btn ok" id="updInstall" data-upd="install"'+(UPD.state==='ready'?'':' hidden')+'>Redémarrer et installer</button><button type="button" class="btn" data-act="updcheck">Chercher une mise à jour</button><button type="button" class="btn ghost" data-act="whatsnew">Ce qui a changé</button></div>'+
     '<h2>Et aussi</h2><div class="liste">'+lig('#save','Sauvegarde','Exporter ou importer ta progression',{ic:'install'})+lig('#compte','Compte','Retrouver ta progression partout',{ic:'sync'})+lig('','Raccourcis clavier','',{btn:1,ic:'keyboard',attr:'data-help'})+'</div></div>','Réglages');
   var fs=$('#fnewSet');if(fs)fs.onchange=function(){S.fc.newPerDay=+this.value;save();toast('Réglage enregistré');};}
