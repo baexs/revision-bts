@@ -10,7 +10,7 @@ Ici : la méthode pas à pas, des **modèles d’introduction, de paragraphe et 
 | **Questions sur le corpus** | Réponses rédigées, précises, qui **citent les documents** (auteur, titre, ligne ou élément de l’image) |
 | **Essai** | Un texte argumenté avec introduction, deux ou trois parties, conclusion, des **exemples** variés |
 !! Durée, barème et répartition des points : **vérifie-les** sur ta convocation et auprès de ton professeur (certains candidats ont un temps majoré).`,
-  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées en 3 h (4 h en temps majoré), signal sonore'], ['#flash', 'cards', 'Flashcards CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
+  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées en 3 h (4 h en temps majoré), signal sonore'], ['#flash', 'cards', 'Cartes de CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
 REV.ep('c-corpus', { ep: 'cge', name: 'Répondre aux questions sur le corpus', abbr: 'CORPUS', color: '#d9822b', icon: 'paper', cov: 'hors',
   desc: 'Lire le corpus avec méthode, comprendre ce que demande chaque question et rédiger une réponse qui s’appuie sur les documents.',
   fiche: [

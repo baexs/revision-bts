@@ -146,7 +146,7 @@ function saveWindowState(win) {
 /* ---------- apparence de la fenêtre ----------
    La page prévient quand elle passe en clair ou en sombre (seules ces deux valeurs sont acceptées).
    La dernière est mémorisée : au lancement suivant, la fenêtre a tout de suite la bonne couleur. */
-const FOND = { dark: '#000000', light: '#ffffff' }, ENCRE = { dark: '#f4f6f8', light: '#10161d' };
+const FOND = { dark: '#071814', light: '#f2f8f5' }, ENCRE = { dark: '#e8f2ef', light: '#0c211b' };
 const BARRE_H = 44;
 let theme = 'dark';
 // fond transparent : la page passe derrière les boutons, voile des panneaux compris

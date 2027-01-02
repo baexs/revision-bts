@@ -64,7 +64,7 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - [x] 6. Quatre intrus, liste complète (avec les intrus), aperçu dans Progression. Hors ligne essayé avec le serveur arrêté.
 - [x] 7. Version 3.1.0 préparée, tests, installateur Windows local (`3.1.0-beta.2`, voir plus bas).
 - [x] 9. La salle devient l'accueil, toujours de nuit (2 janvier, après son essai). À reporter dans `examen-blanc`.
-- [x] 8. Examen blanc en plein écran : branche `examen-blanc` (version 3.2.0, non publiée), détails dans son `docs/EXAMEN-BLANC.md`.
+- [x] 8. Examen blanc en plein écran : branche `examen-blanc` (version 3.3.0, non publiée), détails dans son `docs/EXAMEN-BLANC.md`.
 
 ## Demandé avec le premier accord
 

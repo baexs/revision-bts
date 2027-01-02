@@ -28,6 +28,8 @@ async function main() {
     outfile: out('lab', 'cm.js'), legalComments: 'none',
     banner: { js: '/* CodeMirror ' + ver('@codemirror/view') + ' (MIT, https://codemirror.net) — bundle généré par scripts/build-lab.js */' },
   });
+  // commentaires du code : un gris-vert lisible (4,5:1) à la place du gris d'origine du thème
+  fs.writeFileSync(out('lab', 'cm.js'), fs.readFileSync(out('lab', 'cm.js'), 'utf8').replace('#7d8799', '#93afa6'));
   console.log('lab/cm.js', mo(size(out('lab', 'cm.js'))));
 
   // 2. Pyodide (fichiers nécessaires au cœur Python, sans paquets supplémentaires)

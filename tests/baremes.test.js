@@ -30,3 +30,8 @@ test('épreuve : le format des passages enregistrés ne change pas', () => {
 test('épreuve : le barème est présenté comme celui de l’appli, et embarqué hors ligne', () => {
   assert.match(js, /pas un barème officiel/); assert.match(lis('sw.js'), /\.\/data\/baremes\.js/); assert.match(html, /data\/baremes\.js/);
 });
+
+test('les feuilles : aucune méthode qui n’existe pas (la grille de l’épreuve restait bloquée au téléphone)', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
+  assert.ok(!/\.fermer\(/.test(app), 'UI.feuille() rend { el, corps, ferme, empile, titre }');
+});

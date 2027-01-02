@@ -2,7 +2,7 @@
    de l'élève sont posés dessus, à leur place exacte. Pas de 3D ici : elle s'affiche tout de suite, sur n'importe quel appareil.
    Même caméra que l'accueil en 3D (POSES, dans plan.js) : quand la vraie salle arrive, rien ne bouge. */
 import { plan, rang, chemin, cadrage, POSES, D, H, MARCHE, GR, LOIN, BAS, HAUT, RC, YC0, YC1 } from './plan.js';
-const RAD = Math.PI / 180, VERT = [22, 222, 180], ROUGE = [255, 92, 54], borne = (x, a, b) => Math.max(a, Math.min(b, x)), rgba = (c, a) => 'rgba(' + c.join() + ',' + a + ')';
+const RAD = Math.PI / 180, VERT = [22, 222, 180], ROUGE = [255, 92, 54], BANDEAU = [70, 190, 168], borne = (x, a, b) => Math.max(a, Math.min(b, x)), rgba = (c, a) => 'rgba(' + c.join() + ',' + a + ')';
 const images = {}, charger = (nom) => images[nom] || (images[nom] = new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete images[nom]; non(new Error('image ' + nom)); }; i.src = (self.FIXE_IMG && self.FIXE_IMG[nom]) || './reseau/salle-' + nom + '.webp'; }));
 let P = null, NO = null;
 const pol = (a, r, y) => [Math.sin(a) * r, y, -Math.cos(a) * r];
@@ -20,8 +20,9 @@ function camera(W, h) {
 }
 
 // tout ce qui s'allume : un quadrilatère par serveur visible, avec sa distance au cœur
-function lumieres(K, etat, jour) { const L = [];
+function lumieres(K, etat, jour, lu) { const L = [];
   P.baies.forEach((b) => { const r = rang(b.ex.length), c = Math.cos(b.a), s = Math.sin(b.a), vers = (x, z, y) => { const R = b.r + D / 2 - z; return [s * R + c * x, y, -c * R + s * x]; }, M = vers(0, D / 2, b.y + 1.2), cote = ((K.C[0] - M[0]) * -s + (K.C[2] - M[2]) * c) / Math.hypot(K.C[0] - M[0], K.C[2] - M[2]), face = cote > 0;
+    if (face && lu(b)) { const zb = D / 2 - 0.02, q = [vers(-0.585, zb, b.y + H - 0.05), vers(0.585, zb, b.y + H - 0.05), vers(0.585, zb, b.y + H - 0.53), vers(-0.585, zb, b.y + H - 0.53)], m = q.reduce((a, p) => a.map((v, i) => v + p[i] / 4), [0, 0, 0]); if (!K.cache(m)) L.push({ q: q.map(K.proj), t: 'bandeau', col: BANDEAU, r: b.r, o: 0.5 + 0.45 * cote }); }
     b.ex.forEach((id, j) => { const e = etat(id), w = e === 2 ? 0.95 : e === 1 ? 0.95 * 0.42 : 0, du = jour.has(id); if (!e && !du) return; const col = e === 2 ? VERT : ROUGE, x0 = -0.475, x1 = x0 + w;
       const pose = (pts, t) => { const m = pts.reduce((a, p) => a.map((v, i) => v + p[i] / 4), [0, 0, 0]); if (K.cache(m)) return; L.push({ q: pts.map(K.proj), t, col, r: b.r, o: t === 'face' ? 0.5 + 0.45 * cote : 0.9 }); };
       // le sol en résine renvoie l'image du voyant, s'il y a bien du sol à cet endroit
@@ -35,6 +36,7 @@ function lumieres(K, etat, jour) { const L = [];
 const tracer = (g, q) => { g.beginPath(); g.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) g.lineTo(q[i][0], q[i][1]); g.closePath(); };
 function poserLumiere(g, l, f) { const q = l.q; f *= l.o;
   if (l.t === 'fil') { g.fillStyle = 'rgba(255,232,204,' + f + ')'; tracer(g, q); g.fill(); return; }
+  if (l.t === 'bandeau') { const d = g.createLinearGradient(0, (q[0][1] + q[1][1]) / 2, 0, (q[2][1] + q[3][1]) / 2); d.addColorStop(0, rgba(l.col, 0.30 * f)); d.addColorStop(1, rgba(l.col, 0.72 * f)); g.fillStyle = d; tracer(g, q); g.fill(); return; }
   if (l.t === 'face') { const d = g.createLinearGradient(0, (q[0][1] + q[1][1]) / 2, 0, (q[2][1] + q[3][1]) / 2); d.addColorStop(0, rgba(l.col, 0.30 * f)); d.addColorStop(0.55, rgba(l.col, 0.36 * f)); d.addColorStop(1, rgba(l.col, 0.58 * f)); g.fillStyle = d; tracer(g, q); g.fill(); g.strokeStyle = rgba(l.col.map((x) => Math.round(x + (255 - x) * 0.10)), 0.62 * f); g.lineWidth = Math.max(0.7, Math.abs(q[2][1] - q[1][1]) * 0.10); g.beginPath(); g.moveTo(q[3][0], q[3][1]); g.lineTo(q[2][0], q[2][1]); g.stroke(); return; }
   g.fillStyle = rgba(l.col, (l.t === 'toit' ? 0.5 : l.t === 'sol' ? 0.10 : 0.34) * f); tracer(g, q); g.fill(); }
 
@@ -54,7 +56,7 @@ export async function peindre(boite, d) {
   const W = boite.clientWidth, h = boite.clientHeight; if (!W || !h) return false; if (!P || NO !== d.secteurs) { P = plan(d.secteurs); NO = d.secteurs; }
   const K = camera(W, h), q = K.q, [fond] = await Promise.all([charger(q.nom), document.fonts.load('600 40px Barlow').catch(() => 0)]); if (!boite.isConnected) return false;
   const toile = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2), g = toile.getContext('2d'), jour = new Set(d.jour.ids); toile.width = Math.round(W * dpr); toile.height = Math.round(h * dpr);
-  const L = lumieres(K, d.etat, jour), F = fibres(K, jour, d.jour.premier), fh = h * q.k, fw = fh * q.p.asp, chiffre = document.createElement('canvas'); chiffre.width = toile.width; chiffre.height = toile.height; const gc = chiffre.getContext('2d'); gc.scale(dpr, dpr); nombre(gc, K, d.jours.n, d.jours.mot);
+  const L = lumieres(K, d.etat, jour, d.lu || (() => false)), F = fibres(K, jour, d.jour.premier), fh = h * q.k, fw = fh * q.p.asp, chiffre = document.createElement('canvas'); chiffre.width = toile.width; chiffre.height = toile.height; const gc = chiffre.getContext('2d'); gc.scale(dpr, dpr); nombre(gc, K, d.jours.n, d.jours.mot);
   const petit = [6, 22].map((n) => { const c = document.createElement('canvas'); c.width = Math.ceil(toile.width / n / dpr); c.height = Math.ceil(toile.height / n / dpr); return c; });
   // t : de 0 (salle éteinte) à 1 (tout est allumé). La vague part du cœur et gagne les rangées du fond.
   function image(t) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, h); const de = P.F[0], a = P.F[GR - 1];

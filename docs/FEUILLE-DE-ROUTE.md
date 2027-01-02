@@ -1,6 +1,6 @@
 # Feuille de route
 
-Mise à jour : 2 janvier 2027 (version 3.0.0). Ce fichier est tenu à jour à chaque version.
+Mise à jour : 2 janvier 2027 (version 3.2.0 en préparation). Ce fichier est tenu à jour à chaque version.
 
 La question posée pour chaque idée : **est-ce que ça fait gagner des points ou du temps à l'élève ?**
 Si la réponse est non, l'idée n'est pas faite.
@@ -15,13 +15,14 @@ Si la réponse est non, l'idée n'est pas faite.
 | 2.4.0 | « Je ne comprends pas » : aide par étapes dans chaque exercice, avant la correction. |
 | 2.5.0 | Objets connectés : 16 nouveaux exercices (34 au total), une durée LoRaWAN corrigée. |
 | 3.0.0 | Refonte complète : un seul style (« Le fil ») sur tous les écrans, cinq onglets, gestes, taille du texte, dates officielles de 2027. |
+| 3.1.0 | « Le réseau » : tout le programme dans un centre de données en 3D, qui devient l'accueil ([LE-RESEAU.md](LE-RESEAU.md)). |
 
 ## En cours
 
-**3.1.0, « Le réseau »** (publiée le 2 janvier 2027) : tout le programme sous la forme d'un centre de données en 3D, avec les vraies données de progression.
-Détails dans [LE-RESEAU.md](LE-RESEAU.md).
+**3.2.0, « Une seule appli »** : la salle mène à tout (cours, exercices, cartes, quiz, labo) et toutes les pages prennent ses couleurs.
+Détails et avancement dans [UNE-SEULE-APPLI.md](UNE-SEULE-APPLI.md).
 
-Ensuite : **3.2.0, examen blanc complet**.
+Ensuite : **3.3.0, examen blanc complet** (prêt sur la branche `examen-blanc`, à essayer), puis les schémas animés.
 
 ## À faire ensuite, une version par ajout
 

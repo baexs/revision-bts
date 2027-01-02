@@ -14,7 +14,7 @@ REV.diagrams.push(
  uc(110,150,'Imprimer un reçu')+uc(520,150,'Retirer de l’argent')+
  R`<path class="ln dash" d="M200 150H428" marker-end="url(#u1o)"/><text class="tb" x="314" y="140" text-anchor="middle" style="fill:var(--f-rose)">«extend»</text><text class="t2" x="314" y="188" text-anchor="middle">L’OPTION pointe vers la base (seulement « si… »)</text>`+
  actor(110,262,'Administrateur')+actor(520,262,'Utilisateur')+
- R`<path class="ln" d="M140 250H488" marker-end="url(#u1t)"/><text class="tb" x="314" y="240" text-anchor="middle" style="fill:var(--f-bleu)">héritage</text><text class="t2" x="314" y="290" text-anchor="middle">L’ENFANT pointe vers le PARENT : le triangle vide touche le parent</text>
+ R`<path class="ln" d="M140 250H488" marker-end="url(#u1t)"/><text class="tb" x="314" y="240" text-anchor="middle" style="fill:var(--f-bleu)">héritage</text><text class="t2" x="314" y="276" text-anchor="middle">L’ENFANT pointe vers le PARENT : le triangle vide touche le parent</text>
  <text class="t2" x="330" y="340" text-anchor="middle">Astuce : la flèche part toujours du sujet de la phrase (« Retirer INCLUT… », « Imprimer ÉTEND… », « L’admin EST UN… »)</text></svg>`},
 
 {t:'uml',chap:1,title:'Fragments loop et alt dans une séquence',svg:R`<svg class="dg" viewBox="0 0 660 380" role="img" aria-label="Diagramme de séquence avec loop et alt"><defs>`+mk('u2')+R`</defs>

@@ -6,8 +6,8 @@
 <title>Révision E4, BTS CIEL option A</title>
 <meta name="description" content="Cours, plus de 570 exercices corrigés, sujets blancs chronométrés, labo réseau et quiz pour l’épreuve E4 du BTS CIEL option A. Fonctionne hors connexion.">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#000000">
-<script>/* apparence, taille du texte et menu choisis : appliqués avant le premier affichage */(function(){var R=document.documentElement,L=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},m=L('btsE4theme'),t=L('btsE4taille'),d=m==='light'||m==='dark'?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');R.setAttribute('data-theme',d);document.querySelector('meta[name=theme-color]').setAttribute('content',d==='light'?'#ffffff':'#000000');if(/^[01](\.\d+)?$/.test(t))R.style.setProperty('--taille',t);if(L('btsE4rail')==='large')R.setAttribute('data-rail','large');if(window.desktop)R.classList.add('fenetre');})();</script>
+<meta name="theme-color" content="#071814">
+<script>/* apparence, taille du texte et menu choisis : appliqués avant le premier affichage */(function(){var R=document.documentElement,L=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},m=L('btsE4theme'),t=L('btsE4taille'),d=m==='light'||m==='auto'&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';R.setAttribute('data-theme',d);document.querySelector('meta[name=theme-color]').setAttribute('content',d==='light'?'#f2f8f5':'#071814');if(/^[01](\.\d+)?$/.test(t))R.style.setProperty('--taille',t);if(L('btsE4rail')==='large')R.setAttribute('data-rail','large');if(window.desktop)R.classList.add('fenetre');})();</script>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4NCiAgPGNsaXBQYXRoIGlkPSJjIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyLjUiLz48L2NsaXBQYXRoPg0KICA8ZyBjbGlwLXBhdGg9InVybCgjYykiPg0KICAgIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMTAxNjFkIi8+DQogICAgPGcgZmlsbD0iI2Y0ZjZmOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAtNC41KSI+DQogICAgICA8cmVjdCB4PSIyMS41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzOCIgcng9IjIiLz4NCiAgICAgIDxyZWN0IHg9IjIxLjUiIHk9IjI0IiB3aWR0aD0iMjUiIGhlaWdodD0iOCIgcng9IjMuNSIvPg0KICAgICAgPHJlY3QgeD0iMjEuNSIgeT0iMzkiIHdpZHRoPSIyMiIgaGVpZ2h0PSI4IiByeD0iMy41Ii8+DQogICAgICA8cmVjdCB4PSIyMS41IiB5PSI1NCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSIzLjUiLz4NCiAgICAgIDxyZWN0IHg9IjYyLjUiIHk9IjI0IiB3aWR0aD0iOC41IiBoZWlnaHQ9IjM4IiByeD0iMiIvPg0KICAgICAgPHJlY3QgeD0iNDguNSIgeT0iNDciIHdpZHRoPSIzMCIgaGVpZ2h0PSI4IiByeD0iMyIvPg0KICAgICAgPHBvbHlnb24gcG9pbnRzPSI2My4yLDI0IDcxLDI0IDU3LjUsNTEuNSA0OS4zLDUxLjUiLz4NCiAgICA8L2c+DQogICAgPHJlY3QgeT0iNzMuOSIgd2lkdGg9IjY1LjUiIGhlaWdodD0iNS4yIiBmaWxsPSIjNWFhMmY3Ii8+DQogICAgPHJlY3QgeD0iNjUuNSIgeT0iNzMuOSIgd2lkdGg9IjM0LjUiIGhlaWdodD0iNS4yIiBmaWxsPSIjNTQ2MDZkIi8+DQogICAgPGNpcmNsZSBjeD0iNjUuNSIgY3k9Ijc2LjUiIHI9IjcuNSIgZmlsbD0iIzEwMTYxZCIgc3Ryb2tlPSIjZjRmNmY4IiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgPC9nPg0KPC9zdmc+DQo=" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,24 +31,26 @@
 /* ---------- jetons : mode sombre ---------- */
 :root{
   color-scheme:dark;
-  /* fonds : sol, creux (champs, panneaux), puis deux crans plus marqués */
-  --bg:#000000; --bg2:#0e1216; --s1:#14181d; --s2:#1c2228; --s3:#2a3038; --s4:#414a55;
+  /* fonds : sol, creux (champs, panneaux), puis deux crans plus marqués. Verts profonds, comme la salle ; jamais de noir pur */
+  --bg:#071814; --bg2:#0a1e19; --s1:#102923; --s2:#18362f; --s3:#24483f; --s4:#3d665a;
   /* filets */
-  --l1:#232930; --l2:#333b45; --l3:#5f6b78;
+  --l1:#1a3831; --l2:#2c4f46; --l3:#6d9287;
   /* encres */
-  --tx:#f4f6f8; --tx2:#ccd4dc; --mut:#9aa6b2; --mut2:#8f9ba8; --hi:#ffffff;
-  /* action : l'encre elle-même */
-  --btn:#f4f6f8; --btx:#000000; --btn2:#1f5fb0; --blue:#7fb6f8;
-  /* sens */
-  --ok:#46c67a; --ok2:#14703a; --okt:#6fdc9a; --bad:#ff6b61; --bad2:#a3261e; --badt:#ff9d95;
-  --amber:#f2b53c; --warnt:#f6c768; --hors:#f0a3c4; --infot:#8dbcf5;
-  /* douze fibres */
-  --f-bleu:#5aa2f7; --f-orange:#ff8f4a; --f-vert:#46c67a; --f-marron:#c98f5c; --f-ardoise:#93a7ba; --f-encre:#f4f6f8;
-  --f-rouge:#ff6b61; --f-jaune:#f2cb45; --f-violet:#a582ee; --f-rose:#f07fb0; --f-aqua:#22c7b8; --f-citron:#b3d65f;
+  --tx:#e8f2ef; --tx2:#c6d8d2; --mut:#a0bab2; --mut2:#93afa6; --hi:#f6fffc;
+  /* action : la lumière chaude du cœur de la salle */
+  --btn:#ffe3c4; --btx:#1d1005; --btn2:#1f5fb0; --blue:#92c8f6;
+  /* sens : turquoise = réussi, corail = à revoir, les deux couleurs des voyants */
+  --ok:#22deb4; --ok2:#0a6b57; --okt:#63e6c8; --bad:#ff7a55; --bad2:#a83a1b; --badt:#ffab92;
+  --amber:#f2b53c; --warnt:#f6c768; --hors:#f0a3c4; --infot:#9ccaf5;
+  /* douze fibres : jamais le turquoise ni le corail des voyants, qui veulent dire réussi et à revoir */
+  --f-bleu:#7fb4ec; --f-orange:#e0ae6e; --f-vert:#a3ca80; --f-marron:#c9a68a; --f-ardoise:#9fb3bb; --f-encre:#e8f2ef;
+  --f-rouge:#e39ab4; --f-jaune:#e4d27e; --f-violet:#b6a2ee; --f-rose:#e592cb; --f-aqua:#7ec6e2; --f-citron:#c3d78c;
+  /* le bandeau : la même plaque dans les deux thèmes */
+  --plaque:#0d2620; --lueur:#0b5144; --ptx:#effaf6; --pmut:#b0cbc3; --pled:rgba(190,235,226,.22);
   /* code */
-  --code:#0e1216; --codetx:#dfe5eb;
-  --sy-k:#8dbcf5; --sy-s:#7fd8a2; --sy-n:#f2b56b; --sy-c:#8f9ba8; --sy-f:#6fd6cc; --sy-t:#f0a3c4; --sy-p:#ff9d95; --sy-o:#ecd07f;
-  --voile:rgba(0,0,0,.62); --shade:rgba(0,0,0,.6);
+  --code:#0a1f1a; --codetx:#dcebe6;
+  --sy-k:#9ccaf5; --sy-s:#8fe0b8; --sy-n:#f2b97a; --sy-c:#93afa6; --sy-f:#74dbe0; --sy-t:#f0a9c8; --sy-p:#ffab92; --sy-o:#ecd48c;
+  --voile:rgba(2,10,8,.66); --shade:rgba(1,8,6,.55);
   --tc:var(--f-bleu);
   /* texte */
   --sans:"Barlow","Bahnschrift","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
@@ -66,17 +68,18 @@
 /* ---------- jetons : mode clair ---------- */
 :root[data-theme=light]{
   color-scheme:light;
-  --bg:#ffffff; --bg2:#f8fafb; --s1:#f3f6f8; --s2:#e9eef2; --s3:#dce3e9; --s4:#bcc7d1;
-  --l1:#e4e9ee; --l2:#d0d8df; --l3:#8794a1;
-  --tx:#10161d; --tx2:#35404b; --mut:#56626f; --mut2:#5c6875; --hi:#000000;
-  --btn:#10161d; --btx:#ffffff; --btn2:#1f5fb0; --blue:#1b60b8;
-  --ok:#1a8f4a; --ok2:#14703a; --okt:#14703a; --bad:#d13c33; --bad2:#a3261e; --badt:#b0281f;
-  --amber:#b77800; --warnt:#7d5300; --hors:#94284f; --infot:#1f5fb0;
-  --f-bleu:#2b7de0; --f-orange:#dd6518; --f-vert:#1a8f4a; --f-marron:#9a5b2a; --f-ardoise:#5f7386; --f-encre:#10161d;
-  --f-rouge:#d63a32; --f-jaune:#a87c00; --f-violet:#8257d6; --f-rose:#cf4f86; --f-aqua:#00958a; --f-citron:#648f1a;
-  --code:#f3f6f8; --codetx:#10161d;
-  --sy-k:#1f5fb0; --sy-s:#14703a; --sy-n:#9a4a00; --sy-c:#5f6b78; --sy-f:#006b63; --sy-t:#a32e6b; --sy-p:#b0281f; --sy-o:#7d5300;
-  --voile:rgba(16,22,29,.34); --shade:rgba(16,22,29,.16);
+  --bg:#f2f8f5; --bg2:#f8fbfa; --s1:#e5efeb; --s2:#d8e6e1; --s3:#c7dad3; --s4:#a5bfb6;
+  --l1:#d5e3de; --l2:#bdd1ca; --l3:#6c8880;
+  --tx:#0c211b; --tx2:#2b463e; --mut:#47625a; --mut2:#4d675f; --hi:#06140f;
+  --btn:#0e3f34; --btx:#f2f8f5; --btn2:#1f5fb0; --blue:#175aa8;
+  --ok:#007f68; --ok2:#00624f; --okt:#006351; --bad:#c8431d; --bad2:#a23113; --badt:#a03011;
+  --amber:#a56c00; --warnt:#734c00; --hors:#94284f; --infot:#1b59a5;
+  --f-bleu:#2a6bbd; --f-orange:#8f5a10; --f-vert:#4b751f; --f-marron:#85543a; --f-ardoise:#506a73; --f-encre:#0c211b;
+  --f-rouge:#a33c66; --f-jaune:#736100; --f-violet:#7450c4; --f-rose:#a9358a; --f-aqua:#0a6f8f; --f-citron:#5d7112;
+  --plaque:#123a30; --lueur:#0c5647;
+  --code:#e9f2ee; --codetx:#0c211b;
+  --sy-k:#1b59a5; --sy-s:#00624f; --sy-n:#8a4200; --sy-c:#4d675f; --sy-f:#006072; --sy-t:#9a2a64; --sy-p:#a03011; --sy-o:#6b4800;
+  --voile:rgba(8,28,22,.36); --shade:rgba(8,40,30,.14);
 }
 
 /* ---------- socle ---------- */
@@ -174,7 +177,7 @@ a.lig:active .lt,button.lig:active .lt{opacity:.55}
 .chip .i{width:14px;height:14px;stroke-width:2.6}
 .chip .dot{display:none}
 .chip.l1,.chip.l2,.chip.l3{background:none;padding:0;color:var(--mut)}
-.chip.l1::before,.chip.l2::before,.chip.l3::before{content:"";width:22px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--tc) var(--lv),var(--s3) var(--lv))}
+.chip.l1::before,.chip.l2::before,.chip.l3::before{content:"";width:22px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--mut) var(--lv),var(--s3) var(--lv))}
 .chip.l1{--lv:33%}.chip.l2{--lv:66%}.chip.l3{--lv:100%}
 .chip.hors{color:var(--hors);background:color-mix(in srgb,var(--hors) 12%,transparent)}
 .chip.part{color:var(--warnt);background:color-mix(in srgb,var(--amber) 13%,transparent)}
@@ -259,6 +262,47 @@ body.clavier .tabbar,body.immersif .tabbar,body.labwide:has(#view.etabli) .tabba
 body.immersif #view{padding-bottom:calc(32px + var(--sab))}
 .rail{display:none}
 
+/* ---------- le bandeau : la plaque de la baie, en haut de la page ----------
+   Éteint : plaque sombre. Allumé : le cours est lu, la lumière monte du bas. Dessous, un voyant par exercice :
+   barre entière = réussi, barre courte = à revoir, vide = pas encore fait. Jamais la couleur seule. */
+.bandeau{--ok:#22deb4;--bad:#ff7a55;position:relative;display:grid;gap:var(--e2);margin:0 0 var(--e5);padding:14px 18px 16px;border-radius:var(--r2);background:var(--plaque);color:var(--ptx);overflow:hidden;isolation:isolate}
+.bandeau::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--lueur),color-mix(in srgb,var(--lueur) 34%,transparent) 62%,color-mix(in srgb,var(--lueur) 22%,transparent));opacity:0;transition:opacity .9s var(--vif)}
+.bandeau.lu::before{opacity:1}
+.bandeau.lu{--pmut:#c4ddd5}
+.bandeau h1{font-size:clamp(1.5rem,5.2vw,2.1rem);line-height:1.14;color:var(--ptx)}
+.bandeau p{margin:0;color:var(--pmut)}
+.bd-z{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-10px 0 -6px -6px;padding:0 6px;color:var(--pmut);font-size:var(--t2);font-weight:600;justify-self:start;max-width:100%}
+.bd-z .bd-n{font-weight:400}
+.bd-z>span:first-of-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-c{display:inline-flex;align-items:center;min-height:40px;font-weight:600;font-size:var(--t4);line-height:1.25;justify-self:start}
+.leds{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,72px));gap:0 5px;list-style:none;margin:-6px 0 -14px;padding:0}
+@media (max-width:599px){.leds.long{grid-template-columns:repeat(var(--m),minmax(0,72px))}.leds.long a{height:30px}}
+.leds a{display:block;position:relative;height:44px;border-radius:4px}
+.leds a::before,.leds a::after,.leds>i::before,.leds>i::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:2px;background:var(--pled)}
+.leds .ok::after{background:var(--ok)}
+.leds .ko::after{background:var(--bad);right:58%}
+.leds .non::after{display:none}
+.leds .ici::before{box-shadow:0 0 0 2px var(--plaque),0 0 0 4px var(--ptx)}
+.leds>i{position:relative;display:block;width:12px;height:12px}
+.bandeau.mince{gap:0;margin-bottom:var(--e4);padding:10px 16px}.bandeau.mince .bd-c{margin:-4px 0}.bandeau.mince .leds{margin:-8px 0}
+@media (min-width:900px){.bandeau{padding:20px 26px 20px}.bandeau.mince{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;padding:10px 22px}.bandeau.mince .bd-z{margin:0}.bandeau.mince .leds{min-width:min(340px,30vw);margin:0}}
+@keyframes allume{from{opacity:0}}
+/* repère « cours lu » dans les listes : la même plaque, en petit */
+.bdm{display:block;position:relative;flex:none;width:24px;height:15px;border-radius:3px;background:var(--s3);box-shadow:inset 0 0 0 1.5px var(--l3)}
+.bdm.lu,.lumarque.on .bdm{background:var(--ok);box-shadow:none}
+.bdm.lu::after,.lumarque.on .bdm::after{content:"";position:absolute;left:8px;top:1px;width:5px;height:9px;border:solid var(--bg);border-width:0 2.4px 2.4px 0;transform:rotate(42deg)}
+.chl .lig .lv .leds{display:flex;margin:0;gap:0 3px;justify-content:flex-end;flex-wrap:wrap;max-width:118px}
+:root[data-theme=light] .chl .lig .lv .leds{--pled:#b5cfc5}
+.actes{display:flex;flex-wrap:wrap;gap:10px}
+.suite{margin-top:var(--e4)}
+.suite h2{margin-top:var(--e5)}
+.lumarque{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;color:var(--tx2)}
+.voisins{display:grid;gap:var(--e3) var(--e5);margin-top:var(--e6);padding-top:var(--e4);border-top:1px solid var(--l1)}
+.voisins a{display:block;padding:8px 0}
+.voisins small{display:block;color:var(--mut);font-size:var(--t2)}
+.voisins b{display:block;font-weight:600;line-height:1.3;text-wrap:balance}
+@media (min-width:600px){.voisins{grid-template-columns:1fr 1fr}.voisins .apres{text-align:right;grid-column:2}}
+
 /* ---------- accueil : la salle, puis le fil d'aujourd'hui au jour J ---------- */
 /* la salle occupe le haut de la page, bord à bord. La 3D (.rz.chez) est dessous, l'image fixe dedans ; elles ont le même cadrage */
 body.accueil{--salh:max(66svh,430px)}
@@ -278,12 +322,14 @@ body.accueil #view :is(a,button,.acc-b){pointer-events:auto}
 .sal-t{position:absolute;z-index:1;left:var(--marge);right:var(--marge);bottom:76px;pointer-events:none}
 .sal-t h1{color:#fff;font-size:clamp(1.55rem,6.6vw,2.1rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sal-t p:not(.sr){margin:6px 0 0;color:#cfe3de;font-size:var(--t3);line-height:1.35}
-.sal-t .btn{width:100%;margin-top:16px;background:#ffe3c4;color:#1d1005}
+.sal-b{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sal-t .btn{flex:1 1 auto;padding:0 20px;background:#ffe3c4;color:#1d1005}
+.sal-t .btn.sec2{flex:0 1 auto;background:rgba(190,235,226,.16);color:#eaf6f3}
 .sal-t .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (min-width:600px) and (max-width:899px){.sal-t .btn{max-width:420px}}
 /* téléphone couché : le texte à gauche, le cœur à droite, tout au-dessus des onglets */
 @media (max-width:899px) and (max-height:520px) and (orientation:landscape){body.accueil{--salh:calc(100svh - 24px)}.sal::before{inset:0;background:linear-gradient(100deg,rgba(2,10,9,.86),rgba(2,10,9,.6) 30%,rgba(2,10,9,0) 56%)}.sal-t{left:calc(var(--marge) + var(--sal));right:50%;bottom:calc(66px + var(--sab))}}
-@media (hover:hover){.sal-t .btn:hover{background:#fff0de}}
+@media (hover:hover){.sal-t .btn:hover{background:#fff0de}.sal-t .btn.sec2:hover{background:rgba(190,235,226,.26)}}
 /* le menu du haut ne revient que lorsqu'on a quitté la salle */
 body.accueil .barre{position:fixed;left:0;right:0;transition:opacity var(--d2),visibility 0s}
 body.accueil:not(.surpage) .barre{opacity:0;visibility:hidden;transition:opacity var(--d2),visibility 0s var(--d2)}
@@ -350,7 +396,7 @@ pre.code{position:relative;margin:var(--e4) 0;padding:16px 18px;border-radius:va
 pre.code .lang{display:block;position:sticky;left:0;width:max-content;margin-bottom:6px;font:600 var(--t1) var(--sans);color:var(--mut)}
 .rt pre.code code,pre.code code{background:none;padding:0;border-radius:0;font:inherit;white-space:pre;color:inherit}
 .card pre.code,.reveal pre.code,.doc pre.code,.call pre.code{background:var(--bg2)}
-:root[data-theme=light] .card pre.code,:root[data-theme=light] .reveal pre.code,:root[data-theme=light] .doc pre.code{background:#fff}
+:root[data-theme=light] .card pre.code,:root[data-theme=light] .reveal pre.code,:root[data-theme=light] .doc pre.code{background:var(--bg2)}
 pre.mine{white-space:pre-wrap;word-break:break-word;font:.84rem/1.6 var(--mono);margin:var(--e2) 0;color:var(--tx)}
 :is(pre,code,.lb-frame) :is(.k,.s,.n,.c,.f,.t,.p,.o){color:var(--sy)}
 .k{--sy:var(--sy-k)}.s{--sy:var(--sy-s)}.n{--sy:var(--sy-n)}.c{--sy:var(--sy-c)}.f{--sy:var(--sy-f)}.t{--sy:var(--sy-t)}.p{--sy:var(--sy-p)}.o{--sy:var(--sy-o)}
@@ -373,6 +419,10 @@ math{font-size:1.08em;font-family:"STIX Two Math","Cambria Math","Latin Modern M
 .diag{margin:var(--e5) 0;padding:0}
 .diag figcaption{font-weight:600;margin-bottom:var(--e3)}
 .diag svg{width:100%;height:auto;display:block}
+.dv{overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+/* au téléphone, un schéma garde une taille lisible et se fait glisser, plutôt que de rapetisser */
+@media (max-width:640px){.dv{margin-right:calc(-1*var(--marge));padding-right:var(--marge)}.dv svg{width:640px;max-width:none}}
+.rt td code{white-space:nowrap}
 .dg text{fill:var(--tx);font:600 13px var(--sans)}
 .dg .t2{fill:var(--mut);font-size:12px;font-weight:400}
 .dg .tb{fill:var(--tx);font-weight:600}
@@ -385,10 +435,11 @@ math{font-size:1.08em;font-family:"STIX Two Math","Cambria Math","Latin Modern M
 /* ---------- cours : les chapitres sont les stations du fil ---------- */
 .th-t{display:grid;gap:var(--e4);margin-bottom:var(--e5)}
 .th-t .row{gap:10px}
+.bandeau .th-p{color:var(--pmut)}.bandeau .bar{background:var(--pled)}.bandeau .chip{background:rgba(190,235,226,.14);color:var(--ptx)}
 .th-p{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:var(--t2)}
 .th-p .bar{flex:0 1 220px;min-width:90px}.th-p{flex-wrap:wrap}.th-p .nb{white-space:nowrap}
 .chaps{--fw:6px}
-.chap{position:relative;padding:0 0 var(--e6) 0;scroll-margin-top:calc(var(--barre) + var(--sat) + 16px)}
+.chap{position:relative;padding:0 0 var(--e4) 0;scroll-margin-top:calc(var(--barre) + var(--sat) + 16px)}
 .chap>h2{position:relative;margin:0 0 var(--e3);padding-left:44px;min-height:26px}
 .chap>h2>.noeud{position:absolute;left:0;top:.12em}
 .chap>h2 .chip{vertical-align:middle;margin-left:6px}
@@ -490,6 +541,7 @@ math{font-size:1.08em;font-family:"STIX Two Math","Cambria Math","Latin Modern M
 
 /* ---------- flashcards : la carte est une station du fil, on la pousse d'un geste ---------- */
 .carte{display:flex;flex-direction:column;min-height:calc(100dvh - var(--barre) - var(--sat) - 56px)}
+.bandeau+.carte{min-height:calc(100dvh - var(--barre) - var(--sat) - 152px)}
 .scene{flex:1;position:relative;display:grid;place-items:center;perspective:1400px;min-height:300px;margin:0 calc(-1*var(--marge));padding:0 var(--marge);overflow:hidden}
 .scene::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:linear-gradient(90deg,var(--tc) 50%,var(--l1) 50%)}
 .fc{position:relative;width:min(100%,560px);height:min(50dvh,420px);min-height:280px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;outline:none}
@@ -553,6 +605,9 @@ body.exam #view{max-width:760px;padding-top:0}
 .epr-t h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .epr-t .clock{flex:1;font-size:var(--t5)}
 @media (max-width:519px){.epr-t [data-act=efs],.epr-t [data-act=efinish],.timer .ecpt{display:none}}
+.epr-t,nav.epr-n{--bg:var(--plaque);--tx:var(--ptx);--tx2:var(--ptx);--mut:var(--pmut);--s1:rgba(190,235,226,.12);--s2:rgba(190,235,226,.2);--s3:rgba(190,235,226,.24);--l1:rgba(190,235,226,.14);--l3:#8fb0a6;--ok:#22deb4;--bad:#ff7a55;color:var(--ptx);background:var(--plaque)}
+@media (max-width:999px){.epr-t{margin:0 calc(-1*var(--marge));padding-left:calc(var(--marge) - 8px);padding-right:var(--marge)}}
+.epr-t .rond,.epr-t .btn{background:var(--s1);color:var(--ptx)}
 .ecpt{color:var(--mut);font-size:var(--t2);white-space:nowrap}
 #ecount{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
 .epr .epr-n{display:none}
@@ -571,22 +626,25 @@ body.exam #view{max-width:760px;padding-top:0}
 .epr-q .en{margin-top:var(--e4)}
 .epr-q .ans{min-height:200px;margin:var(--e4) 0 var(--e3)}
 .btn.sel{background:var(--s3)}
-.epr-q .btn.sel::after{content:"";width:16px;height:4px;border-radius:2px;background:var(--amber)}
+.epr-q .btn.sel::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--bad)}
 .epr-p{position:fixed;left:0;right:0;bottom:0;z-index:22;display:flex;gap:8px;align-items:center;padding:10px calc(var(--marge) + var(--sar)) calc(10px + var(--sab)) calc(var(--marge) + var(--sal));background:var(--bg);border-top:1px solid var(--l1)}
 .epr-p .btn{flex:1;min-width:0;padding:0 10px}
 .epr-p .rond:disabled{opacity:.35}
-/* une question = un nœud du fil : plein quand c'est fait, une barre dessous quand c'est à revoir */
-.qg{display:flex;flex-wrap:wrap;gap:6px 4px}
-.qn{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--l3);background:var(--bg);color:var(--tx2);font-weight:600;font-size:var(--t1);font-variant-numeric:tabular-nums;cursor:pointer}
-.qn.plein{background:var(--tc);border-color:var(--tc);color:var(--bg)}
-:root[data-theme=light] .qn.plein{background:color-mix(in srgb,var(--tc) 80%,#000);border-color:transparent}
-.qn[aria-current]{outline:3px solid var(--tx);outline-offset:2px}
-.qn.mk::after{content:"";position:absolute;left:5px;right:5px;bottom:-7px;height:4px;border-radius:2px;background:var(--amber)}
-.qgr .qg{gap:14px 4px}.qgr .qn{width:44px;height:44px;font-size:var(--t3)}
+/* une question = un voyant de la baie : éteint sans réponse, allumé quand c'est répondu, un point corail pour « à revoir ».
+   à la correction : barre turquoise entière (tous les points), barre corail courte (il en manque) */
+.qg{display:flex;flex-wrap:wrap;gap:4px}
+.qn{position:relative;display:grid;align-content:center;justify-items:center;width:34px;height:40px;padding-bottom:10px;flex:none;border-radius:8px;background:none;color:var(--mut);font-weight:600;font-size:var(--t1);font-variant-numeric:tabular-nums;cursor:pointer}
+.qn::before,.qn::after{content:"";position:absolute;left:5px;right:5px;bottom:8px;height:5px;border-radius:2px;background:var(--l3);opacity:.5}
+.qn::after{display:none;opacity:1}
+.qn.plein{color:var(--tx)}.qn.plein::after{display:block;background:var(--tx)}
+.qn.ok::after{background:var(--ok)}.qn.ko::after{background:var(--bad);right:55%}
+.qn[aria-current]{color:var(--tx);box-shadow:inset 0 0 0 2px var(--tx)}
+.qn i{position:absolute;right:4px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.qgr .qg{gap:6px}.qgr .qn{width:46px;height:52px;font-size:var(--t3);padding-bottom:14px}.qgr .qn::before,.qgr .qn::after{bottom:10px}
 .qgr h3{margin:var(--e5) 0 var(--e3);font-size:var(--t3)}
 .qleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mut);font-size:var(--t2)}
-.qleg .qn{width:20px;height:20px}.qleg .qn:not(:first-child){margin-left:10px}
-.epr-n{display:flex;flex-wrap:wrap;gap:10px 20px;padding:6px 4px var(--e4)}
+.qleg .qn{width:26px;height:20px;padding:0}.qleg .qn::before,.qleg .qn::after{bottom:7px}.qleg .qn:not(:first-child){margin-left:10px}
+.epr-n{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 14px;margin-bottom:var(--e4);border-radius:var(--r2)}
 /* correction : sa copie à côté du corrigé, puis les éléments à cocher */
 .copie{display:grid;gap:var(--e5);margin-top:var(--e4)}
 @media (max-width:759px){.epr-n{display:none}}
@@ -620,7 +678,7 @@ body.exam #view{max-width:760px;padding-top:0}
   .epr-t{grid-area:t;position:static;gap:16px;padding-left:28px;padding-right:28px}
   .epr-t h1{position:static;width:auto;height:auto;clip-path:none;flex:1;margin:0;font-size:var(--t3);color:var(--mut);white-space:nowrap;text-overflow:ellipsis}
   .epr-t .clock{flex:none;font-size:var(--t6)}
-  .epr .epr-n{display:flex;grid-area:n;padding:6px 32px 18px;border-bottom:1px solid var(--l1)}
+  .epr .epr-n{display:flex;grid-area:n;margin:0;padding:0 26px 12px;border-radius:0}
   .epr-s{display:none}
   .epr[data-vue] .epr-d,.epr[data-vue] .epr-q{display:block}
   .epr .epr-d{grid-area:d;display:flex;flex-direction:column;min-height:0;padding:20px 0 0 28px;border-right:1px solid var(--l1)}
@@ -653,16 +711,16 @@ body.exam #view{max-width:760px;padding-top:0}
 .semaine li{position:relative;flex:1;display:grid;justify-items:center;gap:6px;list-style:none;color:var(--mut);font-size:var(--t1);font-weight:600}
 .semaine li::before{content:"";position:absolute;right:50%;width:100%;top:9px;height:6px;background:var(--l1)}
 .semaine li:first-child::before{display:none}
-.semaine li.fait::before{background:var(--f-vert)}
+.semaine li.fait::before{background:var(--ok)}
 .semaine li:not(.fait)+li.fait::before{background:var(--l1)}
 .semaine .noeud{position:relative;z-index:1;border-color:var(--l2);border-width:5px}
-.semaine .fait .noeud{--tc:var(--f-vert)}
+.semaine .fait .noeud{--tc:var(--ok)}
 .semaine .auj{color:var(--tx)}
 .semaine .auj:not(.fait) .noeud{border-color:var(--tx)}
 ul.semaine{padding:0}
 .heat{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;max-width:620px}
 .hc{aspect-ratio:1;border-radius:50%;background:var(--l1)}
-.hc.l1{background:color-mix(in srgb,var(--f-vert) 38%,var(--l1))}.hc.l2{background:color-mix(in srgb,var(--f-vert) 68%,var(--l1))}.hc.l3{background:var(--f-vert)}
+.hc.l1{background:color-mix(in srgb,var(--ok) 38%,var(--l1))}.hc.l2{background:color-mix(in srgb,var(--ok) 68%,var(--l1))}.hc.l3{background:var(--ok)}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--e5) var(--e4)}
 .badge{display:grid;justify-items:start;align-content:start;gap:3px;color:var(--mut)}
 .badge .bico{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:6px solid var(--l1);color:var(--l3);margin-bottom:6px}
@@ -797,7 +855,7 @@ table.vocab td:last-child{text-align:right;width:1%}
 /* feuille qui monte du bas et se ferme en glissant */
 .voile{position:fixed;inset:0;z-index:95;background:var(--voile);opacity:var(--o,1)}
 .feuille{position:fixed;z-index:96;left:0;right:0;bottom:0;max-height:calc(92dvh - var(--sat));display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--bg);box-shadow:0 -12px 50px var(--shade);will-change:transform;outline:none;overscroll-behavior:contain}
-:root:not([data-theme=light]) .feuille{background:var(--s1);--s1:#1c2228;--s2:#262d35;--l1:#2f3740}
+:root:not([data-theme=light]) .feuille{background:var(--s1);--s1:#143029;--s2:#1f4239;--l1:#2b4d44}
 .feuille::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:60vh;background:inherit}
 .fe-p{flex:none;height:30px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .fe-p::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--s4)}
@@ -875,9 +933,9 @@ html.feuille-on .toast:not(:last-child){display:none}
 .wb-news b{display:block;font-weight:600;font-size:var(--t4)}
 .wb-news small{display:block;color:var(--mut);font-size:var(--t2);line-height:1.45}
 /* le fil et ses douze fibres : un thème du programme par couleur */
-.wb-fil{display:flex;gap:3px;height:12px;margin:0 0 var(--e6);transform-origin:left}
-.wb-fil i{flex:1;background:var(--c)}
-.wb-fil i:first-child{border-radius:6px 0 0 6px}.wb-fil i:last-child{border-radius:0 6px 6px 0}
+.wb-baie{margin:0 0 var(--e5);padding:18px 20px}
+.wb-baie b{font-size:var(--t5);font-weight:600;line-height:1.2}
+.wb-baie .leds{margin:0}.wb-baie .leds>i{width:auto;height:22px}
 .wb-choices{display:grid;gap:12px;margin:var(--e5) 0 var(--e3)}
 .wb-choice{width:100%;min-height:58px}
 .wb-foot{display:flex;align-items:center;gap:12px}
@@ -886,7 +944,7 @@ html.feuille-on .toast:not(:last-child){display:none}
 .wb-dots i+i{margin-left:20px;position:relative}
 .wb-dots i+i::before{content:"";position:absolute;right:calc(100% + 4px);top:50%;width:20px;height:4px;margin-top:-2px;background:var(--l2)}
 .wb-dots i.on{border-color:var(--tx)}
-@media (prefers-reduced-motion:no-preference){.wb-step{animation:wbIn var(--d3) var(--vif)}.wb-fil i{animation:tisse .5s var(--vif) both;animation-delay:calc(var(--n)*45ms)}}
+@media (prefers-reduced-motion:no-preference){.wb-step{animation:wbIn var(--d3) var(--vif)}.wb-baie::before{animation:allume .9s .25s var(--vif) backwards}.wb-baie .leds>i::after{transform-origin:left;animation:tisse .45s var(--vif) backwards;animation-delay:calc(.5s + var(--k)*90ms)}}
 @keyframes tisse{from{transform:scaleX(0);transform-origin:left}}
 @keyframes wbIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 /* ouverture */
@@ -989,7 +1047,7 @@ html.feuille-on .toast:not(:last-child){display:none}
   body.accueil #view{padding-bottom:var(--e6)}
   body.accueil .rail{left:14px;top:14px;bottom:14px;width:calc(var(--rail) - 8px);border-radius:24px;background:rgba(3,15,14,.84);--tx:#fff;--mut:#b4cbc6;--s1:rgba(190,235,226,.13);--s2:rgba(190,235,226,.2);--l1:rgba(190,235,226,.16);color:var(--tx)}
   /* thème clair : pas de bloc. Le menu est posé à même la page ; chaque icône et chaque mot passe du blanc au noir là où la salle fond (railSol, app.js) */
-  :root[data-theme=light] body.accueil .rail{background:none;--tx:#10161d;--mut:#56626f;--s1:#f3f6f8;--s2:#e9eef2;--l1:#e4e9ee}
+  :root[data-theme=light] body.accueil .rail{background:none;--tx:#0c211b;--mut:#47625a;--s1:#e5efeb;--s2:#d8e6e1;--l1:#d5e3de}
   :root[data-theme=light] body.accueil .rail .seuil{--tx:#000;--mut:#000}
   :root[data-theme=light] body.accueil .rail .nuit{--tx:#fff;--mut:#b4cbc6;--s1:rgba(190,235,226,.13);--s2:rgba(190,235,226,.2);--l1:rgba(190,235,226,.16)}
   :root[data-theme=light] body.accueil .rail .nuit.seuil{--mut:#fff}
@@ -1002,17 +1060,16 @@ html.feuille-on .toast:not(:last-child){display:none}
   .sal-t{left:calc(var(--rail) + 52px);right:auto;bottom:clamp(196px,26vh,280px);width:min(39vw,620px)}
   .sal-t h1{font-size:clamp(2.3rem,3.7vw,3.9rem);line-height:1.04;letter-spacing:-.03em}
   .sal-t p:not(.sr){font-size:var(--t4);margin-top:14px}
-  .sal-t .btn{width:auto;min-height:68px;padding:0 52px;margin-top:30px;font-size:var(--t5);border-radius:34px}
+  .sal-b{margin-top:30px;gap:12px}.sal-t .btn{flex:0 0 auto;min-height:68px;padding:0 46px;font-size:var(--t5);border-radius:34px}.sal-t .btn.sec2{padding:0 30px;font-size:var(--t4)}
   .acc-b{margin-top:-96px;background:none;padding:0 var(--marge) 0 calc(var(--rail) + 52px);grid-template-columns:max-content minmax(260px,470px) 1fr;align-items:center;gap:var(--e4) var(--e5)}
   .acc-b .champq{grid-column:2;grid-row:1}.acc-b .champq:first-child{grid-column:1/-1}
   .acc-b>.voie,.acc-b>#homeInstall{grid-column:1/-1}
   .voie{--fw:10px;display:flex;align-items:flex-start;margin-top:var(--e6)}
-  .voie>li{display:block;min-height:0;padding:0;flex:1 1 0;min-width:0}
+  .voie>li{display:block;min-height:0;padding:0;flex:1 1 0;min-width:min-content}
   .voie>li::before,.voie>li::after{top:calc(34px - var(--fw)/2);height:var(--fw);left:0;width:12px}
   .voie>li::after{left:12px;width:auto;right:0}
   .voie>li:first-child::before{top:calc(34px - var(--fw)/2);height:var(--fw);border-radius:5px 0 0 5px}
   .voie>li>a:not(.btn){padding:72px 18px 8px 0}
-  .voie>li>a b{hyphens:auto;overflow-wrap:break-word}
   .voie>.jours b{display:block}
   .voie .noeud{left:0;top:22px}
   .voie .noeud.fin{left:4px;top:26px}
@@ -1028,23 +1085,22 @@ html.feuille-on .toast:not(:last-child){display:none}
   /* cours : le sommaire suit la lecture */
   .cours-g{display:grid;grid-template-columns:240px minmax(0,720px);gap:var(--e7);align-items:start}
   .somm{display:block;position:sticky;top:calc(var(--barre) + 20px);max-height:calc(100vh - var(--barre) - 40px);overflow:auto;scrollbar-width:none;font-size:var(--t2)}
-  .somm .fil>li{padding-bottom:16px;padding-left:32px}
-  .somm .fil{--fw:4px}
-  .somm .fil>li::before{left:6px;top:9px;bottom:-9px}
-  .somm .fil>li>.noeud{width:16px;height:16px;border-width:4px;top:2px}
-  .somm a{display:block;color:var(--mut);line-height:1.35}
-  .somm a:hover,.somm .ici a{color:var(--tx)}
-  .somm .ici a{font-weight:600}
-  .somm .ici .noeud{background:var(--tc)}
+  .somm>b{display:block;margin-bottom:10px;font-size:var(--t3)}
+  .somm ol{list-style:none;margin:0;padding:0}
+  .somm a{display:flex;gap:12px;padding:8px 10px 8px 0;color:var(--mut);line-height:1.35;border-radius:var(--r3)}
+  .somm .bdm{margin-top:2px}
+  .somm a:hover,.somm .ici{color:var(--tx)}
+  .somm .ici{font-weight:600}
   .dock{position:static}
   .ex h1{font-size:var(--t7)}
   .fc{height:min(48dvh,400px);width:620px}
   .fc-face{padding:40px 46px 70px}
   .fc-tip{left:46px;right:34px;bottom:28px}
   .carte{min-height:calc(100vh - var(--barre) - 70px)}
+  .bandeau+.carte{min-height:calc(100vh - var(--barre) - 150px)}
   .palette:not(.wel){padding:11vh 24px 24px}
   .palette:not(.wel) .pal-box{width:min(720px,100%);height:auto;max-height:74vh;border-radius:26px;box-shadow:0 30px 90px var(--shade)}
-  :root:not([data-theme=light]) .pal-box{background:#14181d;--s1:#1f262d;--l1:#2a323a}
+  :root:not([data-theme=light]) .pal-box{background:#102923;--s1:#18362f;--l1:#24463d}
   .pal-in{padding:4px 12px 4px 26px}
   .pal-res{padding:var(--e1) 26px 26px}
   .feuille{left:50%;right:auto;bottom:auto;top:50%;width:min(580px,calc(100vw - 48px));max-height:84vh;border-radius:28px;translate:-50% -50%;animation:pose2 var(--d3) var(--vif)}
@@ -1060,7 +1116,7 @@ html.feuille-on .toast:not(:last-child){display:none}
   .heat{grid-template-columns:repeat(14,1fr)}
 }
 @keyframes pose2{from{opacity:0;transform:scale(.95)}}
-@media (min-width:900px) and (max-height:760px){.sal-t{bottom:176px}.sal-t h1{font-size:2.3rem}.sal-t .btn{min-height:58px;margin-top:20px}}
+@media (min-width:900px) and (max-height:760px){.sal-t{bottom:176px}.sal-t h1{font-size:2.3rem}.sal-b{margin-top:20px}.sal-t .btn{min-height:58px}}
 /* exercice en deux colonnes : l'énoncé à gauche, le fil des réponses à droite */
 @media (min-width:1100px){
   .ex.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(48px,6vw,96px);align-items:start}
@@ -1077,7 +1133,7 @@ html.feuille-on .toast:not(:last-child){display:none}
   /* actions de l'exercice sous le pouce */
   body.immersif .dock{position:fixed;z-index:45;left:0;right:0;bottom:0;margin:0;padding:10px calc(16px + var(--sar)) calc(12px + var(--sab)) calc(16px + var(--sal))}
   body.immersif .dock::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-  body.immersif .dock .btn{flex:1;padding:0 14px}
+  body.immersif .dock .btn{flex:1 1 auto;padding:0 12px}
   body.immersif.avecdock #view{padding-bottom:calc(112px + var(--sab))}
   .barre:not(.avecretour) #topTitle{padding-left:14px}
   table.vocab td:nth-child(3),table.vocab th:nth-child(3){display:none}
@@ -1148,8 +1204,13 @@ html.enreseau,html.enreseau body{overflow:hidden;overscroll-behavior:none}
 /* les trois états se reconnaissent sans la couleur : barre entière, barre courte, prise ronde */
 .vy{display:inline-block;flex:none;width:18px;height:6px;border-radius:2px;background:linear-gradient(currentColor,currentColor) left/100% 100% no-repeat,rgba(190,235,226,.20)}
 .vy.ok{color:#22e0b6}.vy.ko{color:#ff7a55;background-size:42% 100%,auto}.vy.non{color:transparent;box-shadow:inset 0 0 0 1px rgba(190,235,226,.42);background:none}
+.vy.bd{width:16px;height:10px;box-shadow:inset 0 0 0 1.5px rgba(190,235,226,.5);background:none}.vy.bd.lu{background:#8fdcca;box-shadow:none}
 .vy.jour{width:10px;height:10px;border-radius:50%;background:none;box-shadow:inset 0 0 0 2.5px #ffe3c4}
 .rz-bar{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(20px + var(--sab));display:flex;align-items:center;gap:14px;width:max-content;max-width:min(900px,calc(100vw - 24px));padding:8px;border-radius:32px;background:rgba(3,15,14,.93)}
+.rz-bar.devant{max-width:min(1180px,calc(100vw - 24px))}
+.rz-a{display:flex;gap:8px;flex:none}.rz-a .btn{flex:1 1 auto}
+.rz-bar.devant .rz-t b{-webkit-line-clamp:1}.rz-bar.devant .rz-t small{flex-wrap:nowrap}
+@media (max-width:1239px){.rz-bar.devant{flex-wrap:wrap;width:min(720px,calc(100vw - 24px));border-radius:30px}.rz-bar.devant .rz-t{flex:1}.rz-bar.devant .rz-a{flex:1 0 100%}}
 .rz-t{min-width:0;padding-right:6px}.rz-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 .rz-g{display:flex;align-items:center;gap:8px;flex:none}
 .rz .btn{background:rgba(190,235,226,.13);color:var(--rt);min-height:48px;padding:0 20px}.rz .btn.pri{background:#ffe3c4;color:#1d1005}.rz .rond{padding:0;width:48px;min-width:48px}.rz .btn[disabled]{opacity:.32}
@@ -1164,7 +1225,7 @@ html.enreseau,html.enreseau body{overflow:hidden;overscroll-behavior:none}
 .rz.chez{position:absolute;inset:0 0 auto;z-index:0;pointer-events:none}
 .rz.sous{z-index:0}
 .rz-bar{transition:opacity .3s}.rz:is(.chez,.sous) :is(.rz-bar,.rz-eti){opacity:0}
-@media (max-width:699px){.rz-bar.seule .rz-t{position:absolute;opacity:0;pointer-events:none}.rz-bar{left:12px;right:12px;width:auto;max-width:none;flex-wrap:wrap;gap:8px 12px;border-radius:26px;bottom:calc(12px + var(--sab))}.rz-t{flex:1 1 180px;padding-right:12px}.rz-g{flex:1 0 auto}.rz-g .pri{flex:1}.rz-bar.large .rz-g{flex:1 0 100%}.rz-bar.large .rz-l{margin-left:auto}}
+@media (max-width:699px){.rz-bar.seule .rz-t{position:absolute;opacity:0;pointer-events:none}.rz-bar{left:12px;right:12px;width:auto;max-width:none;flex-wrap:wrap;gap:8px 12px;border-radius:26px;bottom:calc(12px + var(--sab))}.rz-t{flex:1 1 180px;padding-right:12px}.rz-g{flex:1 0 auto}.rz-g .pri{flex:1}.rz-bar.large .rz-g{flex:1 0 100%}.rz-bar.devant .rz-t{flex:1 1 90px;padding-right:0}.rz-bar.devant .rz-t b{position:absolute;opacity:0}.rz-bar.devant .rz-t small{flex-wrap:wrap}.rz-bar.devant .rz-a{flex-wrap:wrap}.rz-bar.devant .rz-a .btn{padding:0 14px}.rz-bar.devant .rz-a .pri{flex:1 1 52%}.rz-bar.devant .rz-g{flex:none}}
 
 </style>
 <style>
@@ -1230,7 +1291,7 @@ function plan(secteurs) {
 /* Le réseau : l'image fixe. La salle éteinte est une image livrée avec l'appli ; les voyants, la fibre et le nombre de jours
    de l'élève sont posés dessus, à leur place exacte. Pas de 3D ici : elle s'affiche tout de suite, sur n'importe quel appareil.
    Même caméra que l'accueil en 3D (POSES, dans plan.js) : quand la vraie salle arrive, rien ne bouge. */
-const RAD = Math.PI / 180, VERT = [22, 222, 180], ROUGE = [255, 92, 54], borne = (x, a, b) => Math.max(a, Math.min(b, x)), rgba = (c, a) => 'rgba(' + c.join() + ',' + a + ')';
+const RAD = Math.PI / 180, VERT = [22, 222, 180], ROUGE = [255, 92, 54], BANDEAU = [70, 190, 168], borne = (x, a, b) => Math.max(a, Math.min(b, x)), rgba = (c, a) => 'rgba(' + c.join() + ',' + a + ')';
 const images = {}, charger = (nom) => images[nom] || (images[nom] = new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete images[nom]; non(new Error('image ' + nom)); }; i.src = (self.FIXE_IMG && self.FIXE_IMG[nom]) || './reseau/salle-' + nom + '.webp'; }));
 let P = null, NO = null;
 const pol = (a, r, y) => [Math.sin(a) * r, y, -Math.cos(a) * r];
@@ -1248,8 +1309,9 @@ function camera(W, h) {
 }
 
 // tout ce qui s'allume : un quadrilatère par serveur visible, avec sa distance au cœur
-function lumieres(K, etat, jour) { const L = [];
+function lumieres(K, etat, jour, lu) { const L = [];
   P.baies.forEach((b) => { const r = rang(b.ex.length), c = Math.cos(b.a), s = Math.sin(b.a), vers = (x, z, y) => { const R = b.r + D / 2 - z; return [s * R + c * x, y, -c * R + s * x]; }, M = vers(0, D / 2, b.y + 1.2), cote = ((K.C[0] - M[0]) * -s + (K.C[2] - M[2]) * c) / Math.hypot(K.C[0] - M[0], K.C[2] - M[2]), face = cote > 0;
+    if (face && lu(b)) { const zb = D / 2 - 0.02, q = [vers(-0.585, zb, b.y + H - 0.05), vers(0.585, zb, b.y + H - 0.05), vers(0.585, zb, b.y + H - 0.53), vers(-0.585, zb, b.y + H - 0.53)], m = q.reduce((a, p) => a.map((v, i) => v + p[i] / 4), [0, 0, 0]); if (!K.cache(m)) L.push({ q: q.map(K.proj), t: 'bandeau', col: BANDEAU, r: b.r, o: 0.5 + 0.45 * cote }); }
     b.ex.forEach((id, j) => { const e = etat(id), w = e === 2 ? 0.95 : e === 1 ? 0.95 * 0.42 : 0, du = jour.has(id); if (!e && !du) return; const col = e === 2 ? VERT : ROUGE, x0 = -0.475, x1 = x0 + w;
       const pose = (pts, t) => { const m = pts.reduce((a, p) => a.map((v, i) => v + p[i] / 4), [0, 0, 0]); if (K.cache(m)) return; L.push({ q: pts.map(K.proj), t, col, r: b.r, o: t === 'face' ? 0.5 + 0.45 * cote : 0.9 }); };
       // le sol en résine renvoie l'image du voyant, s'il y a bien du sol à cet endroit
@@ -1263,6 +1325,7 @@ function lumieres(K, etat, jour) { const L = [];
 const tracer = (g, q) => { g.beginPath(); g.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) g.lineTo(q[i][0], q[i][1]); g.closePath(); };
 function poserLumiere(g, l, f) { const q = l.q; f *= l.o;
   if (l.t === 'fil') { g.fillStyle = 'rgba(255,232,204,' + f + ')'; tracer(g, q); g.fill(); return; }
+  if (l.t === 'bandeau') { const d = g.createLinearGradient(0, (q[0][1] + q[1][1]) / 2, 0, (q[2][1] + q[3][1]) / 2); d.addColorStop(0, rgba(l.col, 0.30 * f)); d.addColorStop(1, rgba(l.col, 0.72 * f)); g.fillStyle = d; tracer(g, q); g.fill(); return; }
   if (l.t === 'face') { const d = g.createLinearGradient(0, (q[0][1] + q[1][1]) / 2, 0, (q[2][1] + q[3][1]) / 2); d.addColorStop(0, rgba(l.col, 0.30 * f)); d.addColorStop(0.55, rgba(l.col, 0.36 * f)); d.addColorStop(1, rgba(l.col, 0.58 * f)); g.fillStyle = d; tracer(g, q); g.fill(); g.strokeStyle = rgba(l.col.map((x) => Math.round(x + (255 - x) * 0.10)), 0.62 * f); g.lineWidth = Math.max(0.7, Math.abs(q[2][1] - q[1][1]) * 0.10); g.beginPath(); g.moveTo(q[3][0], q[3][1]); g.lineTo(q[2][0], q[2][1]); g.stroke(); return; }
   g.fillStyle = rgba(l.col, (l.t === 'toit' ? 0.5 : l.t === 'sol' ? 0.10 : 0.34) * f); tracer(g, q); g.fill(); }
 
@@ -1282,7 +1345,7 @@ async function peindre(boite, d) {
   const W = boite.clientWidth, h = boite.clientHeight; if (!W || !h) return false; if (!P || NO !== d.secteurs) { P = plan(d.secteurs); NO = d.secteurs; }
   const K = camera(W, h), q = K.q, [fond] = await Promise.all([charger(q.nom), document.fonts.load('600 40px Barlow').catch(() => 0)]); if (!boite.isConnected) return false;
   const toile = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2), g = toile.getContext('2d'), jour = new Set(d.jour.ids); toile.width = Math.round(W * dpr); toile.height = Math.round(h * dpr);
-  const L = lumieres(K, d.etat, jour), F = fibres(K, jour, d.jour.premier), fh = h * q.k, fw = fh * q.p.asp, chiffre = document.createElement('canvas'); chiffre.width = toile.width; chiffre.height = toile.height; const gc = chiffre.getContext('2d'); gc.scale(dpr, dpr); nombre(gc, K, d.jours.n, d.jours.mot);
+  const L = lumieres(K, d.etat, jour, d.lu || (() => false)), F = fibres(K, jour, d.jour.premier), fh = h * q.k, fw = fh * q.p.asp, chiffre = document.createElement('canvas'); chiffre.width = toile.width; chiffre.height = toile.height; const gc = chiffre.getContext('2d'); gc.scale(dpr, dpr); nombre(gc, K, d.jours.n, d.jours.mot);
   const petit = [6, 22].map((n) => { const c = document.createElement('canvas'); c.width = Math.ceil(toile.width / n / dpr); c.height = Math.ceil(toile.height / n / dpr); return c; });
   // t : de 0 (salle éteinte) à 1 (tout est allumé). La vague part du cœur et gagne les rangées du fond.
   function image(t) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, h); const de = P.F[0], a = P.F[GR - 1];
@@ -1413,7 +1476,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '3.2.0';
+window.APP_VERSION = '3.3.0';
 
 </script>
 <script>
@@ -10840,7 +10903,7 @@ REV.diagrams.push(
  uc(110,150,'Imprimer un reçu')+uc(520,150,'Retirer de l’argent')+
  R`<path class="ln dash" d="M200 150H428" marker-end="url(#u1o)"/><text class="tb" x="314" y="140" text-anchor="middle" style="fill:var(--f-rose)">«extend»</text><text class="t2" x="314" y="188" text-anchor="middle">L’OPTION pointe vers la base (seulement « si… »)</text>`+
  actor(110,262,'Administrateur')+actor(520,262,'Utilisateur')+
- R`<path class="ln" d="M140 250H488" marker-end="url(#u1t)"/><text class="tb" x="314" y="240" text-anchor="middle" style="fill:var(--f-bleu)">héritage</text><text class="t2" x="314" y="290" text-anchor="middle">L’ENFANT pointe vers le PARENT : le triangle vide touche le parent</text>
+ R`<path class="ln" d="M140 250H488" marker-end="url(#u1t)"/><text class="tb" x="314" y="240" text-anchor="middle" style="fill:var(--f-bleu)">héritage</text><text class="t2" x="314" y="276" text-anchor="middle">L’ENFANT pointe vers le PARENT : le triangle vide touche le parent</text>
  <text class="t2" x="330" y="340" text-anchor="middle">Astuce : la flèche part toujours du sujet de la phrase (« Retirer INCLUT… », « Imprimer ÉTEND… », « L’admin EST UN… »)</text></svg>`},
 
 {t:'uml',chap:1,title:'Fragments loop et alt dans une séquence',svg:R`<svg class="dg" viewBox="0 0 660 380" role="img" aria-label="Diagramme de séquence avec loop et alt"><defs>`+mk('u2')+R`</defs>
@@ -11070,7 +11133,7 @@ REV.diagrams.push(
       const n = nDue + nNew;
       if (n > 0) {
         const m = Math.max(3, Math.round(nDue * 0.5 + nNew));
-        steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: (nDue ? nDue + ' à revoir aujourd’hui (répétition espacée)' : '') + (nDue && nNew ? ', ' : '') + (nNew ? nNew + ' nouvelle' + (nNew > 1 ? 's' : '') : '') + '.', min: m, n, due: nDue, fresh: nNew });
+        steps.push({ kind: 'flash', title: n + ' carte' + (n > 1 ? 's' : ''), why: (nDue ? nDue + ' à revoir aujourd’hui (répétition espacée)' : '') + (nDue && nNew ? ', ' : '') + (nNew ? nNew + ' nouvelle' + (nNew > 1 ? 's' : '') : '') + '.', min: m, n, due: nDue, fresh: nNew });
         used += m;
       }
     }
@@ -11156,7 +11219,7 @@ REV.diagrams.push(
     const nNew = Math.max(0, Math.min(input.fcNew || 0, minutes >= 10 ? 3 : 2, Math.floor((budget - nDue * CARD_DUE) / CARD_NEW))), n = nDue + nNew;
     if (n) {
       const m = Math.max(1, Math.round(nDue * CARD_DUE + nNew * CARD_NEW));
-      steps.push({ kind: 'flash', title: n + ' flashcard' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
+      steps.push({ kind: 'flash', title: n + ' carte' + (n > 1 ? 's' : ''), why: nDue ? 'Celles que tu allais oublier : c’est le meilleur moment pour les revoir.' : 'Quelques nouvelles cartes.', min: m, n, due: nDue, fresh: nNew });
       left -= m;
     }
     const q = Math.min(10, Math.floor(left / QUESTION));
@@ -12176,6 +12239,183 @@ REV.diagrams.push(
     'c-rediger': { c: [[1], [], [2]],
       n: ['Introduction', 'Paragraphe', 'Conclusion, connecteurs'] },
   };
+  /* Cartes et questions de quiz de chaque chapitre, dans l'ordre du cours : q = question de quiz, f = carte, p = priorité (numéros de la répétition espacée, ils ne changent jamais). */
+  const CARTES = {
+    uml: ['q6 q7 q8 q9 q18 p0 p1', 'q10 q11 q12 p2', 'q13', 'q14 q15 q16', 'q17', ''],
+    sql: ['q19 q20 p7', 'q27', 'q25 q26 q28 q29 q30', 'q22 p5', 'q23 q24 q31 p6', '', 'q21 q179'],
+    ip: ['q32 q33 q43 p3', 'q34 q35 q36 q41 q42', 'q44', 'q38 q39 q40 q45 q46 p4', 'q37'],
+    proto: ['q47', 'q49', 'q50 q51', 'q48 q55', 'q52 q53 q54', 'q58', 'q56 q57', 'q59 q60', 'q184 q185 q186'],
+    wifi: ['q61 q62 q71', 'q63 q64', 'q65 q66 q67 q68 q72', 'q69 q70', ''],
+    iot: ['q162 q163 q164 q165 q166', 'q167 q168 q169', 'q170 q171 q172', 'q173', 'q174', 'q175'],
+    secu: ['q73 q74 q75 q76 p13', 'q77 q78 p8', 'q79 q80', 'q81 q82 q83 p14', 'q84 q85', '', 'q86 q87', 'q187 q188'],
+    web: ['q96 q101 q102 p12', 'q95', 'q88 q89 q90 q91 q92 q93 q94 p9', '', 'q97 q98 q99 q100 q103 p10 p11'],
+    prog: ['q104 q105 q106', 'q116', 'q111 q112', 'q107 q108 q109 q110', 'q113 q114 q115', 'q117', 'q176', 'q177 q178', ''],
+    bus: ['q118 q119 p15', 'q120 q121 q122 q133', 'q123 q124 q132', 'q125 q126 q127 q128', 'q129 q130', 'q131'],
+    phys: ['q134 q135', 'q136 q137 q138 q139', 'q140 q147', 'q142 q143', 'q141', 'q144 q145 q146', '', 'q180 q181', '', 'q183', '', 'q0 f0', 'q3 f1', 'f2', 'q1 f3 f4', 'f5 f6', 'f7', 'q2 f8', 'q182 f9', 'q5 f10', 'f11', 'f12'],
+    sys: ['q148 q149', 'q155 q156', 'q150 q151', 'q152 q153 q154', 'q157', 'q161', 'q158 q159 q160', 'q189'],
+    'm-num': ['q190 f16', 'q191 q193', 'q192 f14 f15'],
+    'm-suites': ['q194 q195 f17 f18 f19', 'q196'],
+    'm-fonc': ['q197 q198 f20 f21 f22', 'q199'],
+    'm-deriv': ['q200 q201 f23 f24 f25', 'q202'],
+    'm-integ': ['q203 q204 q205 f26 f27 f28'],
+    'm-cplx': ['q206 q207 q208 f29 f30 f31'],
+    'm-proba': ['q209 q210 f32 f33', 'q211 f34'],
+    'm-mat': ['q212 q213 f35 f36'],
+    'm-oral': ['', 'f57', 'q240 f58 f59 f61', ''],
+    'm-outils': ['q241 f60 f62', 'f63', 'q244 f64 f65', 'q245 f66', 'q242 f67', 'q243 f68'],
+    'm-prof': ['', 'f70', 'f69'],
+    'a-net': ['q214 q215 q216'],
+    'a-secu': ['q217 q218 q219'],
+    'a-elec': ['q220 q221'],
+    'a-ent': ['q222 q223 q224'],
+    'a-job': ['q225 q226 q227'],
+    'a-doc': ['q228 q229 q230'],
+    'a-oral': ['q231 q232 q233'],
+    'o-methode': ['f51', 'q236 q237 f52 f53'],
+    'o-jury': ['q234 q235 f37 f38 f39 f40 f41 f42 f43 f44 f45 f46 f47 f48 f49 f50'],
+    'o-e5': ['q238 f54 f55'],
+    'o-e6': ['q239 f56'],
+    'c-corpus': ['f71', 'q248 f72 f73'],
+    'c-essai': ['f76', 'q246 q247 f74 f75'],
+    'c-image': ['q250 f77'],
+    'c-rediger': ['f78', 'f79', 'q249 q251 f80 f81 f82 f83'],
+  };
+  /* Labos de chaque chapitre. La clé est celle de la progression (net:vlan), sauf pour les outils libres et les tirages au hasard, qui n'ont pas d'état « réussi ». */
+  const LABOS = {
+    uml: ['uml:dab uml:parking', 'uml:badge uml:mqtt', '', '', '', ''],
+    sql: ['', 'code:sql-create', 'code:sql-select code:sql-recent code:sql-count code:sql-group code:sql-having', 'code:sql-join code:sql-refus code:sql-encours', 'code:sql-insert code:sql-update code:sql-delete', '', ''],
+    ip: ['gen:masque code:py-masque', 'net:adressage net:diag-ip gen:sousreseau', 'outil:ip', 'net:statique cap:ping-gw cap:ttl net:ospf-base net:ospf-defaut net:ospf-depannage', ''],
+    proto: ['outil:trame', 'cap:tcp-3way cap:rst', 'cap:filtres cap:ttl', 'cap:arp net:premiers-pas net:stp-boucle net:stp-racine', 'cap:dhcp-dora net:dhcp net:relais-dhcp cap:dns-http linux:dns', 'cap:pat net:pat net:nat-statique net:redirection-port', 'net:vlan net:trunk net:inter-vlan net:depannage-vlan cap:vlan-trunk net:dmz', 'net:ipv6-base net:ipv6-statique', ''],
+    wifi: ['', 'net:wifi-ssid-vlan', '', '', 'phys:liaison-wifi'],
+    iot: ['iot:mqtt-pub iot:mqtt-sub iot:mqtt-filtre iot:mqtt-retain', 'phys:liaison-lora', '', '', 'net:sujet-aquarium', ''],
+    secu: ['', 'term:term-ipt-ssh term:term-ipt-web term:term-ipt-forward linux:nftables linux:ufw', 'net:acl-standard net:acl-etendue net:dmz', '', 'linux:https', 'net:ssh linux:ssh linux:sudoers', '', ''],
+    web: ['cap:dns-http linux:vhost linux:nginx', '', '', 'code:py-json', ''],
+    prog: ['code:py-classe code:cpp-struct', '', 'code:py-moyenne code:cpp-tableau code:cpp-dynamique', 'code:c-bits code:py-masque', 'code:py-conditions code:py-erreurs code:cpp-types code:cpp-mention code:c-pointeurs', 'code:cpp-assert', '', '', 'code:cpp-thermostat iot:alarme'],
+    bus: ['gen:conversion outil:conv', 'gen:serie', '', 'iot:modbus-lire iot:modbus-ecrire iot:modbus-tcp cap:modbus code:py-crc outil:modbus', '', ''],
+    phys: ['phys:osc-mesure phys:osc-calibre', 'gen:db', 'phys:liaison-wifi phys:liaison-fibre', '', 'gen:can', 'phys:osc-pwm phys:rc-fc iot:pot-pwm iot:debit', '', '', 'iot:lm35', '', 'code:py-glissante', '', '', '', '', '', '', 'phys:rc-bode phys:rc-dim', '', '', '', ''],
+    sys: ['linux:comptes linux:partage linux:umask term:term-chmod linux:cron linux:service-panne linux:journaux', '', '', 'linux:script', '', '', '', ''],
+  };
+  const TITRES = {
+    'uml:dab': 'Distributeur de billets (include et extend)',
+    'uml:parking': 'Parking connecté ParkNet (sujet type)',
+    'uml:badge': 'Séquence : contrôle d’accès par badge',
+    'uml:mqtt': 'Séquence : publication MQTT toutes les 60 s',
+    'code:sql-create': 'Créer la table Alerte',
+    'code:sql-select': 'Capteurs de température',
+    'code:sql-recent': 'Les 3 dernières mesures du capteur 1',
+    'code:sql-count': 'Nombre de passages refusés',
+    'code:sql-group': 'Moyenne par type de capteur',
+    'code:sql-having': 'Techniciens les plus sollicités',
+    'code:sql-join': 'Mesures chaudes avec le nom de la serre',
+    'code:sql-refus': 'Qui a été refusé, et à quelle porte ?',
+    'code:sql-encours': 'Matériel non rendu',
+    'code:sql-insert': 'Enregistrer une nouvelle mesure',
+    'code:sql-update': 'Désactiver un badge',
+    'code:sql-delete': 'Purger les petites interventions',
+    'gen:masque': 'Masques au hasard',
+    'code:py-masque': 'CIDR vers masque décimal',
+    'net:adressage': 'Adresser deux PC',
+    'net:diag-ip': 'Dépannage : le PC n’accède pas au serveur',
+    'gen:sousreseau': 'Sous-réseaux au hasard',
+    'outil:ip': 'Découper un réseau, pas à pas',
+    'net:statique': 'Routage statique entre trois routeurs',
+    'cap:ping-gw': 'Pourquoi le ping échoue ? (1)',
+    'cap:ttl': 'Compter les routeurs grâce au TTL',
+    'net:ospf-base': 'OSPF zone 0 entre trois routeurs',
+    'net:ospf-defaut': 'OSPF : diffuser la route par défaut vers Internet',
+    'net:ospf-depannage': 'Dépannage OSPF : trois voisinages cassés',
+    'outil:trame': 'Décoder une trame octet par octet',
+    'cap:tcp-3way': 'Retrouver la poignée de main TCP',
+    'cap:rst': 'Connexion refusée : le segment RST',
+    'cap:filtres': 'Écrire des filtres d’affichage',
+    'cap:arp': 'Résolution ARP avant un ping',
+    'net:premiers-pas': 'Premiers pas sur un switch',
+    'net:stp-boucle': 'Boucle de commutation et Spanning Tree',
+    'net:stp-racine': 'Choisir le pont racine',
+    'cap:dhcp-dora': 'L’échange DHCP « DORA »',
+    'net:dhcp': 'Serveur DHCP sur le routeur',
+    'net:relais-dhcp': 'Relais DHCP vers un serveur central',
+    'cap:dns-http': 'Du nom de domaine à la page web',
+    'linux:dns': 'DNS bind9 : zone directe ciel.lan',
+    'cap:pat': 'Ce que voit Internet derrière le NAT',
+    'net:pat': 'Accès Internet avec PAT (NAT overload)',
+    'net:nat-statique': 'Publier un serveur web (NAT statique)',
+    'net:redirection-port': 'Redirection de port : deux serveurs, une adresse publique',
+    'net:vlan': 'Créer des VLAN et affecter les ports',
+    'net:trunk': 'Relier deux switchs par un trunk',
+    'net:inter-vlan': 'Routage inter-VLAN (router-on-a-stick)',
+    'net:depannage-vlan': 'Dépannage : trois pannes VLAN',
+    'cap:vlan-trunk': 'Étiquettes 802.1Q sur un trunk',
+    'net:dmz': 'DMZ derrière un pare-feu',
+    'net:ipv6-base': 'IPv6 : adresser le routeur',
+    'net:ipv6-statique': 'IPv6 : routes statiques entre deux routeurs',
+    'net:wifi-ssid-vlan': 'Wi-Fi : un SSID par VLAN',
+    'phys:liaison-wifi': 'Bilan de liaison Wi-Fi',
+    'iot:mqtt-pub': 'Publier une mesure sur MQTT',
+    'iot:mqtt-sub': 'Commander une pompe par MQTT',
+    'iot:mqtt-filtre': 'Filtre d’abonnement avec jokers',
+    'iot:mqtt-retain': 'Message retenu et QoS 1',
+    'phys:liaison-lora': 'Portée d’un capteur LoRa',
+    'net:sujet-aquarium': 'Sujet blanc : VLAN IoT de l’aquarium',
+    'term:term-ipt-ssh': 'iptables : SSH réservé au réseau local',
+    'term:term-ipt-web': 'iptables : serveur web exposé',
+    'term:term-ipt-forward': 'iptables : la machine devient pare-feu (FORWARD)',
+    'linux:nftables': 'Pare-feu nftables persistant',
+    'linux:ufw': 'Pare-feu ufw',
+    'net:acl-standard': 'ACL standard : protéger le réseau des serveurs',
+    'net:acl-etendue': 'ACL étendue : Wi-Fi invités isolé',
+    'linux:https': 'HTTPS avec un certificat auto-signé',
+    'net:ssh': 'Sécuriser l’accès au routeur (SSH)',
+    'linux:ssh': 'Durcir SSH : port, root, clés',
+    'linux:sudoers': 'Délégation sudo minimale',
+    'linux:vhost': 'Apache : deux sites, deux hôtes virtuels',
+    'linux:nginx': 'Nginx à côté d’Apache',
+    'code:py-json': 'Lire un message JSON d’un capteur',
+    'code:py-classe': 'Classe Capteur',
+    'code:cpp-struct': 'Structure Mesure',
+    'code:py-moyenne': 'Moyenne, minimum, maximum',
+    'code:cpp-tableau': 'Maximum et position dans un tableau',
+    'code:cpp-dynamique': 'Tableau dynamique avec new / delete[]',
+    'code:c-bits': 'Masques sur un registre',
+    'code:py-conditions': 'Seuils de température',
+    'code:py-erreurs': 'Ignorer les valeurs invalides',
+    'code:cpp-types': 'Division entière et réelle',
+    'code:cpp-mention': 'Mention au BTS',
+    'code:c-pointeurs': 'Échanger deux variables par pointeurs',
+    'code:cpp-assert': 'Valider une adresse Modbus (assert)',
+    'code:cpp-thermostat': 'Classe Thermostat (TOR avec hystérésis)',
+    'iot:alarme': 'Alarme de température',
+    'gen:conversion': 'Conversions au hasard',
+    'outil:conv': 'Convertir binaire, décimal et hexa',
+    'gen:serie': 'Transmission série au hasard',
+    'iot:modbus-lire': 'Lire un registre Modbus RTU',
+    'iot:modbus-ecrire': 'Écrire une consigne Modbus',
+    'iot:modbus-tcp': 'La même lecture en Modbus TCP',
+    'cap:modbus': 'Lire une trame Modbus TCP',
+    'code:py-crc': 'Calculer le CRC Modbus RTU',
+    'outil:modbus': 'Construire une trame Modbus',
+    'phys:osc-mesure': 'Mesurer un signal inconnu',
+    'phys:osc-calibre': 'Calibres et valeur efficace',
+    'gen:db': 'Décibels au hasard',
+    'phys:liaison-fibre': 'Bilan d’une liaison fibre optique',
+    'gen:can': 'Conversion analogique au hasard',
+    'phys:osc-pwm': 'Régler un signal PWM',
+    'phys:rc-fc': 'Fréquence de coupure d’un filtre RC',
+    'iot:pot-pwm': 'Régler la luminosité avec un potentiomètre',
+    'iot:debit': 'Débitmètre : compter des impulsions',
+    'iot:lm35': 'Mesurer une température (LM35)',
+    'code:py-glissante': 'Moyenne glissante',
+    'phys:rc-bode': 'Lire un diagramme de Bode',
+    'phys:rc-dim': 'Dimensionner un filtre anti-repliement',
+    'linux:comptes': 'Créer les comptes de l’équipe',
+    'linux:partage': 'Dossier partagé : setgid et sticky bit',
+    'linux:umask': 'Fichiers privés par défaut (umask)',
+    'term:term-chmod': 'Rendre un script exécutable',
+    'linux:cron': 'Planifier avec cron',
+    'linux:service-panne': 'Service en panne : lire le journal',
+    'linux:journaux': 'Enquête dans /var/log/auth.log',
+    'linux:script': 'Script Bash de sauvegarde',
+  };
   const MAX = 14; // au-delà, un chapitre occupe deux baies : les voyants restent assez grands pour le doigt
   const ident = (t, n) => t + '-' + String(n).padStart(2, '0');
 
@@ -12208,9 +12448,18 @@ REV.diagrams.push(
       { id: 'cge', court: 'CGE', nom: 'Culture générale et expression', zones: [groupe('cge', 'Culture générale', ep('cge'))] },
     ];
   }
+  // où s'ouvre un labo
+  const ADRESSE = { net: 'net/', cap: 'capture/', linux: 'linux/', code: 'code/ex/', term: 'terminal/ex/', iot: 'iot/ex/', phys: 'phys/ex/', uml: 'uml/', outil: 'outil/', gen: 'gen/' };
+  // sa clé dans la progression ; rien pour un outil libre
+  const cleLabo = (k) => (/^(outil|gen):/.test(k) ? '' : k.indexOf('uml:') === 0 ? 'code:uml-' + k.slice(4) : k.indexOf('term:') === 0 ? 'code:' + k.slice(5) : k);
+  const liste = (x) => (x ? x.split(' ') : []);
+  // chap = -1 : la baie « Mélange », donc tout le thème
+  const reunir = (O, t, chap) => (!O[t] ? [] : chap >= 0 ? liste(O[t][chap]) : [...new Set([].concat(...O[t].map(liste)))]);
+  const cartes = (t, chap) => reunir(CARTES, t, chap);
+  const labos = (t, chap) => (chap < 0 ? [] : reunir(LABOS, t, chap)).map((k) => { const i = k.indexOf(':'); return { k, t: TITRES[k], h: '#labo/' + ADRESSE[k.slice(0, i)] + k.slice(i + 1), cle: cleLabo(k) }; });
   // 0 : jamais fait, 1 : à revoir, 2 : réussi. Même règle que les listes d'exercices : c'est le dernier essai qui compte.
   const etat = (s) => (!s ? 0 : s.last === 'ok' ? 2 : s.last === 'ko' ? 1 : 0);
-  return { RATTACHE, MAX, ident, abrege, secteurs, etat };
+  return { RATTACHE, CARTES, LABOS, TITRES, MAX, ident, abrege, secteurs, etat, cartes, labos };
 });
 
 </script>
@@ -12221,7 +12470,7 @@ REV.epreuves.push(
  pitch:'Suites, fonctions, dérivées, intégrales, complexes, probabilités et statistiques, matrices, numération et logique — toujours reliés à l’informatique et aux réseaux.',
  intro:R`Les maths du BTS CIEL ne sont pas « des maths pour les maths » : ce sont des **outils** pour les réseaux, l’électronique et la programmation. Chaque chapitre suit tes cours (règles algébriques, suites, fonctions, dérivation, calcul intégral, complexes, probabilités, statistiques, matrices, algèbre de Boole) et finit par des exercices corrigés pas à pas.
 Les formules s’affichent proprement, même hors connexion : par exemple \(u_n = u_0 + nr\) ou \(\int_a^b f(x)\,dx\).`,
- tools:[['#ep/u3/gen','dice','Calculs à volonté','Un exercice nouveau à chaque fois, vérifié tout de suite'],['#ep/u3/ecrit','clock','Chrono de l’écrit','2 h, avec des repères de temps'],['#flash','cards','Flashcards maths','Formules et réflexes à mémoriser'],['#quiz','bolt','Quiz maths','Questions rapides avec explication']],
+ tools:[['#ep/u3/gen','dice','Calculs à volonté','Un exercice nouveau à chaque fois, vérifié tout de suite'],['#ep/u3/ecrit','clock','Chrono de l’écrit','2 h, avec des repères de temps'],['#flash','cards','Cartes de maths','Formules et réflexes à mémoriser'],['#quiz','bolt','Quiz maths','Questions rapides avec explication']],
  format:R`- **Ce qui est évalué** : savoir **calculer** (proprement, avec les étapes), **modéliser** une situation (réseau, signal, mesure) et **interpréter** un résultat dans le contexte.
 - **Calculatrice** : en mode examen si elle est autorisée ; entraîne-toi à rédiger sans elle les calculs simples (fractions, puissances, dérivées).
 - **Rédaction** : une phrase de conclusion avec l’unité à chaque question (« la tension moyenne vaut 2,5 V »).
@@ -12229,8 +12478,8 @@ Les formules s’affichent proprement, même hors connexion : par exemple \(u_n 
 {id:'u2',short:'U2',name:'Anglais',kind:'langue vivante obligatoire',color:'#e5534b',icon:'chat',
  pitch:'Vocabulaire technique (réseau, cybersécurité, électronique, entreprise, recherche d’emploi), documentations en anglais, expressions pour l’oral, prononciation.',
  intro:R`En informatique, **l’anglais est la langue de travail** : documentations, messages d’erreur, forums, normes (RFC), réunions avec des fournisseurs. Ici tu révises le **vocabulaire technique** par thème, tu t’entraînes à **comprendre une documentation** et à **parler** (présenter un projet, répondre à des questions, passer un entretien).
-Le lexique se travaille en **flashcards dans les deux sens** (anglais → français et français → anglais) avec la **prononciation** par la synthèse vocale de ton ordinateur ou de ton téléphone.`,
- tools:[['#ep/u2/vocab','book','Lexique et prononciation','Tous les mots, à écouter, avec un exemple'],['#flash','cards','Flashcards d’anglais','Répétition espacée, dans les deux sens'],['#quiz','bolt','Quiz d’anglais','Faux amis, compréhension, expressions']],
+Le lexique se travaille en **cartes dans les deux sens** (anglais → français et français → anglais) avec la **prononciation** par la synthèse vocale de ton ordinateur ou de ton téléphone.`,
+ tools:[['#ep/u2/vocab','book','Lexique et prononciation','Tous les mots, à écouter, avec un exemple'],['#flash','cards','Cartes d’anglais','Répétition espacée, dans les deux sens'],['#quiz','bolt','Quiz d’anglais','Faux amis, compréhension, expressions']],
  format:R`- **Compréhension** : comprendre un document technique ou un document lié à l’entreprise (idée générale, puis détails : chiffres, conditions, étapes).
 - **Expression orale** : présenter (un projet, une entreprise, un stage), argumenter, répondre aux questions avec des phrases complètes.
 - Le jury valorise la **clarté** et le **vocabulaire précis** plus qu’un accent parfait.
@@ -12238,7 +12487,7 @@ Le lexique se travaille en **flashcards dans les deux sens** (anglais → franç
 {id:'oral',short:'E5 / E6',name:'Préparation des oraux',kind:'épreuves orales et soutenance',color:'#4cc56f',icon:'trophy',
  pitch:'Méthode de présentation, questions types du jury avec conseils de réponse, grille d’auto-évaluation et chrono d’entraînement.',
  intro:R`Les épreuves **E5** (exploitation et maintenance de réseaux) et **E6** (valorisation de la donnée et cybersécurité, autour de ton **projet**) se terminent par un **oral** : tu présentes ce que tu as fait, puis le jury te pose des questions. Un oral se **prépare** et se **répète** comme un match : plan clair, supports lisibles, réponses entraînées, temps maîtrisé.`,
- tools:[['#ep/oral/chrono','clock','Chrono d’entraînement','Repères de temps et signal sonore'],['#ep/oral/grille','check','Grille d’auto-évaluation','Note chaque répétition, suis tes progrès'],['#flash','cards','Flashcards de l’oral','Questions du jury et bonnes réponses']],
+ tools:[['#ep/oral/chrono','clock','Chrono d’entraînement','Repères de temps et signal sonore'],['#ep/oral/grille','check','Grille d’auto-évaluation','Note chaque répétition, suis tes progrès'],['#flash','cards','Cartes de l’oral','Questions du jury et bonnes réponses']],
  format:R`1. **Présentation** (sans être interrompu) : contexte, problématique, ta part du travail, résultats, bilan.
 2. **Entretien** : le jury vérifie que tu as **compris** ce que tu as fait, que tu sais **justifier** tes choix et **réagir** à une situation nouvelle.
 !! Durées, documents à fournir (rapport, fiches d’activités) et date limite de dépôt : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut (scolaire, apprenti, candidat libre).`}
@@ -14274,7 +14523,7 @@ Ici : la méthode pas à pas, des **modèles d’introduction, de paragraphe et 
 | **Questions sur le corpus** | Réponses rédigées, précises, qui **citent les documents** (auteur, titre, ligne ou élément de l’image) |
 | **Essai** | Un texte argumenté avec introduction, deux ou trois parties, conclusion, des **exemples** variés |
 !! Durée, barème et répartition des points : **vérifie-les** sur ta convocation et auprès de ton professeur (certains candidats ont un temps majoré).`,
-  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées en 3 h (4 h en temps majoré), signal sonore'], ['#flash', 'cards', 'Flashcards CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
+  tools: [['#ep/cge/chrono', 'clock', 'Chrono de l’épreuve', 'Étapes enchaînées en 3 h (4 h en temps majoré), signal sonore'], ['#flash', 'cards', 'Cartes de CGE', 'Connecteurs, méthodes, vocabulaire de l’image'], ['#quiz', 'bolt', 'Quiz CGE', 'Reconnaître un type de sujet, un verbe, un connecteur']] });
 REV.ep('c-corpus', { ep: 'cge', name: 'Répondre aux questions sur le corpus', abbr: 'CORPUS', color: '#d9822b', icon: 'paper', cov: 'hors',
   desc: 'Lire le corpus avec méthode, comprendre ce que demande chaque question et rédiger une réponse qui s’appuie sur les documents.',
   fiche: [
@@ -15093,11 +15342,12 @@ window.SYNC_CONFIG = {
   var ONGLETS = [
     ['jour', 'Aujourd’hui', 'Une seule chose à faire : continuer là où tu en étais.'],
     ['cours', 'Cours', 'Les douze thèmes de l’E4, la physique, les maths, l’anglais et la culture générale.'],
-    ['exos', 'S’exercer', 'Exercices corrigés, quiz, flashcards et sujets blancs.'],
+    ['exos', 'S’exercer', 'Exercices corrigés, quiz, cartes et sujets blancs.'],
     ['flask', 'Labo', 'Réseau, code, Linux, trames et objets connectés, corrigés automatiquement.'],
     ['moi', 'Moi', 'Ta progression, les dates de tes épreuves, tes notes et les réglages.']
   ];
-  var FIBRES = ['bleu', 'orange', 'vert', 'marron', 'ardoise', 'encre', 'rouge', 'jaune', 'violet', 'rose', 'aqua', 'citron'];
+  // une baie en exemple : trois exercices réussis, un à revoir, deux à faire
+  var LEDS = ['ok', 'ok', 'ko', 'ok', 'non', 'non'];
 
   // À afficher ? (jamais si déjà vu sur cet appareil, jamais si l'appareil est connecté)
   function shouldShow(get, connected) {
@@ -15119,9 +15369,10 @@ window.SYNC_CONFIG = {
     var h = '<div class="wb-top"><span class="wb-count" aria-live="polite">Étape ' + (step + 1) + ' sur ' + STEPS + '</span>' +
       '<button type="button" class="btn ghost wb-skip" data-w="skip">Passer</button></div><div class="wb-step">';
     if (step === 0) {
-      h += '<div class="wb-fil" aria-hidden="true">' + FIBRES.map(function (c, i) { return '<i style="--c:var(--f-' + c + ');--n:' + i + '"></i>'; }).join('') + '</div>' +
+      h += '<div class="bandeau lu wb-baie" aria-hidden="true"><b>DNS et DHCP</b><div class="leds" style="--n:6">' + LEDS.map(function (c, i) { return '<i class="' + c + '" style="--k:' + i + '"></i>'; }).join('') + '</div></div>' +
         '<h2 id="welT">Bienvenue dans Révision E4</h2>' +
         '<p class="lead">Tout le BTS CIEL option A au même endroit. L’appli te dit quoi réviser aujourd’hui, et te mène jusqu’au jour de tes épreuves.</p>' +
+        '<p>La salle, c’est ta progression. Chaque baie est un chapitre : son bandeau s’allume quand tu as lu le cours. Chaque voyant est un exercice, turquoise s’il est réussi, corail s’il est à revoir.</p>' +
         '<p class="muted small">Gratuit, sans publicité, utilisable sans connexion. Si tu t’en servais déjà, ta progression est conservée.</p>';
     } else if (step === 1) {
       h += '<h2 id="welT">Cinq onglets, c’est tout</h2><ul class="wb-news">';
@@ -15351,6 +15602,7 @@ function fixState(){
   S.lab=Object.assign({done:{},att:{},fails:{}},S.lab||{});
   S.plan=Object.assign({dur:90,exam:'blanc',btsDate:''},S.plan||{});
   S.sessHist=S.sessHist||[];if(S.sess===undefined)S.sess=null;
+  S.lu=S.lu||{};
 }
 var S=blank(),storageOK=true;
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){storageOK=false;}
@@ -15433,7 +15685,8 @@ function inl(s){var keep=[],garde=function(h){keep.push(h);return '\u0001'+(keep
   // code et formules mis de côté d'abord : le gras peut alors les entourer
   s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');}).replace(/`([^`\n]+)`/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
   if(window.katex||window.TeX)s=s.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return garde(a!=null?mathHtml(a,false):'<span class="mblock">'+mathHtml(b,true)+'</span>');});
-  return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
+  s=s.replace(/\s*(\{\{(?:hors|cours:[^}]+)\}\})\s*([.,])(?=\s|$)/g,'$2 $1'); // le point reste collé à sa phrase, l'étiquette vient après
+  return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*(?!\*)/g,'<strong>$1</strong>').replace(/(^|[\s(«’'>;\/])\*([A-Za-zÀ-ÿ«](?:[^*\n<]{0,160}?[^\s*<])?)\*(?=[\s).,;:!?»<&\/]|$)/g,'$1<em>$2</em>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
     .replace(/[✔✘]/g,function(c){return '<span class="'+(c==='✔'?'vrai':'faux')+'" role="img" aria-label="'+(c==='✔'?'oui':'non')+'">'+ico(c==='✔'?'check':'x','sm')+'</span>';})
     .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>')
     .replace(/\u0001(\d+)\u0001/g,function(_,k){return keep[k];});}
@@ -15464,7 +15717,7 @@ function docBox(name,docs){var d=(docs&&docs[name])||ALLDOCS[name];if(!d)return 
 
 /* ================= progression ================= */
 function exStats(list){var a=0,ok=0,ko=0,good=0;list.forEach(function(e){var s=S.ex[e.id];if(s&&((s.ok||0)+(s.ko||0))){a++;ok+=s.ok||0;ko+=s.ko||0;if(s.last==='ok')good++;}});return {att:a,ok:ok,ko:ko,good:good,n:list.length,rate:(ok+ko)?Math.round(100*ok/(ok+ko)):null};}
-function thProg(t){var st=S.th[t.id]||{},x=exStats(t.exs);return Math.round(100*((st.revu?0.2:0)+(st.mai?0.3:0)+0.5*(x.n?x.good/x.n:0)));}
+function thProg(t){var st=S.th[t.id]||{},x=exStats(t.exs),f=t.fiche||[],lus=f.filter(function(_,i){return coursLu(t.id,i);}).length;return Math.round(100*(0.2*(st.revu?1:f.length?lus/f.length:0)+(st.mai?0.3:0)+0.5*(x.n?x.good/x.n:0)));}
 function globalProg(){if(!TH.length)return 0;var s=0;TH.forEach(function(t){s+=thProg(t)});return Math.round(s/TH.length);}
 
 /* ================= toasts, confettis ================= */
@@ -15481,15 +15734,16 @@ var TABS=[['home','jour','Aujourd’hui'],['themes','cours','Cours'],['train','e
 function centerOf(el){var r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
 
 /* ================= navigation ================= */
-var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',reseau:'more',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
+var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',reseau:'home',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
 // écran où ramène le bouton Retour quand on est arrivé directement ici
 function parentDe(r){var p=r.split('/'),t,e;switch(p[0]){
   case 'home':case 'themes':case 'train':case 'more':return null;
   case 'labo':if(p[2]==='app'&&p[3])return 'ex/'+p[3];return p.length<2?null:p.length>3?(p[1]==='phys'?'labo':p.slice(0,3).join('/')):p.length===3&&/^(linux|capture)$/.test(p[1])?'labo/'+p[1]:p.length===3&&p[1]==='net'&&p[2]!=='labs'?'labo/net/labs':'labo';
-  case 't':t=theme(p[1]);return t&&t.ep?'ep/'+t.ep:'themes';
-  case 'ex':e=EXI[p[1]];return !e?'themes':e.blanc?'blanc/'+e.blanc:'t/'+e.t+'/ex';
+  case 't':t=theme(p[1]);if(t&&p[4]!=null)return 't/'+p[1];return t&&t.ep?'ep/'+t.ep:'themes';
+  case 'ex':e=EXI[p[1]];t=e&&baieDe(e.t,0,e.id);return !e?'themes':e.blanc?'blanc/'+e.blanc:t?t.h:'t/'+e.t+'/ex';
   case 'ep':return p.length>2?'ep/'+p[1]:'themes';
   case 'phys':return 't/phys';
+  case 'flash':case 'quiz':t=p[1]&&baieDe(p[1],p[2]==null?-1:+p[2]);return t?t.h:p[1]?'t/'+p[1]:'train';
   case 'blanc':return 'blancs';
   case 'exam':return 'blanc/'+p[1];
   case 'seance':return 'today';
@@ -15499,7 +15753,7 @@ function renderNav(){
   var g=GROUP[curRoute().split('/')[0]]||'home',errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),n=function(x){return x?'<span class="cnt">'+x+'</span>':'';},point=function(c,p){return noeud(p>=80?'plein':p>0?'':'vide');};
   var sous={home:function(){return navA('today','Programme du jour')+navA('mesepreuves','Mes épreuves')+navA('prio','Priorités')+navA('outils','Outils rapides');},
     themes:function(){return TH.map(function(t){return navA('t/'+t.id,esc(court(t)),tc(t),'',point(t,thProg(t)));}).join('')+EPS.map(function(e){return navA('ep/'+e.id,esc(court(e)),'--tc:'+cable(e.color),'',point(e,epProg(e.id)));}).join('');},
-    train:function(){return navA('err','Mes erreurs','',n(errN))+navA('flash','Flashcards','',n(fd))+navA('quiz','Quiz éclair')+navA('cible','Révision ciblée')+navA('blancs','Sujets blancs')+navA('pomo','Pomodoro');},
+    train:function(){return navA('err','Mes erreurs','',n(errN))+navA('flash','Cartes','',n(fd))+navA('quiz','Quiz éclair')+navA('cible','Révision ciblée')+navA('blancs','Sujets blancs')+navA('pomo','Pomodoro');},
     labo:function(){return navA('labo/net','Simulateur réseau')+navA('labo/capture','Analyse de trames')+navA('labo/code/ex','Programmation')+navA('labo/terminal','Terminal Linux')+navA('labo/iot','Objets connectés')+navA('labo/phys','Physique');},
     more:function(){return navA('stats','Progression')+navA('badges','Niveau et badges')+navA('notes','Mes notes')+navA('compte','Compte')+navA('settings','Réglages');}};
   $('#nav').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'" data-g="'+x[0]+'">'+ico(x[1])+'<span>'+x[2]+'</span></a>'+(x[0]===g?'<div class="sous">'+sous[g]()+'</div>':'');}).join('');
@@ -15533,8 +15787,6 @@ document.addEventListener('pointerdown',function(){if(VT)VT.skipTransition();},t
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"],[data-etape]'),b=a&&!a.closest('.rail,.tabbar,.feuille')&&a.querySelector('b');SRC=b?{el:b,t:Date.now()}:null;},true);
 function route(){
   var h=curRoute(),p=h.split('/'),av=STK[STK.length-1],racine=TABS.some(function(x){return x[0]===h;}),sens='avant';closeSearch();if(window.UI)UI.ferme({nav:true,vite:true});
-  // sommaire d'un cours déjà ouvert : on glisse jusqu'au chapitre, sans tout réafficher
-  if(p[0]==='t'&&p[2]==='cours'&&p[4]!=null&&VUE.indexOf('t/'+p[1]+'/cours')===0&&$('#chap'+p[4])){STK[STK.length-1]=h;VUE=h;REMPL='';$('#chap'+p[4]).scrollIntoView({behavior:RM?'auto':'smooth'});return;}
   if(av!==undefined&&av!==h)POS[av]=window.scrollY;
   if(REMPL){sens=REMPL;STK.pop();STK.push(h);}
   else if(STK.length>1&&STK[STK.length-2]===h){STK.pop();sens='retour';}
@@ -15550,11 +15802,10 @@ function route(){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'reseau':vReseau(p);break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':if(p[1])quizBaie(p[1],p[2]);else if(QZ&&QZ.baie)QZ=null;vQuiz();break; case 'flash':if(p[1])cartesBaie(p[1],p[2]);else if(FCS&&FCS.baie)FCS=null;vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'reseau':vReseau(p);break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView(vide('Cet écran ne s’est pas ouvert',esc(e.message),'<a class="btn pri" href="#home">Revenir à l’accueil</a>'),'Erreur');}
     var g=GROUP[p[0]]||'home';if(g!==NG){NG=g;renderNav();}else markNav();paintPomo();paintSess();
-    var ch=p[0]==='t'&&p[2]==='cours'&&p[4]!=null&&$('#chap'+p[4]);
-    if(ch)ch.scrollIntoView();else window.scrollTo(0,sens==='retour'?POS[h]||0:0);
+    window.scrollTo(0,sens==='retour'?POS[h]||0:0);
   };
   var src=SRC&&Date.now()-SRC.t<900&&enVue(SRC.el)?SRC.el:null;SRC=null;
   if(!first&&!RM&&!salle&&document.startViewTransition&&!document.hidden){
@@ -15608,7 +15859,10 @@ function reprise(){var E=S.examCur,b=E&&blancOf(E.id);
   if(sessActive()){var s=S.sess,st=s.plan.steps[s.i];return {h:'#seance',t:st.title,l:'Étape '+(s.i+1)+' sur '+s.plan.steps.length+' de ta séance, '+st.min+' min.',c:KIND[st.kind][1],a:'Continuer'};}
   var p=String(S.last||'').replace(/^#/,'').split('/'),t,e;
   if(p[0]==='ex'&&(e=EXI[p[1]])){t=theme(e.t)||{};var se=S.ex[e.id]||{};
-    if(se.last==='ok'&&!e.blanc){var L=t.exs||[],nx=L.slice(L.indexOf(e)+1).filter(function(x){return !(S.ex[x.id]||{}).ok;})[0];if(!nx)return null;return {h:'#ex/'+nx.id,t:nx.title,l:'L’exercice suivant en '+t.name+'.',c:cable(t.color),a:'Continuer'};}
+    if(se.last==='ok'&&!e.blanc){var bx=baieDe(e.t,0,e.id),B=bx?bx.b.ex:[],k=B.indexOf(e.id),sv=B.slice(k+1).concat(B.slice(0,k)).filter(function(i){return rzEtat(i)!==2;})[0],ch=bx&&!sv&&bx.b.chap>=0?bx.b.chap+1:-1,fs=(t.fiche||[])[ch];
+      // on reste dans la baie tant qu'il y reste un exercice, puis on passe au cours suivant
+      if(sv)return {h:'#ex/'+sv,t:EXI[sv].title,l:'L’exercice suivant.',c:cable(t.color),a:'Continuer'};if(fs&&!coursLu(t.id,ch))return {h:coursH(t.id,ch),t:fs.h,l:'Le chapitre suivant.',c:cable(t.color),a:'Continuer'};
+      var L=t.exs||[],nx=L.slice(L.indexOf(e)+1).filter(function(x){return !(S.ex[x.id]||{}).ok;})[0];if(!nx)return null;return {h:'#ex/'+nx.id,t:nx.title,l:'L’exercice suivant en '+t.name+'.',c:cable(t.color),a:'Continuer'};}
     return {h:'#ex/'+e.id,t:e.title,l:(se.a?'Ta réponse est commencée. ':'')+t.name+', niveau '+LVL[e.lvl].n.toLowerCase()+'.',c:cable(t.color),a:'Continuer'};}
   if(p[0]==='t'&&(t=theme(p[1]))){var f=(t.fiche||[])[+p[4]];
     if(p[2]==='cours'&&f)return {h:S.last,t:f.h,l:'Chapitre '+(+p[4]+1)+' sur '+t.fiche.length+' du cours '+t.name+'.',c:cable(t.color),a:'Continuer'};
@@ -15628,19 +15882,23 @@ function auBout(){var now=Date.now(),own=mepList().filter(function(x){return mep
 function cible(R){var st,id=null,o={a:Object.keys(S.ex).length?'Continuer':'Commencer'},m=/^#ex\/(.+)$/.exec((R||{}).h||'');
   if(R&&/^#exam\//.test(R.h))return {t:R.t.split(/\s:\s/)[0],l:R.l,h:R.h,a:R.a};
   if(sessActive()){st=S.sess.plan.steps[S.sess.i]||{};o.h='#seance';o.a='Continuer';if(st.ids&&(st.kind==='ex'||st.kind==='err'))id=st.ids[Math.min(S.sess.k||0,st.ids.length-1)];if(!EXI[id])return {t:st.title,l:R?R.l:'',h:o.h,a:o.a};o.l='Étape '+(S.sess.i+1)+' sur '+S.sess.plan.steps.length+' de ta séance';}
-  else id=m&&EXI[m[1]]?m[1]:rzJour().premier;
+  else{var d=/^#t\/([^/]+)\/cours\/1\/(\d+)$/.exec((R||{}).h||''),f=d&&((theme(d[1])||{}).fiche||[])[+d[2]],neuf=!Object.keys(S.ex).length&&!Object.keys(S.lu).length,x1,b1;
+    if(f&&!coursLu(d[1],+d[2]))return cibleCours(d[1],+d[2],'Continuer');
+    id=m&&EXI[m[1]]?m[1]:f?exChap(d[1],+d[2]).filter(function(i){return rzEtat(i)!==2;})[0]:null;id=id||rzJour().premier;
+    if(neuf&&id&&(x1=baieDe(EXI[id].t,0,id))){b1={t:x1.b.t,chap:0};if(b1.t&&coursCle(b1))return cibleCours(b1.t,b1.chap,'Commencer');}}
   var e=EXI[id];if(!e)return {t:'Tout est à jour',l:'C’est le bon moment pour un sujet blanc complet',h:'#blancs',a:'Choisir un sujet'};
   var x=S.ex[id]||{},t=theme(e.t)||{};o.id=id;o.t=e.title;o.h=o.h||'#ex/'+id;
-  o.l=o.l||(t.name?t.name+', ':'')+(rzEtat(id)===1?'à revoir':x.a&&!x.last?'ta réponse est commencée':'niveau '+LVL[e.lvl].n.toLowerCase());return o;}
+  o.l=o.l||(t.name?t.name+', ':'')+(rzEtat(id)===1?'à revoir':x.a&&!x.last?'ta réponse est commencée':'niveau '+LVL[e.lvl].n.toLowerCase());var bx=baieDe(e.t,0,id);if(bx&&coursCle(bx.b))o.b=[coursLu(bx.b.t,bx.b.chap)?'Revoir le cours':'Voir le cours',coursH(bx.b.t,bx.b.chap),coursCle(bx.b)];return o;}
+function cibleCours(t,c,a){var f=theme(t).fiche[c],e=exChap(t,c).filter(function(i){return rzEtat(i)!==2;})[0];return {t:f.h,l:'Cours, '+court(theme(t)),h:coursH(t,c),a:a,id:'cours/'+t+'/'+c,b:e?['S’exercer','#ex/'+e,e]:null};}
 function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),C=cible(R),de=run?S.sess.i:0;
   var L=P.steps.slice(de,de+3),B=auBout(),j=B[0]?Planner.daysUntil(Date.now(),new Date(B[0].d)):null,J=rzJours(),T=rzTous(),n=T.filter(function(i){return rzEtat(i)===2;}).length,col=function(i){return L[i]?KIND[L[i].kind][1]:'var(--l1)';};
   // « 5 exercices : SQL » : le sujet d'abord, la quantité dessous
   var et=function(s){var p=/^(.+?) \((.+)\)$/.exec(s.title),m=p?[0,p[2],p[1]]:/^(.+?) : (.+)$/.exec(s.title)||[0,'',s.title];return '<b>'+esc(m[2])+'</b><small>'+(m[1]?esc(m[1]==='Lab'?'Labo':m[1])+', ':'')+s.min+'&nbsp;min</small>';};
   var h='<div class="acc"><section class="sal" id="sal"><div class="sal-f" aria-hidden="true"></div><a class="sal-x" href="#reseau" draggable="false"><span class="sr">Explorer le réseau, '+(n?pl(n,'voyant allumé','voyants allumés')+' sur '+T.length:T.length+' voyants à allumer')+'</span></a>'+
-    '<div class="sal-t"><p class="sr">'+esc(J.phrase)+'</p><h1>'+esc(C.t)+'</h1><p>'+esc(C.l)+'</p><a class="btn pri big" href="'+esc(C.h)+'"'+(C.id?' data-plonge="'+esc(C.id)+'"':'')+'>'+C.a+'</a></div></section>';
+    '<div class="sal-t"><p class="sr">'+esc(J.phrase)+'</p><h1>'+esc(C.t)+'</h1><p>'+esc(C.l)+'</p><div class="sal-b"><a class="btn pri big" href="'+esc(C.h)+'"'+(C.id?' data-plonge="'+esc(C.id)+'"':'')+'>'+C.a+'</a>'+(C.b?'<a class="btn big sec2" href="'+esc(C.b[1])+'" data-plonge="'+esc(C.b[2])+'">'+C.b[0]+'</a>':'')+'</div></div></section>';
   h+='<div class="acc-b">'+(run?'':'<div class="qk-short"><span>Peu de temps ?</span>'+shortBtns()+'</div>')+'<button type="button" class="champq" data-opensearch>'+ico('search')+'<span>Un masque, un port, une formule…</span><kbd>Ctrl K</kbd></button><ol class="voie">';
   // un cours, un labo ou un sujet blanc laissé ouvert se reprend ici
-  if(R&&R.h&&!/^#(ex|exam|seance)(\/|$)/.test(R.h))h+='<li class="rep" style="--tc:'+R.c+';--nx:'+col(0)+'">'+noeud()+'<a href="'+esc(R.h)+'"><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></a></li>';
+  if(R&&R.h&&R.h!==C.h&&!/^#(ex|exam|seance)(\/|$)/.test(R.h))h+='<li class="rep" style="--tc:'+R.c+';--nx:'+col(0)+'">'+noeud()+'<a href="'+esc(R.h)+'"><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></a></li>';
   L.forEach(function(s,i){h+='<li style="--tc:'+col(i)+';--nx:'+col(i+1)+'">'+noeud()+'<a href="#today" data-etape="'+(de+i)+'">'+et(s)+'</a></li>';});
   if(j>0)h+='<li class="jours" style="--j:'+j+';--m:'+Math.max(1,j/28).toFixed(2)+'"><span><b>'+j+'</b> jour'+(j>1?'s':'')+' avant '+esc(B[0].a||B[0].t)+'</span></li>';
   else if(j===0)h+='<li class="jours" style="--j:0;--m:1"><span><b>Aujourd’hui</b> '+esc(B[0].t)+'</span></li>';
@@ -15649,7 +15907,7 @@ function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),
 /* ---------- la salle de l'accueil : l'image fixe d'abord, la vraie salle ensuite, rien pendant qu'on défile ---------- */
 var FXM=null,FXP=null,SALT=0,SALD=null;
 function loadFixe(){return FXM?Promise.resolve(FXM):window.FIXE?Promise.resolve(FXM=window.FIXE):import('./reseau/fixe.js'+(VERSION&&VERSION!=='dev'?'?v='+VERSION:'')).then(function(m){return FXM=m;});}
-function fixe(boite,vague,fin){return loadFixe().then(function(m){return m.peindre(boite,{secteurs:rzSect(),etat:rzEtat,jour:rzJour(),jours:rzJours(),vague:vague,fin:fin});}).catch(function(e){console.warn(e);return false;});}
+function fixe(boite,vague,fin){return loadFixe().then(function(m){return m.peindre(boite,{secteurs:rzSect(),etat:rzEtat,lu:RZAPI.lu,jour:rzJour(),jours:rzJours(),vague:vague,fin:fin});}).catch(function(e){console.warn(e);return false;});}
 // la 3D ne remplace l'image que si l'appareil suit, et si l'élève n'a pas demandé la liste ou des animations réduites
 function salle3D(){var s=rzLu();return !RM&&!RZKO&&!window.FIXE&&s.vue!=='liste'&&!(s.faible&&Date.now()-s.faible<2592e6)&&!(navigator.deviceMemory&&navigator.deviceMemory<=2);}
 function salOuvre(){var s=$('#sal'),f=$('.sal-f',s),neuf=!RM&&rzLu().jour!==dayKey(),vit=RZ&&salle3D();if(neuf)rzNote('jour',dayKey());salDefile();
@@ -15695,11 +15953,12 @@ function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),
   return {n:String(j),mot:j>1?'jours':'jour',phrase:j>0?pl(j,'jour')+' avant '+(x.a||x.t):'C’est aujourd’hui : '+x.t};}
 function rzTitre(id){return (EXI[id]||{}).title||id;}
 function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h){for(var i=STK.length-2;i>=0&&STK[i].indexOf('reseau')===0;)i--;if(i<0||i===STK.length-2)return retour();var n=STK.length-1-i;STK=STK.slice(0,i+1).concat('reseau');return history.go(-n);}if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
-var RZAPI={calme:RM,faible:salFaible,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
+var RZAPI={cleCours:coursCle,lu:function(b){return !!coursCle(b)&&coursLu(b.t,b.chap);},actions:baieActions,labos:labosFeuille,page:function(b,k){return baieActions(b).filter(function(a){return a.k===k;})[0].h;},
+  calme:RM,faible:salFaible,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
   niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:1;}rzNote('q',{n:v,d:Date.now()});},
   aller:function(h,sens){if(sens)voisin('#'+h,sens>0?'avant':'retour');else location.hash='#'+h;},
   // la page de l'exercice se met en place sous la salle, pendant que l'écran du serveur s'ouvre
-  ouvrir:function(id,ids,page){LX.ids=ids.slice();RZX=id;RZP=true;rzInerte(false);location.hash=page||'#ex/'+id;},
+  ouvrir:function(id,ids,page){var m=/^#t\/(.+)\/cours\/1\/(\d+)$/.exec(page||'');if(ids)LX.ids=ids.slice();RZX=id||(m?'cours/'+m[1]+'/'+m[2]:null);RZP=true;rzInerte(false);location.hash=page||'#ex/'+id;},
   revenu:function(){if(curRoute().indexOf('reseau')===0)rzDessous();},allume:function(){},
   liste:function(){rzNote('vue','liste');rzFermer();vReseau(curRoute().split('/'));window.scrollTo(0,0);},
   lent:function(){toast('La salle est trop lourde pour cet appareil ?','Voir en liste',RZAPI.liste);},
@@ -15711,7 +15970,7 @@ function rzInerte(on){$$('body>*').forEach(function(e){if(e.id!=='rz'&&e.id!=='t
 function rzDessous(){setView('<h1 class="sr">Le réseau</h1>','Le réseau');rzInerte(true);}
 function rzFermer(){if(RZ)RZ.cacher();else{var h=$('#rz');if(h)h.hidden=true;}rzInerte(false);}
 // à chaque changement d'écran : la salle se range, sauf si elle vient d'ouvrir elle-même l'exercice
-function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='home'&&RZ&&salle3D()){RZX=null;rzInerte(false);return;}if(p[0]==='ex'){if(RZX)RZX=p[1];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(p[0]==='ex'&&RZX?9e5:9e4);}}
+function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='home'&&RZ&&salle3D()){RZX=null;rzInerte(false);return;}if(p[0]==='ex'){if(RZX)RZX=p[1];}else if(p[0]==='t'&&p[4]!=null){if(RZX)RZX='cours/'+p[1]+'/'+p[4];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(RZX?9e5:9e4);}}
 function rzTous(){return rzSect().reduce(function(a,s){return s.zones.reduce(function(b,z){return b.concat(rzIds(z));},a);},[]);}
 // la salle en petit, avec la vraie progression : dans Progression
 function rzApercu(cl){var T=rzTous(),n=T.filter(function(i){return rzEtat(i)===2;}).length;
@@ -15735,14 +15994,77 @@ function rzCompte(ids){var n=[0,0,0];ids.forEach(function(i){n[rzEtat(i)]++;});r
 function rzIds(z){return z.baies.reduce(function(a,b){return a.concat(b.ex);},[]);}
 function rzNoeud(ids){var ok=ids.filter(function(i){return rzEtat(i)===2;}).length,v=ids.every(function(i){return !rzEtat(i);});return noeud(ok===ids.length?'plein':v?'vide':'',ok===ids.length?'check':'');}
 function vReseauListe(p){var z=p[1]&&rzZone(p[1]),b=z&&p[2]&&z.baies[p[2]-1],J=rzJour(),h='<div class="etroit">',bas=/n’affiche pas/.test(RZKO)?'':'<p style="margin-top:var(--e6)"><button type="button" class="btn" data-rz="salle">'+(RZKO?'Réessayer la salle en 3D':'Voir la salle en 3D')+'</button></p>';rzInerte(false);
-  if(b){LX={ids:b.ex.slice()};h+=tete(b.nom,esc(z.nom)+'. '+rzCompte(b.ex)+'.')+'<div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
+  if(b){LX={ids:b.ex.slice()};var bx=baieDeH('reseau/'+z.id+'/'+p[2]);h+=bandeau(bx,{h:esc(b.nom)})+baieBtns(bx)+'<h2>Exercices</h2><div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
     var n=+p[2];h+='<nav class="row" aria-label="Baies voisines" style="margin-top:var(--e5)">'+(n>1?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n-1)+'">Chapitre précédent</a>':'')+'<span class="sp"></span>'+(n<z.baies.length?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n+1)+'">Chapitre suivant</a>':'')+'</nav>';}
-  else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:rzNoeud(b.ex)});}).join('')+'</div>';
+  else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste chl">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:coursCle(b)?'<i class="bdm'+(coursLu(b.t,b.chap)?' lu':'')+'"></i>':rzNoeud(b.ex)});}).join('')+'</div>';
   else{h+=tete('Le réseau',(RZKO?esc(RZKO)+' Voici la même chose en liste. ':'')+esc(rzJours().phrase)+'.');if(J.premier)h+='<div class="row"><a class="btn pri big" href="#ex/'+J.premier+'">Suivre le fil : '+esc(rzTitre(J.premier))+'</a></div>';
     rzSect().forEach(function(s){h+='<h2>'+esc(s.court)+', '+esc(s.nom.charAt(0).toLowerCase()+s.nom.slice(1))+'</h2><div class="liste">'+s.zones.map(function(z){var I=rzIds(z);return lig('#reseau/'+z.id,esc(z.nom),rzCompte(I),{n:rzNoeud(I)});}).join('')+'</div>';});}
   if(!z)h+='<h2>Les intrus de la salle</h2><div class="liste">'+Object.keys(SECRETS).map(function(k){var v=(rzLu().vus||{})[k];return lig('',SECRETS[k].n,SECRETS[k].t,{btn:1,n:noeud(v?'plein':'vide',v?'check':''),attr:'data-rz="secret" data-id="'+k+'"'});}).join('')+'</div>';
   setView(h+bas+'</div>',b?b.court:z?z.nom:'Le réseau');}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){RZKO='';rzNote('vue','salle');rzNote('faible',0);RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant')retour();else if(a==='secret')rzSecret(b.getAttribute('data-id'));});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){RZKO='';rzNote('vue','salle');rzNote('faible',0);RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant'){var vx=baieDe('',0,curRoute().split('/')[1]);if(vx)versBaie(vx.h);else retour();}else if(a==='secret')rzSecret(b.getAttribute('data-id'));});
+
+/* ================= UNE BAIE, UN CHAPITRE : cours, exercices, cartes, quiz et labos se répondent =================
+   La même liste d'actions sert devant la baie (3D), dans la liste, à la fin d'un cours, des cartes et d'un quiz.
+   S.lu garde les cours lus : « thème:chapitre » → date, ou 0 si l'élève a retiré la marque. */
+var BAIES=null,CHAPQ=null;
+function baies(){if(BAIES)return BAIES;BAIES=[];rzSect().forEach(function(s){s.zones.forEach(function(z){z.baies.forEach(function(b,i){BAIES.push({b:b,z:z,n:i+1,h:'reseau/'+z.id+'/'+(i+1)});});});});return BAIES;}
+function baieDe(t,c,id){var L=baies(),m=id&&L.filter(function(x){return x.b.ex.indexOf(id)>=0;})[0];return m||L.filter(function(x){return x.b.t===t&&x.b.chap===c;})[0]||null;}
+// les exercices d'un chapitre, même s'il occupe deux baies
+function exChap(t,c){return baies().reduce(function(a,x){return x.b.t===t&&x.b.chap===c?a.concat(x.b.ex):a;},[]);}
+function coursCle(b){return b&&b.t&&b.chap>=0&&((theme(b.t)||{}).fiche||[])[b.chap]?'cours/'+b.t+'/'+b.chap:'';}
+function coursH(t,c){return '#t/'+t+'/cours/1/'+c;}
+function coursLu(t,c){var k=t+':'+c;return k in S.lu?!!S.lu[k]:!!(S.th[t]||{}).revu;}
+function coursMarque(t,c,v,el){var k=t+':'+c,neuf=!(k in S.lu);S.lu[k]=v?Date.now():0;if(v&&neuf)addXP(5,el);save();}
+function cartesDe(t,c){var L=Reseau.cartes(t,c).map(function(i){return FCI[i];}).filter(Boolean);return c<=0?L.concat(FC.filter(function(x){return x.t===t&&/^[vw]:/.test(x.id);})):L;}
+function quizDe(t,c){return Reseau.cartes(t,c).filter(function(i){return i[0]==='q';}).map(function(i){return REV.quiz[+i.slice(1)];}).filter(Boolean);}
+// le chapitre d'une question de quiz : pour relire le bon cours après une erreur
+function chapQuiz(q){if(!CHAPQ){CHAPQ={};Object.keys(Reseau.CARTES).forEach(function(t){Reseau.CARTES[t].forEach(function(l,c){l.split(' ').forEach(function(i){CHAPQ[i]=[t,c];});});});}var c=CHAPQ['q'+REV.quiz.indexOf(q)];return c?coursH(c[0],c[1]):'#t/'+q[0];}
+/* ce qu'on peut faire ici, et par quoi commencer : le cours tant qu'il n'est pas lu, puis les exercices, puis les cartes à revoir */
+function baieActions(b){var A=[],cle=coursCle(b),lu=cle&&coursLu(b.t,b.chap),reste=b.ex.filter(function(i){return rzEtat(i)!==2;}),s=b.chap>=0?'/'+b.chap:'',C=b.t?cartesDe(b.t,b.chap):[],now=Date.now(),L=b.t?Reseau.labos(b.t,b.chap):[],pri;
+  if(cle)A.push({k:'cours',t:lu?'Relire le cours':'Lire le cours',h:coursH(b.t,b.chap)});
+  if(b.ex.length)A.push({k:'ex',t:'S’exercer',h:'#ex/'+(reste[0]||b.ex[0])});
+  if(b.blanc)A.push({k:'sujet',t:'Voir le sujet',h:'#blanc/'+b.blanc});
+  if(C.length)A.push({k:'cartes',t:'Cartes',h:'#flash/'+b.t+s});
+  if(b.t&&quizDe(b.t,b.chap).length>2)A.push({k:'quiz',t:'Quiz',h:'#quiz/'+b.t+s});
+  if(L.length)A.push({k:'labo',t:L.length>1?'Labos':'Labo',h:L.length>1?'':L[0].h});
+  pri=cle&&!lu?'cours':reste.length||!C.some(function(c){var x=S.fc.cards[c.id];return x&&x.due<=now;})?'ex':'cartes';
+  A.forEach(function(a){a.pri=a.k===pri;});return A;}
+function baieBtns(x,sauf){var A=baieActions(x.b).filter(function(a){return a.k!==sauf;});if(!A.some(function(a){return a.pri;})&&A[0])A[0].pri=true;
+  return '<div class="actes">'+A.map(function(a){var c=' class="btn big'+(a.pri?' pri':'')+'"';return a.h?'<a'+c+' href="'+a.h+'" data-lx="'+x.h+'">'+a.t+'</a>':'<button type="button"'+c+' data-labos="'+x.h+'">'+a.t+'</button>';}).join('')+'</div>';}
+function baieDeH(h){return baies().filter(function(x){return x.h===h;})[0]||null;}
+function labosFeuille(b){var L=Reseau.labos(b.t,b.chap);if(L.length===1){location.hash=L[0].h;return;}UI.feuille({titre:'Labos',html:'<p class="muted" style="margin-top:0">'+esc(b.nom)+'</p><div class="liste">'+Reseau.labos(b.t,b.chap).map(function(l){var f=l.cle&&S.lab.done[l.cle];return lig(l.h,esc(l.t),l.cle?(f?'Réussi':'À faire'):'Outil libre',{tc:f?'var(--ok)':'',n:noeud(f?'plein':'vide',f?'check':'')});}).join('')+'</div>'});}
+/* le bandeau : la même plaque que dans la salle. Allumé quand le cours est lu ; dessous, un voyant par exercice.
+   o = {h: titre en h1, ici: exercice ouvert, sous: phrase} */
+function voyants(ids,ici){return '<ol class="leds'+(ids.length>10?' long':'')+'" style="--n:'+ids.length+';--m:'+Math.ceil(ids.length/2)+'" aria-label="Exercices">'+ids.map(function(i){var e=rzEtat(i);return '<li><a href="#ex/'+i+'" class="'+['non','ko','ok'][e]+(i===ici?' ici" aria-current="true':'')+'" aria-label="'+esc(rzTitre(i))+', '+['pas encore fait','à revoir','réussi'][e]+'" title="'+esc(rzTitre(i))+'"></a></li>';}).join('')+'</ol>';}
+function bandeau(x,o){o=o||{};var b=x.b,cle=coursCle(b),lu=cle&&coursLu(b.t,b.chap);
+  return '<header class="bandeau'+(lu?' lu':'')+(o.h?'':' mince')+'"><a class="bd-z" href="#'+x.h+'" data-baie="'+x.h+'">'+ico('retour','sm')+'<span>'+esc(x.z.nom)+'</span><span class="bd-n">baie '+x.n+'</span></a>'+(o.h?'<h1>'+o.h+'</h1>':'<a class="bd-c" href="'+(cle?coursH(b.t,b.chap):'#'+x.h)+'">'+esc(b.court)+'</a>')+(o.sous?'<p>'+o.sous+'</p>':'')+(o.ids&&!o.ids.length?'':voyants(o.ids||b.ex,o.ici))+'</header>';}
+// revenir devant la baie d'où l'on vient : en arrière si elle est déjà dans le parcours, sinon on y va
+function versBaie(h){var i=STK.lastIndexOf(h),p=curRoute().split('/');RZX=p[0]==='ex'?p[1]:p[0]==='t'&&p[4]!=null?'cours/'+p[1]+'/'+p[4]:RZX;if(i>=0&&i<STK.length-1){var n=STK.length-1-i;if(n>1)STK=STK.slice(0,i+1).concat('·');history.go(-n);}else location.hash='#'+h;}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-baie],[data-lx],[data-labos],[data-lu]');if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;var x;
+  if(a.hasAttribute('data-baie')){ev.preventDefault();versBaie(a.getAttribute('data-baie'));}
+  else if(a.hasAttribute('data-lx')){x=baieDeH(a.getAttribute('data-lx'));if(x)LX.ids=x.b.ex.slice();}
+  else if(a.hasAttribute('data-labos')){x=baieDeH(a.getAttribute('data-labos'));if(x)labosFeuille(x.b);}
+  else{x=a.getAttribute('data-lu').split(':');luBascule(x[0],+x[1],!coursLu(x[0],+x[1]),a);}});
+/* ---------- la page d'un chapitre ---------- */
+function vChapitre(t,i){var c=t.fiche[i],L=t.fiche,ids=exChap(t.id,i),x=baieDe(t.id,i),n=L.length,h='<article class="lecon" style="'+tc(t)+'">';
+  h+=x?bandeau(x,{h:esc(c.h),ids:ids}):'<header class="bandeau'+(coursLu(t.id,i)?' lu':'')+'"><a class="bd-z" href="#t/'+t.id+'">'+ico('retour','sm')+'<span>'+esc(t.name)+'</span></a><h1>'+esc(c.h)+'</h1></header>';
+  h+='<div class="cours-g"><nav class="somm" aria-label="Chapitres"><b>'+esc(t.name)+'</b><ol>'+L.map(function(f,k){return '<li><a href="'+coursH(t.id,k)+'" data-remplace'+(k===i?' class="ici" aria-current="page"':'')+'><i class="bdm'+(coursLu(t.id,k)?' lu':'')+'"></i><span>'+esc(f.h)+'</span></a></li>';}).join('')+'</ol></nav><div class="chaps"><section class="chap" id="chap'+i+'">'+(c.cov&&c.cov!=='cours'&&!/^\s*\{\{hors\}\}/.test(c.simple||'')?'<p>'+covChip({cov:c.cov})+'</p>':'');
+  SECS.forEach(function(s,k){if(!c[s[0]])return;h+='<details class="sec '+s[0]+'"'+(k===0||s[0]==='memo'?' open':'')+'><summary><span class="si">'+ico(s[1])+'</span>'+s[2]+ico('chev','chev')+'</summary><div class="body rt">'+md(c[s[0]],t.docs)+'</div></details>';
+    if(k===0)(DIAG[t.id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption><div class="dv" tabindex="0" role="group" aria-label="Schéma : '+esc(d.title)+'">'+d.svg+'</div></figure>';});});
+  h+='</section><section class="suite" id="finchap"><button type="button" class="lumarque'+(coursLu(t.id,i)?' on':'')+'" data-lu="'+t.id+':'+i+'" aria-pressed="'+coursLu(t.id,i)+'"><i class="bdm"></i><span>'+(coursLu(t.id,i)?'Cours lu':'Marquer ce cours comme lu')+'</span></button>'+
+    (x?'<h2>Et maintenant</h2>'+baieBtns(x,'cours'):'')+'</section><nav class="voisins" aria-label="Chapitres voisins">'+(i>0?'<a href="'+coursH(t.id,i-1)+'" data-remplace="retour"><small>Chapitre précédent</small><b>'+esc(L[i-1].h)+'</b></a>':'<a href="#t/'+t.id+'"><small>Tous les chapitres</small><b>'+esc(t.name)+'</b></a>')+(i<n-1?'<a class="apres" href="'+coursH(t.id,i+1)+'" data-remplace><small>Chapitre suivant</small><b>'+esc(L[i+1].h)+'</b></a>':'')+'</nav></div></div></article>';
+  setView(h,'Chapitre '+(i+1)+' sur '+n);var ici=$('.somm .ici');if(ici)ici.scrollIntoView({block:'nearest'});suitLecture(t.id,i);}
+// un cours est lu quand sa fin est restée à l'écran, et pas avant le temps qu'il faut pour le parcourir
+var LEC=null,LECT=null;
+function suitLecture(t,i){if(LEC)LEC.disconnect();clearTimeout(LECT);if(coursLu(t,i)||!('IntersectionObserver' in window))return;var r=curRoute(),t0=Date.now(),f=$('#finchap'),min=Math.min(25000,6000+($('.chap',V).textContent.length/110)*1000);
+  LEC=new IntersectionObserver(function(L){var v=L[L.length-1].isIntersecting;clearTimeout(LECT);if(v)LECT=setTimeout(function(){if(curRoute()===r&&!document.hidden&&!coursLu(t,i))luBascule(t,i,true);},Math.max(900,t0+min-Date.now()));},{rootMargin:'0px 0px -60px 0px'});LEC.observe(f);}
+function luBascule(t,i,v,el){var b=$('.lumarque',V);coursMarque(t,i,v,el||b);clearTimeout(LECT);if(LEC)LEC.disconnect();var B=$('.bandeau',V);if(B)B.classList.toggle('lu',v);if(b){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);$('span',b).textContent=v?'Cours lu':'Marquer ce cours comme lu';}$$('.somm .ici .bdm,.lig[data-c="'+t+':'+i+'"] .bdm',V).forEach(function(e){e.classList.toggle('lu',v);});}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[data-remplace]');if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;ev.preventDefault();voisin(a.getAttribute('href'),a.getAttribute('data-remplace')||'avant');});
+/* ---------- cartes et quiz d'une baie ---------- */
+function cartesBaie(t,c){c=c==null||c===''?-1:+c;var L=cartesDe(t,c),now=Date.now(),du=L.filter(function(x){var s=S.fc.cards[x.id];return s&&s.due<=now;}),nv=L.filter(function(x){return !S.fc.cards[x.id];}).slice(0,20),libre=!du.length&&!nv.length,q=libre?shuffle(L).slice(0,20):du.concat(nv),x=baieDe(t,c);
+  FCS={th:t,queue:q.map(function(y){return y.id;}),done:0,flip:false,libre:libre,baie:x&&x.h};if(q.length)FCS.cur=FCS.queue.shift();else FCS.end=true;}
+function quizBaie(t,c){c=c==null||c===''?-1:+c;var L=quizDe(t,c),x=baieDe(t,c);if(!L.length){QZ=null;QTH=t;return;}QZ={list:shuffle(L).slice(0,10),i:0,score:0,res:[],done:false,baie:x&&x.h};}
+function suiteBaie(h,sauf){var x=h&&baieDeH(h);return x?'<h2>Et maintenant</h2>'+baieBtns(x,sauf)+'<p><a class="lien" href="#'+x.h+'" data-baie="'+x.h+'">Revenir devant la baie</a></p>':'';}
 
 /* ================= AUJOURD'HUI : planning automatique et séance enchaînée ================= */
 // Labs du simulateur proposés par le planning (le module du labo n'est chargé qu'à l'ouverture)
@@ -15760,7 +16082,7 @@ function planInput(){var prioN={};REV.prio.forEach(function(p){prioN[p.t]=(prioN
     fcDue:fcDueCount(),fcNew:Math.min(fcNewLeft(),fcNewList('all').length),
     labs:PLAN_LABS.map(function(l){return {id:l[0],title:l[1],theme:l[2],href:'#labo/net/'+l[0],done:!!S.lab.done['net:'+l[0]]};})};}
 function todayPlan(){return Planner.plan(planInput());}
-var KIND={err:['retry',F('rouge'),'Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Flashcards'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
+var KIND={err:['retry','var(--bad)','Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Cartes'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
 function sessActive(){return S.sess&&!S.sess.over&&S.sess.day===dayKey();}
 function hm(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';}
 function vToday(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),E=examInfo(),d=Planner.daysUntil(Date.now(),E.date);
@@ -15771,7 +16093,7 @@ function vToday(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),E=examInfo(
   h+='<div class="row" style="margin-top:var(--e4)">'+(run?'<a class="btn pri big" href="#seance">Reprendre à l’étape '+(S.sess.i+1)+'</a><button type="button" class="btn ghost" id="pstop">Abandonner la séance</button>':'<button type="button" class="btn pri big" id="pgo"'+(P.steps.length?'':' disabled')+'>Commencer la séance</button>')+'</div>';
   if(!run)h+='<h2>Peu de temps ?</h2><p class="muted">Une séance courte, faisable au téléphone : elle démarre tout de suite.</p><div class="row">'+shortBtns()+'</div>';
   var hist=(S.sessHist||[]).slice(-6).reverse();
-  if(hist.length)h+='<h2>Dernières séances</h2><div class="liste">'+hist.map(function(x){return lig('',esc(new Date(x.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})).replace(/^./,function(c){return c.toUpperCase();}),x.min+' min, '+x.ok+' exercice'+(x.ok>1?'s':'')+' réussi'+(x.ok>1?'s':'')+' sur '+(x.ok+x.ko)+', '+pl(x.fc,'carte'),{fixe:1,n:noeud('plein','check'),tc:F('vert'),v:'+'+x.xp+' XP'});}).join('')+'</div>';
+  if(hist.length)h+='<h2>Dernières séances</h2><div class="liste">'+hist.map(function(x){return lig('',esc(new Date(x.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})).replace(/^./,function(c){return c.toUpperCase();}),x.min+' min, '+x.ok+' exercice'+(x.ok>1?'s':'')+' réussi'+(x.ok>1?'s':'')+' sur '+(x.ok+x.ko)+', '+pl(x.fc,'carte'),{fixe:1,n:noeud('plein','check'),tc:'var(--ok)',v:'+'+x.xp+' XP'});}).join('')+'</div>';
   setView(h+'</div>','Programme du jour');
   var pd=$('#pdur');if(pd)pd.onchange=function(){S.plan.dur=+this.value;save();vToday();};
   var pb=$('#pbts');if(pb)pb.onchange=function(){if(this.value===''||/^\d{4}-\d{2}-\d{2}$/.test(this.value)){S.plan.btsDate=this.value;save();vToday();}};
@@ -15799,7 +16121,7 @@ function vSeance(){var s=S.sess;
   if(st.kind==='err'||st.kind==='ex'){var L=(st.ids||[]).map(function(id){return EXI[id];}).filter(Boolean),k=Math.min(s.k||0,L.length-1),e=L[k];
     if(!e){sessNext();return;}
     setView(sessFil(s)+exCard(e,{duo:1,suite:'seance',note:'Exercice '+(k+1)+' sur '+L.length+' de cette étape'})+bas,'Étape '+(s.i+1)+' sur '+n,{immersif:1,dock:1});}
-  else{var g=st.kind==='flash'?[pl(st.n,'carte')+' : retourne chaque carte, puis dis si c’était facile.','Lancer les flashcards']:st.kind==='quiz'?[(st.n||10)+' questions sur les thèmes travaillés aujourd’hui.','Lancer le quiz']:['Le lab s’ouvre dans le simulateur. Quand tu as cliqué sur « Vérifier », reviens ici avec la barre « Séance en cours ».','Ouvrir le lab'];
+  else{var g=st.kind==='flash'?[pl(st.n,'carte')+' : retourne chaque carte, puis dis si c’était facile.','Lancer les cartes']:st.kind==='quiz'?[(st.n||10)+' questions sur les thèmes travaillés aujourd’hui.','Lancer le quiz']:['Le lab s’ouvre dans le simulateur. Quand tu as cliqué sur « Vérifier », reviens ici avec la barre « Séance en cours ».','Ouvrir le lab'];
     setView('<div class="etroit" style="'+tcS+'">'+sessFil(s)+tete(esc(st.title),esc(st.why))+'<p>'+g[0]+'</p>'+(st.kind==='lab'?'<a class="btn pri big" href="'+esc(st.href)+'">'+g[1]+'</a>':'<button type="button" class="btn pri big" id="sgo">'+g[1]+'</button>')+bas+'</div>','Étape '+(s.i+1)+' sur '+n,{immersif:1});}
   $('#snext').onclick=sessNext;$('#sskip').onclick=function(){S.sess.i++;S.sess.k=0;if(S.sess.i>=n){S.sess.i--;sessNext();return;}save();vSeance();window.scrollTo(0,0);};
   var go=$('#sgo');if(go)go.onclick=function(){sessLaunch(st);};}
@@ -15836,8 +16158,8 @@ function insecables(r){if(!r||!document.createTreeWalker)return;var w=document.c
 function defile(r){insecables(r);requestAnimationFrame(function(){var L=$$('.tw',r).map(function(w){var t=$('table',w),n=t&&t.rows[0]?t.rows[0].cells.length:0;return [w,w.clientWidth>0&&(w.scrollWidth>w.clientWidth+2||(n>=4&&w.clientWidth<560))];});L.forEach(function(x){if(x[1]&&!x[0].classList.contains('defile')){x[0].classList.add('defile');x[0].tabIndex=0;}});});}
 function vTrain(){var errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),q=S.quiz[S.quiz.length-1],nE=EXL.length,x=exStats(EXL);
   setView(tete('S’exercer','Ce qui fait progresser : refaire ses erreurs, et se tester sans regarder le cours.')+'<div class="liste cols">'+
-    lig('#err','Mes erreurs',errN?'À refaire jusqu’à deux réussites':'Rien à refaire pour l’instant',{tc:F('rouge'),n:noeud(errN?'':'vide'),v:errN||''})+
-    lig('#flash','Flashcards',fd?'À revoir aujourd’hui':'Répétition espacée : chaque carte revient au bon moment',{tc:F('violet'),v:fd||''})+
+    lig('#err','Mes erreurs',errN?'À refaire jusqu’à deux réussites':'Rien à refaire pour l’instant',{tc:'var(--bad)',n:noeud(errN?'':'vide'),v:errN||''})+
+    lig('#flash','Cartes',fd?'À revoir aujourd’hui':'Répétition espacée : chaque carte revient au bon moment',{tc:F('violet'),v:fd||''})+
     lig('#quiz','Quiz éclair','10 questions, réponse immédiate',{tc:F('orange'),v:q?q.s+' sur '+q.n:''})+
     lig('#cible','Révision ciblée','Un thème, un niveau, tirage au hasard',{tc:F('bleu'),v:x.att?x.att+' sur '+nE:''})+
     lig('#blancs','Sujets blancs',REV.blancs.length+' sujets complets, libres ou en conditions d’examen',{tc:F('jaune')})+
@@ -15876,36 +16198,23 @@ var SECS=[['simple','chat','En mots simples'],['exam','target','Comment c’est 
 var filt={lvl:0,st:'all'};
 function toggle(act,id,on,label){return '<label class="toggle'+(on?' on':'')+'"><input type="checkbox" data-act="'+act+'" data-t="'+id+'"'+(on?' checked':'')+'><span class="box">'+ico('check')+'</span>'+label+'</label>';}
 function vTheme(id,tab,page,chap){
-  var t=theme(id);if(!t)return vHome();var st=S.th[id]||{},x=exStats(t.exs),p=thProg(t),ch=t.fiche||[],note=(S.notes[id]||'').trim();
-  var h='<div style="'+tc(t)+'"><div class="th-t">'+tete(esc(t.name),esc(t.desc||''))+'<div class="th-p">'+bar(p/100)+'<span class="nb">'+p+' %</span><span>'+(x.att?x.good+' réussi'+(x.good>1?'s':'')+' sur '+x.n:pl(x.n,'exercice'))+'</span>'+covChip(t)+'</div>';
+  var t=theme(id);if(!t)return vHome();if(tab==='cours'&&chap!=null&&(t.fiche||[])[+chap])return vChapitre(t,+chap);var st=S.th[id]||{},x=exStats(t.exs),p=thProg(t),ch=t.fiche||[],zx=baies().filter(function(y){return y.b.t===id;})[0],note=(S.notes[id]||'').trim();
+  var h='<div style="'+tc(t)+'"><div class="th-t"><header class="bandeau'+(ch.length&&ch.every(function(_,i){return coursLu(id,i);})?' lu':'')+'">'+(zx?'<a class="bd-z" href="#reseau/'+zx.z.id+'">'+ico('retour','sm')+'<span>'+esc(zx.z.nom)+'</span><span class="bd-n">dans la salle</span></a>':'')+'<h1>'+typo(esc(t.name))+'</h1>'+(t.desc&&tab==='cours'?'<p>'+typo(esc(t.desc))+'</p>':'')+'<div class="th-p">'+bar(p/100,'var(--ok)')+'<span class="nb">'+p+' %</span><span>'+(x.att?x.good+' réussi'+(x.good>1?'s':'')+' sur '+x.n:pl(x.n,'exercice'))+'</span>'+covChip(t)+'</div></header>';
   h+='<div class="row">'+toggle('revu',id,st.revu,'Revu')+toggle('mai',id,st.mai,'Maîtrisé')+'</div></div>';
   h+='<nav class="seg" aria-label="Parties du thème" style="margin-bottom:var(--e5)">'+[['cours','','Cours'],['ex','/ex','Exercices'],['notes','/notes','Mes notes'+(note?' (1)':'')]].map(function(a){return '<a href="#t/'+id+a[1]+'" data-onglet'+(tab===a[0]?' class="on" aria-current="page"':'')+'>'+a[2]+'</a>';}).join('')+'</nav>';
   if(tab==='cours'&&(t.banner||t.tools))h+='<section class="etroit" style="margin-bottom:var(--e6)">'+(t.banner?'<div class="rt">'+md(t.banner)+'</div>':'')+(t.tools?'<div class="liste">'+t.tools.map(function(x){return modeCard(x[0],x[1],'','',x[2],x[3]);}).join('')+'</div>':'')+'</section>';
   if(tab==='notes')h+=notesPane(id);
   else if(tab==='ex')h+=exList(t.exs,page,'#t/'+id+'/ex/',true);
   else{
-    h+='<div class="cours-g"><nav class="somm" aria-label="Chapitres"><ol class="fil">'+ch.map(function(c,i){return '<li data-som="'+i+'" style="--nx:var(--l1)">'+noeud()+'<a href="#t/'+id+'/cours/1/'+i+'">'+esc(c.h)+'</a></li>';}).join('')+'</ol></nav><div class="chaps">';
-    ch.forEach(function(c,i){h+='<section class="chap" id="chap'+i+'" data-chap="'+i+'"><h2>'+noeud()+esc(c.h)+(c.cov?' '+covChip({cov:c.cov}):'')+'</h2>';
-      SECS.forEach(function(s,k){if(!c[s[0]])return;h+='<details class="sec '+s[0]+'"'+(k===0||s[0]==='memo'?' open':'')+'><summary><span class="si">'+ico(s[1])+'</span>'+s[2]+ico('chev','chev')+'</summary><div class="body rt">'+md(c[s[0]],t.docs)+'</div></details>';
-        if(k===0)(DIAG[id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption>'+d.svg+'</figure>';});});
-      h+='</section>';});
-    h+='<a class="btn pri big" href="#t/'+id+'/ex">Passer aux exercices</a></div></div>';}
+    h+='<div class="liste cols chl">'+ch.map(function(c,i){var ids=exChap(id,i),lu=coursLu(id,i);return lig(coursH(id,i),esc(c.h),(lu?'Cours lu':'À lire')+(ids.length?', '+pl(ids.length,'exercice'):''),{attr:'data-c="'+id+':'+i+'"',n:'<i class="bdm'+(lu?' lu':'')+'"></i>',v:ids.length?'<span class="leds" aria-hidden="true">'+ids.map(function(x){return '<i class="'+['non','ko','ok'][rzEtat(x)]+'"></i>';}).join('')+'</span>':''});}).join('')+'</div>';}
   setView(h+'</div>',t.name);
-  if(tab==='cours')suitLecture(id,ch.length);
 }
-// pendant la lecture : le sommaire suit, et l'accueil saura reprendre au bon chapitre
-var LEC=null;
-function suitLecture(id,n){if(LEC)LEC.disconnect();if(!('IntersectionObserver' in window)||n<2)return;var vus={};
-  LEC=new IntersectionObserver(function(L){if(!$('#chap0'))return;L.forEach(function(e){vus[e.target.getAttribute('data-chap')]=e.isIntersecting;});var k=-1;for(var i=0;i<n;i++)if(vus[i]){k=i;break;}if(k<0)return;
-    $$('[data-som]').forEach(function(l){var on=+l.getAttribute('data-som')===k;if(on&&!l.classList.contains('ici')&&l.parentNode.parentNode.scrollHeight>l.parentNode.parentNode.clientHeight)l.parentNode.parentNode.scrollTop=l.offsetTop-120;l.classList.toggle('ici',on);});
-    if(window.scrollY>40){S.last='#t/'+id+'/cours/1/'+k;save();}},{rootMargin:'-22% 0px -62% 0px'});
-  $$('.chap').forEach(function(c){LEC.observe(c);});}
 /* ================= EXERCICES ================= */
 // la dernière liste affichée : « suivant » et « précédent » la parcourent
 var LX={ids:[]};
 // une erreur sort de la liste après deux réussites
 function refaits(er){return er.n?', réussi '+Math.min(er.n,1)+' fois sur 2':'';}
-function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire'+refaits(er):''),{tc:s.last==='ko'?F('orange'):cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
+function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire'+refaits(er):''),{tc:s.last==='ko'?'var(--bad)':s.last==='ok'?'var(--ok)':cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
 function exList(list,page,base,filters){
   var L=list.filter(function(e){if(filters&&filt.lvl&&e.lvl!==filt.lvl)return false;if(!filters)return true;var s=S.ex[e.id]||{};if(filt.st==='todo'&&(s.ok||s.ko))return false;if(filt.st==='ko'&&s.last!=='ko')return false;return true;});
   var per=60,pages=Math.max(1,Math.ceil(L.length/per));page=Math.min(Math.max(1,page),pages);var h='';
@@ -15917,24 +16226,26 @@ function exList(list,page,base,filters){
   if(pages>1){h+='<nav class="pager" aria-label="Pages">';for(var i=1;i<=pages;i++)h+='<button type="button" class="'+(i===page?'on':'')+'" data-act="page" data-href="'+base+i+'"'+(i===page?' aria-current="page"':'')+' aria-label="Page '+i+'">'+i+'</button>';h+='</nav>';}
   return h;}
 // découpe une question « a) … b) … » : une station du fil et un champ de réponse par partie
-function qParts(q){q=String(q||'');
+// en maths et en anglais, les parties sont numérotées « 1. … 2. … » (num) ; ailleurs, une liste numérotée est un énoncé
+function qParts(q,num){q=String(q||'');
   // le code, les formules et les tableaux sont masqués : un « b) » n'y coupe jamais la question
   var m=q.replace(/~~~[\s\S]*?(?:~~~|$)|\[\[[\s\S]*?\]\]|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|^[ \t]*\|.*$/gm,function(x){return x.replace(/[^\n]/g,'_');}),at=[],r,x;
   for(var c=97;c<109;c++){r=new RegExp('(^|\\s)'+String.fromCharCode(c)+'\\)\\s','g');r.lastIndex=at.length?at[at.length-1]+2:0;x=r.exec(m);if(!x)break;at.push(x.index+x[1].length);}
+  var nb=at.length<2&&num;if(nb)for(at=[],c=1;c<10;c++){r=new RegExp('(^|\\s)'+c+'\\.\\s','g');r.lastIndex=at.length?at[at.length-1]+2:0;x=r.exec(m);if(!x)break;at.push(x.index+x[1].length);}
   if(at.length<2)return {lead:'',p:[{k:'',t:q}]};
-  var lead=q.slice(0,at[0]).trim(),P=at.map(function(d,k){return {k:String.fromCharCode(97+k),t:q.slice(d+2,at[k+1]).trim()};});
+  var lead=q.slice(0,at[0]).trim(),P=at.map(function(d,k){return {k:nb?String(k+1):String.fromCharCode(97+k),t:q.slice(d+2,at[k+1]).trim()};});
   // un passage en gras à cheval sur deux parties : on ne découpe pas
   if([lead].concat(P.map(function(p){return p.t;})).some(function(t){return t.split('**').length%2===0;})||P.some(function(p){return !p.t;}))return {lead:'',p:[{k:'',t:q}]};
   return {lead:lead.replace(/\s*\*\*Q\d*\.\*\*$/,''),p:P};}
 // la réponse reste un seul texte dans la progression (même format qu'avant) : « a) …\n\nb) … »
 function ansJoin(P,v){if(P.length<2)return v[0]||'';return v.some(function(x){return x.trim();})?P.map(function(p,i){return p.k+') '+(v[i]||'');}).join('\n\n'):'';}
-function ansSplit(P,a){a=String(a||'');var out=P.map(function(){return '';}),k=0;if(P.length<2||!/^a\)/.test(a)){out[0]=a;return out;}
+function ansSplit(P,a){a=String(a||'');var out=P.map(function(){return '';}),k=0;if(P.length<2||a.slice(0,2)!==P[0].k+')'){out[0]=a;return out;}
   a=a.slice(2).replace(/^ /,'');for(var i=1;i<P.length;i++){var m=a.match(new RegExp('(?:^|\\n\\n?)'+P[i].k+'\\) ?'));if(!m)continue;out[k]=a.slice(0,m.index);a=a.slice(m.index+m[0].length);k=i;}out[k]=a;return out;}
 function dockHTML(e,etat,o){
   if(etat==='sol')return '<button type="button" class="btn" data-act="ko">À refaire</button><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button>';
   if(etat==='note')return o&&o.suite?(RZX===e.id?'<button type="button" class="btn'+(o.suite==='fin'?' pri':'')+'" data-rz="voyant">Voir son voyant</button>':'')+(RZX===e.id&&o.suite==='fin'?'':'<button type="button" class="btn pri" data-act="next">'+(o.suite==='fin'?'Retour à la liste':'Exercice suivant')+'</button>'):'';
   return '<button type="button" class="btn" data-act="coach" aria-expanded="false">Je ne comprends pas</button><button type="button" class="btn pri" data-act="sol">Correction</button>';}
-function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
+function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q,t.ep),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
   var h='<article class="ex'+(o.duo?' duo':'')+'" id="x-'+e.id+'" data-id="'+e.id+'" data-suite="'+(o.suite||'')+'" style="'+tc(t)+'"><div class="eg">'+(o.duo?'<h1>'+esc(e.title)+'</h1>':'<h2 class="et">'+esc(e.title)+'</h2>')+
     '<div class="eh">'+lvlChip(e.lvl)+'<span>'+pl(e.pts,'point')+'</span>'+(s.last==='ok'?'<span class="chip ok">'+ico('check')+'Réussi</span>':'')+(er?'<span class="chip ko">À refaire'+refaits(er)+'</span>':'')+(o.note?'<span>'+o.note+'</span>':'')+'<span class="id">'+e.id+'</span></div>'+
     '<div class="en rt">'+(e.ctx?md(e.ctx,e.docs):'')+(Q.lead?md(Q.lead,e.docs):'')+'</div></div><div class="ed">';
@@ -15954,9 +16265,9 @@ function coachHTML(e,n){var L=coachSteps(e),h='<div class="reveal hint coach'+(n
   L.slice(0,n).forEach(function(s){h+='<section class="co-s"><h4>'+s[0]+'</h4><div class="rt">'+s[1]+'</div></section>';});
   return h+'<div class="row">'+(n<L.length?'<button type="button" class="btn pri" data-act="coachnext" data-n="'+(n+1)+'">Toujours bloqué ? Étape suivante</button>':'<span class="muted">C’était la dernière aide. Écris une réponse, même incomplète, avant d’ouvrir la correction.</span>')+'</div></div>';}
 function solHTML(e){return '<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction</div><div class="rt">'+md(e.sol,e.docs)+'</div><p class="muted small" style="margin:var(--e3) 0 0">Barème indicatif : '+pl(e.pts,'point')+'. Compare avec ta réponse, puis note-toi.</p></div>';}
-function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{},L=LX.ids.indexOf(id)>=0?LX.ids:e.blanc?(blancOf(e.blanc)||{qs:[]}).qs.map(function(x){return x.id;}):(t.exs||[]).map(function(x){return x.id;}),i=L.indexOf(id);
+function vOne(id){var e=EXI[id],bx;if(!e)return vHome();var t=theme(e.t)||{},L=LX.ids.indexOf(id)>=0?LX.ids:e.blanc?(blancOf(e.blanc)||{qs:[]}).qs.map(function(x){return x.id;}):(bx=baieDe(e.t,0,id))?bx.b.ex.slice():(t.exs||[]).map(function(x){return x.id;}),i=L.indexOf(id);bx=bx||baieDe(e.t,0,id);
   LX.ids=L;var pr=L[i-1],nx=L[i+1];
-  setView(exCard(e,{duo:1,suite:nx?'liste':'fin'})+(L.length>1?'<nav class="row" aria-label="Exercices voisins" style="margin-top:var(--e5)">'+(pr?'<button type="button" class="btn ghost" data-voisin="'+pr+'" data-sens="retour">Précédent</button>':'')+'<span class="sp"></span>'+(nx?'<button type="button" class="btn ghost" data-voisin="'+nx+'">Suivant</button>':'')+'</nav>':''),L.length>1?'Exercice '+(i+1)+' sur '+L.length:e.title,{immersif:1,dock:1});}
+  setView((bx?bandeau(bx,{ici:id}):'')+exCard(e,{duo:1,suite:nx?'liste':'fin'})+(L.length>1?'<nav class="row" aria-label="Exercices voisins" style="margin-top:var(--e5)">'+(pr?'<button type="button" class="btn ghost" data-voisin="'+pr+'" data-sens="retour">Précédent</button>':'')+'<span class="sp"></span>'+(nx?'<button type="button" class="btn ghost" data-voisin="'+nx+'">Suivant</button>':'')+'</nav>':''),L.length>1?'Exercice '+(i+1)+' sur '+L.length:e.title,{immersif:1,dock:1});}
 
 function exSuite(card){var m=card.getAttribute('data-suite'),id=card.getAttribute('data-id'),i=LX.ids.indexOf(id);
   if(m==='cible')nextCible();else if(m==='seance'){var s=S.sess,st=s.plan.steps[s.i];s.k=(s.k||0)+1;if(s.k>=(st.ids||[]).length)sessNext();else{save();anime(vSeance);}}
@@ -16008,7 +16319,7 @@ function qkBody(sec,q){var hit=function(types){if(!q)return null;return QK.find(
   if(G.length)h+='<dl class="qk-g">'+G.map(function(s){return '<div><dt>'+esc(s[0])+'</dt><dd><b>'+esc(s[1])+'</b><p>'+esc(s[2])+'</p></dd></div>';}).join('')+'</dl>';
   if(M.length)h+='<h2>Mots d’anglais</h2>'+qkTable(['Anglais','Français','Exemple'],M.map(function(m){return ['<b lang="en">'+esc(m.en)+'</b>',esc(m.fr),'<i lang="en">'+esc(m.ex||'')+'</i>'];}));
   return h||qkNone(q);}
-var QPH={calc:'192.168.10.77/26, 0xCA, port 443, vlan…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
+var QPH={calc:'192.168.10.77/26, port 443…',masques:'26 ou 255.255.255.192',ports:'ssh, 1883, 404…',commandes:'vlan, droits, sauvegarder…',formules:'antenne, courant, filtre…',glossaire:'VLAN, throughput, débit…'};
 function vOutils(sec,q){if(!QK)return vHome();if(!QKS.some(function(x){return x[0]===sec;})){sec='calc';q='';}
   var fid=sec==='formules'&&QK.REF.FORMULAS.filter(function(f){return f.id===q;})[0];
   setView('<div class="etroit">'+tete('Outils rapides','Tape ce que tu cherches : adresse, nombre, port, commande, formule, sigle ou mot d’anglais.')+
@@ -16046,7 +16357,7 @@ function snip(r,q){var w=terms(q)[0]||'',i=r.n.indexOf(w),s=Math.max(0,i-50),d=s
   return esc((s>0?'…':'')+txt.slice(0,140)+(txt.length>140?'…':''));}
 var sIdx=-1;
 // écrans de l'appli trouvés par leur nom, pour aller partout depuis Ctrl+K
-var LIEUX=[['home','Aujourd’hui','accueil'],['today','Programme du jour','seance planning'],['mesepreuves','Mes épreuves','date convocation salle examen compte a rebours'],['err','Mes erreurs','refaire rates'],['flash','Flashcards','cartes memoire revision espacee'],['quiz','Quiz éclair','qcm'],['cible','Révision ciblée','hasard'],['blancs','Sujets blancs','examen annale'],['pomo','Pomodoro','minuteur concentration'],['labo','Labo','tp pratique'],['labo/net','Simulateur réseau','packet tracer cisco topologie'],['labo/capture','Analyse de trames','wireshark capture'],['labo/terminal','Terminal Linux','bash shell'],['labo/code/ex','Exercices de code','python sql c++'],['ep/u3/sujet','Sujet d’oral de maths','u3'],['ep/cge/chrono','Chrono de CGE','francais'],['ep/u3/ecrit','Chrono de l’écrit de maths','u3'],['outils','Outils rapides','calculatrice masque port'],['stats','Progression','statistiques'],['badges','Niveau et badges','xp serie'],['notes','Mes notes','carnet'],['prio','Priorités','points faibles'],['compte','Compte et synchronisation','connexion google github'],['settings','Réglages','parametres theme sombre clair taille texte mise a jour'],['save','Sauvegarde','exporter importer'],['confidentialite','Confidentialité','rgpd donnees'],['themes','Cours','themes chapitres']];
+var LIEUX=[['home','Aujourd’hui','accueil'],['today','Programme du jour','seance planning'],['mesepreuves','Mes épreuves','date convocation salle examen compte a rebours'],['err','Mes erreurs','refaire rates'],['flash','Cartes','cartes memoire revision espacee'],['quiz','Quiz éclair','qcm'],['cible','Révision ciblée','hasard'],['blancs','Sujets blancs','examen annale'],['pomo','Pomodoro','minuteur concentration'],['labo','Labo','tp pratique'],['labo/net','Simulateur réseau','packet tracer cisco topologie'],['labo/capture','Analyse de trames','wireshark capture'],['labo/terminal','Terminal Linux','bash shell'],['labo/code/ex','Exercices de code','python sql c++'],['ep/u3/sujet','Sujet d’oral de maths','u3'],['ep/cge/chrono','Chrono de CGE','francais'],['ep/u3/ecrit','Chrono de l’écrit de maths','u3'],['outils','Outils rapides','calculatrice masque port'],['stats','Progression','statistiques'],['badges','Niveau et badges','xp serie'],['notes','Mes notes','carnet'],['prio','Priorités','points faibles'],['compte','Compte et synchronisation','connexion google github'],['settings','Réglages','parametres theme sombre clair taille texte mise a jour'],['save','Sauvegarde','exporter importer'],['confidentialite','Confidentialité','rgpd donnees'],['themes','Cours','themes chapitres']];
 function lieux(q){var w=terms(q);if(!w.length)return [];return LIEUX.concat(TH.concat(EPT).map(function(t){return ['t/'+t.id,t.name,t.abbr||'',t];}),EPS.map(function(e){return ['ep/'+e.id,e.name,e.short,e];})).filter(function(l){var n=norm(l[1]+' '+l[2]);return w.every(function(x){return (' '+n).indexOf(' '+x)>=0||(x.length>3&&n.indexOf(x)>=0);});}).slice(0,4);}
 function doSearch(){var q=$('#q').value.trim(),box=$('#sres');
   if(q.length<2){var R=reprise();box.innerHTML=(R?'<h6>Reprendre</h6><a class="it" href="'+esc(R.h)+'" style="--tc:'+R.c+'">'+noeud()+'<span><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></span></a>':'')+(QK?'<h6>Une réponse en 10 secondes</h6>'+qkChips(QEX):'')+'<h6>Aller à</h6>'+['today','err','flash','labo','mesepreuves'].map(function(r){return lieuIt(LIEUX.filter(function(l){return l[0]===r;})[0]);}).join('');sIdx=-1;return;}
@@ -16117,17 +16428,18 @@ var QZ=null,QTH='all';
 function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse(),fini=QZ&&QZ.done,pc=fini?Math.round(100*QZ.score/QZ.list.length):0;
     var h='<div class="etroit">';
-    if(fini)h+=qFil()+'<div class="note" id="qnote"><b>'+QZ.score+'</b><span>sur '+QZ.list.length+'</span></div><p class="lead">'+(pc>=90?'Excellent, c’est acquis.':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'C’est moyen : relis les explications des questions ratées.':'Relis les fiches des thèmes ratés, puis recommence.')+'</p>'+
-      (QZ.res.some(function(r){return !r;})?'<h2>À revoir</h2><div class="liste">'+QZ.list.map(function(q,i){if(QZ.res[i])return '';var t=theme(q[0])||{};return lig('#t/'+q[0],inl(q[1]),'<b>'+inl(q[2][q[3]])+'</b>',{tc:cable(t.color),cls:'qz-r'});}).join('')+'</div>':'');
+    if(fini)h+=qFil()+'<div class="note" id="qnote"><b>'+QZ.score+'</b><span>sur '+QZ.list.length+'</span></div><p class="lead">'+(pc>=90?'Excellent, c’est acquis.':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'C’est moyen : relis les explications des questions ratées.':(QZ.baie?'Relis le cours, puis recommence.':'Relis les cours des thèmes ratés, puis recommence.'))+'</p>'+
+      (QZ.res.some(function(r){return !r;})?'<h2>À revoir</h2><div class="liste">'+QZ.list.map(function(q,i){if(QZ.res[i])return '';var t=theme(q[0])||{};return lig(chapQuiz(q),inl(q[1]),'<b>'+inl(q[2][q[3]])+'</b>',{tc:cable(t.color),cls:'qz-r'});}).join('')+'</div>':'');
     else h+=tete('Quiz éclair','Dix questions au hasard parmi '+REV.quiz.length+'. Tu vois la réponse et son explication tout de suite.');
-    h+='<div class="row" style="margin:var(--e5) 0">'+(fini&&QZ.sess?sessBackBtn():'')+'<label class="champ" style="flex:1 1 240px">Sur quoi ?<select class="inp" id="qth">'+thOptions(QTH||'all','Tout le programme E4')+'</select></label><button type="button" class="btn '+(fini&&QZ.sess?'':'pri ')+'big" id="qgo" style="align-self:end">'+(fini?'Nouveau quiz':'Commencer')+'</button></div>';
-    if(hist.length)h+='<h2>Derniers scores</h2><div>'+hist.map(function(q){return '<div class="statrow"><span class="muted">'+quand(q.d)+'</span>'+bar(q.s/q.n,F(q.s/q.n>=.7?'vert':q.s/q.n>=.5?'jaune':'rouge'))+'<b class="nb">'+q.s+' sur '+q.n+'</b></div>'}).join('')+'</div>';
+    if(fini&&QZ.baie)h+=suiteBaie(QZ.baie,'quiz')+'<h2>Un autre quiz</h2>';
+    h+='<div class="row" style="margin:var(--e5) 0">'+(fini&&QZ.sess?sessBackBtn():'')+'<label class="champ" style="flex:1 1 240px">Sur quoi ?<select class="inp" id="qth">'+thOptions(QTH||'all','Tout le programme E4')+'</select></label><button type="button" class="btn '+(fini&&(QZ.sess||QZ.baie)?'':'pri ')+'big" id="qgo" style="align-self:end">'+(fini?'Nouveau quiz':'Commencer')+'</button></div>';
+    if(hist.length)h+='<h2>Derniers scores</h2><div>'+hist.map(function(q){return '<div class="statrow"><span class="muted">'+quand(q.d)+'</span>'+bar(q.s/q.n,q.s/q.n>=.7?'var(--ok)':q.s/q.n>=.5?'var(--amber)':'var(--bad)')+'<b class="nb">'+q.s+' sur '+q.n+'</b></div>'}).join('')+'</div>';
     setView(h+'</div>','Quiz éclair');
     if(fini&&!QZ.celebrated){QZ.celebrated=true;var nb=$('#qnote b');UI.monte(nb,QZ.score);if(QZ.score>=.7*QZ.list.length)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],80)},500);}
     $('#qgo').onclick=function(){var th=$('#qth').value,pool=REV.quiz.filter(function(q){return thSel(th,q[0])});QTH=th;if(!pool.length){toast('Pas de questions pour ce thème');return;}QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false};anime(vQuiz);};
     return;}
   var q=QZ.list[QZ.i],t=theme(q[0])||{},order=shuffle(q[2].map(function(o,i){return i}));
-  setView('<div class="quiz etroit" style="'+tc(t)+'">'+qFil()+'<h1>'+inl(q[1])+'</h1><div role="group" aria-label="Réponses">'+order.map(function(i,k){return '<button type="button" class="opt" data-act="qopt" data-i="'+i+'"><span class="k">'+'ABCD'[k]+'</span><span>'+inl(q[2][i])+'</span></button>'}).join('')+'</div><div id="qex" aria-live="polite"></div></div>',t.name||'Quiz éclair',{immersif:1,retour:function(){QZ=null;anime(vQuiz,'retour');}});}
+  setView((QZ.baie?bandeau(baieDeH(QZ.baie),{ids:[]}):'')+'<div class="quiz etroit" style="'+tc(t)+'">'+qFil()+'<h1>'+inl(q[1])+'</h1><div role="group" aria-label="Réponses">'+order.map(function(i,k){return '<button type="button" class="opt" data-act="qopt" data-i="'+i+'"><span class="k">'+'ABCD'[k]+'</span><span>'+inl(q[2][i])+'</span></button>'}).join('')+'</div><div id="qex" aria-live="polite"></div></div>',t.name||'Quiz éclair',{immersif:1,retour:QZ.baie?null:function(){QZ=null;anime(vQuiz,'retour');}});}
 
 function qFil(){return '<div class="qfil" role="img" aria-label="Question '+Math.min(QZ.i+1,QZ.list.length)+' sur '+QZ.list.length+'">'+QZ.list.map(function(x,i){return '<i class="'+(i<QZ.i||QZ.done?(QZ.res[i]?'ok':'ko'):i===QZ.i?'cur':'')+'" style="'+tc(theme(x[0]))+'"></i>'}).join('')+'</div>';}
 /* ================= MES ERREURS / STATS / SAUVEGARDE ================= */
@@ -16182,7 +16494,7 @@ function sayBtn(text,label){if(!canSpeak())return '';return '<button type="butto
 function epCard(e){var p=epProg(e.id),n=epThemes(e.id).length;return lig('#ep/'+e.id,esc(e.name),esc(e.short)+', '+pl(n,'chapitre'),{tc:cable(e.color),n:station(p),v:p?p+' %':''});}
 function vEp(p){
   var id=p[0],e=epOf(id);
-  if(!e){setView(tete('Les autres épreuves','L’E4 n’est qu’une partie du BTS. Ici, le même format : cours en mots simples, pièges, exercices corrigés et flashcards.')+'<div class="liste cols">'+EPS.map(epCard).join('')+'</div><p class="muted small">Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
+  if(!e){setView(tete('Les autres épreuves','L’E4 n’est qu’une partie du BTS. Ici, le même format : cours en mots simples, pièges, exercices corrigés et cartes.')+'<div class="liste cols">'+EPS.map(epCard).join('')+'</div><p class="muted small">Modalités (ponctuel ou CCF, durées, coefficients) : vérifie-les sur ta convocation et auprès de ton établissement, elles dépendent de ton statut.</p>','Autres épreuves');return;}
   if(p[1]==='gen')return vGen(e,p[2]);
   if(p[1]==='vocab')return vVocab(e,p[2]);
   if(p[1]==='grille')return vGrille(e,id==='u3'?'moral':'oral');
@@ -16232,7 +16544,7 @@ function vVocab(e,th){var L=REV.vocab||[];var ths=epThemes(e.id).filter(function
   var h=tete('Lexique d’anglais',L.length+' mots et expressions techniques, avec leur prononciation, hors connexion.');
   if(!canSpeak())h+='<div class="call warn"><p>La synthèse vocale n’est pas disponible sur ce navigateur : le lexique reste consultable.</p></div>';
   else if(!enVoice())h+='<div class="call warn"><p>Aucune voix anglaise trouvée : la lecture utilisera la voix par défaut. Sous Windows, ouvre Paramètres, Heure et langue, Voix, puis ajoute une voix anglaise.</p></div>';
-  h+='<div class="row" style="margin:var(--e4) 0"><select class="inp" id="vth" aria-label="Thème du lexique"><option value="all">Tous les thèmes ('+L.length+')</option>'+ths.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><input class="inp" id="vq" placeholder="Filtrer" aria-label="Filtrer le lexique" style="flex:1 1 140px"><a class="btn pri" href="#flash" data-act="vflash" data-th="'+(th==='all'?'ep:'+e.id:th)+'">Réviser en flashcards</a></div>';
+  h+='<div class="row" style="margin:var(--e4) 0"><select class="inp" id="vth" aria-label="Thème du lexique"><option value="all">Tous les thèmes ('+L.length+')</option>'+ths.map(function(t){return '<option value="'+t.id+'"'+(t.id===th?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select><input class="inp" id="vq" placeholder="Filtrer" aria-label="Filtrer le lexique" style="flex:1 1 140px"><a class="btn pri" href="#flash" data-act="vflash" data-th="'+(th==='all'?'ep:'+e.id:th)+'">Réviser en cartes</a></div>';
   h+='<table class="vocab"><thead><tr><th>Anglais</th><th>Français</th><th>Exemple</th><th><span class="sr">Écouter</span></th></tr></thead><tbody>'+list.map(function(v){return '<tr data-v="'+esc((v[1]+' '+v[2]).toLowerCase())+'"><td><b lang="en">'+esc(v[1])+'</b></td><td>'+esc(v[2])+'</td><td class="muted small" lang="en">'+esc(v[3]||'')+'</td><td>'+sayBtn(v[1]+(v[3]?'. '+v[3]:''),'')+'</td></tr>'}).join('')+'</tbody></table>';
   setView(h,'Lexique d’anglais');
   $('#vth').onchange=function(){voisin('#ep/'+e.id+'/vocab/'+this.value,'plat');};
@@ -16425,10 +16737,10 @@ function actes(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INP
   else if(act==='sol'&&e){var ss=$('.slot-s',card);if(!ss.innerHTML){$('.slot-c',card).innerHTML='';ss.innerHTML=solHTML(e);defile(ss);ex(id).s=1;save();$('.dock',card).innerHTML=dockHTML(e,'sol');}ss.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}
   else if((act==='ok'||act==='ko')&&e){var s=ex(id),msg='';s[act]=(s[act]||0)+1;s.last=act;
     if(sessActive()&&curRoute()==='seance'){S.sess.log[act]=(S.sess.log[act]||0)+1;}
-    if(act==='ko'){S.err[id]={n:0,d:Date.now()};msg='Il t’attend dans « Mes erreurs ».';addXP(2,b);}
+    if(act==='ko'){S.err[id]={n:0,d:Date.now()};msg='Il t’attend dans « Mes erreurs ».'+(function(x){return x&&coursCle(x.b)?' <a class="lien" href="'+coursH(x.b.t,x.b.chap)+'">Relire le cours</a>':'';})(e.blanc?null:baieDe(e.t,0,id));addXP(2,b);}
     else{addXP(s.ok===1?[0,10,20,30][e.lvl]:3,b);if(S.err[id]){S.err[id].n=(S.err[id].n||0)+1;if(S.err[id].n>=2){delete S.err[id];S.g.errOut++;if(sessActive())S.sess.log.errOut=(S.sess.log.errOut||0)+1;msg='Il sort de « Mes erreurs ».';}else msg='Encore une réussite et il sort de « Mes erreurs ».';}}
     save();var sv=$('.slot-v',card);sv.innerHTML=verdict(act==='ok',act==='ok'?'Réussi':'Noté, à refaire',msg);eclate(sv,act==='ok');
-    $('.dock',card).innerHTML=dockHTML(e,'note',{suite:card.getAttribute('data-suite')});sv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});var bs=$('.dock .btn',card);if(bs)bs.focus({preventScroll:true});renderNav();}
+    $$('[data-voisin]:not([data-sens])',V).forEach(function(n){n.hidden=true;});$('.dock',card).innerHTML=dockHTML(e,'note',{suite:card.getAttribute('data-suite')});sv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});var bs=$('.dock .btn',card);if(bs)bs.focus({preventScroll:true});renderNav();}
   else if(act==='next'){if(card)exSuite(card);else nextCible();}
   else if(act==='page'){location.hash=b.getAttribute('data-href');}
   else if(act==='flvl'){filt.lvl=+b.getAttribute('data-v');rafraichit();}
@@ -16491,7 +16803,7 @@ V.addEventListener('toggle',function(ev){if(ev.target.classList&&ev.target.class
 V.addEventListener('click',actes);
 function vConfid(){var h='<div class="etroit">'+tete('Confidentialité','En mots simples : ce que l’appli garde sur toi, où, pourquoi, combien de temps, et comment tout récupérer ou tout effacer.')+
   '<div class="rt">'+md(R`## Sans compte (par défaut)
-- Ta progression (exercices, flashcards, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
+- Ta progression (exercices, cartes, notes, réglages, labos, planning d’examen) est enregistrée **uniquement dans ton navigateur ou dans l’appli Windows**, sur ton appareil.
 - Rien n’est envoyé sur Internet. Personne d’autre que toi n’y a accès.
 - Ces données restent sur ton appareil tant que tu ne les effaces pas.
 - Pour tout effacer : Moi, puis Sauvegarde, puis « Tout effacer » (ou efface les données du site dans ton navigateur, ou désinstalle l’appli Windows).
@@ -16523,7 +16835,7 @@ function empile(r){$$('table',r).forEach(function(t){var c=$$('thead th',t).map(
 /* ================= événements ================= */
 var aT=null;V.addEventListener('input',function(ev){var b=ev.target;if(b.getAttribute('data-act')!=='ans')return;var card=b.closest('.ex'),id=card.getAttribute('data-id'),L=$$('.ans',card),li=b.closest('.et-s'),on=!!b.value.trim();
   li.classList.toggle('fait',on);$('.noeud',li).classList.toggle('plein',on);
-  var Q=qParts(EXI[id].q).p,v=L.map(function(x){return x.value;});clearTimeout(aT);aT=setTimeout(function(){ex(id).a=ansJoin(Q,v);save();},300);});
+  var Q=qParts(EXI[id].q,(theme(EXI[id].t)||{}).ep).p,v=L.map(function(x){return x.value;});clearTimeout(aT);aT=setTimeout(function(){ex(id).a=ansJoin(Q,v);save();},300);});
 V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('data-act');
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
@@ -16564,8 +16876,8 @@ var BADGES=[
  ['quiz10','Sans faute','Un quiz éclair à 10/10','star',function(b){return b.perfect>=1}],
  ['exam1','Premier examen','Terminer un sujet en mode examen','paper',function(b){return b.exams>=1}],
  ['exam14','Mention bien','Obtenir 14/20 ou plus en mode examen','trophy',function(b){return b.best>=14}],
- ['fc50','Mémoire vive','50 flashcards révisées','cards',function(b){return b.fc>=50}],
- ['fc200','Mémoire d’éléphant','200 flashcards révisées','cards',function(b){return b.fc>=200}],
+ ['fc50','Mémoire vive','50 cartes révisées','cards',function(b){return b.fc>=50}],
+ ['fc200','Mémoire d’éléphant','200 cartes révisées','cards',function(b){return b.fc>=200}],
  ['pomo4','Concentration','4 pomodoros terminés','clock',function(b){return b.pomo>=4}],
  ['err10','Ardoise propre','Sortir 10 exercices de « Mes erreurs »','retry',function(b){return b.errOut>=10}],
  ['revu','Tour complet','Marquer les '+TH.length+' thèmes « Revu »','grid',function(b){return b.revu>=TH.length}],
@@ -16592,7 +16904,7 @@ function vBadges(){var L=lvlInfo(S.g.xp),st=streak(),td=todayXP(),cs=['bleu','or
   BADGES.slice().sort(function(a,b){return (S.g.badges[b[0]]?1:0)-(S.g.badges[a[0]]?1:0);}).forEach(function(x,i){var got=S.g.badges[x[0]];h+='<div class="badge'+(got?' got':'')+'" style="--tc:'+F(cs[i%cs.length])+'"><span class="bico">'+ico(x[3])+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small><em>'+(got?'Le '+new Date(got).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'Pas encore')+'</em></div>';});
   h+='</div><h2>Les 28 derniers jours</h2><div class="heat">';
   var d=new Date();d.setDate(d.getDate()-27);for(var i=0;i<28;i++){var k=dayKey(d),v=S.g.days[k]||0,lv=v===0?0:v<S.g.goal/2?1:v<S.g.goal?2:3;h+='<span class="hc l'+lv+'" title="'+d.toLocaleDateString('fr-FR')+' : '+v+' XP"></span>';d.setDate(d.getDate()+1);}
-  h+='</div><p class="muted small">Un point par jour : plus il est vif, plus tu as révisé.</p><details class="sec" style="margin-top:var(--e5)"><summary><span>Comment gagner de l’XP</span>'+ico('chev','chev')+'</summary><div class="body"><ul class="xprules"><li>Exercice réussi : <b>10, 20 ou 30</b> selon le niveau, 3 si tu l’avais déjà réussi</li><li>Exercice raté : <b>2</b>, l’effort compte</li><li>Bonne réponse au quiz : <b>5</b>, quiz terminé : <b>10</b></li><li>Flashcard : <b>3 à 5</b></li><li>Pomodoro terminé : <b>15</b></li><li>Mode examen : <b>50, plus 5 fois la note</b></li><li>Thème revu : <b>20</b>, maîtrisé : <b>50</b></li></ul></div></details>';
+  h+='</div><p class="muted small">Un point par jour : plus il est vif, plus tu as révisé.</p><details class="sec" style="margin-top:var(--e5)"><summary><span>Comment gagner de l’XP</span>'+ico('chev','chev')+'</summary><div class="body"><ul class="xprules"><li>Exercice réussi : <b>10, 20 ou 30</b> selon le niveau, 3 si tu l’avais déjà réussi</li><li>Exercice raté : <b>2</b>, l’effort compte</li><li>Bonne réponse au quiz : <b>5</b>, quiz terminé : <b>10</b></li><li>Carte : <b>3 à 5</b></li><li>Pomodoro terminé : <b>15</b></li><li>Mode examen : <b>50, plus 5 fois la note</b></li><li>Thème revu : <b>20</b>, maîtrisé : <b>50</b></li></ul></div></details>';
   setView(h,'Niveau et badges');}
 
 /* ================= FLASHCARDS (répétition espacée) ================= */
@@ -16617,22 +16929,25 @@ function fcPreview(id,r){var s=S.fc.cards[id]||{r:0,i:0,e:2.5};if(r===1)return '
 var FCS=null;
 function vFlash(){
   if(FCS&&FCS.queue&&FCS.cur){return fcPaint();}
+  if(FCS&&FCS.baie&&FCS.end){setView('<div class="etroit">'+tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. '+(FCS.libre?'Tu les connaissais déjà : leur prochain passage ne change pas.':'Les suivantes reviendront au bon moment, toutes seules.'))+suiteBaie(FCS.baie,'cartes')+'</div>','Cartes');return;}
   var th=(FCS&&FCS.th)||'all',due=fcDueList(th).length,nw=Math.min(fcNewLeft(),fcNewList(th).length),fin=FCS&&FCS.end,h='<div class="etroit" style="--tc:'+F('violet')+'">';
-  h+=fin?tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. Les suivantes reviendront au bon moment, toutes seules.')+(FCS.sess?'<div class="row" style="margin-bottom:var(--e5)">'+sessBackBtn()+'</div>':''):tete('Flashcards','Une carte ratée revient dans 10 minutes. Une carte réussie revient de plus en plus tard : 1 jour, 3 jours, une semaine…');
+  h+=fin?tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. Les suivantes reviendront au bon moment, toutes seules.')+(FCS.sess?'<div class="row" style="margin-bottom:var(--e5)">'+sessBackBtn()+'</div>':''):tete('Cartes','Une carte ratée revient dans 10 minutes. Une carte réussie revient de plus en plus tard : 1 jour, 3 jours, une semaine…');
   h+=nombres([[due,'à revoir maintenant'],[nw,'nouvelles aujourd’hui'],[Object.keys(S.fc.cards).length+'<small>sur '+FC.length+'</small>','déjà vues']]);
   h+='<button type="button" class="btn '+(fin&&FCS.sess?'':'pri ')+'big" id="fgo"'+(due+nw?'':' disabled')+'>'+(due+nw?'Réviser '+pl(due+nw,'carte'):'Rien à réviser pour l’instant')+'</button>';
   h+='<div class="mepform" style="margin-top:var(--e6)"><label class="champ mewide">Sur quoi ?<select class="inp" id="fth">'+thOptions(th,'Tous les thèmes de l’E4')+'</select></label><label class="champ mewide">Nouvelles cartes par jour<select class="inp" id="fnew">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label></div></div>';
-  setView(h,'Flashcards');
+  setView(h,'Cartes');
   $('#fth').onchange=function(){FCS={th:this.value};vFlash();};
   $('#fnew').onchange=function(){S.fc.newPerDay=+this.value;save();vFlash();};
   $('#fgo').onclick=function(){var th2=$('#fth').value,q=fcDueList(th2).map(function(c){return c.id}).concat(shuffle(fcNewList(th2)).slice(0,fcNewLeft()).map(function(c){return c.id}));FCS={th:th2,queue:q,done:0,total:q.length};FCS.cur=FCS.queue.shift();FCS.flip=false;anime(vFlash);};}
 var FCB=null,FCN=0,FCT=['#f','Encore','Difficile','Bien','Facile'];
-function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;if(curRoute()==='flash')anime(vFlash);return;}FCS.cur=FCS.queue.shift();FCS.flip=false;if(curRoute()==='flash')fcPaint();}
+// la page des cartes : #flash, ou #flash/<thème>/<chapitre> quand on vient d'une baie
+function surCartes(){return /^flash(\/|$)/.test(curRoute());}
+function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;if(surCartes())anime(vFlash);return;}FCS.cur=FCS.queue.shift();FCS.flip=false;if(surCartes())fcPaint();}
 function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},tot=FCS.done+FCS.queue.length+1,s=S.fc.cards[c.id],L=c.b.split('\n'),r1=L[0].replace(/\*\*/g,''),gros=L[0].length<46&&!/~~~|\||\\[([]|\[\[|^\s*([-•]|\d+[.)]) /.test(L[0]),reste=gros?L.slice(1).join('\n'):'';
-  var h='<div class="carte" style="'+tc(t)+'"><div class="scene"><div class="fc'+(FCS.flip?' flip':'')+'" tabindex="0" role="button" aria-pressed="'+!!FCS.flip+'" aria-label="Carte : toucher pour voir la réponse"><div class="fc-in"><div class="fc-face front"'+(FCS.flip?' aria-hidden="true"':'')+'><div class="fc-q rt'+(plain(c.f).length>90?' long':'')+'"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="fc-tip"><span>'+esc(t.name||'')+(s?'':', nouvelle')+'</span><span class="sp"></span>'+(c.sf?sayBtn(c.sf,''):'')+'</div></div>'+
+  var h='<h1 class="sr">Cartes</h1>'+(FCS.baie?bandeau(baieDeH(FCS.baie),{ids:[]}):'')+'<div class="carte" style="'+tc(t)+'"><div class="scene"><div class="fc'+(FCS.flip?' flip':'')+'" tabindex="0" role="button" aria-pressed="'+!!FCS.flip+'" aria-label="Carte : toucher pour voir la réponse"><div class="fc-in"><div class="fc-face front"'+(FCS.flip?' aria-hidden="true"':'')+'><div class="fc-q rt'+(plain(c.f).length>90?' long':'')+'"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="fc-tip"><span>'+esc(t.name||'')+(s?'':', nouvelle')+'</span><span class="sp"></span>'+(c.sf?sayBtn(c.sf,''):'')+'</div></div>'+
     '<div class="fc-face back"'+(FCS.flip?'':' aria-hidden="true"')+'><div class="fc-rq rt">'+md(c.f.split('\n')[0].replace(/\*\*/g,''))+'</div><div class="rt fc-a"'+(c.sb?' lang="en"':'')+'>'+(gros?'<div class="fc-a gros">'+inl(r1)+'</div>'+md(reste):md(c.b))+'</div><div class="fc-tip"><span>'+esc(t.name||'')+'</span><span class="sp"></span>'+(c.sb?sayBtn(c.sb,''):'')+'</div></div></div></div></div>';
-  h+='<div class="quand'+(FCS.flip?' on':'')+'"><p>'+(FCS.flip?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte')+'</p><div>'+[1,2,3,4].map(function(r){return '<button type="button" data-act="fcrate" data-v="'+r+'"'+(FCS.flip?'':' tabindex="-1" aria-hidden="true"')+'>'+noeud()+'<b>'+FCT[r]+'</b><small>'+fcPreview(c.id,r)+'</small></button>'}).join('')+'</div></div></div>';
-  setView(h,(FCS.done+1)+' sur '+tot,{immersif:1,retour:function(){var d=FCS.done;if(d){FCS.cur=null;FCS.end=true;FCS.queue=null;}else FCS={th:FCS.th};anime(vFlash,'retour');}});
+  h+='<div class="quand'+(FCS.flip?' on':'')+'"><p>'+(FCS.flip?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte')+'</p><div>'+[1,2,3,4].map(function(r){return '<button type="button" data-act="fcrate" data-v="'+r+'"'+(FCS.flip?'':' tabindex="-1" aria-hidden="true"')+'>'+noeud()+'<b>'+FCT[r]+'</b><small>'+(FCS.libre&&r>1?'inchangé':fcPreview(c.id,r))+'</small></button>'}).join('')+'</div></div></div>';
+  setView(h,(FCS.done+1)+' sur '+tot,{immersif:1,retour:FCS.baie&&!FCS.done?null:function(){var d=FCS.done;if(d){FCS.cur=null;FCS.end=true;FCS.queue=null;}else FCS={th:FCS.th};anime(vFlash,'retour');}});
   var el=$('.fc');defile(el);
   FCB=UI.balaye(el,{touche:fcFlip,peut:function(){return FCS&&FCS.flip;},sort:function(sens){var r=FCN||(sens>0?3:1);FCN=0;fcRate(r);},bouge:function(d){var b=$$('.quand button');if(!b.length)return;b[2].classList.toggle('prevu',d>.55);b[0].classList.toggle('prevu',d<-.55);}});
   el.addEventListener('click',function(ev){if(ev.detail===0&&!ev.target.closest('button'))fcFlip();});
@@ -16640,7 +16955,7 @@ function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},tot=FCS.done+FCS.queue.le
 function fcFlip(){if(!FCS||!FCS.cur)return;FCS.flip=!FCS.flip;var el=$('.fc'),on=FCS.flip;if(el){el.classList.toggle('flip',on);el.setAttribute('aria-pressed',on);$('.front',el).setAttribute('aria-hidden',on);$('.back',el).setAttribute('aria-hidden',!on);}var r=$('.quand');if(r){r.classList.toggle('on',on);$('p',r).textContent=on?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte';$$('button',r).forEach(function(b){b.tabIndex=on?0:-1;if(on)b.removeAttribute('aria-hidden');else b.setAttribute('aria-hidden','true');});}}
 // noter : la carte part du côté de la note, comme si on l'avait poussée
 function fcNote(r){if(!FCS||!FCS.flip||FCN)return;FCN=r;if(FCB)FCB.part(r===1?-1:1);else{FCN=0;fcRate(r);}}
-function fcRate(r){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;fcSched(id,r);S.g.fcRev++;FCS.done++;if(FCS.sess&&sessActive())S.sess.log.fc=(S.sess.log.fc||0)+1;
+function fcRate(r){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;if(!FCS.libre||r===1)fcSched(id,r);S.g.fcRev++;FCS.done++;if(FCS.sess&&sessActive())S.sess.log.fc=(S.sess.log.fc||0)+1;
   if(r===1)FCS.queue.splice(Math.min(3,FCS.queue.length),0,id);
   addXP(r>=3?5:3);fcNext();}
 
@@ -16694,17 +17009,17 @@ function examTot(b){return b.qs.reduce(function(s,e){return s+e.pts;},0);}
 function partieDe(b,i){var n='';for(var k=0;k<=i;k++)if(b.parts&&b.parts[k+1])n=b.parts[k+1];return n;}
 // documents cités par une question : ils s'ouvrent dans le dossier au lieu d'être recopiés dans l'énoncé
 function examDocs(b,e){var L=[];var t=((e.ctx||'')+'\n'+e.q).replace(/^[ \t]*@(\w+)[ \t]*$/gm,function(m,n){if((b.docOrder||[]).indexOf(n)<0)return m;if(L.indexOf(n)<0)L.push(n);return '';}).replace(/\*\*Q\d+\.\*\* */,'');return {l:L,t:t};}
-function examEtat(E,i){if(E.phase==='grade')return E.grade[i]!==undefined?'corrigée':'à corriger';return ((E.ans[i]||'').trim()?'répondue':'sans réponse')+((E.mk||{})[i]?', à revoir':'');}
+function examEtat(E,i){if(E.phase==='grade')return E.grade[i]===undefined?'à corriger':E.grade[i]===1?'corrigée, tous les points':'corrigée, il manque des points';return ((E.ans[i]||'').trim()?'répondue':'sans réponse')+((E.mk||{})[i]?', à revoir':'');}
 function examGrille(b,E,titres){var cur=E.cur||0,h='',g=-1,n=b.qs.length;
   for(var i=0;i<n;i++){if(b.parts&&b.parts[i+1]||i===0){if(g>=0)h+='</div>';g++;h+=(titres?'<h3>'+esc(partieDe(b,i)||'Questions')+'</h3>':'')+'<div class="qg" role="group" aria-label="'+esc(partieDe(b,i)||'Questions')+'">';}
     var plein=E.phase==='grade'?E.grade[i]!==undefined:!!(E.ans[i]||'').trim();
-    h+='<button type="button" class="qn'+(plein?' plein':'')+(E.phase==='run'&&(E.mk||{})[i]?' mk':'')+'" data-act="eq" data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+' aria-label="Question '+(i+1)+', '+examEtat(E,i)+'">'+(i+1)+'</button>';}
+    h+='<button type="button" class="qn'+(plein?' plein':'')+(plein&&E.phase==='grade'?E.grade[i]===1?' ok':' ko':'')+'" data-act="eq" data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+' aria-label="Question '+(i+1)+', '+examEtat(E,i)+'">'+(i+1)+(E.phase==='run'&&(E.mk||{})[i]?'<i></i>':'')+'</button>';}
   return h+'</div>';}
 function examNav(){var E=S.examCur,b=E&&blancOf(E.id),n=$('#enav');if(!b)return;if(n)n.innerHTML=examGrille(b,E);
   var c=$('#ecount');if(c)c.textContent=(E.phase==='grade'?Object.keys(E.grade).length:examFaits())+' sur '+b.qs.length;
   var r=$('#eres');if(r)r.disabled=Object.keys(E.grade).length<b.qs.length;}
-function examListe(){var E=S.examCur,b=blancOf(E.id),f=UI.feuille({titre:'Questions',html:'<p class="qleg" style="--tc:'+cable(b.color)+'"><span class="qn plein" aria-hidden="true"></span>'+(E.phase==='grade'?'corrigée':'répondue')+'<span class="qn" aria-hidden="true"></span>'+(E.phase==='grade'?'à corriger':'sans réponse')+(E.phase==='run'?'<span class="qn mk" aria-hidden="true"></span>à revoir':'')+'</p><div class="qgr" style="--tc:'+cable(b.color)+'">'+examGrille(b,E,true)+'</div>'+(E.phase==='run'?'<div class="askopts"><button type="button" class="btn big" data-fin>Terminer l’épreuve</button></div>':'')});
-  f.corps.addEventListener('click',function(ev){var x=ev.target.closest('[data-act=eq]');if(x){f.fermer();examVa(+x.getAttribute('data-i'));}else if(ev.target.closest('[data-fin]')){f.fermer();examFin();}});}
+function examListe(){var E=S.examCur,b=blancOf(E.id),f=UI.feuille({titre:'Questions',html:'<p class="qleg"><span class="qn plein'+(E.phase==='grade'?' ok':'')+'" aria-hidden="true"></span>'+(E.phase==='grade'?'tous les points<span class="qn plein ko" aria-hidden="true"></span>il en manque':'répondue')+'<span class="qn" aria-hidden="true"></span>'+(E.phase==='grade'?'à corriger':'sans réponse')+(E.phase==='run'?'<span class="qn" aria-hidden="true"><i></i></span>à revoir':'')+'</p><div class="qgr" style="--tc:'+cable(b.color)+'">'+examGrille(b,E,true)+'</div>'+(E.phase==='run'?'<div class="askopts"><button type="button" class="btn big" data-fin>Terminer l’épreuve</button></div>':'')});
+  f.corps.addEventListener('click',function(ev){var x=ev.target.closest('[data-act=eq]');if(x){f.ferme();examVa(+x.getAttribute('data-i'));}else if(ev.target.closest('[data-fin]')){f.ferme();examFin();}});}
 function examFin(){var E=S.examCur,vd=blancOf(E.id).qs.length-examFaits(),am=Object.keys(E.mk||{}).length;demande('Terminer l’épreuve ?',(vd?'Il reste '+pl(vd,'question')+' sans réponse. ':'')+(am?pl(am,'question')+' à revoir. ':'')+'Tu passeras à la correction, sans pouvoir modifier ta copie.','Terminer').then(function(o){if(o&&S.examCur&&S.examCur.phase==='run'){S.examCur.phase='grade';S.examCur.endAt=Date.now();S.examCur.cur=0;save();exitFS();window.scrollTo(0,0);route();}});}
 // change de question sans quitter l'écran : la copie, le dossier et la place dans chaque volet sont gardés
 function examVa(i){var E=S.examCur,b=E&&blancOf(E.id);if(!b)return;E.cur=Math.max(0,Math.min(b.qs.length-1,i));save();
@@ -16752,7 +17067,7 @@ function vBilan(b,E,col){var R=E.result,note=R.note,fr=function(x){return x.toFi
   b.qs.forEach(function(e,i){if(!cur||b.parts&&b.parts[i+1]){cur={n:partieDe(b,i)||'Questions',g:0,p:0};parts.push(cur);}var g=examGot(b,E,i),s=(E.tq||{})[i]||0,c=E.dur*e.pts/tot;cur.g+=g;cur.p+=e.pts;if(g>=e.pts-.001)justes++;else perdu.push({e:e,i:i,g:g,p:e.pts-g});if(s>300&&s>c*1.5)lent.push({e:e,i:i,s:s,c:c});});
   perdu.sort(function(x,y){return y.p-x.p||x.i-y.i;});lent.sort(function(x,y){return (y.s-y.c)-(x.s-x.c);});
   var ligne=function(x){var l=(E.el||{})[x.i],m=l?bareme(b,x.i).filter(function(y,k){return !l[k];}):[];return '<li style="'+tc(theme(x.e.t)||{})+'"><div><a href="#ex/'+x.e.id+'">'+(x.i+1)+'. '+esc(x.e.title)+'</a><b class="nb">'+nf(x.g)+' sur '+nf(x.e.pts)+'</b></div>'+(m.length?'<ul>'+m.map(function(y){return '<li>'+esc(y[1])+'</li>';}).join('')+'</ul>':'')+'</li>';};
-  var rang=function(nom,g,p,href,st){return '<div class="statrow"'+(st?' style="'+st+'"':'')+'>'+(href?'<a href="'+href+'">'+noeud()+'<b>'+esc(nom)+'</b></a>':'<b>'+esc(nom)+'</b>')+bar(g/p,st?'var(--tx)':'var(--tc)')+'<b class="nb">'+nf(Math.round(g*10)/10)+' sur '+nf(p)+'</b></div>';};
+  var rang=function(nom,g,p,href,st){return '<div class="statrow"'+(st?' style="'+st+'"':'')+'>'+(href?'<a href="'+href+'">'+noeud()+'<b>'+esc(nom)+'</b></a>':'<b>'+esc(nom)+'</b>')+bar(g/p,g/p<.5?'var(--bad)':'var(--ok)')+'<b class="nb">'+nf(Math.round(g*10)/10)+' sur '+nf(p)+'</b></div>';};
   var h='<div class="etroit" style="'+col+'"><h1 style="font-size:var(--t5)">'+esc(b.title)+'</h1><div class="note" id="enote"><b>'+fr(note)+'</b><span>sur 20</span></div><p class="lead">'+(note>=16?'Très bien.':note>=14?'Bien.':note>=12?'Assez bien.':note>=10?'La moyenne est là, il reste de la marge.':'La moyenne n’y est pas encore : commence par les points les plus faciles à reprendre, juste en dessous.')+' '+fr(R.got)+' points sur '+R.tot+', en '+hm(Math.max(1,Math.round(R.dur/60)))+'. +'+R.xp+' XP.'+(av?' La fois d’avant : '+fr(av.note)+' sur 20.':'')+'</p>';
   h+='<div class="row" style="margin:var(--e5) 0">'+(Object.keys(S.err).length?'<a class="btn pri big" href="#err">Refaire mes erreurs</a>':'')+'<button type="button" class="btn big" data-act="eagain" data-id="'+b.id+'">Repasser ce sujet</button></div>';
   if(perdu.length)h+='<h2>Où sont partis les points</h2><p class="muted">'+(justes?pl(justes,'question')+' tout'+(justes>1?'es justes':'e juste')+'. ':'')+'Les plus gros manques d’abord.</p><ol class="perdus">'+perdu.slice(0,5).map(ligne).join('')+'</ol>'+(perdu.length>5?'<details class="enonce"><summary>'+(perdu.length>6?'Les '+(perdu.length-5)+' autres questions':'L’autre question')+'</summary><ol class="perdus">'+perdu.slice(5).map(ligne).join('')+'</ol></details>':'');
@@ -16785,7 +17100,7 @@ function vNotes(){var ids=TH.concat(EPT).filter(function(t){return (S.notes[t.id
   setView(h,'Mes notes');}
 
 /* ================= RACCOURCIS CLAVIER ================= */
-var KEYS=[['/ ou Ctrl+K','Chercher, ou aller partout'],['?','Afficher cette aide'],['H','Aujourd’hui'],['T','Cours'],['X','S’exercer'],['F','Flashcards'],['Q','Quiz éclair'],['E','Mes erreurs'],['B','Niveau et badges'],['N','Mes notes'],['P','Démarrer ou arrêter le Pomodoro'],['I','Indice de l’exercice affiché'],['C','Correction de l’exercice affiché'],['R ou Z','J’ai réussi, ou à refaire'],['← ou →','Exercice ou page d’avant, d’après'],['1 à 4 ou A à D','Répondre au quiz'],['Espace','Retourner une flashcard'],['1 à 4','Noter une flashcard, de Encore à Facile'],['Entrée','Question ou carte suivante'],['Échap','Fermer une fenêtre']];
+var KEYS=[['/ ou Ctrl+K','Chercher, ou aller partout'],['?','Afficher cette aide'],['H','Aujourd’hui'],['T','Cours'],['X','S’exercer'],['F','Cartes'],['Q','Quiz éclair'],['E','Mes erreurs'],['B','Niveau et badges'],['N','Mes notes'],['P','Démarrer ou arrêter le Pomodoro'],['I','Indice de l’exercice affiché'],['C','Correction de l’exercice affiché'],['R ou Z','J’ai réussi, ou à refaire'],['← ou →','Exercice ou page d’avant, d’après'],['1 à 4 ou A à D','Répondre au quiz'],['Espace','Retourner une carte'],['1 à 4','Noter une carte, de Encore à Facile'],['Entrée','Question ou carte suivante'],['Échap','Fermer une fenêtre']];
 function helpOpen(){UI.feuille({titre:'Raccourcis clavier',html:'<table class="keys">'+KEYS.map(function(k){return '<tr><td>'+k[0].split(' ou ').map(function(x){return '<kbd>'+esc(x)+'</kbd>'}).join(' ou ')+'</td><td>'+esc(k[1])+'</td></tr>'}).join('')+'</table>'});}
 function visibleCard(){var best=null,bv=0;$$('#view .ex[data-id]').forEach(function(c){var r=c.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>bv){bv=v;best=c;}});return best;}
 document.addEventListener('keydown',function(ev){
@@ -16793,8 +17108,8 @@ document.addEventListener('keydown',function(ev){
   if(typing||ev.ctrlKey||ev.metaKey||ev.altKey||!$('#palette').hidden||UI.ouverte()||document.querySelector('.wel'))return;
   var k=ev.key,r=curRoute();
   if($('#epr')){if(k==='ArrowRight'||k==='ArrowLeft'){var ec=(S.examCur.cur||0)+(k==='ArrowRight'?1:-1);if(ec>=0&&ec<blancOf(S.examCur.id).qs.length)examVa(ec);}return;}
-  if(r==='flash'&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
-  if(r==='quiz'&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
+  if(/^flash(\/|$)/.test(r)&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
+  if(/^quiz(\/|$)/.test(r)&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
   if(k==='?'){helpOpen();return;}
   var go={h:'#home',t:'#themes',x:'#train',f:'#flash',q:'#quiz',e:'#err',b:'#badges'}[k.toLowerCase()];
   if(go&&!(k.toLowerCase()==='e'&&r.indexOf('exam')===0)){location.hash=go;return;}
@@ -16845,19 +17160,19 @@ function checkUpdatesNow(){
 function vSettings(){
   var ligne=function(t,s,c,haut){return '<div class="reglage'+(haut?' haut':'')+'"><div class="lt"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'+c+'</div>';};
   setView('<div class="etroit">'+tete('Réglages')+
-    ligne('Apparence','',seg('data-act="theme"',[['auto','Automatique'],['light','Clair'],['dark','Sombre']],themeMode()),1)+
+    ligne('Apparence','',seg('data-act="theme"',[['dark','Sombre'],['light','Clair'],['auto','Selon l’appareil']],themeMode()),1)+
     ligne('Taille du texte','Change tout l’appli, tout de suite.',seg('data-act="taille"',TAILLES,taille()),1)+
     ligne('Objectif quotidien','','<select class="inp" id="goalSel" aria-label="Objectif quotidien">'+goalOptions()+'</select>')+
-    ligne('Nouvelles flashcards par jour','','<select class="inp" id="fnewSet" aria-label="Nouvelles flashcards par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select>')+
+    ligne('Nouvelles cartes par jour','','<select class="inp" id="fnewSet" aria-label="Nouvelles cartes par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select>')+
     '<h2>Version '+esc(VERSION)+'</h2><p class="muted" style="margin:0 0 var(--e2)">'+envName()+'. <span id="updStatus" role="status">'+esc(updText(UPD))+'</span></p><div class="row"><button type="button" class="btn ok" id="updInstall" data-upd="install"'+(UPD.state==='ready'?'':' hidden')+'>Redémarrer et installer</button><button type="button" class="btn" data-act="updcheck">Chercher une mise à jour</button><button type="button" class="btn ghost" data-act="whatsnew">Ce qui a changé</button></div>'+
     '<h2>Et aussi</h2><div class="liste">'+lig('#save','Sauvegarde','Exporter ou importer ta progression',{ic:'install'})+lig('#compte','Compte','Retrouver ta progression partout',{ic:'sync'})+lig('','Raccourcis clavier','',{btn:1,ic:'keyboard',attr:'data-help'})+'</div></div>','Réglages');
   var fs=$('#fnewSet');if(fs)fs.onchange=function(){S.fc.newPerDay=+this.value;save();toast('Réglage enregistré');};}
-/* ================= apparence : automatique, claire ou sombre ================= */
-function themeMode(){try{return localStorage.getItem('btsE4theme')||'auto';}catch(e){return 'auto';}}
-function applyTheme(){var m=themeMode(),d=m==='light'||m==='dark'?m:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+/* ================= apparence : sombre par défaut, comme la salle ; claire ou selon l'appareil si on l'a choisi ================= */
+function themeMode(){try{return localStorage.getItem('btsE4theme')||'dark';}catch(e){return 'dark';}}
+function applyTheme(){var m=themeMode(),d=m==='light'||m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
   document.documentElement.setAttribute('data-theme',d);TEINTE='';teinte();railSol();}
 // couleur de la barre du téléphone et des boutons de la fenêtre : celle de ce qui est dessous
-var TEINTE='';function teinte(){var d=document.documentElement,B=document.body.classList,nuit=d.classList.contains('enreseau')||B.contains('accueil')&&!B.contains('surpage'),c=nuit?'#04110f':d.getAttribute('data-theme')==='light'?'#ffffff':'#000000';if(c===TEINTE)return;TEINTE=c;var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',c);if(window.desktop&&desktop.setTitleBar)desktop.setTitleBar(c==='#ffffff'?'light':'dark');}
+var TEINTE='';function teinte(){var d=document.documentElement,B=document.body.classList,nuit=d.classList.contains('enreseau')||B.contains('accueil')&&!B.contains('surpage'),c=nuit?'#04110f':d.getAttribute('data-theme')==='light'?'#f2f8f5':'#071814';if(c===TEINTE)return;TEINTE=c;var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',c);if(window.desktop&&desktop.setTitleBar)desktop.setTitleBar(c==='#f2f8f5'?'light':'dark');}
 function setTheme(m){try{localStorage.setItem('btsE4theme',m);}catch(e){}if(!RM&&document.startViewTransition&&!document.hidden){document.documentElement.dataset.sens='plat';document.startViewTransition(applyTheme).ready.catch(function(){});}else applyTheme();}
 if(window.matchMedia){var mqL=matchMedia('(prefers-color-scheme: light)');if(mqL.addEventListener)mqL.addEventListener('change',function(){if(themeMode()==='auto')applyTheme();});}
 applyTheme();

@@ -45,7 +45,8 @@ export async function salle(T, secteurs, o) {
     if (fin) { for (const x of [-1, 1]) for (const [y, h] of [[0.62, 1.02], [1.7, 1.02]]) b.boite(0.012, h, D - 0.26, ACIER, x * (w / 2 + 0.002), y, -0.05, { rug: 0.4, r: 0.005 }); for (const x of [-1, 1]) for (let i = 0; i < 6; i++) b.boite(0.006, 0.014, D - 0.44, SOMBRE, x * (w / 2 + 0.01), 1.92 + i * 0.045, -0.05); }
     for (const x of [-w / 2 + 0.034, w / 2 - 0.034]) b.boite(0.068, H, 0.11, ACIER, x, H / 2, z - 0.055, { rug: 0.34, r: r(0.012) });
     b.boite(w, 0.05, D, ACIER, 0, H - 0.025, 0, { rug: 0.4, r: r(0.012) });
-    if (!ferme) b.boite(w - 0.12, 0.48, 0.05, SOMBRE, 0, H - 0.29, z - 0.05, { rug: 0.3 }); b.boite(w - 0.12, 0.10, 0.04, SOMBRE, 0, 0.07, z - 0.05);
+    if (!ferme) b.boite(w - 0.12, 0.48, 0.05, SOMBRE, 0, H - 0.29, z - 0.05, { rug: 0.3, em: 7 }); // le bandeau : il s'allume quand le cours est lu
+    b.boite(w - 0.12, 0.10, 0.04, SOMBRE, 0, 0.07, z - 0.05);
     b.boite(w - 0.2, 0.008, 0.012, TEAL, 0, 0.028, z - 0.022, { em: ferme ? 0.12 : 0.55 });
     if (ferme) { b.boite(w - 0.14, H - 0.36, 0.03, '#111918', 0, H / 2 - 0.02, z - 0.04, { rug: 0.3 }); for (const i of [-3, -1, 1, 3]) b.boite(0.014, H - 0.46, 0.016, '#1d2827', i * 0.14, H / 2 - 0.02, z - 0.022, { rug: 0.35 }); b.boite(w - 0.34, 0.010, 0.012, TEAL, 0, H - 0.012, z - 0.002, { em: 0.62 }); b.boite(0.05, 0.012, 0.01, TEAL, 0.42, H - 0.15, z - 0.02, { em: 1.1 }); }
     return b.fin(); };
@@ -80,7 +81,7 @@ export async function salle(T, secteurs, o) {
   const titreM = texteM(0.86), nomM = texteM(1), titres = instances(quad(), 40, titreM, 3, [['iDim', 2]]).remplir([]), noms = instances(quad(), 20, nomM, 3, [['iDim', 2]]).remplir([]);
   let zoneTitres = -1, baieNoms = -1;
   function poserTitres(zi) { if (zoneTitres === zi) return; zoneTitres = zi; const Z = P.zones[zi], co = 4, li = Math.ceil(Z.baies.length / co), W = 640, h = 256, [c, x] = planche(W * co, h * li);
-    titres.remplir(Z.baies.map((bi, i) => { const b = P.baies[bi]; ecrire(x, b.court, (i % co) * W + 14, Math.floor(i / co) * h + 8, W - 28, h - 16, { lignes: 3, max: 104 }); return { iPos: [b.a, b.r + 0.018, b.y + H - 0.285, 0], iInfo: [(i % co) / co, Math.floor(i / co) / li, 1 / co, 1 / li], iDim: [1.10, 0.44] }; }));
+    titres.remplir(Z.baies.map((bi, i) => { const b = P.baies[bi]; ecrire(x, b.court, (i % co) * W + 14, Math.floor(i / co) * h + 8, W - 28, h - 16, { lignes: 3, max: 104 }); return { iPos: [b.a, b.r + 0.018, b.y + H - 0.285, bi + 1], iInfo: [(i % co) / co, Math.floor(i / co) / li, 1 / co, 1 / li], iDim: [1.10, 0.44] }; }));
     if (titreM.uniforms.uPlanche.value) titreM.uniforms.uPlanche.value.dispose(); titreM.uniforms.uPlanche.value = gris(c); }
   function poserNoms(bi) { if (baieNoms === bi) return; baieNoms = bi; const b = P.baies[bi], r = b.rang, lw = 0.93, lh = r.h * 0.66, W = 1024, h = Math.round(W * lh / lw), [c, x] = planche(W, h * b.ex.length);
     noms.remplir(b.ex.map((id, j) => { ecrire(x, o.titre(id), 18, j * h + 7, W - 36, h - 14, { lignes: 2, max: 84, inter: 1.02 }); return { iPos: [b.a, b.r + 0.046, b.y + r.y(j) + r.h * 0.085, 0], iInfo: [0, j / b.ex.length, 1, 1 / b.ex.length], iDim: [lw, lh] }; }));
@@ -139,8 +140,10 @@ export async function salle(T, secteurs, o) {
     P.baies.forEach((b, i) => E.set([b.a, b.rang.M, b.rang.debut, b.ex.length], i * 4)); }
   const LARGE = [0, 0.42, 1]; // barre courte : à revoir ; barre entière : réussi
   function voyant(i, j, e, eclat = 1, large = LARGE[e], jour) { const k = ((j + 1) * NB + i) * 4; E[k] = e; E[k + 1] = eclat; E[k + 2] = large; if (jour !== undefined) E[k + 3] = jour; texE.needsUpdate = true; }
+  // le bandeau d'une baie : 0 éteint, 1 le cours est lu
+  function bandeau(i, v) { E[((NL - 1) * NB + i) * 4] = v; texE.needsUpdate = true; }
   // tous les voyants d'un coup : etat(id) = 0, 1 ou 2 ; jour = identifiants du fil du jour
-  function etats(etat, jour) { let n = 0; P.baies.forEach((b, i) => b.ex.forEach((id, j) => { const e = etat(id); if (e) n++; voyant(i, j, e, 1, LARGE[e], jour.has(id) ? 1 : 0); })); U.uVeille.value = Math.max(0, 1 - n / 160); eclairer(); return n; }
+  function etats(etat, jour, lu) { let n = 0; P.baies.forEach((b, i) => { bandeau(i, lu(b) ? 1 : 0); b.ex.forEach((id, j) => { const e = etat(id); if (e) n++; voyant(i, j, e, 1, LARGE[e], jour.has(id) ? 1 : 0); }); }); U.uVeille.value = Math.max(0, 1 - n / 160); eclairer(); return n; }
   const Nc = 512, carte = new Float32Array(Nc * Nc * 3), demi = new Uint16Array(Nc * Nc * 4); let texC = null;
   function eclairer() { carte.fill(0); const C = U.uCoul.value, m = 80 / Nc, f = 0.115;
     P.baies.forEach((b, q0) => { let r = 0, g = 0, bl = 0; for (let j = 0; j < b.ex.length; j++) { const e = E[((j + 1) * NB + q0) * 4], c = C[e], k = e === 1 ? 0.6 : 1; r += c.x * k; g += c.y * k; bl += c.z * k; } if (r + g + bl < 0.01) return; const s = Math.sin(b.a), q = Math.cos(b.a), cx = s * (b.r - 0.5), cz = -q * (b.r - 0.5), i0 = Math.round(cx / m + Nc / 2), j0 = Math.round(cz / m + Nc / 2), n = Math.ceil(3.4 / m);
@@ -159,5 +162,5 @@ export async function salle(T, secteurs, o) {
       const P3 = [], X = []; for (let i = 0; i < n2; i++) { const [a, z, w0] = A[i], [d2, e2, w1] = A[i + 1]; if (w0 + w1 < 0.02) continue; for (const [w, u, o2] of [[a, -1, w0], [z, 1, w0], [e2, 1, w1], [a, -1, w0], [e2, 1, w1], [d2, -1, w1]]) { P3.push(w.x, w.y, w.z); X.push([u, o2, i / n2]); } } const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(new Float32Array(P3), 3)); g2.setAttribute('normal', new T.BufferAttribute(new Float32Array(P3.length).fill(0), 3)); h.forme(g2, '#000', 0, 0); X.forEach((u, i) => g2.attributes.couleur.setXYZ(i, u[0], u[1], u[2])); fils.push(mesh(g2, haloM, 5)); }); }
 
   function choisir(zi, f) { if (zi >= 0) { const z = P.zones[zi]; U.uZi.value = zi; U.uZone.value.set((z.part[0] + z.part[1]) / 2, (z.part[1] - z.part[0]) / 2); } U.uSel.value = f; }
-  return { T, scene, P, U, outils: { Lot, pose, mesh, metal }, F, voute, affiche, etats, voyant, eclairer, enseignes, largeurs, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
+  return { T, scene, P, U, outils: { Lot, pose, mesh, metal }, F, voute, affiche, etats, voyant, bandeau, eclairer, enseignes, largeurs, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
 }
