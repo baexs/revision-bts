@@ -169,7 +169,7 @@ var TABS=[['home','jour','Aujourd’hui'],['themes','cours','Cours'],['train','e
 function centerOf(el){var r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
 
 /* ================= navigation ================= */
-var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
+var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',reseau:'more',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
 // écran où ramène le bouton Retour quand on est arrivé directement ici
 function parentDe(r){var p=r.split('/'),t,e;switch(p[0]){
   case 'home':case 'themes':case 'train':case 'more':return null;
@@ -180,7 +180,8 @@ function parentDe(r){var p=r.split('/'),t,e;switch(p[0]){
   case 'phys':return 't/phys';
   case 'blanc':return 'blancs';
   case 'exam':return 'blanc/'+p[1];
-  case 'seance':return 'today';}
+  case 'seance':return 'today';
+  case 'reseau':return p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'stats';}
   return GROUP[p[0]]||'home';}
 function renderNav(){
   var g=GROUP[curRoute().split('/')[0]]||'home',errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),n=function(x){return x?'<span class="cnt">'+x+'</span>':'';},point=function(c,p){return noeud(p>=80?'plein':p>0?'':'vide');};
@@ -229,21 +230,22 @@ function route(){
   else if(av!==h)STK.push(h);
   REMPL='';
   if(LEARN.indexOf(p[0])>=0&&!(p[0]==='labo'&&p.length<2)){S.last='#'+h;save();}
+  var salle=(p[0]==='reseau'&&!RZKO&&rzLu().vue!=='liste')||RZP;
   var run=function(){
-    if(p[0]!=='exam')enterExam(false);
+    if(p[0]!=='exam')enterExam(false);rzRoute(p);
     document.body.classList.toggle('labwide',p[0]==='labo'&&p.length>1);if(p[0]!=='labo'&&window.LAB&&LAB.leave)LAB.leave();if(p[0]!=='flash'&&FCS&&FCS.cur){FCS.cur=null;FCS.queue=null;}
     try{switch(p[0]){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'reseau':vReseau(p);break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView(vide('Cet écran ne s’est pas ouvert',esc(e.message),'<a class="btn pri" href="#home">Revenir à l’accueil</a>'),'Erreur');}
     var g=GROUP[p[0]]||'home';if(g!==NG){NG=g;renderNav();}else markNav();paintPomo();paintSess();
     var ch=p[0]==='t'&&p[2]==='cours'&&p[4]!=null&&$('#chap'+p[4]);
     if(ch)ch.scrollIntoView();else window.scrollTo(0,sens==='retour'?POS[h]||0:0);
   };
   var src=SRC&&Date.now()-SRC.t<900&&enVue(SRC.el)?SRC.el:null;SRC=null;
-  if(!first&&!RM&&document.startViewTransition&&!document.hidden){
+  if(!first&&!RM&&!salle&&document.startViewTransition&&!document.hidden){
     if(VT)VT.skipTransition();
     document.documentElement.dataset.sens=sens;
     var h1=$('h1',V),mv=[];
@@ -324,6 +326,58 @@ function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),
   setView(h,'Aujourd’hui');}
 // panneau de brassage : un port par thème ; voyant vert = maîtrisé (80 % et plus), ambre = en cours,
 // ambre clignotant = au programme d'aujourd'hui, éteint = pas commencé
+/* ================= LE RÉSEAU : tout le programme dans une salle qu'on explore =================
+   La salle (reseau/) et Three.js ne sont chargés qu'à l'ouverture. « Liste » montre et fait la même chose sans 3D :
+   c'est aussi ce qui s'affiche si l'appareil ne sait pas dessiner la salle ou si les animations sont réduites.
+   Adresses : #reseau, #reseau/<zone>, #reseau/<zone>/<baie>. L'exercice garde la sienne : #ex/<id>. */
+var RZM=null,RZ=null,RZKO='',RZX=null,RZP=false,RZS=null,RZT=null,RZK='btsE4reseau.v1';
+function rzLu(){try{return JSON.parse(localStorage.getItem(RZK))||{};}catch(e){return {};}}
+function rzNote(k,v){var s=rzLu();s[k]=v;try{localStorage.setItem(RZK,JSON.stringify(s));}catch(e){}}
+function rzSect(){return RZS||(RZS=Reseau.secteurs(REV,court));}
+function rzEtat(id){return Reseau.etat(S.ex[id]);}
+function rzZone(id){var r=null;rzSect().forEach(function(s){s.zones.forEach(function(z){if(z.id===id)r=z;});});return r;}
+// les exercices du jour : ceux du programme (ou de la séance en cours), et par lequel commencer
+function rzJour(){var P=sessActive()?S.sess.plan:todayPlan(),ids=[],R=reprise(),m=R&&/^#ex\/(.+)$/.exec(R.h||'');(P.steps||[]).forEach(function(s){if(s.kind==='err'||s.kind==='ex')(s.ids||[]).forEach(function(i){if(EXI[i]&&ids.indexOf(i)<0)ids.push(i);});});
+  ids=ids.slice(0,14);if(m&&EXI[m[1]]&&rzEtat(m[1])!==2&&ids.indexOf(m[1])<0)ids.unshift(m[1]);
+  var p=ids.filter(function(i){return rzEtat(i)!==2;})[0]||null;if(!p)rzSect().some(function(s){return s.zones.some(function(z){return z.baies.some(function(b){return b.ex.some(function(i){if(rzEtat(i)!==2){p=i;return true;}});});});});
+  return {ids:ids,premier:p};}
+function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),new Date(x.d)):null;if(j==null||j<0){var n=EXL.filter(function(e){return rzEtat(e.id)===2;}).length;return {n:String(n),mot:n>1?'réussis':'réussi',phrase:'Note la date de tes épreuves'};}
+  return {n:String(j),mot:j>1?'jours':'jour',phrase:j>0?pl(j,'jour')+' avant '+(x.a||x.t):'C’est aujourd’hui : '+x.t};}
+function rzTitre(id){return (EXI[id]||{}).title||id;}
+function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h)return retour();if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
+var RZAPI={calme:RM,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
+  niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:0;}rzNote('q',{n:v,d:Date.now()});},
+  aller:function(h,sens){if(sens)voisin('#'+h,sens>0?'avant':'retour');else location.hash='#'+h;},
+  // la page de l'exercice se met en place sous la salle, pendant que l'écran du serveur s'ouvre
+  ouvrir:function(id,ids){LX.ids=ids.slice();RZX=id;RZP=true;rzInerte(false);location.hash='#ex/'+id;},
+  revenu:function(){if(curRoute().indexOf('reseau')===0)rzDessous();},allume:function(){},
+  liste:function(){rzNote('vue','liste');rzFermer();vReseau(curRoute().split('/'));window.scrollTo(0,0);},
+  lent:function(){toast('La salle est trop lourde pour cet appareil ?','Voir en liste',RZAPI.liste);},
+  panne:function(m){RZKO=m;rzFermer();if(RZM)RZM.jeter();RZ=null;if(curRoute().indexOf('reseau')===0)vReseau(curRoute().split('/'));}};
+function rzHote(){var h=$('#rz');if(!h){h=document.createElement('section');h.id='rz';h.className='rz';h.hidden=true;h.setAttribute('aria-label','Le réseau');document.body.appendChild(h);}return h;}
+function rzInerte(on){$$('body>*').forEach(function(e){if(e.id!=='rz'&&e.id!=='toasts'&&e.id!=='fx'&&e.id!=='splash'&&!/^(SCRIPT|STYLE)$/.test(e.tagName)&&!e.classList.contains('feuille')&&!e.classList.contains('voile'))e.toggleAttribute('inert',on);});document.documentElement.classList.toggle('enreseau',on);}
+function rzDessous(){setView('<h1 class="sr">Le réseau</h1>','Le réseau');rzInerte(true);}
+function rzFermer(){if(RZ)RZ.cacher();else{var h=$('#rz');if(h)h.hidden=true;}rzInerte(false);}
+// à chaque changement d'écran : la salle se range, sauf si elle vient d'ouvrir elle-même l'exercice
+function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='ex'){if(RZX)RZX=p[1];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(p[0]==='ex'&&RZX?9e5:9e4);}}
+function loadReseau(){return RZM?Promise.resolve(RZM):import('./reseau/reseau.js'+(VERSION&&VERSION!=='dev'?'?v='+VERSION:'')).then(function(m){return RZM=m;});}
+function vReseau(p){var vue=rzLu().vue;if(RZKO||(vue?vue==='liste':RM))return vReseauListe(p);
+  var h=rzHote(),ex=RZX;RZX=null;if(RZM&&RZM.instance()){if(!ex||!h.hidden)rzDessous();RZ=RZM.instance();try{RZ.montrer(p[1],p[2],ex);}catch(e){console.error(e);RZAPI.panne('La salle s’est arrêtée.');}if(ex&&h.hidden===false&&!RZ.etat().trou)rzDessous();return;}
+  rzDessous();h.hidden=false;h.innerHTML='<div class="rz-att" role="status"><span class="charge" aria-hidden="true"></span><span>La salle s’ouvre</span></div>';
+  loadReseau().then(function(m){if(!m.possible())throw new Error('Cet appareil n’affiche pas la 3D.');return m.monter(h,RZAPI);}).then(function(z){RZ=z;var q=curRoute().split('/');if(q[0]!=='reseau'){z.cacher();return;}z.montrer(q[1],q[2]);rzInerte(true);h.classList.add('pret');}).catch(function(e){console.warn(e);RZAPI.panne(/3D/.test(e.message)?e.message:'La salle n’a pas pu se charger.');});}
+/* la même chose, en liste : mêmes zones, mêmes baies, mêmes états, mêmes adresses */
+function rzCompte(ids){var n=[0,0,0];ids.forEach(function(i){n[rzEtat(i)]++;});return (n[2]?n[2]+' réussi'+(n[2]>1?'s':'')+', ':'')+(n[1]?n[1]+' à revoir, ':'')+(n[0]===ids.length?pl(ids.length,'exercice')+' à faire':'sur '+ids.length);}
+function rzIds(z){return z.baies.reduce(function(a,b){return a.concat(b.ex);},[]);}
+function rzNoeud(ids){var ok=ids.filter(function(i){return rzEtat(i)===2;}).length,v=ids.every(function(i){return !rzEtat(i);});return noeud(ok===ids.length?'plein':v?'vide':'',ok===ids.length?'check':'');}
+function vReseauListe(p){var z=p[1]&&rzZone(p[1]),b=z&&p[2]&&z.baies[p[2]-1],J=rzJour(),h='<div class="etroit">',bas=RZKO?'':'<p style="margin-top:var(--e6)"><button type="button" class="btn" data-rz="salle">Voir la salle en 3D</button></p>';rzInerte(false);
+  if(b){LX={ids:b.ex.slice()};h+=tete(b.nom,esc(z.nom)+'. '+rzCompte(b.ex)+'.')+'<div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
+    var n=+p[2];h+='<nav class="row" aria-label="Baies voisines" style="margin-top:var(--e5)">'+(n>1?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n-1)+'">Chapitre précédent</a>':'')+'<span class="sp"></span>'+(n<z.baies.length?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n+1)+'">Chapitre suivant</a>':'')+'</nav>';}
+  else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:rzNoeud(b.ex)});}).join('')+'</div>';
+  else{h+=tete('Le réseau',(RZKO?esc(RZKO)+' Voici la même chose en liste. ':'')+esc(rzJours().phrase)+'.');if(J.premier)h+='<div class="row"><a class="btn pri big" href="#ex/'+J.premier+'">Suivre le fil : '+esc(rzTitre(J.premier))+'</a></div>';
+    rzSect().forEach(function(s){h+='<h2>'+esc(s.court)+', '+esc(s.nom.charAt(0).toLowerCase()+s.nom.slice(1))+'</h2><div class="liste">'+s.zones.map(function(z){var I=rzIds(z);return lig('#reseau/'+z.id,esc(z.nom),rzCompte(I),{n:rzNoeud(I)});}).join('')+'</div>';});}
+  setView(h+bas+'</div>',b?b.court:z?z.nom:'Le réseau');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){rzNote('vue','salle');RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant')retour();});
+
 /* ================= AUJOURD'HUI : planning automatique et séance enchaînée ================= */
 // Labs du simulateur proposés par le planning (le module du labo n'est chargé qu'à l'ouverture)
 var PLAN_LABS=[['adressage','Adresser deux PC','ip'],['vlan','Créer des VLAN','proto'],['trunk','Relier deux switchs par un trunk','proto'],['inter-vlan','Routage inter-VLAN','proto'],['statique','Routage statique','ip'],['dhcp','Serveur DHCP sur le routeur','proto'],['pat','Accès Internet avec PAT','ip'],['acl-standard','ACL standard','secu'],['acl-etendue','ACL étendue : Wi-Fi invités','secu'],['ssh','Sécuriser l’accès au routeur (SSH)','secu'],['dmz','DMZ derrière un pare-feu','secu'],['ipv6-base','IPv6 : adresser et pinguer','ip'],['ospf-base','OSPF zone 0','ip'],['stp-boucle','Boucle et Spanning Tree','proto'],['wifi-ssid-vlan','Wi-Fi : un SSID par VLAN','wifi'],['sujet-aquarium','VLAN IoT de l’aquarium','iot']];
@@ -512,7 +566,7 @@ function ansSplit(P,a){a=String(a||'');var out=P.map(function(){return '';}),k=0
   a=a.slice(2).replace(/^ /,'');for(var i=1;i<P.length;i++){var m=a.match(new RegExp('(?:^|\\n\\n?)'+P[i].k+'\\) ?'));if(!m)continue;out[k]=a.slice(0,m.index);a=a.slice(m.index+m[0].length);k=i;}out[k]=a;return out;}
 function dockHTML(e,etat,o){
   if(etat==='sol')return '<button type="button" class="btn" data-act="ko">À refaire</button><button type="button" class="btn ok" data-act="ok">'+ico('check')+'J’ai réussi</button>';
-  if(etat==='note')return o&&o.suite?'<button type="button" class="btn pri" data-act="next">'+(o.suite==='fin'?'Retour à la liste':'Exercice suivant')+'</button>':'';
+  if(etat==='note')return o&&o.suite?(RZX===e.id?'<button type="button" class="btn'+(o.suite==='fin'?' pri':'')+'" data-rz="voyant">Voir son voyant</button>':'')+(RZX===e.id&&o.suite==='fin'?'':'<button type="button" class="btn pri" data-act="next">'+(o.suite==='fin'?'Retour à la liste':'Exercice suivant')+'</button>'):'';
   return '<button type="button" class="btn" data-act="coach" aria-expanded="false">Je ne comprends pas</button><button type="button" class="btn pri" data-act="sol">Correction</button>';}
 function exCard(e,o){o=o||{};var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id],Q=qParts(e.q),A=ansSplit(Q.p,s.a),lk=labKind(e),n=Q.p.length;
   var h='<article class="ex'+(o.duo?' duo':'')+'" id="x-'+e.id+'" data-id="'+e.id+'" data-suite="'+(o.suite||'')+'" style="'+tc(t)+'"><div class="eg">'+(o.duo?'<h1>'+esc(e.title)+'</h1>':'<h2 class="et">'+esc(e.title)+'</h2>')+

@@ -86,11 +86,11 @@ function handleAuthUrl(raw) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
   '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.tar': 'application/x-tar', '.zip': 'application/zip'
 };
 // Fichiers que la page a le droit de charger (rien d'autre du disque n'est accessible)
-const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|sync-config\.js|sync-core\.js|sync-cloud\.js|welcome\.js|ui\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
+const ALLOWED = /^\/(index\.html|app\.css|app\.js|version\.js|math\.js|sync-config\.js|sync-core\.js|sync-cloud\.js|welcome\.js|ui\.js|manifest\.webmanifest|changelog\.json|sw\.js|data\/[\w.-]+\.js|icons\/[\w.-]+\.(png|svg)|fonts\/[\w.-]+\.woff2|lab\/(?:[\w-]+\/)?[\w.-]+\.(js|css)|reseau\/[\w.-]+\.(js|webp)|vendor\/[\w-]+\/[\w.-]+\.(js|mjs|wasm|tar|zip|json)|vendor\/katex\/(?:fonts\/)?[\w.-]+\.(css|woff2))$/;
 
 // CSP : la même que celle écrite dans index.html par scripts/sync-version.js (source unique),
 // plus frame-ancestors (sans effet dans une balise meta). 'wasm-unsafe-eval' autorise seulement la

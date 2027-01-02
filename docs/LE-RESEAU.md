@@ -14,16 +14,15 @@ Remplace « Le local » (la pièce en 3D), abandonné : le prototype reste dans 
 | Une zone et son enseigne | Un thème |
 | Une baie | Un chapitre du cours |
 | Un serveur et son voyant | Un exercice |
-| La fibre corail | « Le fil » : du cœur aux exercices du jour |
+| La fibre blanc chaud | « Le fil » : du cœur aux exercices du jour |
 | Une baie fermée avec ventilateurs | Rien : elle remplit la salle, elle n'a jamais de voyant |
 
-Voyant éteint : jamais fait. Corail : à revoir. Turquoise : réussi.
-La couleur chaude veut toujours dire « à faire ».
+Trois formes, pour ne jamais compter sur la couleur seule : barre entière turquoise = réussi, barre courte corail = à revoir, éteint = jamais fait.
+Le fil du jour est une fibre **blanc chaud** qui finit par une prise ronde à gauche du serveur.
 
-Il faut **835 voyants** : 677 exercices et les 158 questions des 6 sujets blancs. La première maquette oubliait les sujets blancs (143 baies, 677 voyants) : ils auront leur zone, une baie par sujet.
+**835 voyants** : 677 exercices et les 158 questions des 6 sujets blancs (zone « Sujets blancs », deux baies par sujet).
 
-`reseau/rattachement.js` dit dans quelle baie va chaque exercice. « Protocoles » est fait à la main : 44 exercices dans 9 chapitres, 2 en « Mélange ».
-Les autres thèmes restent à lire. En attendant, leurs baies ne portent pas de nom de chapitre.
+`data/reseau.js` dit dans quelle baie va chaque exercice (fonctions pures, partagées par la salle et par la liste). Un chapitre de plus de 14 exercices occupe deux baies.
 
 ## Le parcours, sans coupure
 
@@ -40,13 +39,20 @@ Les autres thèmes restent à lire. En attendant, leurs baies ne portent pas de 
 - Secrets : théière 418, canard en plastique, câble débranché, chat sur un serveur chaud. Chacun apprend une notion, aucun contenu utile n'est caché.
 - L'accueil garde « Continuer » en premier. « Le réseau » s'ouvre par un aperçu et devient la vue principale de « Progression ».
 
-## Méthode
+## Où on en est (nuit du 2 janvier 2027)
 
-1. Quatre images (vue d'ensemble et allée, PC et téléphone), comparées à la planche. **Accord donné le 2 janvier 2027.**
-2. Une seule zone, « Protocoles », du début à la fin, jusqu'à un vrai exercice et retour. **Étape en cours.**
-3. Après le deuxième accord : tout le reste.
+Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion dans `main`, ni tag `v`).
 
-## Demandé avec le premier accord, à faire dans l'étape 2
+- [x] 1. « Protocoles » du début à la fin : plongée, vrai exercice, retour, voyant qui s'allume. Cœur sur les vrais jours.
+- [ ] 2. Lisibilité : épreuves nommées, rotation, noms plus grands, téléphone, formes distinctes.
+- [ ] 3. Vraie progression, belle salle éteinte.
+- [ ] 4. Fluidité, qualité automatique, liste de secours.
+- [ ] 5. Toutes les zones rattachées à la main.
+- [ ] 6. Secrets, liste complète, hors ligne.
+- [ ] 7. Vérifications, installateur Windows en local.
+- [ ] 8. Examen blanc en plein écran, sur une autre branche.
+
+## Demandé avec le premier accord
 
 - Le cœur affiche les vrais jours restants, avec le même calcul que l'accueil (129 le 2 janvier 2027).
 - Toutes les épreuves se voient et ont un nom, même au premier plan. La salle tourne à la souris ou au doigt.
@@ -62,7 +68,10 @@ Mesures de la maquette (33 à 51 images/s) : puce Intel UHD Graphics d'un i7-136
 ## Les fichiers
 
 - `reseau/plan.js` : le plan de la salle, des nombres seulement.
-- `reseau/rattachement.js` : la baie de chaque exercice.
+- `data/reseau.js` : la baie de chaque exercice, la liste des zones, l'état d'un voyant. Chargé au départ (petit).
 - `reseau/lumiere.js` : la lumière et les matières (GLSL).
-- `reseau/salle.js` : la construction de la salle et l'image finale.
+- `reseau/salle.js` : la construction de la salle. Le détail n'existe que pour la zone où l'on est.
+- `reseau/rendu.js` : l'image finale (brume en petit, débordement lumineux, courbe de tons), deux jeux de tampons : mouvement et repos.
+- `reseau/reseau.js` : caméra, gestes, étiquettes, clavier, plongée et retour, qualité automatique.
+- `app.js`, bloc « LE RÉSEAU » : adresses `#reseau`, `#reseau/<zone>`, `#reseau/<zone>/<baie>`, données, version en liste, secours.
 - `vendor/three/` : Three.js 0.188.0 (MIT), allégé par `npm run build:trois`.

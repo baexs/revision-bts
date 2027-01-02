@@ -11,13 +11,14 @@ precision highp float; precision highp sampler2D;
 #define RANGS 7.
 #define HB 2.35
 #define PB 0.95
-#define LB 1.24
+#define BAS .13
+#define HAUT 1.80
 #define RC 2.7
 #define YC0 0.9
 #define YC1 8.6
 uniform sampler2D uCarte, uAng, uEtat, uAffiche;
-uniform float uF0, uT, uDens, uSel, uZi, uExp, uTourne, uPas;
-uniform vec3 uCoul[3], uCoeur, uAmb, uBrume, uOeil; uniform vec2 uZone;
+uniform float uF0, uT, uDens, uSel, uZi, uExp, uTourne, uVeille, uAube, uLettres;
+uniform vec3 uCoul[3], uCoeur, uAmb, uBrume, uOeil; uniform vec2 uZone; const vec3 FIL = vec3(1., .74, .50);
 float bruit(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hasard(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float doux(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hasard(i), hasard(i+vec2(1,0)), f.x), mix(hasard(i+vec2(0,1)), hasard(i+vec2(1,1)), f.x), f.y); }
@@ -33,36 +34,29 @@ uniform float uLampes, uVoute;
 float lampes(vec2 xz, float r){ float k = gradin(r), m = uF0 + k * PAS - 1.1, a = atan(xz.x, -xz.y), n = floor(2.*PI * m / 4.2), u = (fract(a / (2.*PI) * n) - .5) * 2.*PI * r / n, v = (r - m) * .8; return uLampes * (.05 + exp(-(u*u + v*v) * .85) * 1.5) * (k > GR - .5 ? .5 * exp(-(k - GR) * .7) : 1.); }
 vec3 eclaire(vec3 P, vec3 N, vec3 V, vec3 alb, float rug, float spec){
   float r = length(P.xz), h = max(0., P.y - gradin(r) * MARCHE); vec3 c = alb * uAmb * (.55 + .45 * N.y);
-  float bas = exp(-h * .42); vec3 g = carte(P.xz + N.xz * .55, 2.2) * mix(1., .55, abs(N.y) * step(1.6, h));
+  float bas = exp(-h * .42); float z = zone(P.xz), zc = mix(1., mix(.18, 1.9, z), uSel); vec3 g = zc * carte(P.xz + N.xz * .55, 2.2) * mix(1., .55, abs(N.y) * step(1.6, h));
   c += alb * g * bas * mix(1.15, .95, N.y);
   vec3 R = reflect(-V, N); float fr = spec + (1. - spec) * pow(1. - max(dot(N, V), 0.), 5.);
-  c += carte(P.xz + R.xz * 1.1, 2.6) * fr * bas * (1. - rug) * 1.3;
+  c += zc * carte(P.xz + R.xz * 1.1, 2.6) * fr * bas * (1. - rug) * 1.3;
   vec3 Lv = vec3(0., clamp(P.y + 1., YC0, YC1), 0.) - P; float d2 = dot(Lv, Lv), d = sqrt(d2); vec3 l = Lv / d; float vu = voitCoeur(P), nl = max(dot(N, l), 0.);
   c += alb * uCoeur * nl * vu * 30. / (d2 + 8.) * exp(-d * .10) * 1.7;
   c += alb * vec3(.16, .62, .54) * lampes(P.xz, r) * max(N.y * .8 + .2, 0.) * step(P.y, 11.);
   if (P.y > 10.5) c += alb * (carte(P.xz, 5.5) * 1.2 + vec3(.10, .42, .36) * (1. + 1.2 * exp(-abs(r - 9.) * .22))) * (1. - .55 * N.y);
   vec3 H = normalize(l + V); float a2 = rug * rug * rug * rug + .0004, nh = max(dot(N, H), 0.), q = nh * nh * (a2 - 1.) + 1.; c += uCoeur * (a2 / (PI * q * q)) * fr * nl * vu * 3.2 / (d + 6.) * exp(-d * .07);
-  float z = zone(P.xz); if (uSel > .001) { c *= mix(1., mix(.36, 1., z), uSel); c += alb * vec3(.30, .92, .78) * z * uSel * (.45 + .55 * max(N.y, 0.)) * 2.7; }
+  if (uSel > .001) { c *= mix(1., mix(.36, 1., z), uSel); c += alb * vec3(.30, .92, .78) * z * uSel * (.45 + .55 * max(N.y, 0.)) * mix(.5, 2.7, uLettres); }
   return c; }
-// brume : la lumière des voyants et du cœur se voit dans l'air
-vec3 voile(vec3 ro, vec3 P, vec3 c, vec2 px){
-  vec3 d = P - ro; float L = length(d); vec3 rd = d / L; float t0 = 0., t1 = L;
-  if (abs(rd.y) > 1e-4) { float a = (11. - ro.y) / rd.y; if (ro.y > 11.) t0 = clamp(a, 0., L); else if (rd.y > 0.) t1 = min(L, a); }
-  float pas = (t1 - t0) / uPas, j = bruit(px); vec3 s = vec3(0.); float tr = 1.;
-  for (float i = 0.; i < uPas; i++) { vec3 p = ro + rd * (t0 + (i + j) * pas); float r = length(p.xz), h = max(0., p.y - gradin(r) * MARCHE), v = exp(-h * .55);
-    vec3 e = carte(p.xz, 4.6) * v * 1.15 + uBrume * (exp(-h * .3) * .8 + .2); if (uSel > .001) { float z = zone(p.xz); e = e * mix(1., mix(.4, 1.5, z), uSel) + vec3(.10, .46, .38) * z * uSel * smoothstep(7.5, 0., h) * .85; } s += e * tr * pas * uDens; tr *= exp(-pas * uDens); }
-  vec3 q = ro - vec3(0., 4.4, 0.); float b = dot(rd, q), h = sqrt(max(dot(q, q) - b * b, .6)); float I = (atan((t1 + b) / h) - atan((t0 + b) / h)) / h; s += uCoeur * I * uDens * 2.5 * mix(1., .6, uSel);
-  return c * tr + s; }
 // une façade de baie, lue par les reflets : a = angle, y = hauteur, flou en mètres
+// largeur allumée : entière = réussi, courte = à revoir
+float part(float x, float w, float f){ return smoothstep(-.475 - f, -.475 + f, x) * smoothstep(-.475 + .95 * w + f, -.475 + .95 * w - f, x); }
 vec3 facade(float k, float a, float y, float flou){
   float F = uF0 + k * PAS; if (k > GR - .5 || y < 0. || y > HB + flou) return vec3(0.); float id = floor(textureLod(uAng, vec2(fract(a / (2.*PI)), (k + .5) / GR), 0.).r * 255. + .5); if (id < .5) return vec3(0.);
-  int b = int(id) - 1; vec4 e = texelFetch(uEtat, ivec2(b, 0), 0); float u = abs(tour(a - e.x)) * F, bord = smoothstep(.56 + flou * .6, .46 - flou * .3, u), rh = 1.9 / e.y, q = (2.08 - y) / rh - e.z, f = max(flou / rh, .02); vec3 c = vec3(0.);
-  float n0 = floor(q); for (float i = -2.; i <= 2.; i++) { float m = n0 + i; if (m < 0. || m >= e.w) continue; vec4 st = texelFetch(uEtat, ivec2(b, int(m) + 1), 0); if (st.r < .5) continue; float w = smoothstep(-f, f, q - m - .05) * smoothstep(-f, f, m + .95 - q) * mix(.28 + 1.9 * exp(-(m + .95 - q) * 5.), .62, clamp(f * 1.6, 0., 1.)); c += uCoul[int(st.r + .5)] * w * st.g; }
-  return c * bord; }
+  int b = int(id) - 1; vec4 e = texelFetch(uEtat, ivec2(b, 0), 0); float u = tour(a - e.x) * F, rh = (HAUT - BAS) / e.y, q = (HAUT - y) / rh - e.z, f = max(flou / rh, .02); vec3 c = vec3(0.);
+  float n0 = floor(q); for (float i = -2.; i <= 2.; i++) { float m = n0 + i; if (m < 0. || m >= e.w) continue; vec4 st = texelFetch(uEtat, ivec2(b, int(m) + 1), 0); if (st.r < .5) continue; float w = smoothstep(-f, f, q - m - .05) * smoothstep(-f, f, m + .95 - q) * mix(.28 + 1.9 * exp(-(m + .95 - q) * 5.), .62, clamp(f * 1.6, 0., 1.)); c += uCoul[int(st.r + .5)] * w * st.g * part(u, st.b, .02 + flou * .5); }
+  return c; }
 // le cœur : des filaments verticaux dans un tube de verre ; l'affichage se tourne vers celui qui regarde
 vec3 coeur(float a, float y, float flou, float fw){
   float v = (y - YC0) / (YC1 - YC0); if (v < 0. || v > 1.) return vec3(0.); float n = 132., s = a / (2.*PI) * n, d = abs(fract(s) - .5), e = fw + flou * 4.; float fil = mix(1.75 * exp(-d * d * 75.), .36, clamp(e * 1.5 - .35, 0., 1.));
-  float aff = textureLod(uAffiche, vec2(-tour(a - uTourne) / 2.1 + .5, v), clamp(flou * 5., 0., 6.)).r * step(abs(tour(a - uTourne)), 1.04);
+  float aff = textureLod(uAffiche, vec2(-tour(a - uTourne) / 2.1 + .5, v), flou > 0. ? 4.5 + clamp(flou * 4., 0., 1.5) : 0.).r * step(abs(tour(a - uTourne)), 1.04) * mix(1., .30, smoothstep(0., .03, flou));
   float id = floor(s), vif = .55 + .45 * sin(id * 2.4) * sin(id * .37 + 1.), base = (.34 + 2.6 * pow(1. - v, 3.4) + 1.9 * pow(v, 7.)) * vif; vec3 c = uCoeur * (.02 + .10 * pow(1. - v, 3.) + fil * base * 1.7);
   return mix(c, vec3(1., .60, .36) * (2.6 + 2.8 * fil), clamp(aff, 0., 1.)); }
 out vec4 sortie;`;
@@ -76,38 +70,43 @@ export const SOMMET = /* glsl */`
 precision highp float; in vec3 couleur; in vec2 mat; out vec3 vP, vN, vC, vL; out vec2 vM; flat out vec4 vI;
 void main(){ vP = position; vN = normal; vC = couleur; vM = mat; vL = position; vI = vec4(0., -1., 0., 0.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 
-const TETE = 'in vec3 vP, vN, vC, vL; in vec2 vM; flat in vec4 vI;\n';
-// métal peint. mat.y > 0 : trait de lumière (bord de marche, pied de baie, fibre)
+const TETE = 'in vec3 vP, vN, vC, vL; in vec2 vM; flat in vec4 vI;\nuniform float uFoyer;\n';
+// métal peint. mat.y > 0 : trait de lumière (bord de marche, pied de baie)
 export const METAL = COMMUN + TETE + /* glsl */`
-void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP); if (!gl_FrontFacing) N = -N; vec3 c;
-  if (vM.y > 0.) { float z = zone(vP.xz); c = vC * vM.y * mix(1., mix(.3, 1.5, z), uSel); }
-  else { float lat = atan(vP.x, -vP.z) * length(vP.xz), g = .80 + .22 * doux(vec2(lat * 46. + vP.x * 9., vP.y * .9)) + .18 * doux(vP.xy * 2.3 + vP.zx * 1.7), h = vP.y - gradin(length(vP.xz)) * MARCHE; c = eclaire(vP, N, V, vC * g, vM.x + (g - .95) * .25, .07) * mix(1., .62 + .38 * smoothstep(0., .5, h), step(abs(N.y), .5) * step(0., h)); }
-  sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP); if (!gl_FrontFacing) N = -N; vec3 c; float moi = vI.x > .5 ? step(abs(vI.x - uFoyer), .5) : 0.;
+  if (vM.y > 0.) { float z = zone(vP.xz); c = vC * vM.y * mix(1., mix(.3, 1.5, z), uSel) * (1. + 2.6 * moi) * (1. + uVeille * .5) * mix(.5, 1., uLettres); }
+  else { float lat = atan(vP.x, -vP.z) * length(vP.xz), g = .80 + .22 * doux(vec2(lat * 46. + vP.x * 9., vP.y * .9)) + .18 * doux(vP.xy * 2.3 + vP.zx * 1.7), h = vP.y - gradin(length(vP.xz)) * MARCHE; c = eclaire(vP, N, V, vC * g, vM.x + (g - .95) * .25, .07) * mix(1., .62 + .38 * smoothstep(0., .5, h), step(abs(N.y), .5) * step(0., h)) * (1. + .5 * moi); }
+  sortie = vec4(c, 1.); }`;
 
-// serveur : un exercice. iInfo = état, zone, hasard, sorte (0 serveur, 1 obturateur)
+// serveur : un exercice. iInfo = baie * 32 + ligne, zone, hasard, hauteur ; son état est lu dans uEtat (état, éclat, largeur, du jour)
+// Trois formes, pour ne jamais compter sur la couleur seule : barre entière = réussi, barre courte = à revoir, prise blanche à gauche = fil du jour.
 export const SERVEUR = COMMUN + TETE + /* glsl */`
+uniform float uVise;
 float perfore(vec2 p, float pas){ float fw = length(fwidth(p)) / pas; vec2 q = p / pas; vec2 a = mod(q, vec2(1., 1.732)) - vec2(.5, .866), b = mod(q + vec2(.5, .866), vec2(1., 1.732)) - vec2(.5, .866); float d = sqrt(min(dot(a, a), dot(b, b))); return mix(smoothstep(.40 + fw, .40 - fw, d), .58, smoothstep(.35, 1.1, fw)); }
 float trait(float d, float demi){ float fw = fwidth(d) * .75, w = max(demi, fw); return smoothstep(w + fw, max(w - fw, 0.), abs(d)) * demi / w; }
-void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP); float hs = vI.w, et = vI.x, face = step(1.5, vM.x); vec2 p = vL.xy; float moi = step(abs(vI.y - uZi), .5), lum = mix(1., mix(.27, 1.6, moi), uSel); vec3 c, col = uCoul[int(et + .5)];
-  vec3 alb = vC; float rug = .42; float dans = smoothstep(.462, .456, abs(p.x)) * smoothstep(hs * .5 - .014, hs * .5 - .02, abs(p.y));
+void main(){ int id = int(vI.x + .5); vec4 st = texelFetch(uEtat, ivec2(id >> 5, id & 31), 0);
+  vec3 N = normalize(vN), V = normalize(uOeil - vP); float hs = vI.w, et = step(.5, st.r), face = step(1.5, vM.x); vec2 p = vL.xy; float moi = step(abs(vI.y - uZi), .5), lum = mix(1., mix(.27, 1.6, moi), uSel) * st.g; vec3 c, col = uCoul[int(st.r + .5)];
+  vec3 alb = vC; float rug = .42; float dans = smoothstep(.462, .456, abs(p.x)) * smoothstep(hs * .5 - .014, hs * .5 - .02, abs(p.y)), lg = part(p.x, st.b, .004 + fwidth(p.x) * .7);
   if (face > .5) {
     float baies = step(.55, vI.z), ouv = perfore(p, mix(.0125, .0095, baies)); if (baies > .5) { float cx = (p.x + .456) / .0507, e = abs(fract(cx) - .5), f = fwidth(cx); ouv *= mix(smoothstep(.46, .46 - f * 1.5, e), .84, smoothstep(.3, .9, f)); ouv *= 1. - .55 * smoothstep(.07, .05, abs(p.y - hs * .5 + .05)); }
     float nu = .62 + .38 * doux(vec2(p.x * 9. + vI.z * 40., vI.z * 9.)); float bas = (p.y + hs * .5) / hs;
     alb = mix(alb, alb * .25, dans * ouv); rug = mix(.38, .7, dans);
     c = eclaire(vP, N, V, alb, rug, .07);
-    if (et > .5) { vec3 li = col * (.20 + 1.25 * exp(-bas * 2.6)) * nu; c += li * dans * mix(.10, 1., ouv) * lum * 1.05; c += col * .05 * lum * (1. - dans);
-      c += col * 9. * lum * trait(p.y + hs * .5 - .013, .0042) * smoothstep(.47, .465, abs(p.x)); }
-    else c += vec3(.012, .03, .028) * trait(p.y + hs * .5 - .013, .0042) * smoothstep(.47, .465, abs(p.x));
-  } else { c = eclaire(vP, N, V, alb, .35, .08); if (et > .5) c += col * .10 * lum; }
-  sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+    vec3 li = col * (.20 + 1.25 * exp(-bas * 2.6)) * nu; c += et * lg * (li * dans * mix(.10, 1., ouv) * lum * 1.05 + col * .05 * lum * (1. - dans));
+    float tr = trait(p.y + hs * .5 - .013, .0042) * smoothstep(.47, .465, abs(p.x)); c += col * 9. * lum * tr * lg * et + vec3(.016, .040, .037) * (1. + 1.2 * uVeille) * tr * (1. - lg * et);
+    c += FIL * st.a * 6. * smoothstep(.014 + fwidth(p.x), .014, abs(p.x + .49)) * smoothstep(hs * .5, hs * .5 - .02, abs(p.y));
+    float vise = step(abs(vI.x - uVise), .5), e = min(.55 - abs(p.x), hs * .5 - abs(p.y)), fe = fwidth(e); c += vise * (vec3(.10, .15, .14) * dans + vec3(.75, .95, .9) * smoothstep(.007 + fe, .007, e));
+  } else { c = eclaire(vP, N, V, alb, .35, .08) + et * col * .10 * lum; }
+  sortie = vec4(c, 1.); }`;
 
-// plaque au-dessus de chaque baie : le nom du chapitre
-export const PLAQUE_V = /* glsl */`
-precision highp float; in vec4 iPos; in vec4 iInfo; out vec3 vP, vN; out vec2 vU; flat out vec4 vI;
-void main(){ float s = sin(iPos.x), c = cos(iPos.x); vec3 D = vec3(c, 0., s), A = vec3(-s, 0., c); vec3 w = D * position.x + vec3(0., position.y, 0.) + A * position.z + vec3(s * iPos.y, iPos.z, -c * iPos.y); vP = w; vN = A; vU = (vec2(position.x / 1.1 + .5, position.y / .2 + .5) + iInfo.xy) * iInfo.zw; vI = vec4(iPos.w); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
-export const PLAQUE_F = COMMUN + /* glsl */`
-uniform sampler2D uNoms; in vec3 vP, vN; in vec2 vU; flat in vec4 vI;
-void main(){ vec3 V = normalize(uOeil - vP), N = normalize(vN); float t = texture(uNoms, vec2(vU.x, 1. - vU.y)).r, moi = step(abs(vI.x - uZi), .5); vec3 c = eclaire(vP, N, V, vec3(.012), .25, .08) + vec3(.62, .92, .86) * t * mix(.55, mix(.12, 1.1, moi), uSel); sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+// textes posés sur les baies : titres des chapitres (une planche par zone) et noms des exercices (une planche par baie)
+export const TEXTE_V = /* glsl */`
+precision highp float; in vec4 iPos; in vec4 iInfo; in vec2 iDim; out vec3 vP, vN; out vec2 vU, vQ; flat out vec2 vD;
+void main(){ float s = sin(iPos.x), c = cos(iPos.x); vec3 D = vec3(c, 0., s), A = vec3(-s, 0., c), p = vec3(position.xy * iDim, 0.); vec3 w = D * p.x + vec3(0., p.y, 0.) + vec3(s * iPos.y, iPos.z, -c * iPos.y); vP = w; vN = A; vQ = position.xy; vD = iDim; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
+export const TEXTE_F = COMMUN + /* glsl */`
+uniform sampler2D uPlanche; uniform float uVoir, uVerre; in vec3 vP, vN; in vec2 vU, vQ; flat in vec2 vD;
+void main(){ vec3 V = normalize(uOeil - vP), N = normalize(vN); float t = texture(uPlanche, vU).r; 
+  vec3 c = eclaire(vP, N, V, vec3(.010, .015, .0145), .22, .05) * .4 + vec3(.80, .98, .94) * t * 1.05; sortie = vec4(c * uVoir, mix(t, 1., uVerre) * uVoir); }`;
 
 // sol en résine sombre : il reflète les voyants et le cœur
 export const SOL = COMMUN + TETE + /* glsl */`
@@ -126,29 +125,54 @@ void main(){ vec3 V = normalize(uOeil - vP), N = vec3(0., 1., 0.); float r = len
   if (!touche && uVoute > .5 && R.y > .02) { float t = (12.3 - vP.y) / R.y, l = length(vP.xz + R.xz * t), g = .16 + rug * t * .35; re += vec3(.50, .92, .80) * 1.5 * exp(-pow((l - 8.5) / g, 2.)) * min(1., .22 / g); }
   if (!touche) { float C1 = dot(vP.xz, vP.xz) - F * F, D1 = B * B - A * C1; if (D1 > 0. && C1 < 0.) { float t = (-B + sqrt(D1)) / A; vec3 h = vP + R * t; re += facade(k, atan(h.x, -h.z), h.y - k * MARCHE, .02 + rug * t * .42) * 1.05 * mix(1., mix(.27, 1.6, zone(h.xz * .97)), uSel); } }
   c += re * fr;
-  sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+  sortie = vec4(c, 1.); }`;
 
 export const COEUR = COMMUN + TETE + /* glsl */`
 void main(){ vec3 V = normalize(uOeil - vP), N = normalize(vN); float a = atan(vP.x, -vP.z), fw = fwidth(a);
   if (N.y > .5) { float r = length(vP.xz) / RC, n = 72., s = a / (2.*PI) * n, e = min(fwidth(r) * n * .5 / max(r, .05), 1.), d = abs(fract(s) - .5), fil = mix(1.75 * exp(-d * d * 75.), .36, clamp(e * 1.5 - .35, 0., 1.)), v = .55 + .45 * sin(floor(s) * 2.4) * sin(floor(s) * .37 + 1.);
-    vec3 t = uCoeur * (.03 + .5 * exp(-abs(r - .30) * 9.) + fil * v * smoothstep(.27, .34, r) * (2.6 * exp(-(r - .3) * 4.2) + 1.5 * smoothstep(.72, 1., r)) + 2.0 * exp(-pow((r - .97) / .014, 2.)) + 1.1 * exp(-pow((r - .64) / .008, 2.))) + vec3(1., .60, .36) * (3.4 * exp(-pow((r - .27) / .016, 2.)) + .55 * smoothstep(.27, .0, r)); sortie = vec4(voile(uOeil, vP, t * mix(1., .75, uSel), gl_FragCoord.xy), 1.); return; }
-  vec3 c = coeur(a, vP.y, 0., fw > 1. ? .1 : fw / (2.*PI) * 132.) + uCoeur * 1.1 * pow(1. - abs(dot(N, V)), 3.); c *= mix(1., .7, uSel); sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+    vec3 t = uCoeur * (.03 + .5 * exp(-abs(r - .30) * 9.) + fil * v * smoothstep(.27, .34, r) * (2.6 * exp(-(r - .3) * 4.2) + 1.5 * smoothstep(.72, 1., r)) + 2.0 * exp(-pow((r - .97) / .014, 2.)) + 1.1 * exp(-pow((r - .64) / .008, 2.))) + vec3(1., .60, .36) * (3.4 * exp(-pow((r - .27) / .016, 2.)) + .55 * smoothstep(.27, .0, r)); sortie = vec4(t * mix(1., .75, uSel), 1.); return; }
+  vec3 c = coeur(a, vP.y, 0., fw > 1. ? .1 : fw / (2.*PI) * 132.) + uCoeur * 1.1 * pow(1. - abs(dot(N, V)), 3.); c *= mix(1., .7, uSel); sortie = vec4(c, 1.); }`;
 
 // toit et dos d'une baie : les mêmes voyants, vus d'en haut et de derrière
 export const GRILLE = COMMUN + TETE + /* glsl */`
 void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP);
-  if (vI.z > 1.5) { vec2 p = vec2(abs(vL.x) - .27, vL.z); float d = length(p), fw = fwidth(d), an = atan(p.y, p.x) + vI.x, pale = smoothstep(.1, .5, abs(fract(an / (2.*PI) * 7. + d * 1.6) - .5)) * step(d, .205) * step(.05, d); vec3 c = eclaire(vP, N, V, mix(vec3(.016, .024, .023), vec3(.004, .006, .006), step(d, .215)) + pale * vec3(.022, .032, .031), .38, .06); float e = max(.006, fw); c += vec3(.05, .42, .34) * vI.w * exp(-pow((d - .222) / e, 2.)) * .006 / e * mix(1., .45, uSel); sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); return; }
-  int b = int(vI.x + .5); vec4 e = texelFetch(uEtat, ivec2(b, 0), 0); float toit = vI.z, q = (toit > .5 ? (.5 - vL.z / .80) : (2.08 - vL.y) / 1.9) * e.y - e.z, n = floor(q), x = vL.x; vec3 c = eclaire(vP, N, V, vec3(.020, .030, .029), .4, .06);
-  float fq = fwidth(q); float moi = step(abs(vI.y - uZi), .5), lum = mix(1., mix(.27, 1.55, moi), uSel); vec3 em = vec3(0.);
-  for (float i = -1.; i <= 1.; i++) { float m = n + i; if (m < 0. || m >= e.w) continue; vec4 st = texelFetch(uEtat, ivec2(b, int(m) + 1), 0); float w = smoothstep(.34 + fq, .34 - fq, abs(q - m - .5)); vec3 col = uCoul[int(st.r + .5)]; if (st.r < .5) em += vec3(.010, .030, .027) * w; else em += col * w * (toit > .5 ? 1.25 : .62) * st.g; }
-  float la = abs(fract(x / .030) - .5), fx = fwidth(x / .030), dq = abs(q - n - .5), pres = smoothstep(16., 4., length(uOeil - vP)); em *= mix(smoothstep(.34 + fx, .34 - fx, la), .72, smoothstep(.3, 1., fx)) * mix(1.05, .30 + 1.5 * exp(-dq * dq * 46.), pres) * smoothstep(.505, .50 - fwidth(x), abs(x)); c += em * lum;
-  sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+  if (vI.z > 1.5) { vec2 p = vec2(abs(vL.x) - .27, vL.z); float d = length(p), fw = fwidth(d), an = atan(p.y, p.x) + vI.x, pale = smoothstep(.1, .5, abs(fract(an / (2.*PI) * 7. + d * 1.6) - .5)) * step(d, .205) * step(.05, d); vec3 c = eclaire(vP, N, V, mix(vec3(.016, .024, .023), vec3(.004, .006, .006), step(d, .215)) + pale * vec3(.022, .032, .031), .38, .06); float e = max(.006, fw); c += vec3(.05, .42, .34) * vI.w * exp(-pow((d - .222) / e, 2.)) * .006 / e * mix(1., .45, uSel); sortie = vec4(c, 1.); return; }
+  int b = int(vI.x + .5); vec4 e = texelFetch(uEtat, ivec2(b, 0), 0); float toit = vI.z, q = (toit > .5 ? (.5 - vL.z / .80) : (HAUT - vL.y) / (HAUT - BAS)) * e.y - e.z, n = floor(q), x = toit > .5 ? vL.x : -vL.x; vec3 c = eclaire(vP, N, V, vec3(.020, .030, .029), .4, .06);
+  float fq = fwidth(q), fx0 = fwidth(x); float moi = step(abs(vI.y - uZi), .5), lum = mix(1., mix(.27, 1.55, moi), uSel); vec3 em = vec3(0.), fi = vec3(0.);
+  for (float i = -1.; i <= 1.; i++) { float m = n + i; if (m < 0. || m >= e.w) continue; vec4 st = texelFetch(uEtat, ivec2(b, int(m) + 1), 0); float w = smoothstep(.34 + fq, .34 - fq, abs(q - m - .5)), lg = part(x, st.b, .006 + fx0 * .7) * step(.5, st.r); em += mix(vec3(.010, .030, .027) * (1. + 1.5 * uVeille), uCoul[int(st.r + .5)] * (toit > .5 ? 1.25 : .62) * st.g, lg) * w; fi += FIL * st.a * 3.2 * w * smoothstep(.04 + fx0, .04, abs(x + .49)); }
+  float la = abs(fract(x / .030) - .5), fx = fwidth(x / .030), dq = abs(q - n - .5), pres = smoothstep(16., 4., length(uOeil - vP)); em *= mix(smoothstep(.34 + fx, .34 - fx, la), .72, smoothstep(.3, 1., fx)) * mix(1.05, .30 + 1.5 * exp(-dq * dq * 46.), pres) * smoothstep(.505, .50 - fwidth(x), abs(x)); c += em * lum + fi;
+  sortie = vec4(c, 1.); }`;
 
-// enseignes des zones, en lettres de lumière ; couleur = (u, v, zone)
-export const ENSEIGNE = COMMUN + TETE + /* glsl */`
-uniform sampler2D uTitres;
-void main(){ vec3 V = normalize(uOeil - vP), N = normalize(vN); float t = texture(uTitres, vC.xy).r, moi = step(abs(vC.z - uZi), .5); vec3 c = eclaire(vP, N, V, vec3(.014, .022, .021), .3, .06) + vec3(.55, .95, .86) * t * mix(.85, mix(.10, 2.2, moi), uSel); sortie = vec4(voile(uOeil, vP, c, gl_FragCoord.xy), 1.); }`;
+// enseignes des zones : des lettres de lumière qui se tournent vers celui qui regarde, jamais plus petites que uMini pixels
+export const ENSEIGNE_V = /* glsl */`
+precision highp float; in vec4 iPos; in vec4 iInfo; in vec4 iDim; out vec2 vU, vQ; flat out float vZ; uniform float uMini, uHaut, uSel, uZi; uniform vec3 uOeil;
+void main(){ vec3 w = vec3(sin(iPos.x) * iPos.y, iPos.z, -cos(iPos.x) * iPos.y); vec4 v = viewMatrix * vec4(w, 1.); float moi = step(abs(iPos.w - uZi), .5) * uSel, px = projectionMatrix[1][1] * uHaut * .5 / max(-v.z, .1); float e = clamp(uMini * (1. + .18 * moi) / px, .30, .95); v.xy += vec2(position.x, position.y + .5) * iDim.xy * e;
+  vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; vQ = position.xy; vZ = iPos.w; gl_Position = projectionMatrix * v; }`;
+export const ENSEIGNE_F = /* glsl */`
+precision highp float; uniform sampler2D uTitres; uniform float uSel, uZi, uLettres; in vec2 vU, vQ; flat in float vZ; out vec4 sortie;
+void main(){ float t = texture(uTitres, vU).r, f = textureLod(uTitres, vU, 4.).r, moi = step(abs(vZ - uZi), .5); float l = mix(1.15, mix(.42, 2.3, moi), uSel) * uLettres; sortie = vec4(vec3(.74, 1., .93) * t * l, clamp(max(t, f * 1.5), 0., .86) * uLettres); }`;
 
-// halo de la fibre sur le sol et sur les baies
+// noms des épreuves, en lettres posées au sol autour du cœur. Elles se retournent selon le côté d'où l'on regarde.
+export const SOLTXT_V = /* glsl */`
+precision highp float; in vec4 iPos; in vec4 iInfo; in vec2 iDim; out vec2 vU; out float vF; uniform vec3 uOeil;
+void main(){ vec2 R = vec2(sin(iPos.x), -cos(iPos.x)); float d = dot(normalize(uOeil.xz), R), s = d > 0. ? -1. : 1.; float q = position.x * iDim.x * s, h = position.y * iDim.y * s, r = iPos.y + h, a = iPos.x + q / iPos.y; vF = smoothstep(.0, .3, abs(d)) * iPos.w; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(sin(a) * r, .012, -cos(a) * r, 1.); }`;
+export const SOLTXT_F = /* glsl */`
+precision highp float; uniform sampler2D uTitres; uniform float uLettres, uSel; in vec2 vU; in float vF; out vec4 sortie; void main(){ float t = texture(uTitres, vU).r; sortie = vec4(vec3(.42, .95, .84) * t * vF * .62 * uLettres * mix(1., .6, uSel), t * vF * .5); }`;
+
+// la fibre : blanc chaud, pour ne jamais la confondre avec « à revoir ». couleur.x = position le long du fil
+export const FIBRE = COMMUN + TETE + /* glsl */`
+uniform float uFil; void main(){ float d = uFil - vC.x; if (d < 0.) discard; vec3 N = normalize(vN), V = normalize(uOeil - vP); sortie = vec4(FIL * (1.5 + 1.9 * max(dot(N, V), 0.) + 9. * exp(-d * 34.) * step(uFil, .999)), 1.); }`;
+// halo de la fibre sur le sol et sur les baies. couleur = (travers, force, position)
 export const HALO = COMMUN + TETE + /* glsl */`
-void main(){ float u = vC.x; sortie = vec4(vec3(1., .20, .055) * (.20 * exp(-u * u * 7.) + .30 * exp(-u * u * 60.)) * smoothstep(1., .75, abs(u)) * vC.y * exp(-length(uOeil - vP) * .02), 0.); }`;
+uniform float uFil; void main(){ float u = vC.x; if (vC.z > uFil) discard; sortie = vec4(vec3(1., .56, .28) * (.13 * exp(-u * u * 7.) + .24 * exp(-u * u * 60.)) * smoothstep(1., .75, abs(u)) * vC.y, 0.); }`;
+
+// la brume, calculée à part et en petit : la lumière des voyants et du cœur se voit dans l'air
+export const BRUME = COMMUN + /* glsl */`
+uniform sampler2D uProf; uniform mat4 uInv; uniform float uPas; in vec2 u;
+void main(){ float z = texture(uProf, u).r; vec4 q = uInv * vec4(u * 2. - 1., z * 2. - 1., 1.); vec3 ro = uOeil, d = q.xyz / q.w - ro; float L = length(d); vec3 rd = d / L; L = min(L, 90.); float t0 = 0., t1 = L;
+  if (abs(rd.y) > 1e-4) { float a = (11. - ro.y) / rd.y; if (ro.y > 11.) t0 = clamp(a, 0., L); else if (rd.y > 0.) t1 = min(L, a); }
+  float pas = (t1 - t0) / uPas, j = bruit(gl_FragCoord.xy); vec3 s = vec3(0.); float tr = 1.;
+  for (float i = 0.; i < uPas; i++) { vec3 p = ro + rd * (t0 + (i + j) * pas); float r = length(p.xz), h = max(0., p.y - gradin(r) * MARCHE), v = exp(-h * .55);
+    vec3 e = carte(p.xz, 4.6) * v * 1.15 + uBrume * (exp(-h * .3) * .8 + .2); if (uSel > .001) { float z = zone(p.xz); e = e * mix(1., mix(.4, 1.5, z), uSel) + vec3(.10, .46, .38) * z * uSel * smoothstep(7.5, 0., h) * .85 * uLettres; } s += e * tr * pas * uDens; tr *= exp(-pas * uDens); }
+  vec3 k = ro - vec3(0., 4.4, 0.); float b = dot(rd, k), h = sqrt(max(dot(k, k) - b * b, .6)); float I = (atan((t1 + b) / h) - atan((t0 + b) / h)) / h; s += uCoeur * I * uDens * 2.5 * mix(1., .6, uSel);
+  sortie = vec4(s, tr); }`;
