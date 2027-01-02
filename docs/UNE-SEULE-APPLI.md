@@ -28,8 +28,14 @@ la case cochée la plus basse dit où on en est.
 - [x] Relecture « élève qui découvre », téléphone puis PC
 - [x] Style reporté sur `examen-blanc`, version 3.3.0
 - [x] Cours et corrigés relus, résultats recalculés : `docs/RELECTURE-3.2.md`
-- [ ] Schémas animés, branche `schemas-animes`
-- [ ] Bilan, captures, tests de 5 minutes
+- [x] Schémas à manipuler, branche `schemas-animes`, version 3.4.0 (détails dans `docs/SCHEMAS.md` sur cette branche)
+- [x] Bilan, captures, tests de 5 minutes
+
+## Pour publier, dans l'ordre
+
+1. `une-seule-appli` (3.2.0), 2. `examen-blanc` (3.3.0), 3. `schemas-animes` (3.4.0). Une version à la fois, sur accord .
+2. Avant chacune : tests de connexion, de fusion, de RLS et de sécurité, puis fusionner la version publiée dans la branche suivante.
+3. `essai-complet` réunit les trois pour les essayer d'un coup. Elle ne se publie pas.
 
 ## Décisions prises en route
 
