@@ -283,7 +283,7 @@ end
 - **alt** (si/sinon), **deux** compartiments séparés par un trait pointillé.
 - Le message du sinon est un **message réflexif** (le Lecteur s’envoie le message à lui-même).`,3],
 [2,'Fragment opt : SMS facultatif','',R`Après chaque alarme, le **Serveur** envoie un SMS au **Gardien** **uniquement si** l’option « astreinte » est activée.
-**Q.** Quel fragment utiliser ? Écrire-le.`,R`Il n’y a pas de « sinon » : quel cadre ?`,R`alt sans sinon = opt.`,R`~~~uml
+**Q.** Quel fragment utiliser ? L’écrire.`,R`Il n’y a pas de « sinon » : quel cadre ?`,R`alt sans sinon = opt.`,R`~~~uml
 opt [astreinte activée]
   Serveur -> Gardien : envoyerSMS(alarme)
 end
@@ -499,7 +499,7 @@ Un objet Camera possède **ping()** (hérité) **et capturer()**, ainsi que les 
 - **id=1** « Mesurer les conditions météo » contient :
 - **id=1.1** « Mesurer la vitesse du vent de 0 à 150 km/h, résolution 1 km/h »
 - **id=1.2** « Transmettre une mesure toutes les 10 min au serveur »
-- l’exigence **id=1.3** « La station est autonome 7 jours sans soleil » est **dérivée** de l’exigence **id=0** « Fonctionner sur site isolé ».
+- **id=1.3** « La station est autonome 7 jours sans soleil », elle aussi contenue dans 1, et **dérivée** de l’exigence **id=0** « Fonctionner sur site isolé ».
 **Q.** a) Écrire les relations (sens compris). b) Proposer un test «verify» pour 1.2.`,R`Contenance, deriveReqt, puis un test concret avec critère.`,R`deriveReqt part de l’exigence dérivée (1.3).`,R`a)
 ~~~uml
 R1 +-- R11
@@ -511,7 +511,7 @@ R13 ..> R0 : <<deriveReqt>>
 b) **Test T12** : laisser la station 2 h, relever les horodatages des enregistrements reçus par le serveur ; **critère** : 12 enregistrements, écart entre deux mesures = 10 min ± 5 s.`,4],
 [3,'QCM piège sur «extend»','',R`Une seule affirmation est **vraie**. Laquelle ?
 - A) Le cas étendu (la base) doit connaître le cas qui l’étend.
-- B) Le point d’extension et sa condition sont notés **dans le cas de base**.
+- B) Les points d’extension (les endroits où une option peut s’ajouter) sont notés **dans le cas de base**.
 - C) Un «extend» est exécuté à chaque fois que le cas de base l’est.
 - D) La flèche «extend» part de la base.`,R`Rappelle-toi qui « ajoute » quoi et où se note la condition.`,R`La base déclare ses « points d’extension » (ex : « défaut détecté »).`,R`**Réponse B.**
 - A faux : la base **ignore** l’extension (c’est l’extension qui connaît la base).

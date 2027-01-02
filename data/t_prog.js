@@ -254,7 +254,7 @@ bool Thermostat::setConsigne(float c) {
     return false;          // valeur refusée, consigne inchangée
 }
 ~~~`,3],
-[2,'Classe Python avec contrôle','',R`Écrire la classe Python [[CompteurImpulsions]] : attribut privé [[__nb]] (0 au départ), méthodes [[incrementer()]], [[get_nb()]], [[remettre_a_zero()]] et [[debit(litres_par_impulsion)]] qui renvoie le volume total. Donner le résultat après 250 impulsions avec 0,5 L par impulsion.`,R`\(V = n \times \text{litres par impulsion}\).`,R`self.__nb += 1`,R`~~~python
+[2,'Classe Python avec contrôle','',R`Écrire la classe Python [[CompteurImpulsions]] : attribut privé [[__nb]] (0 au départ), méthodes [[incrementer()]], [[get_nb()]], [[remettre_a_zero()]] et [[volume(litres_par_impulsion)]] qui renvoie le volume total. Donner le résultat après 250 impulsions avec 0,5 L par impulsion.`,R`\(V = n \times \text{litres par impulsion}\).`,R`self.__nb += 1`,R`~~~python
 class CompteurImpulsions:
     def __init__(self):
         self.__nb = 0
@@ -264,13 +264,13 @@ class CompteurImpulsions:
         return self.__nb
     def remettre_a_zero(self):
         self.__nb = 0
-    def debit(self, litres_par_impulsion):
+    def volume(self, litres_par_impulsion):
         return self.__nb * litres_par_impulsion
 
 c = CompteurImpulsions()
 for _ in range(250):
     c.incrementer()
-print(c.debit(0.5))    # 125.0
+print(c.volume(0.5))    # 125.0
 ~~~
 \(250 \times 0{,}5\) = **125 L**.`,3],
 [2,'Héritage : Led clignotante','',R`À partir de la classe [[Led]] (fiche n°12, avec [[basculer()]] publique), écrire une classe [[LedClignotante]] qui **hérite** de [[Led]] et ajoute la méthode [[clignoter(int n, int periode_ms)]] qui fait clignoter la LED n fois.`,R`class Fille : public Mere ; le constructeur appelle celui de la mère.`,R`Un clignotement = basculer deux fois.`,R`~~~cpp

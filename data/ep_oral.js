@@ -70,9 +70,9 @@ ex:[
 [2,'« Pourquoi avoir choisi ce matériel ? »','Tu as choisi un pare-feu pfSense sur un mini-PC plutôt qu’un boîtier du commerce.',R`Rédige ta réponse (justification + alternative écartée).`,R`Critères : coût, fonctionnalités, compétences, évolutivité. Puis ce que tu n’as pas choisi et pourquoi.`,R`Commence par la réponse directe, puis 2 ou 3 critères.`,R`« J’ai choisi pfSense **pour trois raisons** : il est **gratuit** (le budget était limité), il offre **toutes les fonctions demandées** (VLAN, VPN, portail captif) et l’entreprise avait **déjà un serveur** capable de l’héberger. **J’ai écarté** un boîtier du commerce parce qu’il imposait un abonnement annuel pour les mises à jour de sécurité. **La limite**, c’est qu’il faut des compétences pour l’administrer : c’est pour ça que j’ai rédigé une procédure. »`,2],
 [2,'Mise en situation','« Un utilisateur nous appelle : il n’a plus Internet. Que faites-vous ? »',R`Décris ta démarche de diagnostic, étape par étape.`,R`Procède par couches, du plus simple au plus complexe, et pose des questions.`,R`Questions → physique → configuration IP → passerelle → DNS → service.`,R`1. **Questionner** : un seul poste ou plusieurs ? depuis quand ? message d’erreur ?
 2. **Physique** : câble, voyant de la carte, Wi-Fi connecté ?
-3. **Configuration IP** : \`ipconfig\` — adresse en 169.254 → problème DHCP.
-4. **Passerelle** : \`ping\` de la passerelle.
-5. **DNS** : \`ping 8.8.8.8\` fonctionne mais pas \`ping www.google.fr\` → problème DNS (\`nslookup\`).
+3. **Configuration IP** : [[ipconfig]] — adresse en 169.254 → problème DHCP.
+4. **Passerelle** : [[ping]] de la passerelle.
+5. **DNS** : [[ping 8.8.8.8]] fonctionne mais pas [[ping www.google.fr]] → problème DNS ([[nslookup]]).
 6. Si plusieurs postes sont touchés : regarder le **switch**, le **routeur**, la **box** et les **journaux**.
 Je termine en **documentant** l’incident (ticket) et en prévenant l’utilisateur.`,3],
 [2,'Quand on ne sait pas','Le jury demande : « Votre solution est-elle compatible avec IPv6 ? » Tu ne l’as pas étudié.',R`Formule une réponse honnête et constructive.`,R`Reconnais-le, puis montre ce que tu sais et comment tu vérifierais.`,R`Je ne l’ai pas testé + ce que je sais + comment je vérifierais.`,R`« **Je ne l’ai pas testé** dans ce projet, qui était entièrement en IPv4. **Je sais** que le routeur et le pare-feu gèrent IPv6, mais il faudrait adapter les règles de filtrage, qui sont écrites pour IPv4. **Pour le vérifier**, je ferais une maquette avec un plan d’adressage IPv6 et je referais les tests de filtrage. »`,2]

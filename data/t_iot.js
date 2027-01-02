@@ -358,7 +358,7 @@ b) Un détecteur est trop loin de la box : comment son message peut-il arriver q
 c) Pourquoi les détecteurs ne relaient-ils pas les messages des autres ?
 d) Le Wi-Fi du bâtiment utilise les canaux **1, 6 et 11**. Proposer un canal Zigbee (k entre 11 et 26) et calculer sa fréquence.`,R`Coordinateur = celui qui crée le réseau ; routeurs = alimentés sur secteur ; end devices = sur pile.`,R`\(f = 2405 + 5 \times (k - 11) \,\text{MHz}\).`,R`a) Box = **coordinateur** ; prises et ampoules = **routeurs** ; détecteurs = **end devices**.
 b) Grâce au **maillage** : il envoie à la **prise ou l’ampoule la plus proche** (routeur), qui relaie de proche en proche jusqu’au coordinateur.
-c) Ils sont sur **pile** : pour durer, ils **dorment** presque tout le temps, donc ils ne peuvent pas écouter et relaier.
+c) Ils sont sur **pile** : pour durer, ils **dorment** presque tout le temps, donc ils ne peuvent pas écouter et relayer.
 d) Canal **25** : \(f = 2405 + 5 \times 14\) = **2475 MHz**, au-dessus du canal Wi-Fi 11 (2462 MHz ± 11 MHz → jusqu’à 2473 MHz). (Le canal 15 = 2425 MHz, entre les canaux 1 et 6, convient aussi.)`,3],
 [2,'Edge ou cloud ?','',R`Pour chaque traitement, dire s’il doit être fait **en edge** (sur l’objet / la passerelle locale) ou **dans le cloud**, et justifier :
 a) arrêter un convoyeur quand un capteur détecte une main dans la zone dangereuse ;

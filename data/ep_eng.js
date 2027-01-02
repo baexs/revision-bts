@@ -23,7 +23,7 @@ memo:R`| Français | English |
 | le masque de sous-réseau | the subnet mask |
 | la passerelle par défaut | the default gateway |
 ++ Les nombres : 192.168.1.10 se lit « one nine two dot one six eight dot one dot ten » ; /24 se lit « slash twenty-four ».`,
-pieges:R`!! « Un serveur est down » est du franglais : en anglais, **the server is down**, ok, mais on dit **outage** pour une panne (pas « panne » !).
+pieges:R`!! Une panne = **an outage** (ou **a failure**), jamais « a panne ». En revanche **the server is down** se dit très bien.
 !! **To control** = commander, piloter ; « contrôler » (vérifier) = **to check**.
 !! **Actually** = en fait (pas « actuellement » = **currently**).`}
 ],

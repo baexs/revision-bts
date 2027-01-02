@@ -55,6 +55,14 @@ test('rendu : KaTeX d’abord, math.js en secours, étiquette accessible', () =>
   assert.match(TeX.mml(String.raw`\begin{aligned} a &= b \\ &= c \end{aligned}`, true), /columnalign="right left"/);
 });
 
+test('matrices : chaque ligne finit par \\\\, sinon tout s’affiche sur une seule ligne', () => {
+  const fs = require('node:fs'), dir = path.join(__dirname, '..', 'data'), mauvais = [];
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js')))
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g))
+      if (/(^|[^\\])\\ /.test(m[1])) mauvais.push(f + ' : ' + m[0]);
+  assert.deepEqual(mauvais, []);
+});
+
 test('toutes les données : aucune erreur KaTeX, aucune formule restée en texte brut', () => {
   const r = require('../scripts/formules.js').check();
   assert.ok(r.formulas > 6000, r.formulas + ' formules');
