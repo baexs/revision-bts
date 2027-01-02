@@ -22,14 +22,14 @@ Si la réponse est non, l'idée n'est pas faite.
 **3.2.0, « Une seule appli »** : la salle mène à tout (cours, exercices, cartes, quiz, labo) et toutes les pages prennent ses couleurs.
 Détails et avancement dans [UNE-SEULE-APPLI.md](UNE-SEULE-APPLI.md).
 
-Ensuite : **3.3.0, examen blanc complet** (prêt sur la branche `examen-blanc`, à essayer), puis les schémas animés.
+Ensuite : **3.3.0, examen blanc complet** (prêt sur la branche `examen-blanc`), puis **3.4.0, schémas à manipuler** (prêts sur la branche `schemas-animes`). Les deux attendent un essai.
 
 ## À faire ensuite, une version par ajout
 
 | Rang | Ajout | Pourquoi |
 |---|---|---|
 | 1 | **Examen blanc complet** : plein écran, chrono, barème par élément attendu, bilan détaillé | Savoir exactement où partent les points, comme avec un correcteur. |
-| 2 | **Schémas animés à manipuler** : encapsulation, TCP, TLS, DHCP, ARP, routage, NAT, VLAN | Voir une trame changer à chaque étape fait comprendre ce que le texte n'explique pas. |
+| 2 | **Schémas animés à manipuler** : encapsulation, TCP, DHCP, ARP, NAT et VLAN sont faits (3.4.0). Restent TLS et le routage | Voir une trame changer à chaque étape fait comprendre ce que le texte n'explique pas. |
 | 3 | **Espace E5 et E6** : projet, preuves, questions du jury, répétition chronométrée | 2 exercices chacun aujourd'hui, c'est trop peu. |
 | 4 | **Carte de progression du programme** | Faite par « Le réseau » en 3.1.0. |
 | 5 | **Programme adaptatif jusqu'au jour J** | Chaque séance part de ce qui rapporte le plus de points. |
