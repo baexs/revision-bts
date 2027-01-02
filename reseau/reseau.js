@@ -15,12 +15,13 @@ export function oublier(ms) { clearTimeout(oubli); oubli = setTimeout(jeter, ms)
 const borne = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, doux = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), sortie = (t) => 1 - Math.pow(1 - t, 3), tour1 = (x) => x - TAU * Math.round(x / TAU);
 
 async function creer(hote, api) {
-  const q = new URL(import.meta.url).search, [T, { salle }, { rendu }] = await Promise.all([import('../vendor/three/three-188.js'), import('./salle.js' + q), import('./rendu.js' + q)]);
+  const q = new URL(import.meta.url).search, [T, { salle }, { rendu }, { secrets }] = await Promise.all([import('../vendor/three/three-188.js'), import('./salle.js' + q), import('./rendu.js' + q), import('./secrets.js' + q)]);
   await Promise.all(['600 40px Barlow', '400 20px Barlow'].map((f) => document.fonts.load(f).catch(() => 0)));
   const el = (c, t = 'div') => { const e = document.createElement(t); e.className = c; return e; }, toile = el('rz-c', 'canvas'), eti = el('rz-eti'), barre = el('rz-bar'), clav = el('rz-clav'), cadre = el('rz-cadre');
   toile.setAttribute('aria-hidden', 'true'); eti.hidden = cadre.hidden = true; clav.setAttribute('role', 'group'); hote.replaceChildren(toile, cadre, clav, eti, barre);
   const S = salle(T, api.secteurs(), { police: 'Barlow, "Segoe UI", sans-serif', titre: api.titre }), { P, U, F } = S, R = rendu(T, toile, U), cam = new T.PerspectiveCamera(40, 1, 0.1, 190), v1 = new T.Vector3(), v2 = new T.Vector3();
   const Z = P.zones, B = P.baies, ou = new Map(); B.forEach((b, i) => b.ex.forEach((id, j) => ou.set(id, [i, j])));
+  const intrus = secrets(S); // théière, canard, câble, chat
   const doigt = matchMedia('(pointer:coarse)').matches, calme = api.calme;
 
   /* ---------- poses : tout se passe dans le plan vertical qui passe par le cœur ----------
@@ -35,7 +36,7 @@ async function creer(hote, api) {
   const pol = (a, r, y, v = v1) => v.set(Math.sin(a) * r, y, -Math.cos(a) * r);
   function placer() {
     pol(c.a, c.s, c.y, cam.position); pol(c.a + c.b, c.st, c.yt); cam.up.set(0, 1, 0); cam.lookAt(v1); cam.fov = c.f; cam.aspect = asp; if (dec) cam.setViewOffset(W, Hh, 0, dec, W, Hh); else cam.clearViewOffset(); cam.near = c.y > 12 ? 2 : 0.08; cam.far = 190; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    const h = borne((c.y - 6) / 10, 0, 1), sous = c.y < 11.6; U.uOeil.value.copy(cam.position); U.uTourne.value = Math.atan2(cam.position.x, -cam.position.z); U.uDens.value = mix(0.010, mix(0.007, 0.006, port), h); S.voute.visible = sous; U.uVoute.value = sous ? 1 : 0; U.uLampes.value = mix(0.34, 0.7, h); const t = mix(0.55, 1, h); U.uBrume.value.set(0.004 * t, 0.040 * t, 0.034 * t); R.uF.expo.value = mix(2.0, 2.3, h) * (1 + 0.25 * U.uVeille.value); R.uF.vign.value = 0.5;
+    const h = borne((c.y - 6) / 10, 0, 1), sous = c.y < 11.6; U.uOeil.value.copy(cam.position); U.uTourne.value = Math.atan2(cam.position.x, -cam.position.z); U.uDens.value = mix(0.010, mix(0.007, 0.006, port), h); S.voute.visible = sous; U.uVoute.value = sous ? 1 : 0; U.uLampes.value = mix(0.34, 0.7, h); const t = mix(0.55, 1, h), j = U.uAube.value, w = mix(0.5, 1, h); U.uBrume.value.set(mix(0.004 * t, 0.46 * w, j), mix(0.040 * t, 0.335 * w, j), mix(0.034 * t, 0.375 * w, j)); U.uDens.value *= 1 + 0.5 * j; R.uF.expo.value = mix(2.0, 2.3, h) * (1 + 0.25 * U.uVeille.value); R.uF.vign.value = 0.5;
     U.uHaut.value = Hh; U.uMini.value = mix(25, 18, port); U.uLettres.value = borne((c.y - 9) / 7, 0, 1);
   }
   // deux enseignes ne se chevauchent jamais : la plus éloignée du centre de l'image monte d'un cran
@@ -97,22 +98,25 @@ async function creer(hote, api) {
       const k = Math.floor((r - F[0] + PAS - D - 0.05) / PAS), sol = borne(k, 0, GR + 3) * MARCHE, kk = Math.round((r - F[0] - D / 2) / PAS), dedans = kk >= 0 && kk < GR && Math.abs(r - F[kk] - D / 2) < D / 2 + 0.04 && py < kk * MARCHE + H + (niv === 0 ? 0.9 : 0.02);
       if (!dedans && py > sol) continue; if (r < 5) return null; const a = Math.atan2(px, -pz), z = Z.findIndex((q) => { const m = (q.part[0] + q.part[1]) / 2; return Math.abs(tour1(a - m)) <= (q.part[1] - q.part[0]) / 2; }); if (z < 0) return null;
       if (r < F[0] - 2.4) return { z, b: -1 }; let m = -1, e = 1e9; const kr = dedans ? kk : Math.max(0, Math.min(GR - 1, k)); Z[z].baies.forEach((q) => { const w = Math.abs(tour1(B[q].a - a)) * r; if (B[q].k === kr && w < e) { e = w; m = q; } }); return { z, b: e < ECART * 0.52 ? m : -1 }; } return null; }
+  // un intrus de la zone où l'on est, assez près pour être reconnu
+  function surIntrus(x, y) { if (niv < 1) return null; let m = null; intrus.forEach((s, q) => { if (s.z !== zi) return; const d = s.c.distanceTo(cam.position), p = ecran(v1.copy(s.c)); if (p[2] > 1 || d > 11) return; const r = Math.max(doigt ? 24 : 16, s.r * Hh / 2 / tg(c.f) / d); if (Math.hypot(p[0] - x, p[1] - y) < r && (!m || d < m.d)) m = { z: s.z, b: s.b, q, d }; }); return m; }
   function surBaie(i, o, d) { const b = B[i], n = pol(b.a, 1, 0, v1).clone(), k = (b.r - 0.02 - (o.x * n.x + o.z * n.z)) / (d.x * n.x + d.z * n.z); if (!(k > 0)) return null; v2.copy(o).addScaledVector(d, k); const lx = v2.x * Math.cos(b.a) + v2.z * Math.sin(b.a), y = v2.y - b.y; if (Math.abs(lx) > 0.62 || y < 0 || y > H) return null; const j = Math.round((b.rang.y(0) - y) / b.rang.h); return { z: b.z, b: i, j: j >= 0 && j < b.ex.length ? j : -1 }; }
 
   /* ---------- étiquette et barre ---------- */
-  let survol = null, choisi = null; const cle = (s) => (s ? s.z + '/' + s.b + '/' + (s.j ?? '') : '');
+  let survol = null, choisi = null; const cle = (s) => (s ? s.z + '/' + s.b + '/' + (s.j ?? '') + '/' + (s.q ?? '') : '');
   const compte = (ids) => { const n = [0, 0, 0]; ids.forEach((id) => n[api.etat(id)]++); return n; }, exsZone = (z) => Z[z].baies.flatMap((i) => B[i].ex);
   const txt = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; };
   function bilan(ids) { const [vide, ko, ok] = compte(ids), s = document.createElement('small'), j = ids.filter((id) => duJour.has(id) && api.etat(id) !== 2).length, l = (k, t) => { const e = el('rz-k', 'span'); e.append(el('vy ' + k, 'i'), t); s.append(e); }; if (ok) l('ok', ok + ' réussi' + (ok > 1 ? 's' : '')); if (ko) l('ko', ko + ' à revoir'); if (!ok && !ko) l('non', ids.length + ' exercice' + (ids.length > 1 ? 's' : '') + ' à allumer'); else if (vide) l('non', vide + ' à faire'); if (j) l('jour', j + ' aujourd’hui'); return s; }
   const ETAT = ['Jamais fait', 'À revoir', 'Réussi'], CL = ['non', 'ko', 'ok'];
   function etatEx(id) { const s = document.createElement('small'), e = api.etat(id), x = el('rz-k', 'span'); x.append(el('vy ' + CL[e], 'i'), ETAT[e]); s.append(x); if (duJour.has(id)) { const y = el('rz-k', 'span'); y.append(el('vy jour', 'i'), 'Fil du jour'); s.append(y); } return s; }
-  const dit = (s) => (s.j >= 0 ? [api.titre(B[s.b].ex[s.j]), etatEx(B[s.b].ex[s.j])] : niv > 0 && s.b >= 0 ? [B[s.b].nom, bilan(B[s.b].ex)] : [Z[s.z].nom, bilan(exsZone(s.z))]);
-  const valable = (s) => s && (niv === 0 ? s.z >= 0 : niv === 1 ? s.b >= 0 : s.j >= 0) ? s : null;
-  function survoler(s, montre = true) { s = valable(s); if (niv === 0 && s) s = { z: s.z, b: -1 }; if (niv === 1 && s) s = { z: s.z, b: s.b }; if (cle(s) === cle(survol)) return; survol = s; toile.style.cursor = s ? 'pointer' : 'grab';
-    if (niv === 0) { if (s) S.choisir(s.z, sel); selBut = s ? 1 : 0; } U.uFoyer.value = niv === 1 && s ? s.b + 1 : 0; U.uVise.value = niv === 2 && s ? s.b * 32 + s.j + 1 : -1;
+  const dit = (s) => (s.q >= 0 ? [api.intrus(intrus[s.q].id)[0], txt('small', api.intrus(intrus[s.q].id)[1])] : s.j >= 0 ? [api.titre(B[s.b].ex[s.j]), etatEx(B[s.b].ex[s.j])] : niv > 0 && s.b >= 0 ? [B[s.b].nom, bilan(B[s.b].ex)] : [Z[s.z].nom, bilan(exsZone(s.z))]);
+  const valable = (s) => s && (s.q >= 0 || niv === 0 ? s.z >= 0 : niv === 1 ? s.b >= 0 : s.j >= 0) ? s : null;
+  function survoler(s, montre = true) { s = valable(s); if (niv === 0 && s) s = { z: s.z, b: -1 }; if (niv === 1 && s && !(s.q >= 0)) s = { z: s.z, b: s.b }; if (cle(s) === cle(survol)) return; survol = s; toile.style.cursor = s ? 'pointer' : 'grab';
+    if (niv === 0) { if (s) S.choisir(s.z, sel); selBut = s ? 1 : 0; } const q = s && s.q >= 0; U.uFoyer.value = niv === 1 && s && !q ? s.b + 1 : 0; U.uVise.value = niv === 2 && s && !q ? s.b * 32 + s.j + 1 : -1;
     if (s && montre) { eti.replaceChildren(txt('b', dit(s)[0]), dit(s)[1]); eti.hidden = false; } else eti.hidden = true; demande(); }
   function suivreEti() { if (eti.hidden || !survol) return; const s = survol, w = eti.offsetWidth, h = eti.offsetHeight; let x, y;
-    if (s.j >= 0) { const m = cadreServeur(s.b, s.j); x = m[2] + 18; y = (m[1] + m[3]) / 2 - h / 2; if (x + w > W - 12) { x = Math.min(W - w - 12, m[2] - w); y = m[1] - h - 8; } }
+    if (s.q >= 0) { const q = intrus[s.q], d = q.c.distanceTo(cam.position), p = ecran(v1.copy(q.c)), r = q.r * Hh / 2 / tg(c.f) / d; x = p[0] - w / 2; y = p[1] - r - h - 6; if (y < 10) y = p[1] + r + 6; }
+    else if (s.j >= 0) { const m = cadreServeur(s.b, s.j); x = m[2] + 18; y = (m[1] + m[3]) / 2 - h / 2; if (x + w > W - 12) { x = Math.min(W - w - 12, m[2] - w); y = m[1] - h - 8; } }
     else if (niv > 0) { const b = B[s.b], p = ecran(pol(b.a, b.r, b.y + H + 0.08)); x = p[0] - w / 2; y = p[1] - h; if (y < 10) y = Math.min(ecran(pol(b.a, b.r, b.y + 1.6))[1], Hh - h - 100); }
     else { const z = Z[s.z], p = ecran(pol((z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 0.1)), q = ecran(pol((z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 2.2)); x = p[0] - w / 2; y = Math.min(q[1], p[1] - U.uMini.value * 2.5) - h - 8; if (y < 10) y = p[1] + 14; }
     eti.style.transform = `translate3d(${Math.round(borne(x, 12, W - w - 12))}px,${Math.round(borne(y, 10, Hh - h - barre.offsetHeight - 30))}px,0)`; }
@@ -133,18 +137,19 @@ async function creer(hote, api) {
     clav.setAttribute('aria-label', niv === 0 ? 'Zones du réseau' : niv === 1 ? 'Chapitres, ' + Z[zi].nom : 'Exercices, ' + B[bi].nom);
     const au = L0.map((s) => { const b = document.createElement('button'), n = s.ids && compte(s.ids); b.type = 'button'; b.tabIndex = 0; b.textContent = s.n + (s.id ? ', ' + ETAT[api.etat(s.id)].toLowerCase() + (duJour.has(s.id) ? ', fil du jour' : '') : ', ' + n[2] + ' réussis, ' + n[1] + ' à revoir, sur ' + s.ids.length);
       b.onfocus = () => { if (!b.matches(':focus-visible')) return; if (niv === 0) regarder(s.z); else if (niv === 1 && s.b !== bi) { bi = s.b; aller(vue1(bi), 420); dessinerBarre(); } survoler(s); }; b.onblur = () => survoler(null); b.onclick = () => entrer(s); return b; });
+    if (niv === 1) intrus.forEach((s, q) => { if (s.z !== zi) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Un intrus : ' + api.intrus(s.id)[0]; b.onfocus = () => { if (!b.matches(':focus-visible')) return; if (s.b !== bi) { bi = s.b; aller(vue1(bi), 420); dessinerBarre(); } survoler({ z: zi, b: s.b, q }); }; b.onblur = () => survoler(null); b.onclick = () => entrer({ z: zi, b: s.b, q }); au.push(b); });
     clav.replaceChildren(...au); if (foyer && clavier) { const k = L0.findIndex((s) => (niv === 0 ? s.z === foyer.z : niv === 1 ? s.b === foyer.b : s.j === foyer.j)); (au[Math.max(0, k)] || barre.querySelector('button')).focus({ focusVisible: true }); } }
   const regarder = (i) => { az = c.a + tour1(milieu(i) - c.a); aller(vue0(), 520); };
   const milieu = (i) => (Z[i].part[0] + Z[i].part[1]) / 2;
   let clavier = false;
-  function touche(e) { if (!monte || trou) return; clavier = true; passer(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); if (choisi) { choisir(null); return; } api.retour(); return; }
+  function touche(e) { if (!monte || trou || document.documentElement.classList.contains('feuille-on')) return; clavier = true; passer(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); if (choisi) { choisir(null); return; } api.retour(); return; }
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const L0 = [...clav.children], i = L0.indexOf(document.activeElement); if (i < 0) { const k = niv === 1 ? Z[zi].baies.indexOf(bi) : 0; (L0[k] || L0[0]).focus({ focusVisible: true }); } else L0[(i + d + L0.length) % L0.length].focus({ focusVisible: true }); }
 
   /* ---------- passer d'un niveau à l'autre ---------- */
   let duJour = new Set(), premier = null, tendu = '';
   function choisir(s) { choisi = s; survoler(s, false); dessinerBarre(); decaler(); }
   const lien = (z, b) => 'reseau' + (z >= 0 ? '/' + Z[z].id + (b >= 0 ? '/' + (Z[z].baies.indexOf(b) + 1) : '') : '');
-  function entrer(s) { if (trou) return; if (s.j >= 0) return ouvrir(s.b, s.j); if (niv === 0) { const k = Z[s.z].baies; bi = k.find((i) => B[i].ex.some((id) => duJour.has(id) && api.etat(id) !== 2)) ?? k[0]; api.aller(lien(s.z, -1)); } else { bi = s.b; api.aller(lien(s.z, s.b)); } }
+  function entrer(s) { if (trou) return; if (s.q >= 0) { const id = intrus[s.q].id; survoler(null); setTimeout(() => api.secret(id), 90); return; } /* après le clic que le téléphone envoie à la fin d'un toucher, sinon il refermerait la feuille */ if (s.j >= 0) return ouvrir(s.b, s.j); if (niv === 0) { const k = Z[s.z].baies; bi = k.find((i) => B[i].ex.some((id) => duJour.has(id) && api.etat(id) !== 2)) ?? k[0]; api.aller(lien(s.z, -1)); } else { bi = s.b; api.aller(lien(s.z, s.b)); } }
   function voisin(d) { const M = Z[zi].baies, k = M.indexOf(bi) + d; if (k < 0 || k >= M.length) return; bi = M[k]; choisi = null; if (niv === 2) { api.aller(lien(zi, bi), d); return; } aller(vue1(bi), 460); survoler(null); dessinerBarre(); }
   function suivre() { const p = premier && ou.get(premier); if (!p) return; bi = p[0]; attente = { j: p[1] }; api.aller(lien(B[bi].z, bi)); }
   let attente = null;
@@ -174,15 +179,15 @@ async function creer(hote, api) {
   let glisse = null; const doigts = new Map();
   const ici = (e) => { const b = toile.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, ecartD = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   toile.addEventListener('pointerdown', (e) => { if (trou) return; clavier = false; passer(); toile.setPointerCapture(e.pointerId); const p = ici(e); doigts.set(e.pointerId, p); if (doigts.size > 1) { glisse = { pince: ecartD(), z0: zoom, bouge: true }; return; } glisse = { x: p[0], y: p[1], x0: p[0], y0: p[1], t: e.timeStamp, v: 0, bouge: false, type: e.pointerType, k: 0 }; });
-  toile.addEventListener('pointermove', (e) => { const p = ici(e); if (!doigts.has(e.pointerId)) { if (e.pointerType === 'mouse' && !trou && !va) { clavier = false; survoler(viser(...p)); } return; } doigts.set(e.pointerId, p); if (!glisse) return;
+  toile.addEventListener('pointermove', (e) => { const p = ici(e); if (!doigts.has(e.pointerId)) { if (e.pointerType === 'mouse' && !trou && !va) { clavier = false; survoler(surIntrus(...p) || viser(...p)); } return; } doigts.set(e.pointerId, p); if (!glisse) return;
     if (glisse.pince) { if (niv === 0 && doigts.size > 1) { zoom = borne(glisse.z0 * glisse.pince / Math.max(20, ecartD()), 0.62, 1.12); Object.assign(c, { s: vue0().s, y: vue0().y }); demande(); } return; }
     if (!glisse.bouge) { if (Math.hypot(p[0] - glisse.x0, p[1] - glisse.y0) < 7) return; glisse.bouge = true; survoler(null); if (va) va = null; toile.style.cursor = 'grabbing'; }
     const dx = p[0] - glisse.x, dt = Math.max(1, e.timeStamp - glisse.t); glisse.v = mix(glisse.v, dx / dt, 0.4); glisse.x = p[0]; glisse.y = p[1]; glisse.t = e.timeStamp;
     if (niv === 0) { az -= dx / W * mix(2.6, 1.9, port); c.a = az; } else { const v = niv === 1 ? vue1(bi) : vue2(bi), m = 2 * (B[bi].r - v.s) * tg(v.f) * asp / W / B[bi].r; c.a -= dx * m * 0.9; } demande(); });
   const leve = (e) => { if (!doigts.delete(e.pointerId)) return; const g = glisse, p = ici(e); if (doigts.size) return; glisse = null; if (!g || g.pince) { demande(); return; } toile.style.cursor = 'grab'; const annule = e.type === 'pointercancel';
     if (g.bouge) { if (niv === 0) { vif = e.timeStamp - g.t < 60 ? borne(-g.v * 1000 / W * mix(2.6, 1.9, port), -4, 4) : 0; if (calme) vif = 0; demande(); return; } const dx = g.x - g.x0, loin = Math.abs(dx) > W * 0.14 || Math.abs(g.v) > 0.45, M = Z[zi].baies, k = M.indexOf(bi) + (dx < 0 ? 1 : -1); if (loin && k >= 0 && k < M.length) voisin(dx < 0 ? 1 : -1); else aller(niv === 1 ? vue1(bi) : vue2(bi), 320); return; }
-    if (annule) return; placer(); const s = valable(viser(...p)); if (!s) { if (choisi) choisir(null); else if (g.type !== 'mouse') survoler(null); return; }
-    if (g.type === 'mouse' || niv === 1 || cle(choisi && { ...choisi, b: niv ? choisi.b : -1 }) === cle(niv ? s : { z: s.z, b: -1 })) entrer(s); else choisir(niv === 0 ? { z: s.z, b: -1 } : s); };
+    if (annule) return; placer(); const s = valable(surIntrus(...p) || viser(...p)); if (!s) { if (choisi) choisir(null); else if (g.type !== 'mouse') survoler(null); return; }
+    if (s.q >= 0 || g.type === 'mouse' || niv === 1 || cle(choisi && { ...choisi, b: niv ? choisi.b : -1 }) === cle(niv ? s : { z: s.z, b: -1 })) entrer(s); else choisir(niv === 0 ? { z: s.z, b: -1 } : s); };
   toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve); toile.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !glisse) survoler(null); });
   let roue = 0; toile.addEventListener('wheel', (e) => { e.preventDefault(); if (trou) return; const n = e.timeStamp; if (niv === 0) { zoom = borne(zoom * Math.exp(borne(e.deltaY, -60, 60) * 0.0016), 0.62, 1.12); if (va) passer(); Object.assign(c, { s: vue0().s, y: vue0().y }); az -= borne(e.deltaX, -60, 60) * 0.002; c.a = az; reposT = 4; demande(); return; } if (n - roue < 330 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8) return; roue = n; voisin(e.deltaY + e.deltaX > 0 ? 1 : -1); }, { passive: false });
   toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!L) return; if (monte) api.panne('L’affichage 3D s’est arrêté sur cet appareil.'); else { jeter(); api.perdu(); } }); // perdue pendant un exercice : on la reconstruira au retour, rien ne change pour l'élève
@@ -193,10 +198,10 @@ async function creer(hote, api) {
   const trouver = (z, b) => { const i = Z.findIndex((q) => q.id === z); return i < 0 ? [0, -1, -1] : b >= 1 && b <= Z[i].baies.length ? [2, i, Z[i].baies[b - 1]] : [1, i, -1]; };
   lire(); { const p = premier && ou.get(premier); if (p) { const m = milieu(B[p[0]].z); az = Math.abs(m) < 1.9 ? m + 0.42 : Math.sign(m) * 0.9; } }
   return {
-    S, R, P, c, cam, images: () => images, mesures: () => Q.mes.slice(), qualite: () => Q.i, etat: () => ({ niv, zi, bi, az, trou, sel, c: { ...c }, va: !!va, anims: anims.length, repos: !raf }), ou, entrer, regarder, ouvrir, survoler, suivre, niveau, lien, trouver,
+    S, R, P, c, cam, intrus, voirIntrus: (q) => { placer(); return ecran(v1.copy(intrus[q].c)).slice(0, 2); }, images: () => images, mesures: () => Q.mes.slice(), qualite: () => Q.i, etat: () => ({ niv, zi, bi, az, trou, sel, c: { ...c }, va: !!va, anims: anims.length, repos: !raf }), ou, entrer, regarder, ouvrir, survoler, suivre, niveau, lien, trouver,
     point: (z, b, j) => { placer(); if (j >= 0) { const m = cadreServeur(b, j); return [(m[0] + m[2]) / 2, (m[1] + m[3]) / 2]; } return b >= 0 ? ecran(pol(B[b].a, B[b].r, B[b].y + 1.2)).slice(0, 2) : ecran(pol(milieu(z), F[Z[z].kmax], Z[z].kmax * MARCHE + 1.2)).slice(0, 2); },
     // adresse : zone et baie ; ex : l'exercice qu'on vient de quitter
-    montrer(zone, baie, ex) { const [n, z, b] = trouver(zone, +baie), froid = hote.hidden || !monte; clearTimeout(oubli); hote.hidden = false; const de = monte; monte = true; taille(true); reposT = 4; const p = ex && ou.get(ex), sur = froid && p && n === 2 && p[0] === b; if (froid && !sur) lire(); aller_(n, z, b, { net: froid, ex: sur ? p : null }); if (froid && !sur && n === 0 && !calme) arriver(); if (!de) { clavier = clavier && !doigt; } demande(); },
+    montrer(zone, baie, ex) { const [n, z, b] = trouver(zone, +baie), froid = hote.hidden || !monte; clearTimeout(oubli); hote.hidden = false; const de = monte; monte = true; U.uAube.value = api.clair() ? 1 : 0; taille(true); reposT = 4; const p = ex && ou.get(ex), sur = froid && p && n === 2 && p[0] === b; if (froid && !sur) lire(); aller_(n, z, b, { net: froid, ex: sur ? p : null }); if (froid && !sur && n === 0 && !calme) arriver(); if (!de) { clavier = clavier && !doigt; } demande(); },
     relire() { lire(); dessinerBarre(); demande(); }, cacher, pret: () => R.prepare(S.scene, cam),
     detruire() { cacher(); ro.disconnect(); document.removeEventListener('visibilitychange', revoila); window.removeEventListener('pageshow', revoila); document.removeEventListener('keydown', touche); S.detruire(); R.jeter(); hote.replaceChildren(); },
   };

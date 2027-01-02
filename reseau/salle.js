@@ -78,7 +78,7 @@ export function salle(T, secteurs, o) {
     titres.remplir(Z.baies.map((bi, i) => { const b = P.baies[bi]; ecrire(x, b.court, (i % co) * W + 14, Math.floor(i / co) * h + 8, W - 28, h - 16, { lignes: 3, max: 104 }); return { iPos: [b.a, b.r + 0.018, b.y + H - 0.285, 0], iInfo: [(i % co) / co, Math.floor(i / co) / li, 1 / co, 1 / li], iDim: [1.10, 0.44] }; }));
     if (titreM.uniforms.uPlanche.value) titreM.uniforms.uPlanche.value.dispose(); titreM.uniforms.uPlanche.value = gris(c); }
   function poserNoms(bi) { if (baieNoms === bi) return; baieNoms = bi; const b = P.baies[bi], r = b.rang, lw = 0.93, lh = r.h * 0.66, W = 1024, h = Math.round(W * lh / lw), [c, x] = planche(W, h * b.ex.length);
-    noms.remplir(b.ex.map((id, j) => { ecrire(x, o.titre(id), 18, j * h + 2, W - 36, h - 4, { lignes: 2, max: 84, inter: 1.02 }); return { iPos: [b.a, b.r + 0.046, b.y + r.y(j) + r.h * 0.085, 0], iInfo: [0, j / b.ex.length, 1, 1 / b.ex.length], iDim: [lw, lh] }; }));
+    noms.remplir(b.ex.map((id, j) => { ecrire(x, o.titre(id), 18, j * h + 7, W - 36, h - 14, { lignes: 2, max: 84, inter: 1.02 }); return { iPos: [b.a, b.r + 0.046, b.y + r.y(j) + r.h * 0.085, 0], iInfo: [0, j / b.ex.length, 1, 1 / b.ex.length], iDim: [lw, lh] }; }));
     if (nomM.uniforms.uPlanche.value) nomM.uniforms.uPlanche.value.dispose(); nomM.uniforms.uPlanche.value = gris(c); }
   // le détail suit la zone où l'on est ; ailleurs, les baies légères
   let zoneFine = -2; function detail(zi) { if (zoneFine === zi) return; zoneFine = zi; loinB.remplir(P.baies.map((b, i) => ({ iPos: posee(b, b.z === zi ? 0 : 1), iInfo: [i + 1, b.z, 0, 0] }))); loinV.remplir(vrais.map((s) => inst(s, s.b.z === zi ? 0 : 1))); loinF.remplir(faux.map((s) => inst(s, s.b.z === zi ? 0 : 1)));
@@ -99,7 +99,9 @@ export function salle(T, secteurs, o) {
     enseignes = instances(quad(), P.zones.length, enseigneM, 4, [['iDim', 4]]).remplir(P.zones.map((z, i) => ({ iPos: [(z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 0.18, i], iInfo: uv(i), iDim: [W / Q[i].z, h / Q[i].z, 0, 0] })));
     largeurs = P.zones.map((z, i) => [Q[i].large / Q[i].z, Q[i].n]);
     // l'E4 occupe la moitié de la salle : son nom revient trois fois
-    const n = P.zones.length, L0 = []; P.secteurs.forEach((s, i) => { const k = s.a1 - s.a0 > 2 ? [0.17, 0.5, 0.83] : [0.5]; for (const q of k) L0.push({ iPos: [s.a0 + (s.a1 - s.a0) * q, 6.9, 0, 1], iInfo: uv(n + i), iDim: [7.2, 1.8] }); }); instances(quad(), 12, solTxtM, 2, [['iDim', 2]]).remplir(L0);
+    const n = P.zones.length, L0 = []; P.secteurs.forEach((s, i) => { const k = s.a1 - s.a0 > 2 ? [0.17, 0.5, 0.83] : [0.5]; for (const q of k) L0.push({ iPos: [s.a0 + (s.a1 - s.a0) * q, 7.1, 0, 1], iInfo: uv(n + i), iDim: [7.2, 1.8], l: Q[n + i].large / W * 7.2 }); });
+    // deux noms voisins ne se touchent pas : ils rapetissent ensemble si la place manque
+    const ech = L0.map((a, i) => Math.min(1, ...[L0.length - 1, 1].map((d) => { const b = L0[(i + d) % L0.length]; return 2 * 7.1 * Math.abs(Math.sin((a.iPos[0] - b.iPos[0]) / 2)) * 0.84 / ((a.l + b.l) / 2); }))); L0.forEach((a, i) => { a.iDim = a.iDim.map((x) => x * ech[i]); delete a.l; }); instances(quad(), 12, solTxtM, 2, [['iDim', 2]]).remplir(L0);
     // rails lumineux au-dessus des baies du haut
     const m = new Lot(); P.zones.forEach((z) => { const r = F[z.kmax] + 0.1, y0 = z.kmax * MARCHE + H + 0.06; m.forme(bande(r, y0, r, y0 + 0.028, 16, z.a0, z.a1), TEAL, 0.4, 1.0); }); mesh(m.fin(), metal); }
 
@@ -151,5 +153,5 @@ export function salle(T, secteurs, o) {
       const P3 = [], X = []; for (let i = 0; i < n2; i++) { const [a, z, w0] = A[i], [d2, e2, w1] = A[i + 1]; if (w0 + w1 < 0.02) continue; for (const [w, u, o2] of [[a, -1, w0], [z, 1, w0], [e2, 1, w1], [a, -1, w0], [e2, 1, w1], [d2, -1, w1]]) { P3.push(w.x, w.y, w.z); X.push([u, o2, i / n2]); } } const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(new Float32Array(P3), 3)); g2.setAttribute('normal', new T.BufferAttribute(new Float32Array(P3.length).fill(0), 3)); h.forme(g2, '#000', 0, 0); X.forEach((u, i) => g2.attributes.couleur.setXYZ(i, u[0], u[1], u[2])); fils.push(mesh(g2, haloM, 5)); }); }
 
   function choisir(zi, f) { if (zi >= 0) { const z = P.zones[zi]; U.uZi.value = zi; U.uZone.value.set((z.part[0] + z.part[1]) / 2, (z.part[1] - z.part[0]) / 2); } U.uSel.value = f; }
-  return { T, scene, P, U, F, voute, affiche, etats, voyant, eclairer, enseignes, largeurs, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
+  return { T, scene, P, U, outils: { Lot, pose, mesh, metal }, F, voute, affiche, etats, voyant, eclairer, enseignes, largeurs, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
 }

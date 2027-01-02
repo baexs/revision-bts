@@ -105,7 +105,7 @@
       const budget = Math.max(8, Math.round(minutes * share.err));
       const ids = []; let m = 0;
       for (const e of errors) { const c = ERR_MIN[e.lvl] || 6; if (ids.length && m + c > budget) break; ids.push(e.id); m += c; }
-      const th = [...new Set(ids.map((id) => (errors.find((e) => e.id === id) || {}).t))].map((id) => (byId[id] || { name: id }).name);
+      const th = [...new Set(ids.map((id) => (errors.find((e) => e.id === id) || {}).t))].map((id) => (byId[id] || { name: (errors.find((e) => e.t === id) || {}).n || id }).name);
       steps.push({ kind: 'err', title: 'Reprendre ' + ids.length + ' erreur' + (ids.length > 1 ? 's' : ''), why: 'Une erreur sort de la liste après 2 réussites. Thèmes : ' + th.join(', ') + '.', min: m, ids });
       used += m;
     }
@@ -195,7 +195,7 @@
       }
       const it = err || ex;
       if (it) {
-        const m = (err ? ERR_MIN : EX_MIN)[it.lvl] || 6, name = (byId[it.t] || { name: it.t }).name;
+        const m = (err ? ERR_MIN : EX_MIN)[it.lvl] || 6, name = (byId[it.t] || { name: it.n || it.t }).name;
         steps.push(err ? { kind: 'err', title: 'Reprendre une erreur : ' + name, why: 'Une erreur sort de la liste après 2 réussites.', min: m, ids: [it.id] }
           : { kind: 'ex', title: 'Un exercice court : ' + name, why: 'C’est le thème où tu as le plus à gagner.', min: m, ids: [it.id], theme: it.t });
         left -= m;

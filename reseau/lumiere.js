@@ -44,6 +44,8 @@ vec3 eclaire(vec3 P, vec3 N, vec3 V, vec3 alb, float rug, float spec){
   if (P.y > 10.5) c += alb * (carte(P.xz, 5.5) * 1.2 + vec3(.10, .42, .36) * (1. + 1.2 * exp(-abs(r - 9.) * .22))) * (1. - .55 * N.y);
   vec3 H = normalize(l + V); float a2 = rug * rug * rug * rug + .0004, nh = max(dot(N, H), 0.), q = nh * nh * (a2 - 1.) + 1.; c += uCoeur * (a2 / (PI * q * q)) * fr * nl * vu * 3.2 / (d + 6.) * exp(-d * .07);
   if (uSel > .001) { c *= mix(1., mix(.36, 1., z), uSel); c += alb * vec3(.30, .92, .78) * z * uSel * (.45 + .55 * max(N.y, 0.)) * mix(.5, 2.7, uLettres); }
+  // à l'aube : le jour entre par le haut, d'un seul côté, et laisse le bas dans l'ombre
+  if (uAube > .001) { float haut = smoothstep(-1., 10., P.y); vec3 al = alb * 1.7 + .013; c += uAube * mix(1., mix(.6, 1.1, z), uSel) * al * (vec3(1.55, 1.45, 2.05) * (.55 + .45 * N.y) + vec3(9.5, 4.3, 2.1) * max(dot(N, vec3(-.72, .34, -.60)), 0.) * mix(.16, 1., haut)); }
   return c; }
 // une façade de baie, lue par les reflets : a = angle, y = hauteur, flou en mètres
 // largeur allumée : entière = réussi, courte = à revoir
@@ -149,8 +151,8 @@ precision highp float; in vec4 iPos; in vec4 iInfo; in vec4 iDim; out vec2 vU, v
 void main(){ vec3 w = vec3(sin(iPos.x) * iPos.y, iPos.z, -cos(iPos.x) * iPos.y); vec4 v = viewMatrix * vec4(w, 1.); float moi = step(abs(iPos.w - uZi), .5) * uSel, px = projectionMatrix[1][1] * uHaut * .5 / max(-v.z, .1); float e = clamp(uMini * (1. + .18 * moi) / px, .30, .95); v.xy += vec2(position.x, position.y + .5 + iDim.z) * iDim.xy * e;
   vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; vQ = position.xy; vZ = iPos.w; gl_Position = projectionMatrix * v; }`;
 export const ENSEIGNE_F = /* glsl */`
-precision highp float; uniform sampler2D uTitres; uniform float uSel, uZi, uLettres; in vec2 vU, vQ; flat in float vZ; out vec4 sortie;
-void main(){ float t = texture(uTitres, vU).r, f = textureLod(uTitres, vU, 4.).r, moi = step(abs(vZ - uZi), .5); float l = mix(1.15, mix(.42, 2.3, moi), uSel) * uLettres; sortie = vec4(vec3(.74, 1., .93) * t * l, clamp(max(t, f * 1.5), 0., .86) * uLettres); }`;
+precision highp float; uniform sampler2D uTitres; uniform float uSel, uZi, uLettres, uAube; in vec2 vU, vQ; flat in float vZ; out vec4 sortie;
+void main(){ float t = texture(uTitres, vU).r, f = textureLod(uTitres, vU, 4.).r, moi = step(abs(vZ - uZi), .5); float l = mix(1.15, mix(.42, 2.3, moi), uSel) * uLettres; sortie = vec4(vec3(.74, 1., .93) * t * l, clamp(max(t, f * mix(1.5, 3.2, uAube)), 0., mix(.86, .97, uAube)) * uLettres); }`;
 
 // noms des épreuves, en lettres posées au sol autour du cœur. Elles restent droites pour celui qui regarde.
 export const SOLTXT_V = /* glsl */`
@@ -171,8 +173,8 @@ export const BRUME = COMMUN + /* glsl */`
 uniform sampler2D uProf; uniform mat4 uInv; uniform float uPas; in vec2 u;
 void main(){ float z = texture(uProf, u).r; vec4 q = uInv * vec4(u * 2. - 1., z * 2. - 1., 1.); vec3 ro = uOeil, d = q.xyz / q.w - ro; float L = length(d); vec3 rd = d / L; L = min(L, 90.); float t0 = 0., t1 = L;
   if (abs(rd.y) > 1e-4) { float a = (11. - ro.y) / rd.y; if (ro.y > 11.) t0 = clamp(a, 0., L); else if (rd.y > 0.) t1 = min(L, a); }
-  float pas = (t1 - t0) / uPas, j = bruit(gl_FragCoord.xy); vec3 s = vec3(0.); float tr = 1.;
+  float pas = (t1 - t0) / uPas, j = bruit(gl_FragCoord.xy); vec3 s = vec3(0.); float tr = 1.; vec3 air = uBrume * mix(vec3(1.), mix(vec3(.50, .62, .98), vec3(1.75, 1.28, .88), smoothstep(-.9, .95, dot(normalize(rd.xz + 1e-4), vec2(-.77, -.64)))), uAube);
   for (float i = 0.; i < uPas; i++) { vec3 p = ro + rd * (t0 + (i + j) * pas); float r = length(p.xz), h = max(0., p.y - gradin(r) * MARCHE), v = exp(-h * .55);
-    vec3 e = carte(p.xz, 4.6) * v * 1.15 + uBrume * (exp(-h * .3) * .8 + .2); if (uSel > .001) { float z = zone(p.xz); e = e * mix(1., mix(.4, 1.5, z), uSel) + vec3(.10, .46, .38) * z * uSel * smoothstep(7.5, 0., h) * .85 * uLettres; } s += e * tr * pas * uDens; tr *= exp(-pas * uDens); }
+    vec3 e = carte(p.xz, 4.6) * v * 1.15 + air * (exp(-h * .3) * .8 + .2); if (uSel > .001) { float z = zone(p.xz); e = e * mix(1., mix(.4, 1.5, z), uSel) + vec3(.10, .46, .38) * z * uSel * smoothstep(7.5, 0., h) * .85 * uLettres; } s += e * tr * pas * uDens; tr *= exp(-pas * uDens); }
   vec3 k = ro - vec3(0., 4.4, 0.); float b = dot(rd, k), h = sqrt(max(dot(k, k) - b * b, .6)); float I = (atan((t1 + b) / h) - atan((t0 + b) / h)) / h; s += uCoeur * I * uDens * 2.5 * mix(1., .6, uSel);
   sortie = vec4(s, tr); }`;

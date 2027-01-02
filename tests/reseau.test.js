@@ -12,6 +12,12 @@ const REV = donnees(), Reseau = require('../data/reseau.js');
 const V250 = {"uml":55,"sql":58,"ip":51,"proto":46,"wifi":35,"iot":34,"secu":44,"web":51,"prog":52,"bus":35,"phys":78,"sys":39,"m-num":6,"m-suites":6,"m-fonc":6,"m-deriv":6,"m-integ":6,"m-cplx":6,"m-proba":6,"m-mat":6,"a-net":4,"a-secu":3,"a-elec":3,"a-ent":2,"a-job":3,"a-doc":3,"a-oral":2,"o-methode":3,"o-jury":3,"o-e5":2,"o-e6":2,"m-oral":5,"m-outils":6,"m-prof":2,"c-corpus":2,"c-essai":2,"c-image":2,"c-rediger":2};
 const BLANCS250 = [[1,27],[2,28],[3,27],[4,26],[5,25],[6,25]];
 
+test('l’accueil nomme le thème d’une erreur, jamais son code', () => {
+  const Planner = require('../data/planner.js'), base = { now: Date.UTC(2027, 0, 4, 10), exam: new Date(2027, 4, 11), minutes: 60, themes: [], exercises: [], fcDue: 0, fcNew: 0, labs: [] };
+  const p = Planner.plan({ ...base, errors: [{ id: 'm-suites-01', t: 'm-suites', n: 'Suites', lvl: 1, d: 0 }] }), e = p.steps.find((s) => s.kind === 'err');
+  assert.match(e.why, /Suites/); assert.doesNotMatch(e.why, /m-suites/);
+});
+
 test('aucun exercice perdu depuis la 2.5.0', () => {
   for (const id of Object.keys(V250)) assert.ok(REV.themes[id] && REV.themes[id].ex.length >= V250[id], id + ' : il manque des exercices');
   for (const [id, n] of BLANCS250) assert.ok(REV.blancs.find((b) => b.id === id).q.length >= n, 'sujet blanc ' + id);
