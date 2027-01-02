@@ -11,7 +11,7 @@ Tout est sur GitHub : la 3.1 dans la branche `reseau-3d`, l'examen blanc (3.2) d
 4. **Fluidité** : la qualité baisse toute seule. Si la 3D lâche, la liste s'ouvre au même endroit et la réponse en cours est gardée.
 5. **835 voyants** : les 677 exercices rattachés à la main à leur chapitre, et la zone « Sujets blancs » (158 questions). Aucun exercice perdu depuis la 2.5.0, un test le vérifie.
 6. **Quatre intrus**, chacun avec une notion : théière (codes HTTP), canard (déboguer), câble débranché (dépanner par la couche 1), chat (chaleur et PUE). La liste les donne aussi.
-7. **Thème clair** : la même salle à l'aube.
+7. **Thème clair** : la salle à l'aube, abandonnée depuis (la salle reste de nuit).
 8. **Accueil et Progression** : un aperçu de la salle avec le vrai compte. « Continuer » reste en premier.
 9. **Hors ligne** : essayé avec le serveur arrêté. La salle, l'aperçu et l'exercice s'ouvrent.
 10. **Installateur Windows local** : `dist-desktop\Revision-E4-Setup-3.1.0-beta.1.exe`. Je l'ai ouvert sans l'installer, avec un profil à part : la salle marche.
@@ -71,7 +71,7 @@ La progression y est vide : cette adresse est séparée de la vraie appli.
 3. **Plongée** : « Allumer le premier », ouvre l'exercice, réponds, puis « Voir son voyant ». Il doit s'allumer.
 4. **Lecture** : dans une allée, lis-tu les titres des baies sans effort ?
 5. **Un intrus** : zone Protocoles, baie « ARP, MAC et commutateur ». Touche le câble qui pend.
-6. **Thème clair** : Moi, puis les réglages. Rouvre la salle : elle doit être à l'aube.
+6. **Thème clair** : Moi, puis les réglages. La salle reste de nuit, et la page passe au blanc en dessous.
 
 ## La suite
 

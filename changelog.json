@@ -3,12 +3,12 @@
     "version": "3.1.0",
     "date": "2027-01-02",
     "notes": [
-      "Le réseau : tout ton programme dans un immense centre de données en 3D. Une zone par thème, une baie par chapitre, un voyant par exercice : 835 voyants en tout.",
-      "Plonge dans une allée, puis dans une baie, puis dans un serveur : son écran devient le vrai exercice. Quand tu le termines, son voyant s’allume sous tes yeux.",
+      "L’accueil est maintenant une salle : tout ton programme dans un immense centre de données en 3D. Une zone par thème, une baie par chapitre, un voyant par exercice, 835 en tout. Touche la salle pour l’explorer.",
+      "« Continuer » plonge jusqu’à ton prochain exercice : l’écran du serveur devient la vraie page. Quand tu le termines, son voyant s’allume sous tes yeux.",
       "Une fibre de lumière part du cœur de la salle et mène à tes exercices du jour. Le cœur affiche les jours qui te restent.",
       "Trois formes pour s’y retrouver sans la couleur : barre entière pour réussi, barre courte pour à revoir, prise ronde pour le programme du jour.",
       "Tu préfères une liste ? « Liste » montre la même chose sans 3D. C’est automatique si ton appareil ne suit pas ou si tu as réduit les animations.",
-      "En thème clair, tu visites la salle à l’aube. Et quatre intrus se cachent dans les allées.",
+      "À ta première visite de la journée, les voyants s’allument en vague depuis le cœur. Et quatre intrus se cachent dans les allées.",
       "Corrigé : l’accueil affichait parfois un nom de code à la place du thème d’une erreur à reprendre."
     ]
   },

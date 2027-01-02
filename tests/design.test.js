@@ -124,13 +124,13 @@ test('fenêtre Windows : boutons intégrés à la barre, couleur limitée à cla
   assert.match(m, /once\('ready-to-show', montre\);\s*setTimeout\(montre, \d+\)/);
   assert.doesNotMatch(m, /splash\.html/); assert.ok(!fs.existsSync(path.join(root, 'desktop', 'splash.html')));
   assert.match(p, /setTitleBar: \(theme\) => ipcRenderer\.send\('window:theme', theme === 'light' \? 'light' : 'dark'\)/);
-  assert.match(a, /desktop\.setTitleBar\(d\)/);
+  assert.match(a, /desktop\.setTitleBar\(c==='#ffffff'\?'light':'dark'\)/);
   assert.match(c, /-webkit-app-region:\s*drag/); assert.match(c, /-webkit-app-region:\s*no-drag/); assert.match(c, /titlebar-area-width/);
 });
 
 test('écran de lancement : il part sans dépendre des images d’animation (page en arrière-plan)', () => {
   const a = read('app.js');
-  assert.match(a, /var sp=\$\('#splash'\);if\(sp\)setTimeout\(function\(\)\{sp\.classList\.add\('hide'\)/);
+  assert.match(a, /var sp=\$\('#splash'\);if\(sp\)Promise\.race\(\[FXP,new Promise\(function\(f\)\{setTimeout\(f,FXP\?900:0\);\}\)\]\)\.then\(function\(\)\{sp\.classList\.add\('hide'\)/);
   assert.match(read('index.html'), /<div id="splash" aria-hidden="true">/);
 });
 
