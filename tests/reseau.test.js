@@ -66,3 +66,25 @@ test('hors ligne et appli Windows : tous les fichiers de la salle sont livrés',
   assert.match(sw, /e4-vendor-py314-sql117-clang22-wasi042/, 'le cache des moteurs garde son nom : pas de nouveau téléchargement de 110 Mo');
   assert.match(lire('vendor/three/LICENSE.txt'), /MIT/); assert.strictEqual(JSON.parse(lire('package.json')).devDependencies.three, '0.188.0');
 });
+
+/* ---------- les intrus ---------- */
+const appli = fs.readFileSync(path.join(racine, 'app.js'), 'utf8').replace(/\r\n/g, '\n'), fiches = appli.slice(appli.indexOf('var SECRETS={'), appli.indexOf('function rzSecret('));
+test('chaque intrus a sa place dans la salle, sa notion et son cours', () => {
+  const lieux = [.../\['(\w+)', '([\w-]+)', (\d+)\]/g[Symbol.matchAll](/LIEUX = (.+);/.exec(fs.readFileSync(path.join(racine, 'reseau/secrets.js'), 'utf8'))[1])].map((m) => [m[1], m[2], +m[3]]);
+  const noms = [...fiches.matchAll(/^ {2}(\w+):\{n:/gm)].map((m) => m[1]);
+  assert.deepStrictEqual(lieux.map((l) => l[0]), ['theiere', 'canard', 'cable', 'chat']); assert.deepStrictEqual([...noms].sort(), lieux.map((l) => l[0]).sort());
+  const zones = [].concat(...Array.from(Reseau.secteurs(REV, (t) => t.name)).map((s) => Array.from(s.zones)));
+  for (const [id, z, c] of lieux) { const Z = zones.find((x) => x.id === z); assert.ok(Z && Z.baies.some((b) => b.chap === c), id + ' : baie introuvable'); }
+  for (const [, t] of fiches.matchAll(/lien:\['#t\/([\w-]+)'/g)) assert.ok(REV.themes[t], 'cours ' + t);
+  assert.match(appli, /Les intrus de la salle/, 'la version en liste les donne tous');
+});
+test('les exemples des intrus sont justes', () => {
+  const m = /consomme (\d+) kWh, dont (\d+) kWh.*?<strong>([\d,]+)<\/strong>.*?dépense ([\d,]+) kWh/.exec(fiches), n = (x) => +x.replace(',', '.');
+  assert.strictEqual(n(m[1]) / n(m[2]), n(m[3])); assert.ok(Math.abs(n(m[1]) / n(m[2]) - 1 - n(m[4])) < 1e-9);
+  let tours = 0; for (let i = 0; i <= 5; i++) tours++; assert.strictEqual(tours, 6); assert.match(fiches, /Cela fait 6 tours : la case 5 n’existe pas/);
+  assert.match(fiches, /418 I’m a teapot/); assert.match(fiches, /RFC 2324/); assert.match(fiches, /18 à 27 °C/);
+});
+test('rien ne se calcule quand rien ne bouge, et les animations réduites sont respectées', () => {
+  const r = fs.readFileSync(path.join(racine, 'reseau/reseau.js'), 'utf8'); assert.strictEqual((r.match(/requestAnimationFrame\(/g) || []).length, 1, 'une seule boucle');
+  assert.match(r, /if \(!raf && monte\)/); assert.match(r, /if \(calme \|\| !ms\)/); assert.match(appli, /vue\?vue==='liste':RM/);
+});
