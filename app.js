@@ -346,13 +346,14 @@ function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),
 function rzTitre(id){return (EXI[id]||{}).title||id;}
 function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h)return retour();if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
 var RZAPI={calme:RM,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
-  niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:0;}rzNote('q',{n:v,d:Date.now()});},
+  niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:1;}rzNote('q',{n:v,d:Date.now()});},
   aller:function(h,sens){if(sens)voisin('#'+h,sens>0?'avant':'retour');else location.hash='#'+h;},
   // la page de l'exercice se met en place sous la salle, pendant que l'écran du serveur s'ouvre
   ouvrir:function(id,ids){LX.ids=ids.slice();RZX=id;RZP=true;rzInerte(false);location.hash='#ex/'+id;},
   revenu:function(){if(curRoute().indexOf('reseau')===0)rzDessous();},allume:function(){},
   liste:function(){rzNote('vue','liste');rzFermer();vReseau(curRoute().split('/'));window.scrollTo(0,0);},
   lent:function(){toast('La salle est trop lourde pour cet appareil ?','Voir en liste',RZAPI.liste);},
+  perdu:function(){RZ=null;},
   panne:function(m){RZKO=m;rzFermer();if(RZM)RZM.jeter();RZ=null;if(curRoute().indexOf('reseau')===0)vReseau(curRoute().split('/'));}};
 function rzHote(){var h=$('#rz');if(!h){h=document.createElement('section');h.id='rz';h.className='rz';h.hidden=true;h.setAttribute('aria-label','Le réseau');document.body.appendChild(h);}return h;}
 function rzInerte(on){$$('body>*').forEach(function(e){if(e.id!=='rz'&&e.id!=='toasts'&&e.id!=='fx'&&e.id!=='splash'&&!/^(SCRIPT|STYLE)$/.test(e.tagName)&&!e.classList.contains('feuille')&&!e.classList.contains('voile'))e.toggleAttribute('inert',on);});document.documentElement.classList.toggle('enreseau',on);}
@@ -369,14 +370,14 @@ function vReseau(p){var vue=rzLu().vue;if(RZKO||(vue?vue==='liste':RM))return vR
 function rzCompte(ids){var n=[0,0,0];ids.forEach(function(i){n[rzEtat(i)]++;});return (n[2]?n[2]+' réussi'+(n[2]>1?'s':'')+', ':'')+(n[1]?n[1]+' à revoir, ':'')+(n[0]===ids.length?pl(ids.length,'exercice')+' à faire':'sur '+ids.length);}
 function rzIds(z){return z.baies.reduce(function(a,b){return a.concat(b.ex);},[]);}
 function rzNoeud(ids){var ok=ids.filter(function(i){return rzEtat(i)===2;}).length,v=ids.every(function(i){return !rzEtat(i);});return noeud(ok===ids.length?'plein':v?'vide':'',ok===ids.length?'check':'');}
-function vReseauListe(p){var z=p[1]&&rzZone(p[1]),b=z&&p[2]&&z.baies[p[2]-1],J=rzJour(),h='<div class="etroit">',bas=RZKO?'':'<p style="margin-top:var(--e6)"><button type="button" class="btn" data-rz="salle">Voir la salle en 3D</button></p>';rzInerte(false);
+function vReseauListe(p){var z=p[1]&&rzZone(p[1]),b=z&&p[2]&&z.baies[p[2]-1],J=rzJour(),h='<div class="etroit">',bas=/n’affiche pas/.test(RZKO)?'':'<p style="margin-top:var(--e6)"><button type="button" class="btn" data-rz="salle">'+(RZKO?'Réessayer la salle en 3D':'Voir la salle en 3D')+'</button></p>';rzInerte(false);
   if(b){LX={ids:b.ex.slice()};h+=tete(b.nom,esc(z.nom)+'. '+rzCompte(b.ex)+'.')+'<div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
     var n=+p[2];h+='<nav class="row" aria-label="Baies voisines" style="margin-top:var(--e5)">'+(n>1?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n-1)+'">Chapitre précédent</a>':'')+'<span class="sp"></span>'+(n<z.baies.length?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n+1)+'">Chapitre suivant</a>':'')+'</nav>';}
   else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:rzNoeud(b.ex)});}).join('')+'</div>';
   else{h+=tete('Le réseau',(RZKO?esc(RZKO)+' Voici la même chose en liste. ':'')+esc(rzJours().phrase)+'.');if(J.premier)h+='<div class="row"><a class="btn pri big" href="#ex/'+J.premier+'">Suivre le fil : '+esc(rzTitre(J.premier))+'</a></div>';
     rzSect().forEach(function(s){h+='<h2>'+esc(s.court)+', '+esc(s.nom.charAt(0).toLowerCase()+s.nom.slice(1))+'</h2><div class="liste">'+s.zones.map(function(z){var I=rzIds(z);return lig('#reseau/'+z.id,esc(z.nom),rzCompte(I),{n:rzNoeud(I)});}).join('')+'</div>';});}
   setView(h+bas+'</div>',b?b.court:z?z.nom:'Le réseau');}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){rzNote('vue','salle');RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant')retour();});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){RZKO='';rzNote('vue','salle');RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant')retour();});
 
 /* ================= AUJOURD'HUI : planning automatique et séance enchaînée ================= */
 // Labs du simulateur proposés par le planning (le module du labo n'est chargé qu'à l'ouverture)

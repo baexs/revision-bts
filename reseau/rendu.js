@@ -23,14 +23,14 @@ export function rendu(T, toile, U, { niveaux = 6 } = {}) {
   // deux jeux de tampons : un pour le mouvement, un pour l'image au repos. On n'alloue rien pendant un geste.
   function jeu(w, h, ech, fb, pas) { w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h)); const z = new T.DepthTexture(w, h, T.UnsignedIntType); z.format = T.DepthFormat; const rt = new T.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: ech, depthTexture: z }), f = new T.WebGLRenderTarget(Math.max(4, Math.round(w * fb)), Math.max(4, Math.round(h * fb)), o), M = [], Q = []; let a = w, b = h; for (let i = 0; i < niveaux; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); M.push(new T.WebGLRenderTarget(a, b, o)); if (i < niveaux - 1) Q.push(new T.WebGLRenderTarget(a, b, o)); }
     return { rt, f, M, Q, w, h, pas, jeter() { z.dispose(); [rt, f, ...M, ...Q].forEach((t) => t.dispose()); } }; }
-  let J = [null, null], lien = false;
-  return { r, uF,
+  let J = [null, null], lien = false, dens = 1;
+  return { r, uF, echelle: () => (J[0].w * J[0].h) / (r.domElement.width * r.domElement.height) * dens, 
     // l, h : taille de la toile en points ; qualites = [mouvement, repos] : {e: échelle, ech: lissage, fb: brume, pas}
-    taille(l, h, dpr, qualites) { if (r.domElement.width !== Math.round(l * dpr) || r.domElement.height !== Math.round(h * dpr)) { r.setPixelRatio(1); r.setSize(Math.round(l * dpr), Math.round(h * dpr), false); } J.forEach((j) => j && j.jeter()); J = qualites.map((q) => jeu(l * q.e, h * q.e, q.ech, q.fb, q.pas)); },
+    taille(l, h, dpr, qualites) { dens = dpr * dpr; if (r.domElement.width !== Math.round(l * dpr) || r.domElement.height !== Math.round(h * dpr)) { r.setPixelRatio(1); r.setSize(Math.round(l * dpr), Math.round(h * dpr), false); } J.forEach((j) => j && j.jeter()); J = qualites.map((q) => jeu(l * q.e, h * q.e, q.ech, q.fb, q.pas)); },
     dessine(scene, camera, repos) { const j = J[repos ? 1 : 0]; r.info.reset(); r.setRenderTarget(j.rt); r.clear(); r.render(scene, camera); uB.uProf.value = j.rt.depthTexture; uB.uPas.value = j.pas; uB.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); passe(brume, j.f);
       let src = j.rt.texture, w = j.w, h = j.h; uD.f.value = j.f.texture; j.M.forEach((t, i) => { uD.a.value = src; uD.p.value.set(1 / w, 1 / h); uD.k.value = i ? 0 : 1; passe(bas, t); src = t.texture; w = t.width; h = t.height; }); let x = j.M[niveaux - 1]; for (let i = niveaux - 2; i >= 0; i--) { uM.a.value = x.texture; uM.b.value = j.M[i].texture; uM.p.value.set(1 / x.width, 1 / x.height); passe(haut, j.Q[i]); x = j.Q[i]; }
       uF.a.value = j.rt.texture; uF.b.value = x.texture; uF.f.value = j.f.texture; uF.z.value = j.rt.depthTexture; uF.pf.value.set(1 / j.f.width, 1 / j.f.height); uF.pr.value.set(camera.near, camera.far); passe(fin, null); lien = true; },
     // compile tout avant le premier mouvement : pas d'à-coup pendant la plongée
     prepare(scene, camera) { return r.compileAsync ? r.compileAsync(scene, camera).catch(() => 0) : Promise.resolve(); }, get pret() { return lien; },
-    jeter() { J.forEach((j) => j && j.jeter()); [bas, haut, brume, fin].forEach((x) => x.dispose()); r.dispose(); r.forceContextLoss(); } };
+    jeter() { J.forEach((j) => j && j.jeter()); [bas, haut, brume, fin].forEach((x) => x.dispose()); const perdu = r.getContext().isContextLost(); r.dispose(); if (!perdu) r.forceContextLoss(); } };
 }

@@ -2,7 +2,7 @@
    Chargé seulement quand on ouvre la salle. Rien n'est calculé quand rien ne bouge.
    Ce que montre la salle vient de app.js (api) : les mêmes données que la version en liste. */
 import { PAS, MARCHE, GR, D, H, ECART } from './plan.js';
-const TAU = Math.PI * 2, RAD = Math.PI / 180, LIMITE = 5; // au plus cinq baies reliées par la fibre
+const TAU = Math.PI * 2, RAD = Math.PI / 180, LIMITE = 8; // au plus huit baies reliées par la fibre
 let L = null, oubli = 0;
 
 export function possible() { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g || !g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
@@ -38,13 +38,16 @@ async function creer(hote, api) {
     const h = borne((c.y - 6) / 10, 0, 1), sous = c.y < 11.6; U.uOeil.value.copy(cam.position); U.uTourne.value = Math.atan2(cam.position.x, -cam.position.z); U.uDens.value = mix(0.010, mix(0.007, 0.006, port), h); S.voute.visible = sous; U.uVoute.value = sous ? 1 : 0; U.uLampes.value = mix(0.34, 0.7, h); const t = mix(0.55, 1, h); U.uBrume.value.set(0.004 * t, 0.040 * t, 0.034 * t); R.uF.expo.value = mix(2.0, 2.3, h) * (1 + 0.25 * U.uVeille.value); R.uF.vign.value = 0.5;
     U.uHaut.value = Hh; U.uMini.value = mix(25, 18, port); U.uLettres.value = borne((c.y - 9) / 7, 0, 1);
   }
+  // deux enseignes ne se chevauchent jamais : la plus éloignée du centre de l'image monte d'un cran
+  const haut = new Float32Array(Z.length); function ranger(dt) { const D0 = S.enseignes.att.iDim, pris = []; let bouge = false; Z.map((z, i) => { const p = ecran(pol((z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 0.18)); return { i, x: p[0], y: p[1], z: p[2] }; }).filter((p) => p.z < 1 && p.x > -200 && p.x < W + 200).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2)).forEach((p) => { const e = U.uMini.value * 1.06, [w, n] = S.largeurs[p.i], h = e * n; let k = 0; for (; k < 4; k++) { const y = p.y - k * e * 1.15; if (!pris.some((q) => Math.abs(q.x - p.x) < (q.w + w * e) / 2 + 10 && y - h < q.y + 2 && y > q.y - q.h - 2)) break; } pris.push({ x: p.x, y: p.y - k * e * 1.15, w: w * e, h }); const but = k * 1.15 * e / (D0.array[p.i * 4 + 1] * e), v = haut[p.i] + (but - haut[p.i]) * Math.min(1, dt * 9); if (Math.abs(but - haut[p.i]) > 0.004) bouge = true; haut[p.i] = v; D0.array[p.i * 4 + 2] = v; }); D0.needsUpdate = true; return bouge; }
+  let range = false;
   const ecran = (v) => { v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh, v.z]; };
   // rectangle d'un serveur à l'écran : c'est lui qui devient l'exercice
   function cadreServeur(i, j) { const b = B[i], y = b.y + b.rang.y(j), h = b.rang.h * 0.46, m = [1e9, 1e9, -1e9, -1e9]; for (const sx of [-0.53, 0.53]) for (const sy of [-h, h]) { const p = ecran(pol(b.a + sx / b.r, b.r + 0.05, y + sy)); m[0] = Math.min(m[0], p[0]); m[1] = Math.min(m[1], p[1]); m[2] = Math.max(m[2], p[0]); m[3] = Math.max(m[3], p[1]); } return m; }
 
   /* ---------- mouvements : amples, doux, moins d'une seconde, et qu'on peut passer ---------- */
   let va = null, anims = [], raf = 0, der = 0, monte = false, sel = 0, selBut = 0, images = 0, reposT = 0, vif = 0;
-  const actif = () => va || anims.length || Math.abs(sel - selBut) > 0.002 || Math.abs(vif) > 1e-4;
+  const actif = () => va || range || anims.length || Math.abs(sel - selBut) > 0.002 || Math.abs(vif) > 1e-4;
   function aller(vers, ms, fin) { if (va && va.fin) { const f = va.fin; va.fin = null; f(); } vif = 0; if (calme || !ms) { Object.assign(c, vers); va = null; demande(); if (fin) fin(); return; }
     const de = { ...c }; vers = { ...vers, a: c.a + tour1(vers.a - c.a) }; va = { de, vers, t: 0, ms, fin }; demande(); }
   const passer = () => { if (va && va.t > 0.06 && !trou) va.t = 1; };
@@ -59,9 +62,12 @@ async function creer(hote, api) {
   const animer = (ms, f, fin) => { if (calme) { f(1); if (fin) fin(); demande(); return; } let t = 0; anims.push((dt) => { t = Math.min(1, t + dt * 1000 / ms); f(t); if (t >= 1) { if (fin) fin(); return false; } }); demande(); };
   const demande = () => { if (!raf && monte) raf = requestAnimationFrame(tour); };
   function tour(t) {
-    raf = 0; if (!monte) return; const ms = der ? t - der : 16.7; if (der) adapter(ms); der = t; avancer(Math.min(0.05, ms / 1000)); if (!monte) return; placer(); const bouge = actif() || glisse && glisse.bouge; R.dessine(S.scene, cam, !bouge && reposT < 0); images++; suivreEti(); if (trou) decouper();
+    raf = 0; if (!monte) return; const ms = der ? t - der : 16.7; if (der) adapter(ms); der = t; avancer(Math.min(0.05, ms / 1000)); if (!monte) return; placer(); range = niv === 0 && ranger(calme ? 1 : Math.min(0.05, ms / 1000)); const bouge = actif() || glisse && glisse.bouge; R.dessine(S.scene, cam, !bouge && reposT < 0); images++; if (bouge) ips(); suivreEti(); if (trou) decouper();
     if (bouge) { reposT = 4; demande(); } else if (reposT >= 0) { reposT--; if (reposT < 0 || reposT === 3) demande(); else demande(); } else der = 0; // l'image nette arrive quand tout est posé
   }
+
+  // ?ips=1 : images par seconde pendant les mouvements, pour les essais
+  const compteur = /[?&]ips=1/.test(location.search) ? el('rz-ips') : null; if (compteur) hote.append(compteur); let ipsT = 0; function ips() { const n = performance.now(); if (!compteur || n - ipsT < 400 || Q.mes.length < 10) return; ipsT = n; const m = Q.mes.slice(-40), s = m.reduce((a, b) => a + b, 0) / m.length; compteur.textContent = Math.round(1000 / s) + ' images/s, niveau ' + (Q.i + 1) + ' sur ' + NIV.length + ', ' + Math.round(W * Hh * R.echelle() / 1e4) / 100 + ' Mpx'; }
 
   /* ---------- qualité : elle baisse toute seule quand l'appareil peine, et remonte si c'était passager ---------- */
   const NIV = doigt ? [[1, 4, 0.34, 9], [0.8, 4, 0.34, 8], [0.66, 2, 0.34, 7], [0.5, 0, 0.34, 6]] : [[1, 4, 0.4, 10], [0.8, 4, 0.4, 9], [0.64, 2, 0.4, 8], [0.5, 0, 0.4, 7]], Q = { i: borne(api.niveau(), 0, NIV.length - 1), t: [], lent: 0, bon: 0, saut: 12, monte: false, rate: false, mes: [], fond: 0 }, seuil = doigt ? 26 : 18.6;
@@ -75,7 +81,7 @@ async function creer(hote, api) {
     R.taille(W, Hh, net, [{ e: vite * n[0], ech: n[1], fb: n[2], pas: n[3] }, { e: net, ech: 4, fb: 0.5, pas: 14 }]); decaler(); demande();
   }
   // la barre du bas ne doit rien cacher : l'image est centrée dans ce qui reste
-  function decaler() { const b = barre.offsetHeight + 28; dec = Math.round(niv === 0 ? b * 0.25 : b * 0.5); }
+  function decaler() { const b = barre.offsetHeight + 28; dec = Math.round(niv === 0 ? mix(-Hh * 0.035, b * 0.25, port) : b * 0.5); }
 
   /* ---------- le trou : l'écran du serveur s'ouvre et laisse voir la vraie page ---------- */
   let trou = null; // {i, j, k} : k = 0 fermé, 1 plein écran
@@ -179,13 +185,13 @@ async function creer(hote, api) {
     if (g.type === 'mouse' || niv === 1 || cle(choisi && { ...choisi, b: niv ? choisi.b : -1 }) === cle(niv ? s : { z: s.z, b: -1 })) entrer(s); else choisir(niv === 0 ? { z: s.z, b: -1 } : s); };
   toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve); toile.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !glisse) survoler(null); });
   let roue = 0; toile.addEventListener('wheel', (e) => { e.preventDefault(); if (trou) return; const n = e.timeStamp; if (niv === 0) { zoom = borne(zoom * Math.exp(borne(e.deltaY, -60, 60) * 0.0016), 0.62, 1.12); if (va) passer(); Object.assign(c, { s: vue0().s, y: vue0().y }); az -= borne(e.deltaX, -60, 60) * 0.002; c.a = az; reposT = 4; demande(); return; } if (n - roue < 330 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8) return; roue = n; voisin(e.deltaY + e.deltaX > 0 ? 1 : -1); }, { passive: false });
-  toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (L) api.panne('L’affichage 3D s’est arrêté sur cet appareil.'); });
+  toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!L) return; if (monte) api.panne('L’affichage 3D s’est arrêté sur cet appareil.'); else { jeter(); api.perdu(); } }); // perdue pendant un exercice : on la reconstruira au retour, rien ne change pour l'élève
   const ro = new ResizeObserver(() => { if (!monte) return; taille(); if (!trou) { va = null; Object.assign(c, niv === 0 ? vue0() : niv === 1 ? vue1(bi) : vue2(bi)); } reposT = 4; demande(); }); ro.observe(hote);
   const revoila = () => { if (!document.hidden) { der = 0; reposT = 2; demande(); } }; document.addEventListener('visibilitychange', revoila); window.addEventListener('pageshow', revoila); document.addEventListener('keydown', touche);
   function cacher() { monte = false; cancelAnimationFrame(raf); raf = 0; der = 0; va = null; anims = []; trou = null; vif = 0; glisse = null; doigts.clear(); hote.hidden = true; hote.style.clipPath = ''; cadre.hidden = true; hote.classList.remove('plonge'); eti.hidden = true; }
 
   const trouver = (z, b) => { const i = Z.findIndex((q) => q.id === z); return i < 0 ? [0, -1, -1] : b >= 1 && b <= Z[i].baies.length ? [2, i, Z[i].baies[b - 1]] : [1, i, -1]; };
-  lire(); { const p = premier && ou.get(premier); if (p) { const m = milieu(B[p[0]].z); az = borne(m * 0.4, -0.75, 0.75); } }
+  lire(); { const p = premier && ou.get(premier); if (p) { const m = milieu(B[p[0]].z); az = Math.abs(m) < 1.9 ? m + 0.42 : Math.sign(m) * 0.9; } }
   return {
     S, R, P, c, cam, images: () => images, mesures: () => Q.mes.slice(), qualite: () => Q.i, etat: () => ({ niv, zi, bi, az, trou, sel, c: { ...c }, va: !!va, anims: anims.length, repos: !raf }), ou, entrer, regarder, ouvrir, survoler, suivre, niveau, lien, trouver,
     point: (z, b, j) => { placer(); if (j >= 0) { const m = cadreServeur(b, j); return [(m[0] + m[2]) / 2, (m[1] + m[3]) / 2]; } return b >= 0 ? ecran(pol(B[b].a, B[b].r, B[b].y + 1.2)).slice(0, 2) : ecran(pol(milieu(z), F[Z[z].kmax], Z[z].kmax * MARCHE + 1.2)).slice(0, 2); },

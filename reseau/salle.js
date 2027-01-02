@@ -93,12 +93,13 @@ export function salle(T, secteurs, o) {
     mesh(m.fin(), metal); }
 
   /* ---------- enseignes des zones, et noms des épreuves au sol ---------- */
-  const A0 = P.secteurs.map((s) => (s.a0 + s.a1) / 2);
+  let enseignes, largeurs;
   { const W = 1024, h = 256, textes = P.zones.map((z) => z.nom).concat(P.secteurs.map((s) => s.court)), li = Math.ceil(textes.length / 2), [c, x] = planche(W * 2, h * li), Q = textes.map((t, i) => ecrire(x, t, (i % 2) * W + 20, Math.floor(i / 2) * h + 6, W - 40, h - 12, { lignes: i < P.zones.length && t.length > 12 ? 2 : 1, max: i < P.zones.length ? 112 : 210, centre: true, inter: 1.0 })); U.uTitres.value = gris(c);
     const uv = (i) => [(i % 2) / 2, Math.floor(i / 2) / li, 0.5, 1 / li];
-    instances(quad(), P.zones.length, enseigneM, 4, [['iDim', 4]]).remplir(P.zones.map((z, i) => ({ iPos: [(z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 0.18, i], iInfo: uv(i), iDim: [W / Q[i].z, h / Q[i].z, 0, 0] })));
+    enseignes = instances(quad(), P.zones.length, enseigneM, 4, [['iDim', 4]]).remplir(P.zones.map((z, i) => ({ iPos: [(z.a0 + z.a1) / 2, F[z.kmax] + 0.1, z.kmax * MARCHE + H + 0.18, i], iInfo: uv(i), iDim: [W / Q[i].z, h / Q[i].z, 0, 0] })));
+    largeurs = P.zones.map((z, i) => [Q[i].large / Q[i].z, Q[i].n]);
     // l'E4 occupe la moitié de la salle : son nom revient trois fois
-    const n = P.zones.length, L0 = []; P.secteurs.forEach((s, i) => { const k = s.a1 - s.a0 > 2 ? [0.17, 0.5, 0.83] : [0.5]; for (const q of k) L0.push({ iPos: [s.a0 + (s.a1 - s.a0) * q, 6.35, 0, 1], iInfo: uv(n + i), iDim: [5.6, 1.4] }); }); const g = new T.PlaneGeometry(1, 1, 12, 1); instances(g, 12, solTxtM, 2, [['iDim', 2]]).remplir(L0);
+    const n = P.zones.length, L0 = []; P.secteurs.forEach((s, i) => { const k = s.a1 - s.a0 > 2 ? [0.17, 0.5, 0.83] : [0.5]; for (const q of k) L0.push({ iPos: [s.a0 + (s.a1 - s.a0) * q, 6.9, 0, 1], iInfo: uv(n + i), iDim: [7.2, 1.8] }); }); instances(quad(), 12, solTxtM, 2, [['iDim', 2]]).remplir(L0);
     // rails lumineux au-dessus des baies du haut
     const m = new Lot(); P.zones.forEach((z) => { const r = F[z.kmax] + 0.1, y0 = z.kmax * MARCHE + H + 0.06; m.forme(bande(r, y0, r, y0 + 0.028, 16, z.a0, z.a1), TEAL, 0.4, 1.0); }); mesh(m.fin(), metal); }
 
@@ -150,5 +151,5 @@ export function salle(T, secteurs, o) {
       const P3 = [], X = []; for (let i = 0; i < n2; i++) { const [a, z, w0] = A[i], [d2, e2, w1] = A[i + 1]; if (w0 + w1 < 0.02) continue; for (const [w, u, o2] of [[a, -1, w0], [z, 1, w0], [e2, 1, w1], [a, -1, w0], [e2, 1, w1], [d2, -1, w1]]) { P3.push(w.x, w.y, w.z); X.push([u, o2, i / n2]); } } const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(new Float32Array(P3), 3)); g2.setAttribute('normal', new T.BufferAttribute(new Float32Array(P3.length).fill(0), 3)); h.forme(g2, '#000', 0, 0); X.forEach((u, i) => g2.attributes.couleur.setXYZ(i, u[0], u[1], u[2])); fils.push(mesh(g2, haloM, 5)); }); }
 
   function choisir(zi, f) { if (zi >= 0) { const z = P.zones[zi]; U.uZi.value = zi; U.uZone.value.set((z.part[0] + z.part[1]) / 2, (z.part[1] - z.part[0]) / 2); } U.uSel.value = f; }
-  return { T, scene, P, U, F, voute, affiche, etats, voyant, eclairer, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
+  return { T, scene, P, U, F, voute, affiche, etats, voyant, eclairer, enseignes, largeurs, LARGE, tendre, index, v, detail, poserTitres, poserNoms, titreM, nomM, choisir, detruire() { scene.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); for (const k in U) { const t = U[k].value; if (t && t.isTexture) t.dispose(); } } };
 }

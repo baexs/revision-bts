@@ -1011,5 +1011,6 @@ html.enreseau,html.enreseau body{overflow:hidden;overscroll-behavior:none}
 .rz-n{font-size:var(--t2);color:var(--rm);white-space:nowrap}
 .rz-clav{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rz-cadre{position:absolute;left:0;top:0;border-radius:13px;pointer-events:none;box-shadow:0 0 0 2px rgba(150,255,232,.9),0 0 60px 10px rgba(40,224,184,.45)}
+.rz-ips{position:absolute;right:12px;top:calc(12px + var(--sat));padding:5px 10px;border-radius:9px;background:rgba(3,15,14,.93);font-size:var(--t2);pointer-events:none}
 .rz.plonge .rz-bar,.rz.plonge .rz-eti{opacity:0;transition:opacity .16s}
 @media (max-width:699px){.rz-bar.seule .rz-t{position:absolute;opacity:0;pointer-events:none}.rz-bar{left:12px;right:12px;width:auto;max-width:none;flex-wrap:wrap;gap:8px 12px;border-radius:26px;bottom:calc(12px + var(--sab))}.rz-t{flex:1 1 180px;padding-right:12px}.rz-g{flex:1 0 auto}.rz-g .pri{flex:1}.rz-bar.large .rz-g{flex:1 0 100%}.rz-bar.large .rz-l{margin-left:auto}}

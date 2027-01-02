@@ -56,7 +56,7 @@ vec3 facade(float k, float a, float y, float flou){
 // le cœur : des filaments verticaux dans un tube de verre ; l'affichage se tourne vers celui qui regarde
 vec3 coeur(float a, float y, float flou, float fw){
   float v = (y - YC0) / (YC1 - YC0); if (v < 0. || v > 1.) return vec3(0.); float n = 132., s = a / (2.*PI) * n, d = abs(fract(s) - .5), e = fw + flou * 4.; float fil = mix(1.75 * exp(-d * d * 75.), .36, clamp(e * 1.5 - .35, 0., 1.));
-  float aff = textureLod(uAffiche, vec2(-tour(a - uTourne) / 2.1 + .5, v), flou > 0. ? 4.5 + clamp(flou * 4., 0., 1.5) : 0.).r * step(abs(tour(a - uTourne)), 1.04) * mix(1., .30, smoothstep(0., .03, flou));
+  float aff = textureLod(uAffiche, vec2(-tour(a - uTourne) / 2.1 + .5, v), flou > 0. ? 4.5 + clamp(flou * 4., 0., 1.5) : 0.).r * step(abs(tour(a - uTourne)), 1.04) * mix(1., .13, smoothstep(0., .03, flou));
   float id = floor(s), vif = .55 + .45 * sin(id * 2.4) * sin(id * .37 + 1.), base = (.34 + 2.6 * pow(1. - v, 3.4) + 1.9 * pow(v, 7.)) * vif; vec3 c = uCoeur * (.02 + .10 * pow(1. - v, 3.) + fil * base * 1.7);
   return mix(c, vec3(1., .60, .36) * (2.6 + 2.8 * fil), clamp(aff, 0., 1.)); }
 out vec4 sortie;`;
@@ -146,16 +146,16 @@ void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP);
 // enseignes des zones : des lettres de lumière qui se tournent vers celui qui regarde, jamais plus petites que uMini pixels
 export const ENSEIGNE_V = /* glsl */`
 precision highp float; in vec4 iPos; in vec4 iInfo; in vec4 iDim; out vec2 vU, vQ; flat out float vZ; uniform float uMini, uHaut, uSel, uZi; uniform vec3 uOeil;
-void main(){ vec3 w = vec3(sin(iPos.x) * iPos.y, iPos.z, -cos(iPos.x) * iPos.y); vec4 v = viewMatrix * vec4(w, 1.); float moi = step(abs(iPos.w - uZi), .5) * uSel, px = projectionMatrix[1][1] * uHaut * .5 / max(-v.z, .1); float e = clamp(uMini * (1. + .18 * moi) / px, .30, .95); v.xy += vec2(position.x, position.y + .5) * iDim.xy * e;
+void main(){ vec3 w = vec3(sin(iPos.x) * iPos.y, iPos.z, -cos(iPos.x) * iPos.y); vec4 v = viewMatrix * vec4(w, 1.); float moi = step(abs(iPos.w - uZi), .5) * uSel, px = projectionMatrix[1][1] * uHaut * .5 / max(-v.z, .1); float e = clamp(uMini * (1. + .18 * moi) / px, .30, .95); v.xy += vec2(position.x, position.y + .5 + iDim.z) * iDim.xy * e;
   vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; vQ = position.xy; vZ = iPos.w; gl_Position = projectionMatrix * v; }`;
 export const ENSEIGNE_F = /* glsl */`
 precision highp float; uniform sampler2D uTitres; uniform float uSel, uZi, uLettres; in vec2 vU, vQ; flat in float vZ; out vec4 sortie;
 void main(){ float t = texture(uTitres, vU).r, f = textureLod(uTitres, vU, 4.).r, moi = step(abs(vZ - uZi), .5); float l = mix(1.15, mix(.42, 2.3, moi), uSel) * uLettres; sortie = vec4(vec3(.74, 1., .93) * t * l, clamp(max(t, f * 1.5), 0., .86) * uLettres); }`;
 
-// noms des épreuves, en lettres posées au sol autour du cœur. Elles se retournent selon le côté d'où l'on regarde.
+// noms des épreuves, en lettres posées au sol autour du cœur. Elles restent droites pour celui qui regarde.
 export const SOLTXT_V = /* glsl */`
 precision highp float; in vec4 iPos; in vec4 iInfo; in vec2 iDim; out vec2 vU; out float vF; uniform vec3 uOeil;
-void main(){ vec2 R = vec2(sin(iPos.x), -cos(iPos.x)); float d = dot(normalize(uOeil.xz), R), s = d > 0. ? -1. : 1.; float q = position.x * iDim.x * s, h = position.y * iDim.y * s, r = iPos.y + h, a = iPos.x + q / iPos.y; vF = smoothstep(.0, .3, abs(d)) * iPos.w; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(sin(a) * r, .012, -cos(a) * r, 1.); }`;
+void main(){ vec2 f = -normalize(uOeil.xz), d = vec2(-f.y, f.x), c = vec2(sin(iPos.x), -cos(iPos.x)) * iPos.y + d * position.x * iDim.x + f * position.y * iDim.y; vF = iPos.w; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(c.x, .012, c.y, 1.); }`;
 export const SOLTXT_F = /* glsl */`
 precision highp float; uniform sampler2D uTitres; uniform float uLettres, uSel; in vec2 vU; in float vF; out vec4 sortie; void main(){ float t = texture(uTitres, vU).r; sortie = vec4(vec3(.42, .95, .84) * t * vF * .62 * uLettres * mix(1., .6, uSel), t * vF * .5); }`;
 

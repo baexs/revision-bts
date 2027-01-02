@@ -44,9 +44,9 @@ Le fil du jour est une fibre **blanc chaud** qui finit par une prise ronde à ga
 Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion dans `main`, ni tag `v`).
 
 - [x] 1. « Protocoles » du début à la fin : plongée, vrai exercice, retour, voyant qui s'allume. Cœur sur les vrais jours.
-- [ ] 2. Lisibilité : épreuves nommées, rotation, noms plus grands, téléphone, formes distinctes.
-- [ ] 3. Vraie progression, belle salle éteinte.
-- [ ] 4. Fluidité, qualité automatique, liste de secours.
+- [x] 2. Lisibilité : 18 zones et 5 épreuves nommées, rotation, enseignes qui ne se chevauchent jamais, téléphone recadré, trois formes.
+- [x] 3. Vraie progression, belle salle éteinte : la fibre mène au premier exercice.
+- [x] 4. Fluidité, qualité automatique (4 niveaux), liste de secours au même endroit.
 - [ ] 5. Toutes les zones rattachées à la main.
 - [ ] 6. Secrets, liste complète, hors ligne.
 - [ ] 7. Vérifications, installateur Windows en local.
@@ -63,7 +63,16 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - 60 images/s sur PC, 30 au moins sur un téléphone moyen, qualité qui baisse toute seule. Piste : image allégée pendant les mouvements, pleine qualité à l'arrêt, brume calculée en petit.
 - Si la 3D lâche : retour à la liste, au même endroit, sans perdre l'exercice en cours.
 
-Mesures de la maquette (33 à 51 images/s) : puce Intel UHD Graphics d'un i7-13620H, pas la RTX 4060 du même PC.
+Mesures, toutes sur la puce Intel UHD Graphics d'un i7-13620H (pas la RTX 4060 du même PC), image complète en mouvement :
+
+| | Maquette | Niveau 1 | Niveau 2 | Niveau 3 | Niveau 4 |
+|---|---|---|---|---|---|
+| 1920 x 1080, vue d'ensemble | 30,5 ms | 16,8 ms | 12,0 ms | 8,0 ms | 6,3 ms |
+| 1920 x 1080, allée | 25,9 ms | 16,0 ms | 11,7 ms | 8,3 ms | 5,9 ms |
+| Format téléphone, vue d'ensemble | | 9,2 ms | 6,7 ms | 5,3 ms | 3,8 ms |
+
+60 images/s demandent moins de 16,7 ms. La salle démarre au niveau 2, monte ou descend toute seule, et retient son niveau une semaine.
+Aucun vrai téléphone n'a été mesuré : `?ips=1` dans l'adresse affiche les images par seconde.
 
 ## Les fichiers
 
