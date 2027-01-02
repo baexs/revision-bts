@@ -43,7 +43,7 @@ simple:R`La virtualisation, c’est **découper un gros immeuble (serveur physiq
 {h:'Sauvegardes et continuité d’activité',cov:'cours',
 simple:R`- **Complète** : on copie **tout**. **Différentielle** : tout ce qui a changé **depuis la dernière complète**. **Incrémentale** : ce qui a changé **depuis la dernière sauvegarde** (quelle qu’elle soit) {{cours:CIEL1-U5-ServInf-03}}.
 - **RPO** = **combien de données on accepte de perdre** (« la dernière photo date d’il y a combien de temps ? »). **RTO** = **combien de temps on accepte d’être en panne**.
-- **3-2-1-1-0** (ANSSI) : **3** copies, **2** supports, **1** hors site, **1** hors ligne/immuable, **0** erreur aux tests de restauration.
+- **3-2-1-1-0** (la règle 3-2-1 renforcée) : **3** copies, **2** supports, **1** hors site, **1** hors ligne/immuable, **0** erreur aux tests de restauration.
 - **PCA** (continuité) : continuer à fonctionner **pendant** l’incident (redondance). **PRA** (reprise) : **redémarrer après**.`,
 memo:R`| Type | Sauvegarde | Restauration |
 |---|---|---|
@@ -54,13 +54,13 @@ memo:R`| Type | Sauvegarde | Restauration |
 {h:'DSI, GLPI, normes et méthodes',cov:'cours',
 simple:R`- **Incident** = une **interruption non planifiée** (« mon PC ne démarre plus ») → **rétablir** le service. **Demande** = un **besoin** (« je veux installer Word ») → **livrer** le service {{cours:MDS-Glpi1j}}.
 - **GLPI** : gestion des **tickets** (ITSM) et de l’**inventaire** du parc (ITAM).
-- **Référentiel** = recueil de bonnes pratiques (ITIL, COBIT) ; **norme** = obligatoire/certifiable (ISO 27001) ; **méthode** = processus (Scrum, EBIOS RM) {{cours:CIEL1-U5-ServInf-01}}.
+- **Référentiel** = recueil de bonnes pratiques (ITIL, COBIT) ; **norme** = document officiel, en général d’application volontaire, parfois certifiable (ISO 27001) ; **méthode** = processus (Scrum, EBIOS RM) {{cours:CIEL1-U5-ServInf-01}}.
 - **Niveaux de support** : N1 (helpdesk), N2 (techniciens), N3 (experts/éditeur). **DevOps** : collaboration dév + exploitation ; **DevSecOps** : + sécurité.`},
 {h:'Analyse de risques : EBIOS RM et AIPD',cov:'cours',
 simple:R`EBIOS Risk Manager (ANSSI), c’est **se demander à l’avance « qu’est-ce qui pourrait mal tourner, à cause de qui, et que fait-on ? »** en **5 ateliers** {{cours:CIEL2-U4.1-EBIOS-PIA}} :
 1. **Cadrage et socle de sécurité** : valeurs métier, biens supports, événements redoutés (gravité).
 2. **Sources de risque** : qui (SR) et pour quoi faire (objectif visé, OV).
-3. **Scénarios stratégiques** : chemins d’attaque via l’écosystème (gravité × vraisemblance).
+3. **Scénarios stratégiques** : chemins d’attaque via l’écosystème ; on y évalue la **gravité**.
 4. **Scénarios opérationnels** : modes opératoires techniques.
 5. **Traitement du risque** : mesures, risques résiduels, plan d’amélioration.
 - **Valeur métier** = ce qui compte (dossier patient, processus de paie) ; **bien support** = ce qui la porte (serveur, base, application, personne).
@@ -161,7 +161,7 @@ c) **GitOps** : l’état de l’infrastructure est **décrit dans Git** ; toute
 | Dossiers patients | base MariaDB, sauvegardes | **Indisponibilité** > 24 h (rançongiciel) | **D** | **4** (soins retardés, mise en danger) |
 Variante acceptée : **altération** d’un traitement dans un dossier (I, gravité 4).
 > Ce traitement de **données de santé** impose aussi une **AIPD** (RGPD art. 35) {{cours:CIEL2-U4.1-EBIOS-PIA}}.`,4],
-[3,'Matrice gravité × vraisemblance','',R`Quatre scénarios stratégiques (G = gravité, V = vraisemblance, de 1 à 4) :
+[3,'Matrice gravité × vraisemblance','',R`Quatre scénarios de risque (G = gravité, V = vraisemblance, de 1 à 4) :
 | Scénario | G | V |
 |---|---|---|
 | S1 Rançongiciel via phishing d’un secrétaire | 4 | 3 |

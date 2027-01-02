@@ -154,7 +154,7 @@ GROUP BY St.idStation, St.nom
 HAVING SUM(S.energieWh) > 500000
 ORDER BY energieKwh DESC;
 ~~~`,4],
-['secu',2,'RGPD des sessions de charge','@bdd',R`**Q21.** Les sessions associent un **idTag** à des **horaires** et **lieux** de charge. Expliquer pourquoi ce sont des données personnelles et proposer trois mesures.`,R`On peut suivre les déplacements d’une personne.`,R`Finalité, durée, minimisation, accès.`,R`L’idTag est lié à un **usager identifié** ; avec les heures et stations, on peut reconstituer ses **déplacements** → **données personnelles** (localisation, sensibles).
+['secu',2,'RGPD des sessions de charge','@bdd',R`**Q21.** Les sessions associent un **idTag** à des **horaires** et **lieux** de charge. Expliquer pourquoi ce sont des données personnelles et proposer trois mesures.`,R`On peut suivre les déplacements d’une personne.`,R`Finalité, durée, minimisation, accès.`,R`L’idTag est lié à un **usager identifié** ; avec les heures et stations, on peut reconstituer ses **déplacements** → **données personnelles** (données de localisation).
 Mesures : **finalité** limitée (facturation, supervision) ; **durée de conservation** limitée (ex : durée légale de facturation puis anonymisation) ; **accès restreint** et journalisé, **chiffrement** des sauvegardes ; information des usagers.`,2],
 ['phys',2,'Puissance d’une borne','',R`**Q22.** Calculer la puissance d’une borne : a) en **monophasé** 230 V, 32 A ; b) en **triphasé** 400 V, 32 A (\(P = \sqrt{3}\,U I \cos\varphi\), avec \(\cos\varphi = 1\)).`,R`\(P = U \times I\) en monophasé.`,R`\(\sqrt{3} \approx 1{,}732\).`,R`a) \(P = 230 \times 32\) = **7 360 W ≈ 7,4 kW**.
 b) \(P = 1{,}732 \times 400 \times 32\) ≈ **22 170 W ≈ 22 kW** (d’où le nom « AC22 »).`,2],
@@ -192,8 +192,8 @@ capt:['DT3 : capteurs et actionneurs',R`- **pH** : transmetteur 4-20 mA pour **p
 - **Pompes doseuses** : automate esclave **3** en Modbus RTU ; registre **40005** = débit de consigne en **mL/h**.
 - Les ESP32 ne fonctionnent qu’en Wi-Fi **2,4 GHz**, sensibilité **−90 dBm**.`],
 bdd:['DT4 : base « atlantis »',R`~~~text
-Bassin (idBassin PK INT, nom VARCHAR(40), volumeL INT, tMin DECIMAL(3,1), tMax DECIMAL(3,1), phMin DECIMAL(3,2), phMax DECIMAL(3,2))
-Mesure (idMesure PK INT AUTO_INCREMENT, temp DECIMAL(4,2), ph DECIMAL(3,2), o2 DECIMAL(4,2), ts DATETIME, #idBassin FK → Bassin)
+Bassin (idBassin PK INT, nom VARCHAR(40), volumeL INT, tMin DECIMAL(3,1), tMax DECIMAL(3,1), phMin DECIMAL(4,2), phMax DECIMAL(4,2))
+Mesure (idMesure PK INT AUTO_INCREMENT, temp DECIMAL(4,2), ph DECIMAL(4,2), o2 DECIMAL(4,2), ts DATETIME, #idBassin FK → Bassin)
 Intervention (idInt PK INT AUTO_INCREMENT, dateInt DATETIME, typeInt VARCHAR(30), agent VARCHAR(40), #idBassin FK → Bassin)
 ~~~`]
 },

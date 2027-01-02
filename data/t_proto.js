@@ -202,7 +202,7 @@ No. Time     Source          Destination     Proto Info
 ~~~`],
 hex:['Trame n°1 en hexadécimal (Wireshark, onglet octets)',R`~~~text
 0000  00 1a 2b 3c 4d 5e b8 27 eb 12 34 56 08 00 45 00
-0010  00 3c 1c 46 40 00 40 06 a6 ec c0 a8 14 07 c0 a8
+0010  00 3c 1c 46 40 00 40 06 7f 19 c0 a8 14 07 c0 a8
 0020  0a 05 c9 58 13 88 00 00 03 e8 00 00 00 00 a0 02
 0030  fa f0 5c 21 00 00 02 04 05 b4 04 02 08 0a 00 00
 ~~~`],
@@ -355,7 +355,7 @@ interface g0/24
  switchport trunk allowed vlan 10,20
 ~~~
 c) **192.168.20.254** (la sous-interface du VLAN 20).`,5],
-[3,'Ordonner tous les échanges d’une page web','',R`Un PC (IP et DNS déjà configurés, cache vide, table ARP vide) ouvre **https://mon_site.fr/index.html**. Le serveur est sur Internet.
+[3,'Ordonner tous les échanges d’une page web','',R`Un PC (IP et DNS déjà configurés, cache vide, table ARP vide) ouvre **https://www.exemple-ciel.fr/index.html**. Le serveur est sur Internet.
 **Q.** Lister dans l’ordre les échanges (protocole, couche, destination) jusqu’à l’affichage de la page.`,R`Avant HTTPS, il faut connaître l’IP du site ; avant d’envoyer quoi que ce soit hors du LAN, il faut la MAC de la passerelle.`,R`ARP → DNS → TCP handshake → TLS → HTTP GET → 200 OK.`,R`1. **ARP** (couche 2) : « Qui a l’IP de ma **passerelle** ? » (broadcast) → réponse avec sa MAC.
 2. **DNS** (UDP 53) vers le serveur DNS : « IP de www.exemple-ciel.fr ? » → 203.0.113.40 {{cours:9 - Client-Serveur Web}}.
 3. **TCP handshake** (SYN, SYN-ACK, ACK) vers 203.0.113.40:**443**.

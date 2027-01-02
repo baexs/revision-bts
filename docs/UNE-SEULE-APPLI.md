@@ -26,8 +26,8 @@ la case cochée la plus basse dit où on en est.
 - [x] Les couleurs de la salle sur toutes les pages
 - [x] Contrastes, formules, tableaux, schémas, code ; vitesse ; hors ligne
 - [x] Relecture « élève qui découvre », téléphone puis PC
-- [ ] Style reporté sur `examen-blanc`, version 3.3.0
-- [ ] Cours et corrigés relus, résultats recalculés
+- [x] Style reporté sur `examen-blanc`, version 3.3.0
+- [x] Cours et corrigés relus, résultats recalculés : `docs/RELECTURE-3.2.md`
 - [ ] Schémas animés, branche `schemas-animes`
 - [ ] Bilan, captures, tests de 5 minutes
 

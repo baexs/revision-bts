@@ -275,14 +275,14 @@ Lesquels sont **déjà chiffrés** ?`,R`1 aller-retour : le client parle, le ser
 [2,'Lire une suite de chiffrement','',R`Expliquer chaque partie de : a) [[TLS_AES_256_GCM_SHA384]] (TLS 1.3) ; b) [[TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256]] (TLS 1.2). c) Pourquoi la suite TLS 1.3 ne mentionne-t-elle ni ECDHE ni RSA ?`,R`Découpe au niveau des « _ ».`,R`En TLS 1.3, l’échange de clés et la signature sont négociés par des extensions.`,R`a) **AES 256 bits** (chiffrement symétrique) mode **GCM** (chiffrement authentifié) ; **SHA-384** pour la dérivation des clés (HKDF).
 b) **ECDHE** = échange de clés Diffie-Hellman éphémère sur courbe elliptique ; **RSA** = authentification du serveur (signature) ; **AES-128-GCM** = chiffrement des données ; **SHA-256** = hachage.
 c) En TLS 1.3, l’échange (toujours éphémère : **key_share**) et la signature (**signature_algorithms**) sont négociés **séparément** ; la suite ne décrit que le chiffrement symétrique et le hachage.`,3],
-[2,'Vérifier une ISO','',R`La page de téléchargement d’une ISO Debian affiche son **SHA-256**. Après téléchargement, la commande [[sha256sum debian.iso]] donne une valeur **différente d’un seul caractère**.
+[2,'Vérifier une ISO','',R`La page de téléchargement d’une ISO Debian affiche son **SHA-256**. Après téléchargement, la commande [[sha256sum debian.iso]] donne une valeur **différente**.
 **Q.** a) Conclure. b) Combien de caractères hexadécimaux fait une empreinte SHA-256 ? c) Pourquoi ne faut-il plus utiliser MD5 ?`,R`Un seul bit changé dans le fichier change toute l’empreinte.`,R`256 bits / 4 bits par caractère hexa.`,R`a) L’empreinte diffère → le fichier **a été modifié** (téléchargement corrompu ou fichier piégé) : **ne pas l’utiliser**.
 b) 256 / 4 = **64 caractères** hexadécimaux.
 c) **MD5** (et SHA-1) est **cassé** : on sait fabriquer deux fichiers différents ayant la même empreinte (**collision**) ; utiliser SHA-256 ou plus récent.`,2],
 [2,'Stocker des mots de passe','',R`Un développeur stocke : [[hash = SHA256(mot_de_passe)]].
 **Q.** a) Deux utilisateurs ont le même mot de passe : que voit-on dans la base ? b) Qu’apporte un **sel** ? c) Pourquoi le cours recommande-t-il **bcrypt** plutôt que SHA-256 ?`,R`Même entrée → même sortie.`,R`Un GPU calcule ~10 milliards de SHA-256/s.`,R`a) **Deux empreintes identiques** → l’attaquant sait qu’ils ont le même mot de passe (et peut utiliser des tables précalculées).
 b) Le **sel** (aléatoire, différent pour chaque compte, conservé à côté de l’empreinte sans être secret) rend les empreintes **différentes** même pour des mots de passe identiques et inutilise les tables précalculées.
-c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontairement lent** (\(2^{\text{coût}}\) itérations, beaucoup de RAM) → ~2 500 essais/s : facteur de ralentissement ≈ **4 millions** {{cours:CIEL2-U4-2-PKI §10.11}}.`,3],
+c) SHA-256 est **trop rapide** (~10 milliards/s) ; **bcrypt** est **volontairement lent** (\(2^{\text{coût}}\) itérations) → ~2 500 essais/s : facteur de ralentissement ≈ **4 millions** {{cours:CIEL2-U4-2-PKI §10.11}}.`,3],
 [2,'Choisir le bon mécanisme','',R`Associer **symétrique / asymétrique / hachage / HMAC** :
 1. Chiffrer la base de données sur le disque d’un serveur.
 2. Une API vérifie que chaque requête vient bien d’un partenaire qui connaît la clé secrète commune.

@@ -58,7 +58,7 @@ memo:R`| Bus | Fils | Distance | Nœuds | Duplex | Synchro |
 |---|---|---|---|---|---|
 | RS232 | TX, RX, GND | ≈ 15 m | 2 (point à point) | full | asynchrone |
 | RS485 | A, B (+ GND) | 1200 m | 32 / segment | **half** (2 fils) | asynchrone |
-| I2C | SDA, SCL | < 1 m | 127 adresses (7 bits) | half | **horloge SCL** |
+| I2C | SDA, SCL | < 1 m | 7 bits : 128 adresses, 112 utilisables | half | **horloge SCL** |
 | SPI | SCLK, MOSI, MISO, CS | quelques cm | 1 maître, 1 CS par esclave | **full** | horloge SCLK |
 | CAN | CAN_H, CAN_L | 40 m (1 Mbit/s) à 1 km | ≈ 110 | half | — |
 | 4-20 mA | 2 fils (boucle) | centaines de m | 1 par boucle | — | analogique |
