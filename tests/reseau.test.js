@@ -31,7 +31,8 @@ test('la salle contient les 835 exercices, une seule fois chacun', () => {
   const S = Reseau.secteurs(REV), ids = S.flatMap((s) => s.zones.flatMap((z) => z.baies.flatMap((b) => b.ex)));
   assert.strictEqual(ids.length, 835); assert.strictEqual(new Set(ids).size, 835);
   for (const id of ids) { const m = /^(.+)-(\d+)$/.exec(id), b = /^b(\d)$/.exec(m[1]), L = b ? REV.blancs.find((x) => x.id === +b[1]).q : REV.themes[m[1]].ex; assert.ok(L[m[2] - 1], id); }
-  for (const s of S) for (const z of s.zones) { assert.ok(z.baies.length && z.nom, z.id); for (const b of z.baies) assert.ok(b.ex.length <= Reseau.MAX && b.nom && b.court, z.id + ' ' + b.nom); }
+  for (const s of S) for (const z of s.zones) { assert.ok(z.baies.length && z.nom, z.id); for (const b of z.baies) assert.ok(b.ex.length && b.ex.length <= Reseau.MAX && b.nom && b.court.length < 40 && !b.provisoire, z.id + ' ' + b.nom); }
+  for (const id of REV.epOrder) assert.ok(Reseau.RATTACHE[id], id + ' : exercices lus et rattachés à la main');
   assert.strictEqual(new Set(S.flatMap((s) => s.zones.map((z) => z.id))).size, S.reduce((n, s) => n + s.zones.length, 0));
 });
 

@@ -47,7 +47,7 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - [x] 2. Lisibilité : 18 zones et 5 épreuves nommées, rotation, enseignes qui ne se chevauchent jamais, téléphone recadré, trois formes.
 - [x] 3. Vraie progression, belle salle éteinte : la fibre mène au premier exercice.
 - [x] 4. Fluidité, qualité automatique (4 niveaux), liste de secours au même endroit.
-- [ ] 5. Toutes les zones rattachées à la main.
+- [x] 5. Toutes les zones rattachées à la main : 18 zones, 166 baies, 835 voyants. Les chapitres sans exercice n’ont pas de baie (4).
 - [ ] 6. Secrets, liste complète, hors ligne.
 - [ ] 7. Vérifications, installateur Windows en local.
 - [ ] 8. Examen blanc en plein écran, sur une autre branche.
