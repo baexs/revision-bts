@@ -1,5 +1,7 @@
 # Bilan de la nuit du 2 janvier 2027
 
+*Bilan écrit le 2 janvier au matin. Depuis, la 3.1.0 a été publiée avec son accord, le même jour.*
+
 **Rien n'est publié.** Pas de fusion dans `main`, pas de tag `v`. La classe utilise toujours la 3.0.0.
 Tout est sur GitHub : la 3.1 dans la branche `reseau-3d`, l'examen blanc (3.2) dans `examen-blanc`. Supabase et la connexion n'ont pas été touchés. Rien n'a été installé.
 

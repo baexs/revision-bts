@@ -197,7 +197,7 @@ function navA(r,label,style,extra,pt){return '<a href="#'+r+'" data-r="'+r+'"'+(
 function curRoute(){return decodeURIComponent((location.hash||'#home').slice(1))||'home';}
 function markNav(){var r=curRoute(),g=GROUP[r.split('/')[0]]||'home';
   $$('#nav a[data-r]').forEach(function(a){var d=a.getAttribute('data-r'),on=r===d||r.indexOf(d+'/')===0;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  $$('#nav>a,#tabbar a').forEach(function(a){var on=a.getAttribute('data-g')===g;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+  $$('#nav>a,#tabbar a').forEach(function(a){var on=a.getAttribute('data-g')===g;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});railSol();}
 
 var V=$('#view'),first=true,BARRE=$('#barre'),RET=null,STK=[],POS={},SRC=null,VT=null,REMPL='',VUE='',NG='';
 var OBS=('IntersectionObserver' in window)?new IntersectionObserver(function(L){BARRE.classList.toggle('petit',!L[L.length-1].isIntersecting);},{rootMargin:'-64px 0px 0px 0px'}):null;
@@ -347,7 +347,11 @@ function salVivante(){if(curRoute()!=='home'||!salle3D()||document.hidden&&!RZ)r
   loadReseau().then(function(m){if(!m.possible())throw new Error('3D');return m.monter(rzHote(),RZAPI);}).then(function(z){return z.pret().then(function(){return z;});}).then(function(z){var s=$('#sal');RZ=z;if(curRoute()!=='home'||!s||z.chez())return;if(s.querySelector(':active')){setTimeout(salVivante,400);return;}z.accueillir(s.offsetHeight,function(){s.classList.add('vivante');salDefile();});}).catch(function(e){console.warn(e);});}
 function salFaible(){rzNote('faible',Date.now());var s=$('#sal');if(s)s.classList.remove('vivante');setTimeout(function(){if(curRoute()==='home'){rzFermer();if(RZM)RZM.jeter();RZ=null;}},600);}
 // en haut de page, tout est de nuit : la barre du téléphone et les boutons de la fenêtre suivent
-function salDefile(){var s=$('#sal'),y=window.scrollY,h=s?s.offsetHeight:0,B=document.body.classList;B.toggle('surpage',!!s&&y>h-90);teinte();if(!s||!RZ||!RZ.chez())return;if(y!==SALD){SALD=y;RZ.pause(true);}clearTimeout(SALT);SALT=setTimeout(function(){if(RZ&&RZ.chez())RZ.pause(window.scrollY>h*.5);},150);}
+function salDefile(){var s=$('#sal'),y=window.scrollY,h=s?s.offsetHeight:0,B=document.body.classList;B.toggle('surpage',!!s&&y>h-90);teinte();railSol();if(!s||!RZ||!RZ.chez())return;if(y!==SALD){SALD=y;RZ.pause(true);}clearTimeout(SALT);SALT=setTimeout(function(){if(RZ&&RZ.chez())RZ.pause(window.scrollY>h*.5);},150);}
+// PC, thème clair : ce qui est au-dessus de la salle est blanc, ce qui est au-dessus de la page est noir.
+// La bascule se fait dans le fondu (.sal::after, 270 px), là où blanc et noir se lisent aussi bien l'un que l'autre ; autour, couleurs franches.
+function railSol(){var s=$('#sal');if(!s||document.documentElement.getAttribute('data-theme')!=='light')return;var l=s.getBoundingClientRect().bottom-184;
+  $$('.rail .marque,.rail #nav a,.rail #nav a>*,#sideSync,#railGo').map(function(e){var r=e.getBoundingClientRect();return [e,l-(r.top+r.bottom)/2];}).forEach(function(x){x[0].classList.toggle('nuit',x[1]>0);x[0].classList.toggle('seuil',Math.abs(x[1])<80);});}
 window.addEventListener('scroll',function(){if(curRoute()==='home')salDefile();},{passive:true});
 window.addEventListener('resize',function(){var s=$('#sal');if(!s)return;clearTimeout(SALT);if(RZ&&RZ.chez())RZ.ajuster(s.offsetHeight);SALT=setTimeout(function(){var b=$('.sal-f',s);if(b)fixe(b);salDefile();},120);});
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-plonge]');if(!b||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;var id=b.getAttribute('data-plonge'),h=b.getAttribute('href'),J=rzJour().ids,ids=J.indexOf(id)>=0?J:null;
@@ -1472,7 +1476,7 @@ function vSettings(){
 /* ================= apparence : automatique, claire ou sombre ================= */
 function themeMode(){try{return localStorage.getItem('btsE4theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var m=themeMode(),d=m==='light'||m==='dark'?m:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  document.documentElement.setAttribute('data-theme',d);TEINTE='';teinte();}
+  document.documentElement.setAttribute('data-theme',d);TEINTE='';teinte();railSol();}
 // couleur de la barre du téléphone et des boutons de la fenêtre : celle de ce qui est dessous
 var TEINTE='';function teinte(){var d=document.documentElement,B=document.body.classList,nuit=d.classList.contains('enreseau')||B.contains('accueil')&&!B.contains('surpage'),c=nuit?'#04110f':d.getAttribute('data-theme')==='light'?'#ffffff':'#000000';if(c===TEINTE)return;TEINTE=c;var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',c);if(window.desktop&&desktop.setTitleBar)desktop.setTitleBar(c==='#ffffff'?'light':'dark');}
 function setTheme(m){try{localStorage.setItem('btsE4theme',m);}catch(e){}if(!RM&&document.startViewTransition&&!document.hidden){document.documentElement.dataset.sens='plat';document.startViewTransition(applyTheme).ready.catch(function(){});}else applyTheme();}
@@ -1520,7 +1524,7 @@ document.addEventListener('fullscreenchange',function(){var b=$('[data-act=efs]'
 /* barre du haut, menu du PC, clavier du téléphone */
 $('#tbBack').onclick=retour;
 $('.saut').onclick=function(){V.focus();};
-$('#railGo').onclick=function(){var R=document.documentElement,on=R.getAttribute('data-rail')!=='large';if(on)R.setAttribute('data-rail','large');else R.removeAttribute('data-rail');this.setAttribute('aria-expanded',on);try{localStorage.setItem('btsE4rail',on?'large':'');}catch(e){}};
+$('#railGo').onclick=function(){var R=document.documentElement,on=R.getAttribute('data-rail')!=='large';if(on)R.setAttribute('data-rail','large');else R.removeAttribute('data-rail');this.setAttribute('aria-expanded',on);railSol();try{localStorage.setItem('btsE4rail',on?'large':'');}catch(e){}};
 $('#railGo').setAttribute('aria-expanded',document.documentElement.getAttribute('data-rail')==='large');
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 (function(){var c=null,f=function(){var on=window.scrollY>4;if(on!==c){c=on;BARRE.classList.toggle('colle',on);}};window.addEventListener('scroll',f,{passive:true});f();})();

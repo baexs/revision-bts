@@ -118,3 +118,9 @@ test('on ne dessine rien en défilant, ni ailleurs ; appareil faible ou animatio
   assert.match(app, /RZ\.pause\(true\)/); assert.match(app, /RZ\.pause\(window\.scrollY>h\*\.5\)/); assert.match(moteur, /if \(!chez \|\| calme \|\| souffle <= 0\) return false/);
   assert.match(/function salle3D\(\)\{.*/.exec(app)[0], /!RM&&!RZKO.*faible.*deviceMemory/);
 });
+test('PC, thème clair : le menu n’est plus un bloc, il suit le fond pendant le défilement', () => {
+  assert.match(css, /:root\[data-theme=light\] body\.accueil \.rail\{background:none/);
+  assert.match(app, /function railSol\(\)/); assert.match(app, /function salDefile\(\)\{.*railSol\(\)/);
+  assert.match(css, /\.sal::after\{height:270px/, 'la bascule (184 px) est mesurée sur ce fondu : à remesurer s’il change');
+  assert.match(app, /getBoundingClientRect\(\)\.bottom-184/);
+});

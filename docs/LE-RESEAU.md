@@ -3,7 +3,7 @@
 Tout le programme du BTS sous la forme d'un centre de données, de nuit, qu'on explore en plongeant dedans.
 Remplace « Le local » (la pièce en 3D), abandonné : le prototype reste dans la branche `local-3d`.
 
-**Aucune publication sans l'accord du propriétaire du projet.**
+**Publiée le 2 janvier 2027 (3.1.0), après essai du propriétaire du projet sur PC et sur iPhone.**
 
 ## Ce que représente chaque chose
 
@@ -48,6 +48,7 @@ Le fil du jour est une fibre **blanc chaud** qui finit par une prise ronde à ga
 - La 3D s'arrête pendant qu'on défile, quand la salle est à moitié sortie, et sur les autres écrans. Le balancement (30 images/s au plus) s'arrête seul au bout de 50 s et reprend quand on revient.
 - L'image reste si : animations réduites, liste choisie, moins de 3 Go de mémoire annoncés, pas de 3D, ou appareil trop lent à la finesse la plus basse (noté 30 jours).
 - Version « un seul fichier » : image fixe seulement.
+- PC, thème clair : le menu n'a pas de fond. Chaque icône et chaque mot passe du blanc au noir là où la salle fond dans la page (`railSol()` dans `app.js`, 184 px au-dessus du bas de la salle : à remesurer si le fondu change).
 
 Mesures sur ce PC (image fixe / 3D en place, depuis l'ouverture) : PC 0,17 s / 0,9 s ; format téléphone 0,13 s / 0,4 s ; format téléphone avec un processeur 5 fois plus lent 0,66 s / 2,7 s, aucun blocage de plus de 0,31 s.
 

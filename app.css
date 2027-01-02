@@ -888,6 +888,14 @@ html.feuille-on .toast:not(:last-child){display:none}
   body.accueil main{margin-left:0}
   body.accueil #view{padding-bottom:var(--e6)}
   body.accueil .rail{left:14px;top:14px;bottom:14px;width:calc(var(--rail) - 8px);border-radius:24px;background:rgba(3,15,14,.84);--tx:#fff;--mut:#b4cbc6;--s1:rgba(190,235,226,.13);--s2:rgba(190,235,226,.2);--l1:rgba(190,235,226,.16);color:var(--tx)}
+  /* thème clair : pas de bloc. Le menu est posé à même la page ; chaque icône et chaque mot passe du blanc au noir là où la salle fond (railSol, app.js) */
+  :root[data-theme=light] body.accueil .rail{background:none;--tx:#10161d;--mut:#56626f;--s1:#f3f6f8;--s2:#e9eef2;--l1:#e4e9ee}
+  :root[data-theme=light] body.accueil .rail .seuil{--tx:#000;--mut:#000}
+  :root[data-theme=light] body.accueil .rail .nuit{--tx:#fff;--mut:#b4cbc6;--s1:rgba(190,235,226,.13);--s2:rgba(190,235,226,.2);--l1:rgba(190,235,226,.16)}
+  :root[data-theme=light] body.accueil .rail .nuit.seuil{--mut:#fff}
+  :root[data-theme=light] body.accueil .rail :is(.marque,.marque *,#nav a.on>*,#nav a:hover>*){color:var(--tx)}
+  :root[data-theme=light] body.accueil .rail :is(#nav a>*,#railGo,.syncchip,.syncchip *){color:var(--mut)}
+  :root[data-theme=light] body.accueil .rail :is(#nav a.on>*,#nav a:hover>*,#railGo:hover){color:var(--tx)}
   html.fenetre body.accueil .sal-x::before{content:"";position:absolute;inset:0 0 auto;height:38px;-webkit-app-region:drag}
   .sal::before{inset:0;background:linear-gradient(100deg,rgba(2,10,9,.86),rgba(2,10,9,.66) 24%,rgba(2,10,9,0) 52%)}
   .sal::after{height:270px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 14%,transparent) 18%,color-mix(in srgb,var(--bg) 60%,transparent) 40%,var(--bg) 60%)}
