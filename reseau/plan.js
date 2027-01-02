@@ -8,6 +8,24 @@ export const BAS = 0.13, HAUT = 1.80, LIGNES = 8;
 // place des serveurs d'une baie : au moins huit emplacements, centrés, les autres sont fermés
 export const rang = (n) => { const M = Math.max(LIGNES, n), h = (HAUT - BAS) / M, debut = Math.round((M - n) / 2); return { M, h, debut, y: (j) => HAUT - (debut + j + 0.5) * h }; };
 
+// le cœur : rayon, bas et haut du tube
+export const RC = 2.7, YC0 = 0.9, YC1 = 8.6;
+
+/* L'accueil montre toujours la salle sous le même angle : l'image fixe et la 3D se superposent exactement.
+   p : la caméra, asp : largeur sur hauteur de l'image livrée, x : place du cœur dans la largeur, k : agrandissement si l'écran est plus large que l'image */
+export const POSES = {
+  large: { a: 0.42, s: -26.5, y: 13.2, b: 0, st: 2, yt: 1.0, f: 43, asp: 2.5, x: 0.63 },
+  haute: { a: 0.42, s: -27, y: 16, b: 0, st: 0, yt: -3.8, f: 56, asp: 1.2, x: 0.5 },
+};
+export function cadrage(W, h) { const nom = W / h < 1.15 ? 'haute' : 'large', p = POSES[nom]; return { nom, p, px: p.x, k: Math.max(1, 2 * Math.max(p.x, 1 - p.x) * W / (p.asp * h)) }; }
+
+/* La fibre : du cœur, au sol, par l'escalier le plus proche, jusqu'à la prise de chaque exercice. Points [angle, rayon, hauteur] */
+export function chemin(P, c, n0) { const F = P.F, b = P.baies[c.baie], r = rang(b.ex.length), pas = P.passages.filter((p) => p.k === b.k).map((p) => p.a).sort((x, y) => Math.abs(x - b.a) - Math.abs(y - b.a))[0], pts = [], e = 0.03, q = ((n0 % 3) - 1) * 0.11, Q = (r0, y0) => [pas + q / r0, r0, y0]; pts.push(Q(4.36, e), Q(F[0] - 0.9, e));
+  for (let k = 0; k < b.k; k++) pts.push(Q(F[k] - 0.2, k * MARCHE + e), Q(F[k] + 0.84, (k + 1) * MARCHE + e), Q(F[k] + 1.4, (k + 1) * MARCHE + e));
+  // la prise est toujours à gauche du serveur ; le long de la baie, la fibre descend jusqu'au dernier exercice du jour
+  const rr = F[b.k] - 0.13 - q * 0.55, bord = b.a - 0.585 / b.r, Y = c.ex.map((j) => b.y + r.y(j)), y = Math.max(...Y), fin = b.a - 0.50 / b.r; pts.push(Q(rr, b.y + e)); const n = Math.max(2, Math.round(Math.abs(bord - pas) * rr / 0.9)); for (let i = 1; i <= n; i++) pts.push([pas + q / rr + (bord - pas - q / rr) * i / n, rr, b.y + e]);
+  pts.push([bord, rr, b.y + 0.05], [bord, b.r - 0.05, b.y + 0.10], [bord, b.r - 0.05, y], [fin, b.r - 0.035, y]); return { pts, b, bord, fin, Y, y, e }; }
+
 const TAU = Math.PI * 2, JEU = 2.6; // espace entre deux épreuves, au premier gradin
 export function plan(secteurs) {
   const gradins = (F0) => Array.from({ length: GR + LOIN }, (_, k) => F0 + k * PAS);

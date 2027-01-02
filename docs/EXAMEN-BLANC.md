@@ -1,6 +1,8 @@
 # Examen blanc en plein écran (3.2)
 
-Branche `examen-blanc`, partie de `reseau-3d`. **Non publié.**
+Branche `examen-blanc`. Elle contient la 3.1.0 publiée (la salle est l'accueil) depuis le 2 janvier 2027. **Non publié.**
+
+Une épreuve en cours, ou une copie à corriger, prend la place du prochain exercice sur l'accueil : « Continuer » y ramène, sans rien perdre.
 
 ## Les trois écrans (`app.js`, bloc « MODE EXAMEN »)
 

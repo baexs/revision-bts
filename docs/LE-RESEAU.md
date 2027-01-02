@@ -3,7 +3,7 @@
 Tout le programme du BTS sous la forme d'un centre de données, de nuit, qu'on explore en plongeant dedans.
 Remplace « Le local » (la pièce en 3D), abandonné : le prototype reste dans la branche `local-3d`.
 
-**Aucune publication sans l'accord du propriétaire du projet.**
+**Publiée le 2 janvier 2027 (3.1.0), après essai du propriétaire du projet sur PC et sur iPhone.**
 
 ## Ce que représente chaque chose
 
@@ -33,11 +33,24 @@ Le fil du jour est une fibre **blanc chaud** qui finit par une prise ronde à ga
 
 - Mouvements de moins d'une seconde, qu'on peut passer. Animations réduites respectées.
 - Version liste complète : clavier, lecteur d'écran, appareil sans 3D, ou si la carte graphique lâche.
-- Three.js en local, chargé à l'ouverture seulement, hors ligne, CSP inchangée.
+- Three.js en local, chargé après l'image fixe de l'accueil, hors ligne, CSP inchangée.
 - Le rendu s'arrête quand rien ne bouge. La qualité s'adapte à l'appareil.
-- Thème clair : la même salle à l'aube.
+- Toujours de nuit, dans les deux thèmes (la version « aube » est abandonnée). En thème clair, un fondu passe au blanc sous la salle.
 - Secrets : théière 418, canard en plastique, câble débranché, chat sur un serveur chaud. Chacun apprend une notion, aucun contenu utile n'est caché.
-- L'accueil garde « Continuer » en premier. « Le réseau » s'ouvre par un aperçu et devient la vue principale de « Progression ».
+- La salle est l'accueil (voir plus bas). Dans « Progression », la même image, avec la vraie progression.
+
+## L'accueil
+
+- Par-dessus la salle, trois choses : les jours sur le cœur, le prochain exercice, « Continuer ». Dessous, dans l'ordre : 5 min / 15 min, recherche, le fil, installer l'appli. Un cours, un labo ou un sujet blanc laissé ouvert se reprend en tête du fil.
+- Le prochain exercice (`cible()` dans `app.js`) : celui de la séance en cours, sinon celui qu'on a laissé, sinon le premier du jour.
+- **Image fixe** (`reseau/fixe.js`) : la salle éteinte est une image livrée, une pour téléphone et une pour PC ; les voyants, la fibre et les jours de l'élève sont dessinés dessus à leur place exacte. La 3D a la même caméra (`POSES` et `cadrage` dans `plan.js`) et prend la place en fondu. Décor, lumière ou caméra modifiés : relancer `scripts/reseau/salle-fixe.js`.
+- La vague du premier passage de la journée est dessinée sur l'image fixe : elle n'attend pas la 3D. Le jour est noté sur l'appareil seulement.
+- La 3D s'arrête pendant qu'on défile, quand la salle est à moitié sortie, et sur les autres écrans. Le balancement (30 images/s au plus) s'arrête seul au bout de 50 s et reprend quand on revient.
+- L'image reste si : animations réduites, liste choisie, moins de 3 Go de mémoire annoncés, pas de 3D, ou appareil trop lent à la finesse la plus basse (noté 30 jours).
+- Version « un seul fichier » : image fixe seulement.
+- PC, thème clair : le menu n'a pas de fond. Chaque icône et chaque mot passe du blanc au noir là où la salle fond dans la page (`railSol()` dans `app.js`, 184 px au-dessus du bas de la salle : à remesurer si le fondu change).
+
+Mesures sur ce PC (image fixe / 3D en place, depuis l'ouverture) : PC 0,17 s / 0,9 s ; format téléphone 0,13 s / 0,4 s ; format téléphone avec un processeur 5 fois plus lent 0,66 s / 2,7 s, aucun blocage de plus de 0,31 s.
 
 ## Où on en est (nuit du 2 janvier 2027)
 
@@ -48,9 +61,10 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - [x] 3. Vraie progression, belle salle éteinte : la fibre mène au premier exercice.
 - [x] 4. Fluidité, qualité automatique (4 niveaux), liste de secours au même endroit.
 - [x] 5. Toutes les zones rattachées à la main : 18 zones, 166 baies, 835 voyants. Les chapitres sans exercice n’ont pas de baie (4).
-- [x] 6. Quatre intrus, liste complète (avec les intrus), salle à l'aube, aperçu sur l'accueil et dans Progression. Hors ligne essayé avec le serveur arrêté.
-- [x] 7. Version 3.1.0 préparée, tests, installateur Windows local (`3.1.0-beta.1`, voir plus bas).
-- [ ] 8. Examen blanc en plein écran, sur une autre branche.
+- [x] 6. Quatre intrus, liste complète (avec les intrus), aperçu dans Progression. Hors ligne essayé avec le serveur arrêté.
+- [x] 7. Version 3.1.0 préparée, tests, installateur Windows local (`3.1.0-beta.2`, voir plus bas).
+- [x] 9. La salle devient l'accueil, toujours de nuit (2 janvier, après son essai). À reporter dans `examen-blanc`.
+- [x] 8. Examen blanc en plein écran : branche `examen-blanc` (version 3.2.0, non publiée), détails dans son `docs/EXAMEN-BLANC.md`.
 
 ## Demandé avec le premier accord
 
@@ -80,9 +94,9 @@ Aucun vrai téléphone n'a été mesuré : `?ips=1` dans l'adresse affiche les i
 - Quatre chapitres de conseils n'ont aucun exercice : pas de baie, pour ne jamais montrer une baie vide. Leur cours reste dans « Cours ».
 - Un sujet blanc occupe deux baies (25 à 28 questions).
 - Les intrus : `reseau/secrets.js` dit où ils sont, les textes sont dans `app.js` (`SECRETS`). Ceux qu'on a trouvés sont notés sur l'appareil seulement (`btsE4reseau.v1`), pas dans la progression ni sur le compte.
-- L'installateur d'essai porte le numéro `3.1.0-beta.1` : ainsi la vraie 3.1.0 le remplacera toute seule.
-  Commande : `npx electron-builder --win --x64 --publish never -c.extraMetadata.version=3.1.0-beta.1`
-- Aperçus : `scripts/reseau/apercu.js`. Progression inventée et nombre de jours masqué, pour que l'image ne mente pas.
+- L'installateur d'essai porte le numéro `3.1.0-beta.2` : ainsi la vraie 3.1.0 le remplacera toute seule.
+  Commande : `npx electron-builder --win --x64 --publish never -c.extraMetadata.version=3.1.0-beta.2`
+- Images de la salle éteinte : `scripts/reseau/salle-fixe.js`. Ni progression ni nombre de jours dedans : ils sont dessinés par l'appli.
 
 Sources des intrus : RFC 2324 (418), ASHRAE TC 9.9 (18 à 27 °C à l'entrée des serveurs), « The Pragmatic Programmer » (1999, le canard).
 
@@ -90,7 +104,8 @@ Sources des intrus : RFC 2324 (418), ASHRAE TC 9.9 (18 à 27 °C à l'entrée de
 
 - `reseau/secrets.js` : les quatre intrus, modelés en code.
 
-- `reseau/plan.js` : le plan de la salle, des nombres seulement.
+- `reseau/fixe.js` : l'image fixe de l'accueil et de Progression, sans 3D.
+- `reseau/plan.js` : le plan de la salle, des nombres seulement (avec le cadrage de l'accueil et le chemin de la fibre).
 - `data/reseau.js` : la baie de chaque exercice, la liste des zones, l'état d'un voyant. Chargé au départ (petit).
 - `reseau/lumiere.js` : la lumière et les matières (GLSL).
 - `reseau/salle.js` : la construction de la salle. Le détail n'existe que pour la zone où l'on est.

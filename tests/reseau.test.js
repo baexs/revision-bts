@@ -86,5 +86,41 @@ test('les exemples des intrus sont justes', () => {
 });
 test('rien ne se calcule quand rien ne bouge, et les animations réduites sont respectées', () => {
   const r = fs.readFileSync(path.join(racine, 'reseau/reseau.js'), 'utf8'); assert.strictEqual((r.match(/requestAnimationFrame\(/g) || []).length, 1, 'une seule boucle');
-  assert.match(r, /if \(!raf && monte\)/); assert.match(r, /if \(calme \|\| !ms\)/); assert.match(appli, /vue\?vue==='liste':RM/);
+  assert.match(r, /if \(!raf && monte && !pause\)/); assert.match(r, /if \(calme \|\| !ms\)/); assert.match(appli, /vue\?vue==='liste':RM/);
+});
+
+/* ---------- l'accueil : la salle est le haut de la page ---------- */
+const css = lire('app.css'), moteur = lire('reseau/reseau.js'), fixe = lire('reseau/fixe.js');
+test('accueil : la salle, trois éléments, puis l’ordre demandé', () => {
+  const v = app.slice(app.indexOf('function vHome(){'), app.indexOf('function loadFixe()')), ordre = ['class="sal"', 'sal-t', 'qk-short', 'data-opensearch', 'class="voie"', 'class="jours"', 'class="epr"', 'homeInstall'].map((x) => v.indexOf(x));
+  assert.ok(ordre.every((n, i) => n > 0 && (!i || n > ordre[i - 1])), ordre.join()); assert.doesNotMatch(v, /rzApercu\(/);
+  assert.match(v, /<a class="btn pri big" href="'\+esc\(C\.h\)/, '« Continuer » est un vrai lien : il marche avant la 3D, et sans elle');
+  assert.match(v, /Explorer le réseau/);
+});
+test('toujours de nuit : plus d’aube, dans aucun thème', () => {
+  for (const f of ['reseau/reseau.js', 'reseau/salle.js', 'reseau/lumiere.js', 'reseau/fixe.js', 'app.css', 'sw.js']) assert.doesNotMatch(lire(f), /aube/i, f);
+  assert.doesNotMatch(css, /\[data-theme=light\] \.(rz|sal|apercu)/);
+});
+test('image fixe et 3D : même caméra, mêmes données, et l’image ne dépend pas de la 3D', () => {
+  for (const s of [moteur, fixe]) assert.match(s, /cadrage\(W, h0?\)/); assert.doesNotMatch(fixe, /three/i); assert.doesNotMatch(fixe, /Math\.random/);
+  assert.match(app, /peindre\(boite,\{secteurs:rzSect\(\),etat:rzEtat,jour:rzJour\(\),jours:rzJours\(\)/); assert.match(app, /secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours/);
+});
+test('cadrage : l’image couvre toujours tout l’accueil, du petit téléphone à l’écran très large', async () => {
+  const { cadrage, POSES } = await import('../reseau/plan.js');
+  for (const [W, h] of [[320, 430], [360, 430], [390, 557], [430, 615], [820, 780], [844, 430], [1024, 768], [1440, 860], [1920, 1080], [2560, 1080], [3440, 1440], [5120, 1440]]) { const q = cadrage(W, h), l = h * q.k * q.p.asp; assert.ok(q.k >= 1); assert.ok(q.px * W - l / 2 <= 0.01 && q.px * W + l / 2 >= W - 0.01, W + ' × ' + h); }
+  assert.deepStrictEqual(Object.keys(POSES).sort(), ['haute', 'large']);
+});
+test('la fibre arrive à la prise de l’exercice visé', async () => {
+  const { plan, chemin, rang } = await import('../reseau/plan.js'), P = plan(Reseau.secteurs(REV, (t) => t.name));
+  P.baies.forEach((b, i) => { const j = b.ex.length - 1, c = chemin(P, { baie: i, ex: [j] }, i), f = c.pts[c.pts.length - 1]; assert.ok(Math.abs(f[2] - b.y - rang(b.ex.length).y(j)) < 1e-9 && Math.abs(f[0] - b.a) * b.r < 0.6, b.nom); assert.ok(c.pts[0][1] < 4.5, 'elle part du cœur'); });
+});
+test('on ne dessine rien en défilant, ni ailleurs ; appareil faible ou animations réduites : l’image reste', () => {
+  assert.match(app, /RZ\.pause\(true\)/); assert.match(app, /RZ\.pause\(window\.scrollY>h\*\.5\)/); assert.match(moteur, /if \(!chez \|\| calme \|\| souffle <= 0\) return false/);
+  assert.match(/function salle3D\(\)\{.*/.exec(app)[0], /!RM&&!RZKO.*faible.*deviceMemory/);
+});
+test('PC, thème clair : le menu n’est plus un bloc, il suit le fond pendant le défilement', () => {
+  assert.match(css, /:root\[data-theme=light\] body\.accueil \.rail\{background:none/);
+  assert.match(app, /function railSol\(\)/); assert.match(app, /function salDefile\(\)\{.*railSol\(\)/);
+  assert.match(css, /\.sal::after\{height:270px/, 'la bascule (184 px) est mesurée sur ce fondu : à remesurer s’il change');
+  assert.match(app, /getBoundingClientRect\(\)\.bottom-184/);
 });
