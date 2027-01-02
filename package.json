@@ -21,6 +21,7 @@
     "build:lab": "node scripts/build-lab.js",
     "build:trois": "node scripts/build-trois.js",
     "test": "node --test \"tests/**/*.test.js\"",
+    "telephone": "node scripts/serveur-local.js 8767 --reseau --essai",
     "build:icons": "node scripts/build-icons.js"
   },
   "dependencies": {
