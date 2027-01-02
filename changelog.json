@@ -1,5 +1,16 @@
 [
   {
+    "version": "3.4.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Six schémas à manipuler : suivre une trame couche par couche, ouvrir une connexion TCP, trouver une adresse MAC, recevoir une adresse par DHCP, partager une adresse publique, séparer en VLAN.",
+      "Tu avances à ton rythme, et tu vois la trame changer à chaque étape. Ce qui vient d’être modifié est signalé.",
+      "Change la situation : un segment se perd, le serveur DHCP est derrière un routeur, le trunk oublie un VLAN.",
+      "Avant les étapes importantes, une question pour deviner la suite.",
+      "Ils sont dans les cours, devant les baies et dans le labo, même hors connexion."
+    ]
+  },
+  {
     "version": "3.2.0",
     "date": "2027-01-02",
     "notes": [

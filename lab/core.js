@@ -217,6 +217,7 @@
         out('#labo/phys/oscillo', 'chart', 'Oscilloscope', 'Deux voies, générateur, mesures') +
         out('#labo/phys/rc', 'chart', 'Filtre RC', 'Fréquence de coupure, gain, diagramme de Bode') +
         out('#labo/phys/liaison', 'chart', 'Bilans de liaison', 'Radio et fibre optique') + '</div>';
+      h += '<h2>Schémas à manipuler</h2><div class="liste cols">' + window.Schemas.ORDRE.map((id) => out('#schema/' + id, 'expand', window.Schemas.S[id].titre, window.Schemas.S[id].intro)).join('') + '</div>';
       h += '<h2>Calculer et vérifier</h2><div class="liste cols">' +
         out('#labo/outil/ip', 'grid', 'Sous-réseaux et VLSM', 'Le calcul, expliqué en binaire') +
         out('#labo/outil/trame', 'search', 'Décodeur de trames', 'Ethernet, IP, TCP, UDP, Modbus') +

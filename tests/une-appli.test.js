@@ -23,7 +23,7 @@ test('labos : chaque lien mène à un exercice qui existe, avec le même titre',
   const M = { net: idx(l('net/labs.js').LABS), cap: idx(l('net/capex.js').LIST), linux: idx(l('linux/labs.js').LABS), code: idx(l('codeex.js').LIST), term: idx(l('term.js').TEX), iot: idx(l('iot/iotex.js').LIST), phys: idx(l('phys/physex.js').LIST), uml: idx(l('uml.js').EXS) };
   let n = 0;
   for (const [t, L] of Object.entries(Reseau.LABOS)) { assert.strictEqual(L.length, REV.themes[t].fiche.length, t);
-    L.forEach((_, i) => Reseau.labos(t, i).forEach((x) => { n++; const k = x.k.indexOf(':'), a = x.k.slice(0, k), id = x.k.slice(k + 1); assert.ok(x.t, x.k + ' : sans titre'); if (M[a]) { assert.ok(M[a].has(id), x.k + ' : introuvable'); assert.strictEqual(x.t, M[a].get(id), x.k); assert.ok(x.cle, x.k); } else assert.match(a, /^(outil|gen)$/); })); }
+    L.forEach((_, i) => Reseau.labos(t, i).forEach((x) => { n++; const k = x.k.indexOf(':'), a = x.k.slice(0, k), id = x.k.slice(k + 1); assert.ok(x.t, x.k + ' : sans titre'); if (M[a]) { assert.ok(M[a].has(id), x.k + ' : introuvable'); assert.strictEqual(x.t, M[a].get(id), x.k); assert.ok(x.cle, x.k); } else if (a === 'schema') assert.ok(require('../data/schemas.js').S[id], x.k); else assert.match(a, /^(outil|gen)$/); })); }
   assert.ok(n > 80, n + ' liens');
 });
 

@@ -132,7 +132,7 @@
     uml: ['uml:dab uml:parking', 'uml:badge uml:mqtt', '', '', '', ''],
     sql: ['', 'code:sql-create', 'code:sql-select code:sql-recent code:sql-count code:sql-group code:sql-having', 'code:sql-join code:sql-refus code:sql-encours', 'code:sql-insert code:sql-update code:sql-delete', '', ''],
     ip: ['gen:masque code:py-masque', 'net:adressage net:diag-ip gen:sousreseau', 'outil:ip', 'net:statique cap:ping-gw cap:ttl net:ospf-base net:ospf-defaut net:ospf-depannage', ''],
-    proto: ['outil:trame', 'cap:tcp-3way cap:rst', 'cap:filtres cap:ttl', 'cap:arp net:premiers-pas net:stp-boucle net:stp-racine', 'cap:dhcp-dora net:dhcp net:relais-dhcp cap:dns-http linux:dns', 'cap:pat net:pat net:nat-statique net:redirection-port', 'net:vlan net:trunk net:inter-vlan net:depannage-vlan cap:vlan-trunk net:dmz', 'net:ipv6-base net:ipv6-statique', ''],
+    proto: ['schema:encapsulation outil:trame', 'schema:tcp cap:tcp-3way cap:rst', 'cap:filtres cap:ttl', 'schema:arp cap:arp net:premiers-pas net:stp-boucle net:stp-racine', 'schema:dhcp cap:dhcp-dora net:dhcp net:relais-dhcp cap:dns-http linux:dns', 'schema:nat cap:pat net:pat net:nat-statique net:redirection-port', 'schema:vlan net:vlan net:trunk net:inter-vlan net:depannage-vlan cap:vlan-trunk net:dmz', 'net:ipv6-base net:ipv6-statique', ''],
     wifi: ['', 'net:wifi-ssid-vlan', '', '', 'phys:liaison-wifi'],
     iot: ['iot:mqtt-pub iot:mqtt-sub iot:mqtt-filtre iot:mqtt-retain', 'phys:liaison-lora', '', '', 'net:sujet-aquarium', ''],
     secu: ['', 'term:term-ipt-ssh term:term-ipt-web term:term-ipt-forward linux:nftables linux:ufw', 'net:acl-standard net:acl-etendue net:dmz', '', 'linux:https', 'net:ssh linux:ssh linux:sudoers', '', ''],
@@ -171,6 +171,12 @@
     'net:ospf-base': 'OSPF zone 0 entre trois routeurs',
     'net:ospf-defaut': 'OSPF : diffuser la route par défaut vers Internet',
     'net:ospf-depannage': 'Dépannage OSPF : trois voisinages cassés',
+    'schema:encapsulation': 'Schéma : suivre une trame',
+    'schema:tcp': 'Schéma : une connexion TCP',
+    'schema:arp': 'Schéma : trouver une MAC',
+    'schema:dhcp': 'Schéma : recevoir une adresse',
+    'schema:nat': 'Schéma : partager une adresse publique',
+    'schema:vlan': 'Schéma : séparer en VLAN',
     'outil:trame': 'Décoder une trame octet par octet',
     'cap:tcp-3way': 'Retrouver la poignée de main TCP',
     'cap:rst': 'Connexion refusée : le segment RST',
@@ -298,12 +304,12 @@
   // où s'ouvre un labo
   const ADRESSE = { net: 'net/', cap: 'capture/', linux: 'linux/', code: 'code/ex/', term: 'terminal/ex/', iot: 'iot/ex/', phys: 'phys/ex/', uml: 'uml/', outil: 'outil/', gen: 'gen/' };
   // sa clé dans la progression ; rien pour un outil libre
-  const cleLabo = (k) => (/^(outil|gen):/.test(k) ? '' : k.indexOf('uml:') === 0 ? 'code:uml-' + k.slice(4) : k.indexOf('term:') === 0 ? 'code:' + k.slice(5) : k);
+  const cleLabo = (k) => (/^(outil|gen|schema):/.test(k) ? '' : k.indexOf('uml:') === 0 ? 'code:uml-' + k.slice(4) : k.indexOf('term:') === 0 ? 'code:' + k.slice(5) : k);
   const liste = (x) => (x ? x.split(' ') : []);
   // chap = -1 : la baie « Mélange », donc tout le thème
   const reunir = (O, t, chap) => (!O[t] ? [] : chap >= 0 ? liste(O[t][chap]) : [...new Set([].concat(...O[t].map(liste)))]);
   const cartes = (t, chap) => reunir(CARTES, t, chap);
-  const labos = (t, chap) => (chap < 0 ? [] : reunir(LABOS, t, chap)).map((k) => { const i = k.indexOf(':'); return { k, t: TITRES[k], h: '#labo/' + ADRESSE[k.slice(0, i)] + k.slice(i + 1), cle: cleLabo(k) }; });
+  const labos = (t, chap) => (chap < 0 ? [] : reunir(LABOS, t, chap)).map((k) => { const i = k.indexOf(':'); return { k, t: TITRES[k], h: k.slice(0, i) === 'schema' ? '#schema/' + k.slice(i + 1) : '#labo/' + ADRESSE[k.slice(0, i)] + k.slice(i + 1), cle: cleLabo(k) }; });
   // 0 : jamais fait, 1 : à revoir, 2 : réussi. Même règle que les listes d'exercices : c'est le dernier essai qui compte.
   const etat = (s) => (!s ? 0 : s.last === 'ok' ? 2 : s.last === 'ko' ? 1 : 0);
   return { RATTACHE, CARTES, LABOS, TITRES, MAX, ident, abrege, secteurs, etat, cartes, labos };
