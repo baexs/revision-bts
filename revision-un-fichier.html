@@ -15647,12 +15647,15 @@ window.SYNC_CONFIG = {
       S.postes(o).forEach((p) => { pos[p.id] = [p.x / 100 * sc.clientWidth, p.y]; });
       sc.querySelectorAll('line').forEach((l) => l.classList.remove('on'));
       const pose = (txt, xy, ko) => { const m = document.createElement('span'); m.className = 'sm-m' + (ko ? ' ko' : ''); m.textContent = txt; m.style.left = xy[0] + 'px'; m.style.top = xy[1] + 'px'; sc.appendChild(m); return m; };
+      // un nom ou une adresse ne doit jamais être caché : la pastille glisse le long du câble jusqu'au premier endroit libre
+      const gene = (m) => { const a = m.getBoundingClientRect(); return [...sc.querySelectorAll('.sm-p b,.sm-p small')].some((b) => { const r = b.getBoundingClientRect(); return Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1; }); };
       if (e.ko && !e.m) { pose('Jeté', pos[e.ko].map((v, k) => v + (k ? -46 : 0)), 1); return; }
       if (!e.m) return;
       liste(e.vers).forEach((v) => {
-        const C = [e.de].concat(e.par || [], [v]).map((k) => pos[k]), bout = C[C.length - 1], av = C[C.length - 2], d = Math.hypot(bout[0] - av[0], bout[1] - av[1]) || 1, arr = Math.min(120, d * 0.55), fin = [bout[0] - (bout[0] - av[0]) / d * arr, bout[1] - (bout[1] - av[1]) / d * arr];
+        const C = [e.de].concat(e.par || [], [v]).map((k) => pos[k]), bout = C[C.length - 1], av = C[C.length - 2], d = Math.hypot(bout[0] - av[0], bout[1] - av[1]) || 1, arr = Math.min(120, d * 0.5), fin = [bout[0] - (bout[0] - av[0]) / d * arr, bout[1] - (bout[1] - av[1]) / d * arr];
         const nom = (a, b) => sc.querySelector('line[data-l="' + a + ' ' + b + '"],line[data-l="' + b + ' ' + a + '"]'); [e.de].concat(e.par || []).forEach((k, n) => { const l = nom(k, (e.par || []).concat([v])[n]); if (l) l.classList.add('on'); });
-        const m = pose(e.m, fin); if (!anime) return;
+        const m = pose(e.m, fin); for (let n = 1, k; n < 60 && gene(m); n++) { k = arr + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 4; if (k < 26 || k > d - 26) continue; fin[0] = bout[0] - (bout[0] - av[0]) / d * k; fin[1] = bout[1] - (bout[1] - av[1]) / d * k; m.style.left = fin[0] + 'px'; m.style.top = fin[1] + 'px'; }
+        if (!anime) return;
         const T = C.slice(0, -1).concat([fin]); let tot = 0; const L = T.map((p, k) => (k ? (tot += Math.hypot(p[0] - T[k - 1][0], p[1] - T[k - 1][1])) : 0));
         anims.push(m.animate(T.map((p, k) => ({ transform: 'translate(-50%,-50%) translate(' + (p[0] - fin[0]) + 'px,' + (p[1] - fin[1]) + 'px)', offset: tot ? L[k] / tot : k / (T.length - 1) })), { duration: 420 * (T.length - 1) + 260, easing: 'cubic-bezier(.45,.05,.3,1)' }));
       });
