@@ -18,7 +18,7 @@
     const S = D.S[id]; if (!S || el._sm) return; el._sm = 1;
     let o = D.defaut(id), E = S.etapes(o), i = 0, choix = {}, anims = [];
     const uid = 'sm-' + id, $ = (s) => el.querySelector(s);
-    el.classList.add('sm'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Schéma à manipuler : ' + S.titre);
+    el.classList.add('schema'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Schéma à manipuler : ' + S.titre);
     el.innerHTML = '<p class="sm-in">' + esc(S.intro) + '</p><div class="sm-op"></div><div class="sm-sc"></div>' +
       '<div class="sm-nav"><button type="button" class="btn" data-sm="-1">Précédent</button><span class="sm-n"></span><button type="button" class="btn pri" data-sm="1"></button></div>' +
       '<div class="sm-tx" aria-live="polite"></div><div class="sm-q"></div><div class="sm-de"></div>';

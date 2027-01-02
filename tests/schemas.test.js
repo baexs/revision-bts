@@ -98,3 +98,8 @@ test('schémas : reliés à un vrai chapitre, servis hors connexion et dans l’
   assert.deepStrictEqual([0, 1, 3, 4, 5, 6].map((c) => D.pour('proto', c).length), [1, 1, 1, 1, 1, 1]);
   assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /setInterval|localStorage/);
 });
+
+test('les styles des schémas restent chez eux : aucune règle ne touche les petits boutons « .sm »', () => {
+  const css = lire('app.css'), bloc = css.slice(css.indexOf('schémas à manipuler :')).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of bloc.slice(bloc.indexOf('*/') + 2).matchAll(/([^{}]+)\{/g)) for (const s of m[1].split(',')) { const t = s.trim(); if (/^(@|from|to|:|max|min)/.test(t) || !t) continue; assert.match(t, /^(\.schema\b|\.plan |\.sm-)/, t); }
+});
