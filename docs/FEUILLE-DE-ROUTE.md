@@ -18,7 +18,7 @@ Si la réponse est non, l'idée n'est pas faite.
 
 ## En cours
 
-**3.1.0, « Le réseau »** : tout le programme sous la forme d'un centre de données en 3D, avec les vraies données de progression.
+**3.1.0, « Le réseau »** (prête sur la branche `reseau-3d`, non publiée) : tout le programme sous la forme d'un centre de données en 3D, avec les vraies données de progression.
 Détails dans [LE-RESEAU.md](LE-RESEAU.md). Pas de publication sans accord.
 
 Ensuite : **3.2.0, examen blanc complet**.

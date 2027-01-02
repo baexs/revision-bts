@@ -48,8 +48,8 @@ Consigne du propriétaire : avancer seul toute la nuit, sans publier (ni fusion 
 - [x] 3. Vraie progression, belle salle éteinte : la fibre mène au premier exercice.
 - [x] 4. Fluidité, qualité automatique (4 niveaux), liste de secours au même endroit.
 - [x] 5. Toutes les zones rattachées à la main : 18 zones, 166 baies, 835 voyants. Les chapitres sans exercice n’ont pas de baie (4).
-- [ ] 6. Secrets, liste complète, hors ligne.
-- [ ] 7. Vérifications, installateur Windows en local.
+- [x] 6. Quatre intrus, liste complète (avec les intrus), salle à l'aube, aperçu sur l'accueil et dans Progression. Hors ligne essayé avec le serveur arrêté.
+- [x] 7. Version 3.1.0 préparée, tests, installateur Windows local (`3.1.0-beta.1`, voir plus bas).
 - [ ] 8. Examen blanc en plein écran, sur une autre branche.
 
 ## Demandé avec le premier accord
@@ -74,7 +74,21 @@ Mesures, toutes sur la puce Intel UHD Graphics d'un i7-13620H (pas la RTX 4060 d
 60 images/s demandent moins de 16,7 ms. La salle démarre au niveau 2, monte ou descend toute seule, et retient son niveau une semaine.
 Aucun vrai téléphone n'a été mesuré : `?ips=1` dans l'adresse affiche les images par seconde.
 
+## Choix faits
+
+- Exercice qui couvre plusieurs chapitres, ou aucun : baie « Mélange » du thème. Aucun identifiant n'a changé.
+- Quatre chapitres de conseils n'ont aucun exercice : pas de baie, pour ne jamais montrer une baie vide. Leur cours reste dans « Cours ».
+- Un sujet blanc occupe deux baies (25 à 28 questions).
+- Les intrus : `reseau/secrets.js` dit où ils sont, les textes sont dans `app.js` (`SECRETS`). Ceux qu'on a trouvés sont notés sur l'appareil seulement (`btsE4reseau.v1`), pas dans la progression ni sur le compte.
+- L'installateur d'essai porte le numéro `3.1.0-beta.1` : ainsi la vraie 3.1.0 le remplacera toute seule.
+  Commande : `npx electron-builder --win --x64 --publish never -c.extraMetadata.version=3.1.0-beta.1`
+- Aperçus : `scripts/reseau/apercu.js`. Progression inventée et nombre de jours masqué, pour que l'image ne mente pas.
+
+Sources des intrus : RFC 2324 (418), ASHRAE TC 9.9 (18 à 27 °C à l'entrée des serveurs), « The Pragmatic Programmer » (1999, le canard).
+
 ## Les fichiers
+
+- `reseau/secrets.js` : les quatre intrus, modelés en code.
 
 - `reseau/plan.js` : le plan de la salle, des nombres seulement.
 - `data/reseau.js` : la baie de chaque exercice, la liste des zones, l'état d'un voyant. Chargé au départ (petit).

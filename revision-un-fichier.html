@@ -15235,10 +15235,10 @@ function rzJour(){var P=sessActive()?S.sess.plan:todayPlan(),ids=[],R=reprise(),
   ids=ids.slice(0,14);if(m&&EXI[m[1]]&&rzEtat(m[1])!==2&&ids.indexOf(m[1])<0)ids.unshift(m[1]);
   var p=ids.filter(function(i){return rzEtat(i)!==2;})[0]||null;if(!p)rzSect().some(function(s){return s.zones.some(function(z){return z.baies.some(function(b){return b.ex.some(function(i){if(rzEtat(i)!==2){p=i;return true;}});});});});
   return {ids:ids,premier:p};}
-function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),new Date(x.d)):null;if(j==null||j<0){var n=EXL.filter(function(e){return rzEtat(e.id)===2;}).length;return {n:String(n),mot:n>1?'réussis':'réussi',phrase:'Note la date de tes épreuves'};}
+function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),new Date(x.d)):null;if(j==null||j<0){var n=rzTous().filter(function(i){return rzEtat(i)===2;}).length;return {n:String(n),mot:n>1?'réussis':'réussi',phrase:'Note la date de tes épreuves'};}
   return {n:String(j),mot:j>1?'jours':'jour',phrase:j>0?pl(j,'jour')+' avant '+(x.a||x.t):'C’est aujourd’hui : '+x.t};}
 function rzTitre(id){return (EXI[id]||{}).title||id;}
-function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h)return retour();if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
+function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h){for(var i=STK.length-2;i>=0&&STK[i].indexOf('reseau')===0;)i--;if(i<0||i===STK.length-2)return retour();var n=STK.length-1-i;STK=STK.slice(0,i+1).concat('reseau');return history.go(-n);}if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
 var RZAPI={calme:RM,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
   niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:1;}rzNote('q',{n:v,d:Date.now()});},
   aller:function(h,sens){if(sens)voisin('#'+h,sens>0?'avant':'retour');else location.hash='#'+h;},
@@ -15258,9 +15258,9 @@ function rzFermer(){if(RZ)RZ.cacher();else{var h=$('#rz');if(h)h.hidden=true;}rz
 // à chaque changement d'écran : la salle se range, sauf si elle vient d'ouvrir elle-même l'exercice
 function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='ex'){if(RZX)RZX=p[1];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(p[0]==='ex'&&RZX?9e5:9e4);}}
 // l'entrée de la salle : une image, et le vrai compte de l'élève
-function rzApercu(cl){var n=EXL.filter(function(e){return rzEtat(e.id)===2;}).length;rzSect().forEach(function(s){s.zones.forEach(function(z){if(z.id==='blancs')rzIds(z).forEach(function(i){if(!EXL.some(function(e){return e.id===i;})&&rzEtat(i)===2)n++;});});});
-  return '<a class="apercu '+(cl||'')+'" href="#reseau"><span class="vue" aria-hidden="true"></span><span class="lt"><b>Le réseau</b><small>'+(n?pl(n,'voyant allumé','voyants allumés')+' sur ':'Tout le programme, ')+(n?RZN():RZN()+' voyants à allumer')+'</small></span></a>';}
-function RZN(){return rzSect().reduce(function(a,s){return a+s.zones.reduce(function(b,z){return b+rzIds(z).length;},0);},0);}
+function rzTous(){return rzSect().reduce(function(a,s){return s.zones.reduce(function(b,z){return b.concat(rzIds(z));},a);},[]);}
+function rzApercu(cl){var T=rzTous(),n=T.filter(function(i){return rzEtat(i)===2;}).length;
+  return '<a class="apercu '+(cl||'')+'" href="#reseau"><span class="vue" aria-hidden="true"></span><span class="lt"><b>Le réseau</b><small>'+(n?pl(n,'voyant allumé','voyants allumés')+' sur '+T.length:T.length+' voyants à allumer')+'</small></span></a>';}
 function loadReseau(){return RZM?Promise.resolve(RZM):import('./reseau/reseau.js'+(VERSION&&VERSION!=='dev'?'?v='+VERSION:'')).then(function(m){return RZM=m;});}
 function vReseau(p){var vue=rzLu().vue;if(RZKO||(vue?vue==='liste':RM))return vReseauListe(p);
   var h=rzHote(),ex=RZX;RZX=null;if(RZM&&RZM.instance()){if(!ex||!h.hidden)rzDessous();RZ=RZM.instance();try{RZ.montrer(p[1],p[2],ex);}catch(e){console.error(e);RZAPI.panne('La salle s’est arrêtée.');}if(ex&&h.hidden===false&&!RZ.etat().trou)rzDessous();return;}
