@@ -103,7 +103,7 @@ test('toujours de nuit : plus d’aube, dans aucun thème', () => {
 });
 test('image fixe et 3D : même caméra, mêmes données, et l’image ne dépend pas de la 3D', () => {
   for (const s of [moteur, fixe]) assert.match(s, /cadrage\(W, h0?\)/); assert.doesNotMatch(fixe, /three/i); assert.doesNotMatch(fixe, /Math\.random/);
-  assert.match(app, /peindre\(boite,\{secteurs:rzSect\(\),etat:rzEtat,jour:rzJour\(\),jours:rzJours\(\)/); assert.match(app, /secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours/);
+  assert.match(app, /peindre\(boite,\{secteurs:rzSect\(\),etat:rzEtat,lu:RZAPI\.lu,jour:rzJour\(\),jours:rzJours\(\)/); assert.match(app, /secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours/);
 });
 test('cadrage : l’image couvre toujours tout l’accueil, du petit téléphone à l’écran très large', async () => {
   const { cadrage, POSES } = await import('../reseau/plan.js');

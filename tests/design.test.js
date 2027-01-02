@@ -54,6 +54,15 @@ for (const [name, t] of [['sombre', dark], ['clair', light]]) {
   });
 }
 
+test('bandeau : lisible éteint comme allumé, dans les deux thèmes', () => {
+  for (const [n, t] of [['sombre', dark], ['clair', light]]) for (const [f, p] of [['plaque', t.pmut], ['lueur', '#c4ddd5']]) {
+    for (const c of [t.ptx, p]) assert.ok(ratio(c, t[f]) >= 4.5, n + ' : ' + c + ' sur ' + f + ' ' + ratio(c, t[f]).toFixed(2));
+    for (const c of ['#22deb4', '#ff7a55']) assert.ok(ratio(c, t[f]) >= 3, n + ' : voyant ' + c + ' sur ' + f + ' ' + ratio(c, t[f]).toFixed(2));
+  }
+  assert.match(css, /\.bandeau\.lu\{--pmut:#c4ddd5\}/);
+  for (const t of [dark, light]) assert.doesNotMatch(t.bg, /^#(000000|ffffff)$/, 'ni noir pur, ni blanc pur');
+});
+
 test('le thème clair redéfinit bien les surfaces et le texte', () => {
   for (const k of ['bg', 's1', 'tx', 'mut', 'blue', 'cv']) assert.notEqual(light[k], dark[k], k);
   assert.ok(lum(light.bg) > lum(light.tx), 'fond clair, texte foncé');
@@ -90,7 +99,7 @@ test('icônes « Le fil » (plus de dégradé ni d’ancienne palette)', () => {
   const ico = fs.readFileSync(path.join(root, 'build/icon.ico'));
   assert.equal(ico.readUInt16LE(2), 1); assert.ok(ico.readUInt16LE(4) >= 5, 'plusieurs tailles dans le .ico');
   const mf = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(mf.theme_color, '#10161d'); assert.equal(mf.background_color, '#10161d');
+  assert.equal(mf.theme_color, '#071814'); assert.equal(mf.background_color, '#071814');
 });
 
 test('plus aucune trace de l’ancienne palette dans les styles et l’écran de démarrage', () => {
@@ -104,9 +113,11 @@ test('choix du thème : script anti-flash dans index.html, réglage dans l’app
   const head = html.slice(0, html.indexOf('app.css'));
   assert.match(head, /btsE4theme/, 'le thème est appliqué avant le chargement de la CSS');
   assert.match(js, /function setTheme\(/);
-  assert.match(js, /data-act="theme"',\[\['auto','Automatique'\],\['light','Clair'\],\['dark','Sombre'\]\]/, 'les trois choix sont dans les réglages');
+  assert.match(js, /data-act="theme"',\[\['dark','Sombre'\],\['light','Clair'\],\['auto','Selon l’appareil'\]\]/, 'les trois choix sont dans les réglages');
   assert.match(js, /act==='theme'\)\{setTheme\(/, 'et ils appliquent le thème');
   assert.match(js, /prefers-color-scheme: light/);
+  assert.match(js, /getItem\('btsE4theme'\)\|\|'dark'/, 'sombre tant que rien n’est choisi');
+  assert.match(head, /m==='light'\|\|m==='auto'&&/, 'même règle avant l’affichage');
 });
 
 test('appli : chaque champ branché avec .onchange / .onclick / .onsubmit existe bien dans une page', () => {
@@ -124,7 +135,7 @@ test('fenêtre Windows : boutons intégrés à la barre, couleur limitée à cla
   assert.match(m, /once\('ready-to-show', montre\);\s*setTimeout\(montre, \d+\)/);
   assert.doesNotMatch(m, /splash\.html/); assert.ok(!fs.existsSync(path.join(root, 'desktop', 'splash.html')));
   assert.match(p, /setTitleBar: \(theme\) => ipcRenderer\.send\('window:theme', theme === 'light' \? 'light' : 'dark'\)/);
-  assert.match(a, /desktop\.setTitleBar\(c==='#ffffff'\?'light':'dark'\)/);
+  assert.match(a, /desktop\.setTitleBar\(c==='#f2f8f5'\?'light':'dark'\)/);
   assert.match(c, /-webkit-app-region:\s*drag/); assert.match(c, /-webkit-app-region:\s*no-drag/); assert.match(c, /titlebar-area-width/);
 });
 

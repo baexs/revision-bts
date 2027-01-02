@@ -70,12 +70,16 @@ export const SOMMET = /* glsl */`
 precision highp float; in vec3 couleur; in vec2 mat; out vec3 vP, vN, vC, vL; out vec2 vM; flat out vec4 vI;
 void main(){ vP = position; vN = normal; vC = couleur; vM = mat; vL = position; vI = vec4(0., -1., 0., 0.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 
+// la plaque d'un bandeau allumé : la lumière monte du bas, comme derrière une enseigne. bas : 0 en bas de la plaque, 1 en haut
+const LUEUR = 'vec3 lueur(float bas){ return vec3(.006, .098, .078) * (.44 + 1.20 * exp(-max(bas, 0.) * 3.0)); }\n';
 const TETE = 'in vec3 vP, vN, vC, vL; in vec2 vM; flat in vec4 vI;\nuniform float uFoyer;\n';
 // métal peint. mat.y > 0 : trait de lumière (bord de marche, pied de baie)
-export const METAL = COMMUN + TETE + /* glsl */`
+export const METAL = COMMUN + TETE + LUEUR + /* glsl */`
 void main(){ vec3 N = normalize(vN), V = normalize(uOeil - vP); if (!gl_FrontFacing) N = -N; vec3 c; float moi = vI.x > .5 ? step(abs(vI.x - uFoyer), .5) : 0.;
-  if (vM.y > 0.) { float z = zone(vP.xz); c = vC * vM.y * mix(1., mix(.3, 1.5, z), uSel) * (1. + 2.6 * moi) * (1. + uVeille * .5) * mix(.5, 1., uLettres); }
+  float lu = vM.y > 6.5 && vI.x > .5 ? texelFetch(uEtat, ivec2(int(vI.x + .5) - 1, 16), 0).r : 0.;
+  if (vM.y > 0. && vM.y < 6.5) { float z = zone(vP.xz); c = vC * vM.y * mix(1., mix(.3, 1.5, z), uSel) * (1. + 2.6 * moi) * (1. + uVeille * .5) * mix(.5, 1., uLettres); }
   else { float lat = atan(vP.x, -vP.z) * length(vP.xz), g = .80 + .22 * doux(vec2(lat * 46. + vP.x * 9., vP.y * .9)) + .18 * doux(vP.xy * 2.3 + vP.zx * 1.7), h = vP.y - gradin(length(vP.xz)) * MARCHE; c = eclaire(vP, N, V, vC * g, vM.x + (g - .95) * .25, .07) * mix(1., .62 + .38 * smoothstep(0., .5, h), step(abs(N.y), .5) * step(0., h)) * (1. + .5 * moi); }
+  if (lu > 0.) c += lu * lueur((vL.y - 1.82) / .48) * mix(1., mix(.25, 1., zone(vP.xz)), uSel); // le cours de cette baie est lu
   sortie = vec4(c, 1.); }`;
 
 // serveur : un exercice. iInfo = baie * 32 + ligne, zone, hasard, hauteur ; son état est lu dans uEtat (état, éclat, largeur, du jour)
@@ -101,12 +105,13 @@ void main(){ int id = int(vI.x + .5); vec4 st = texelFetch(uEtat, ivec2(id >> 5,
 
 // textes posés sur les baies : titres des chapitres (une planche par zone) et noms des exercices (une planche par baie)
 export const TEXTE_V = /* glsl */`
-precision highp float; in vec4 iPos; in vec4 iInfo; in vec2 iDim; out vec3 vP, vN; out vec2 vU, vQ; flat out vec2 vD;
-void main(){ float s = sin(iPos.x), c = cos(iPos.x); vec3 D = vec3(c, 0., s), A = vec3(-s, 0., c), p = vec3(position.xy * iDim, 0.); vec3 w = D * p.x + vec3(0., p.y, 0.) + vec3(s * iPos.y, iPos.z, -c * iPos.y); vP = w; vN = A; vQ = position.xy; vD = iDim; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
-export const TEXTE_F = COMMUN + /* glsl */`
+precision highp float; precision highp sampler2D; uniform sampler2D uEtat; in vec4 iPos; in vec4 iInfo; in vec2 iDim; out vec3 vP, vN; out vec2 vU, vQ; flat out vec2 vD;
+void main(){ vD = vec2(iPos.w > .5 ? texelFetch(uEtat, ivec2(int(iPos.w + .5) - 1, 16), 0).r : 0., iPos.w > .5 ? 1. : 0.); float s = sin(iPos.x), c = cos(iPos.x); vec3 D = vec3(c, 0., s), A = vec3(-s, 0., c), p = vec3(position.xy * iDim, 0.); vec3 w = D * p.x + vec3(0., p.y, 0.) + vec3(s * iPos.y, iPos.z, -c * iPos.y); vP = w; vN = A; vQ = position.xy; vU = iInfo.xy + vec2(position.x + .5, .5 - position.y) * iInfo.zw; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
+// vD : bandeau allumé ou non, et si ce texte est un bandeau
+export const TEXTE_F = COMMUN + LUEUR + /* glsl */`
 uniform sampler2D uPlanche; uniform float uVoir, uVerre; in vec3 vP, vN; in vec2 vU, vQ; flat in vec2 vD;
 void main(){ vec3 V = normalize(uOeil - vP), N = normalize(vN); float t = texture(uPlanche, vU).r; 
-  vec3 c = eclaire(vP, N, V, vec3(.010, .015, .0145), .22, .05) * .4 + vec3(.80, .98, .94) * t * 1.05; sortie = vec4(c * uVoir, mix(t, 1., uVerre) * uVoir); }`;
+  vec3 c = eclaire(vP, N, V, vec3(.010, .015, .0145), .22, .05) * .4 + vD.x * uVerre * lueur(vQ.y + .5) * (1. - t) + vec3(.80, .98, .94) * t * mix(1.05, mix(.60, 1.15, vD.x), vD.y); sortie = vec4(c * uVoir, mix(t, 1., uVerre) * uVoir); }`;
 
 // sol en résine sombre : il reflète les voyants et le cœur
 export const SOL = COMMUN + TETE + /* glsl */`

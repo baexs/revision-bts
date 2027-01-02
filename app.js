@@ -39,6 +39,7 @@ function fixState(){
   S.lab=Object.assign({done:{},att:{},fails:{}},S.lab||{});
   S.plan=Object.assign({dur:90,exam:'blanc',btsDate:''},S.plan||{});
   S.sessHist=S.sessHist||[];if(S.sess===undefined)S.sess=null;
+  S.lu=S.lu||{};
 }
 var S=blank(),storageOK=true;
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){storageOK=false;}
@@ -121,6 +122,7 @@ function inl(s){var keep=[],garde=function(h){keep.push(h);return '\u0001'+(keep
   // code et formules mis de côté d'abord : le gras peut alors les entourer
   s=String(s).replace(/\u0001/g,'').replace(/\[\[([\s\S]+?)\]\]/g,function(_,c){return garde('<code>'+esc(c)+'</code>');}).replace(/`([^`\n]+)`/g,function(_,c){return garde('<code>'+esc(c)+'</code>');});
   if(window.katex||window.TeX)s=s.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(_,a,b){return garde(a!=null?mathHtml(a,false):'<span class="mblock">'+mathHtml(b,true)+'</span>');});
+  s=s.replace(/\s*(\{\{(?:hors|cours:[^}]+)\}\})\s*([.,])(?=\s|$)/g,'$2 $1'); // le point reste collé à sa phrase, l'étiquette vient après
   return typo(esc(s)).replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>')
     .replace(/[✔✘]/g,function(c){return '<span class="'+(c==='✔'?'vrai':'faux')+'" role="img" aria-label="'+(c==='✔'?'oui':'non')+'">'+ico(c==='✔'?'check':'x','sm')+'</span>';})
     .replace(/\{\{hors\}\}/g,'<span class="chip hors">Pas dans tes cours</span>').replace(/\{\{cours:([^}]+)\}\}/g,'<span class="chip src">'+ico('book','sm')+'$1</span>')
@@ -152,7 +154,7 @@ function docBox(name,docs){var d=(docs&&docs[name])||ALLDOCS[name];if(!d)return 
 
 /* ================= progression ================= */
 function exStats(list){var a=0,ok=0,ko=0,good=0;list.forEach(function(e){var s=S.ex[e.id];if(s&&((s.ok||0)+(s.ko||0))){a++;ok+=s.ok||0;ko+=s.ko||0;if(s.last==='ok')good++;}});return {att:a,ok:ok,ko:ko,good:good,n:list.length,rate:(ok+ko)?Math.round(100*ok/(ok+ko)):null};}
-function thProg(t){var st=S.th[t.id]||{},x=exStats(t.exs);return Math.round(100*((st.revu?0.2:0)+(st.mai?0.3:0)+0.5*(x.n?x.good/x.n:0)));}
+function thProg(t){var st=S.th[t.id]||{},x=exStats(t.exs),f=t.fiche||[],lus=f.filter(function(_,i){return coursLu(t.id,i);}).length;return Math.round(100*(0.2*(st.revu?1:f.length?lus/f.length:0)+(st.mai?0.3:0)+0.5*(x.n?x.good/x.n:0)));}
 function globalProg(){if(!TH.length)return 0;var s=0;TH.forEach(function(t){s+=thProg(t)});return Math.round(s/TH.length);}
 
 /* ================= toasts, confettis ================= */
@@ -169,15 +171,16 @@ var TABS=[['home','jour','Aujourd’hui'],['themes','cours','Cours'],['train','e
 function centerOf(el){var r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
 
 /* ================= navigation ================= */
-var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',reseau:'more',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
+var GROUP={home:'home',today:'home',seance:'home',mesepreuves:'home',prio:'home',outils:'home',themes:'themes',t:'themes',ex:'themes',find:'themes',ep:'themes',phys:'themes',train:'train',blancs:'train',blanc:'train',exam:'train',cible:'train',quiz:'train',flash:'train',err:'train',pomo:'train',labo:'labo',more:'more',stats:'more',save:'more',reseau:'home',badges:'more',notes:'more',settings:'more',compte:'more',confidentialite:'more',bienvenue:'more'};
 // écran où ramène le bouton Retour quand on est arrivé directement ici
 function parentDe(r){var p=r.split('/'),t,e;switch(p[0]){
   case 'home':case 'themes':case 'train':case 'more':return null;
   case 'labo':if(p[2]==='app'&&p[3])return 'ex/'+p[3];return p.length<2?null:p.length>3?(p[1]==='phys'?'labo':p.slice(0,3).join('/')):p.length===3&&/^(linux|capture)$/.test(p[1])?'labo/'+p[1]:p.length===3&&p[1]==='net'&&p[2]!=='labs'?'labo/net/labs':'labo';
-  case 't':t=theme(p[1]);return t&&t.ep?'ep/'+t.ep:'themes';
-  case 'ex':e=EXI[p[1]];return !e?'themes':e.blanc?'blanc/'+e.blanc:'t/'+e.t+'/ex';
+  case 't':t=theme(p[1]);if(t&&p[4]!=null)return 't/'+p[1];return t&&t.ep?'ep/'+t.ep:'themes';
+  case 'ex':e=EXI[p[1]];t=e&&baieDe(e.t,0,e.id);return !e?'themes':e.blanc?'blanc/'+e.blanc:t?t.h:'t/'+e.t+'/ex';
   case 'ep':return p.length>2?'ep/'+p[1]:'themes';
   case 'phys':return 't/phys';
+  case 'flash':case 'quiz':t=p[1]&&baieDe(p[1],p[2]==null?-1:+p[2]);return t?t.h:p[1]?'t/'+p[1]:'train';
   case 'blanc':return 'blancs';
   case 'exam':return 'blanc/'+p[1];
   case 'seance':return 'today';
@@ -221,8 +224,6 @@ document.addEventListener('pointerdown',function(){if(VT)VT.skipTransition();},t
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"],[data-etape]'),b=a&&!a.closest('.rail,.tabbar,.feuille')&&a.querySelector('b');SRC=b?{el:b,t:Date.now()}:null;},true);
 function route(){
   var h=curRoute(),p=h.split('/'),av=STK[STK.length-1],racine=TABS.some(function(x){return x[0]===h;}),sens='avant';closeSearch();if(window.UI)UI.ferme({nav:true,vite:true});
-  // sommaire d'un cours déjà ouvert : on glisse jusqu'au chapitre, sans tout réafficher
-  if(p[0]==='t'&&p[2]==='cours'&&p[4]!=null&&VUE.indexOf('t/'+p[1]+'/cours')===0&&$('#chap'+p[4])){STK[STK.length-1]=h;VUE=h;REMPL='';$('#chap'+p[4]).scrollIntoView({behavior:RM?'auto':'smooth'});return;}
   if(av!==undefined&&av!==h)POS[av]=window.scrollY;
   if(REMPL){sens=REMPL;STK.pop();STK.push(h);}
   else if(STK.length>1&&STK[STK.length-2]===h){STK.pop();sens='retour';}
@@ -238,11 +239,10 @@ function route(){
       case 'home':vHome();break; case 'today':vToday();break; case 'seance':vSeance();break; case 'themes':vThemes();break; case 'train':vTrain();break; case 'more':vMore();break;
       case 'prio':vPrio();break; case 'compte':vCompte();break; case 'confidentialite':vConfid();break; case 'bienvenue':vMore();welcomeOpen(true);break; case 'phys':vPhysTool(p[1]);break; case 'mesepreuves':vMesEp();break; case 't':vTheme(p[1],p[2]||'cours',+p[3]||1,p[4]);break; case 'ex':vOne(p[1]);break;
       case 'find':vFind(p.slice(1).join('/'));break; case 'blancs':vBlancs();break; case 'blanc':vBlanc(+p[1]);break;
-      case 'cible':vCible();break; case 'quiz':vQuiz();break; case 'flash':vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'reseau':vReseau(p);break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
+      case 'cible':vCible();break; case 'quiz':if(p[1])quizBaie(p[1],p[2]);else if(QZ&&QZ.baie)QZ=null;vQuiz();break; case 'flash':if(p[1])cartesBaie(p[1],p[2]);else if(FCS&&FCS.baie)FCS=null;vFlash();break; case 'pomo':vPomo();break; case 'exam':vExam(+p[1]);break; case 'badges':vBadges();break; case 'notes':vNotes();break; case 'settings':vSettings();break; case 'err':vErr(+p[1]||1);break; case 'stats':vStats();break; case 'reseau':vReseau(p);break; case 'save':vSave();break; case 'labo':vLabo(p.slice(1));break; case 'outils':vOutils(p[1]||'calc',p.slice(2).join('/'));break; case 'ep':vEp(p.slice(1));break;
       default:vHome();}}catch(e){console.error(e);setView(vide('Cet écran ne s’est pas ouvert',esc(e.message),'<a class="btn pri" href="#home">Revenir à l’accueil</a>'),'Erreur');}
     var g=GROUP[p[0]]||'home';if(g!==NG){NG=g;renderNav();}else markNav();paintPomo();paintSess();
-    var ch=p[0]==='t'&&p[2]==='cours'&&p[4]!=null&&$('#chap'+p[4]);
-    if(ch)ch.scrollIntoView();else window.scrollTo(0,sens==='retour'?POS[h]||0:0);
+    window.scrollTo(0,sens==='retour'?POS[h]||0:0);
   };
   var src=SRC&&Date.now()-SRC.t<900&&enVue(SRC.el)?SRC.el:null;SRC=null;
   if(!first&&!RM&&!salle&&document.startViewTransition&&!document.hidden){
@@ -316,19 +316,23 @@ function auBout(){var now=Date.now(),own=mepList().filter(function(x){return mep
 function cible(R){var st,id=null,o={a:Object.keys(S.ex).length?'Continuer':'Commencer'},m=/^#ex\/(.+)$/.exec((R||{}).h||'');
   if(R&&/^#exam\//.test(R.h))return {t:R.t,l:R.l,h:R.h,a:R.a};
   if(sessActive()){st=S.sess.plan.steps[S.sess.i]||{};o.h='#seance';o.a='Continuer';if(st.ids&&(st.kind==='ex'||st.kind==='err'))id=st.ids[Math.min(S.sess.k||0,st.ids.length-1)];if(!EXI[id])return {t:st.title,l:R?R.l:'',h:o.h,a:o.a};o.l='Étape '+(S.sess.i+1)+' sur '+S.sess.plan.steps.length+' de ta séance';}
-  else id=m&&EXI[m[1]]?m[1]:rzJour().premier;
+  else{var d=/^#t\/([^/]+)\/cours\/1\/(\d+)$/.exec((R||{}).h||''),f=d&&((theme(d[1])||{}).fiche||[])[+d[2]],neuf=!Object.keys(S.ex).length&&!Object.keys(S.lu).length,x1,b1;
+    if(f&&!coursLu(d[1],+d[2]))return cibleCours(d[1],+d[2],'Continuer');
+    id=m&&EXI[m[1]]?m[1]:f?exChap(d[1],+d[2]).filter(function(i){return rzEtat(i)!==2;})[0]:null;id=id||rzJour().premier;
+    if(neuf&&id&&(x1=baieDe(EXI[id].t,0,id))){b1={t:x1.b.t,chap:0};if(b1.t&&coursCle(b1))return cibleCours(b1.t,b1.chap,'Commencer');}}
   var e=EXI[id];if(!e)return {t:'Tout est à jour',l:'C’est le bon moment pour un sujet blanc complet',h:'#blancs',a:'Choisir un sujet'};
   var x=S.ex[id]||{},t=theme(e.t)||{};o.id=id;o.t=e.title;o.h=o.h||'#ex/'+id;
-  o.l=o.l||(t.name?t.name+', ':'')+(rzEtat(id)===1?'à revoir':x.a&&!x.last?'ta réponse est commencée':'niveau '+LVL[e.lvl].n.toLowerCase());return o;}
+  o.l=o.l||(t.name?t.name+', ':'')+(rzEtat(id)===1?'à revoir':x.a&&!x.last?'ta réponse est commencée':'niveau '+LVL[e.lvl].n.toLowerCase());var bx=baieDe(e.t,0,id);if(bx&&coursCle(bx.b))o.b=[coursLu(bx.b.t,bx.b.chap)?'Revoir le cours':'Voir le cours',coursH(bx.b.t,bx.b.chap),coursCle(bx.b)];return o;}
+function cibleCours(t,c,a){var f=theme(t).fiche[c],e=exChap(t,c).filter(function(i){return rzEtat(i)!==2;})[0];return {t:f.h,l:'Cours, '+court(theme(t)),h:coursH(t,c),a:a,id:'cours/'+t+'/'+c,b:e?['S’exercer','#ex/'+e,e]:null};}
 function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),C=cible(R),de=run?S.sess.i:0;
   var L=P.steps.slice(de,de+3),B=auBout(),j=B[0]?Planner.daysUntil(Date.now(),new Date(B[0].d)):null,J=rzJours(),T=rzTous(),n=T.filter(function(i){return rzEtat(i)===2;}).length,col=function(i){return L[i]?KIND[L[i].kind][1]:'var(--l1)';};
   // « 5 exercices : SQL » : le sujet d'abord, la quantité dessous
   var et=function(s){var p=/^(.+?) \((.+)\)$/.exec(s.title),m=p?[0,p[2],p[1]]:/^(.+?) : (.+)$/.exec(s.title)||[0,'',s.title];return '<b>'+esc(m[2])+'</b><small>'+(m[1]?esc(m[1]==='Lab'?'Labo':m[1])+', ':'')+s.min+'&nbsp;min</small>';};
   var h='<div class="acc"><section class="sal" id="sal"><div class="sal-f" aria-hidden="true"></div><a class="sal-x" href="#reseau" draggable="false"><span class="sr">Explorer le réseau, '+(n?pl(n,'voyant allumé','voyants allumés')+' sur '+T.length:T.length+' voyants à allumer')+'</span></a>'+
-    '<div class="sal-t"><p class="sr">'+esc(J.phrase)+'</p><h1>'+esc(C.t)+'</h1><p>'+esc(C.l)+'</p><a class="btn pri big" href="'+esc(C.h)+'"'+(C.id?' data-plonge="'+esc(C.id)+'"':'')+'>'+C.a+'</a></div></section>';
+    '<div class="sal-t"><p class="sr">'+esc(J.phrase)+'</p><h1>'+esc(C.t)+'</h1><p>'+esc(C.l)+'</p><div class="sal-b"><a class="btn pri big" href="'+esc(C.h)+'"'+(C.id?' data-plonge="'+esc(C.id)+'"':'')+'>'+C.a+'</a>'+(C.b?'<a class="btn big sec2" href="'+esc(C.b[1])+'" data-plonge="'+esc(C.b[2])+'">'+C.b[0]+'</a>':'')+'</div></div></section>';
   h+='<div class="acc-b">'+(run?'':'<div class="qk-short"><span>Peu de temps ?</span>'+shortBtns()+'</div>')+'<button type="button" class="champq" data-opensearch>'+ico('search')+'<span>Un masque, un port, une formule…</span><kbd>Ctrl K</kbd></button><ol class="voie">';
   // un cours, un labo ou un sujet blanc laissé ouvert se reprend ici
-  if(R&&R.h&&!/^#(ex|exam|seance)(\/|$)/.test(R.h))h+='<li class="rep" style="--tc:'+R.c+';--nx:'+col(0)+'">'+noeud()+'<a href="'+esc(R.h)+'"><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></a></li>';
+  if(R&&R.h&&R.h!==C.h&&!/^#(ex|exam|seance)(\/|$)/.test(R.h))h+='<li class="rep" style="--tc:'+R.c+';--nx:'+col(0)+'">'+noeud()+'<a href="'+esc(R.h)+'"><b>'+esc(R.t)+'</b><small>'+esc(R.l)+'</small></a></li>';
   L.forEach(function(s,i){h+='<li style="--tc:'+col(i)+';--nx:'+col(i+1)+'">'+noeud()+'<a href="#today" data-etape="'+(de+i)+'">'+et(s)+'</a></li>';});
   if(j>0)h+='<li class="jours" style="--j:'+j+';--m:'+Math.max(1,j/28).toFixed(2)+'"><span><b>'+j+'</b> jour'+(j>1?'s':'')+' avant '+esc(B[0].a||B[0].t)+'</span></li>';
   else if(j===0)h+='<li class="jours" style="--j:0;--m:1"><span><b>Aujourd’hui</b> '+esc(B[0].t)+'</span></li>';
@@ -337,7 +341,7 @@ function vHome(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),R=reprise(),
 /* ---------- la salle de l'accueil : l'image fixe d'abord, la vraie salle ensuite, rien pendant qu'on défile ---------- */
 var FXM=null,FXP=null,SALT=0,SALD=null;
 function loadFixe(){return FXM?Promise.resolve(FXM):window.FIXE?Promise.resolve(FXM=window.FIXE):import('./reseau/fixe.js'+(VERSION&&VERSION!=='dev'?'?v='+VERSION:'')).then(function(m){return FXM=m;});}
-function fixe(boite,vague,fin){return loadFixe().then(function(m){return m.peindre(boite,{secteurs:rzSect(),etat:rzEtat,jour:rzJour(),jours:rzJours(),vague:vague,fin:fin});}).catch(function(e){console.warn(e);return false;});}
+function fixe(boite,vague,fin){return loadFixe().then(function(m){return m.peindre(boite,{secteurs:rzSect(),etat:rzEtat,lu:RZAPI.lu,jour:rzJour(),jours:rzJours(),vague:vague,fin:fin});}).catch(function(e){console.warn(e);return false;});}
 // la 3D ne remplace l'image que si l'appareil suit, et si l'élève n'a pas demandé la liste ou des animations réduites
 function salle3D(){var s=rzLu();return !RM&&!RZKO&&!window.FIXE&&s.vue!=='liste'&&!(s.faible&&Date.now()-s.faible<2592e6)&&!(navigator.deviceMemory&&navigator.deviceMemory<=2);}
 function salOuvre(){var s=$('#sal'),f=$('.sal-f',s),neuf=!RM&&rzLu().jour!==dayKey(),vit=RZ&&salle3D();if(neuf)rzNote('jour',dayKey());salDefile();
@@ -383,11 +387,12 @@ function rzJours(){var x=auBout()[0],j=x&&x.d<8e15?Planner.daysUntil(Date.now(),
   return {n:String(j),mot:j>1?'jours':'jour',phrase:j>0?pl(j,'jour')+' avant '+(x.a||x.t):'C’est aujourd’hui : '+x.t};}
 function rzTitre(id){return (EXI[id]||{}).title||id;}
 function rzRetour(){var p=curRoute().split('/'),h=p.length>2?'reseau/'+p[1]:p.length>1?'reseau':'';if(!h){for(var i=STK.length-2;i>=0&&STK[i].indexOf('reseau')===0;)i--;if(i<0||i===STK.length-2)return retour();var n=STK.length-1-i;STK=STK.slice(0,i+1).concat('reseau');return history.go(-n);}if(STK.length>1&&STK[STK.length-2]===h)history.back();else voisin('#'+h,'retour');}
-var RZAPI={calme:RM,faible:salFaible,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
+var RZAPI={cleCours:coursCle,lu:function(b){return !!coursCle(b)&&coursLu(b.t,b.chap);},actions:baieActions,labos:labosFeuille,page:function(b,k){return baieActions(b).filter(function(a){return a.k===k;})[0].h;},
+  calme:RM,faible:salFaible,secteurs:rzSect,etat:rzEtat,titre:rzTitre,jour:rzJour,jours:rzJours,ico:function(n){return ico({prec:'retour',suiv:'chev'}[n]||n);},retour:rzRetour,
   niveau:function(v){if(v===undefined){var q=rzLu().q;return q&&Date.now()-q.d<6048e5?q.n:1;}rzNote('q',{n:v,d:Date.now()});},
   aller:function(h,sens){if(sens)voisin('#'+h,sens>0?'avant':'retour');else location.hash='#'+h;},
   // la page de l'exercice se met en place sous la salle, pendant que l'écran du serveur s'ouvre
-  ouvrir:function(id,ids,page){LX.ids=ids.slice();RZX=id;RZP=true;rzInerte(false);location.hash=page||'#ex/'+id;},
+  ouvrir:function(id,ids,page){var m=/^#t\/(.+)\/cours\/1\/(\d+)$/.exec(page||'');if(ids)LX.ids=ids.slice();RZX=id||(m?'cours/'+m[1]+'/'+m[2]:null);RZP=true;rzInerte(false);location.hash=page||'#ex/'+id;},
   revenu:function(){if(curRoute().indexOf('reseau')===0)rzDessous();},allume:function(){},
   liste:function(){rzNote('vue','liste');rzFermer();vReseau(curRoute().split('/'));window.scrollTo(0,0);},
   lent:function(){toast('La salle est trop lourde pour cet appareil ?','Voir en liste',RZAPI.liste);},
@@ -399,7 +404,7 @@ function rzInerte(on){$$('body>*').forEach(function(e){if(e.id!=='rz'&&e.id!=='t
 function rzDessous(){setView('<h1 class="sr">Le réseau</h1>','Le réseau');rzInerte(true);}
 function rzFermer(){if(RZ)RZ.cacher();else{var h=$('#rz');if(h)h.hidden=true;}rzInerte(false);}
 // à chaque changement d'écran : la salle se range, sauf si elle vient d'ouvrir elle-même l'exercice
-function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='home'&&RZ&&salle3D()){RZX=null;rzInerte(false);return;}if(p[0]==='ex'){if(RZX)RZX=p[1];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(p[0]==='ex'&&RZX?9e5:9e4);}}
+function rzRoute(p){if(p[0]==='reseau')return;if(p[0]==='home'&&RZ&&salle3D()){RZX=null;rzInerte(false);return;}if(p[0]==='ex'){if(RZX)RZX=p[1];}else if(p[0]==='t'&&p[4]!=null){if(RZX)RZX='cours/'+p[1]+'/'+p[4];}else RZX=null;if(RZP){RZP=false;return;}if(RZ||$('#rz')){rzFermer();if(RZM)RZM.oublier(RZX?9e5:9e4);}}
 function rzTous(){return rzSect().reduce(function(a,s){return s.zones.reduce(function(b,z){return b.concat(rzIds(z));},a);},[]);}
 // la salle en petit, avec la vraie progression : dans Progression
 function rzApercu(cl){var T=rzTous(),n=T.filter(function(i){return rzEtat(i)===2;}).length;
@@ -423,14 +428,77 @@ function rzCompte(ids){var n=[0,0,0];ids.forEach(function(i){n[rzEtat(i)]++;});r
 function rzIds(z){return z.baies.reduce(function(a,b){return a.concat(b.ex);},[]);}
 function rzNoeud(ids){var ok=ids.filter(function(i){return rzEtat(i)===2;}).length,v=ids.every(function(i){return !rzEtat(i);});return noeud(ok===ids.length?'plein':v?'vide':'',ok===ids.length?'check':'');}
 function vReseauListe(p){var z=p[1]&&rzZone(p[1]),b=z&&p[2]&&z.baies[p[2]-1],J=rzJour(),h='<div class="etroit">',bas=/n’affiche pas/.test(RZKO)?'':'<p style="margin-top:var(--e6)"><button type="button" class="btn" data-rz="salle">'+(RZKO?'Réessayer la salle en 3D':'Voir la salle en 3D')+'</button></p>';rzInerte(false);
-  if(b){LX={ids:b.ex.slice()};h+=tete(b.nom,esc(z.nom)+'. '+rzCompte(b.ex)+'.')+'<div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
+  if(b){LX={ids:b.ex.slice()};var bx=baieDeH('reseau/'+z.id+'/'+p[2]);h+=bandeau(bx,{h:esc(b.nom)})+baieBtns(bx)+'<h2>Exercices</h2><div class="liste">'+b.ex.map(function(i){return exRow(EXI[i]);}).join('')+'</div>';
     var n=+p[2];h+='<nav class="row" aria-label="Baies voisines" style="margin-top:var(--e5)">'+(n>1?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n-1)+'">Chapitre précédent</a>':'')+'<span class="sp"></span>'+(n<z.baies.length?'<a class="btn ghost" href="#reseau/'+z.id+'/'+(n+1)+'">Chapitre suivant</a>':'')+'</nav>';}
-  else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:rzNoeud(b.ex)});}).join('')+'</div>';
+  else if(z)h+=tete(z.nom,rzCompte(rzIds(z))+'.')+'<div class="liste chl">'+z.baies.map(function(b,i){return lig('#reseau/'+z.id+'/'+(i+1),esc(b.nom),rzCompte(b.ex)+(b.ex.some(function(x){return J.ids.indexOf(x)>=0&&rzEtat(x)!==2;})?', au programme du jour':''),{n:coursCle(b)?'<i class="bdm'+(coursLu(b.t,b.chap)?' lu':'')+'"></i>':rzNoeud(b.ex)});}).join('')+'</div>';
   else{h+=tete('Le réseau',(RZKO?esc(RZKO)+' Voici la même chose en liste. ':'')+esc(rzJours().phrase)+'.');if(J.premier)h+='<div class="row"><a class="btn pri big" href="#ex/'+J.premier+'">Suivre le fil : '+esc(rzTitre(J.premier))+'</a></div>';
     rzSect().forEach(function(s){h+='<h2>'+esc(s.court)+', '+esc(s.nom.charAt(0).toLowerCase()+s.nom.slice(1))+'</h2><div class="liste">'+s.zones.map(function(z){var I=rzIds(z);return lig('#reseau/'+z.id,esc(z.nom),rzCompte(I),{n:rzNoeud(I)});}).join('')+'</div>';});}
   if(!z)h+='<h2>Les intrus de la salle</h2><div class="liste">'+Object.keys(SECRETS).map(function(k){var v=(rzLu().vus||{})[k];return lig('',SECRETS[k].n,SECRETS[k].t,{btn:1,n:noeud(v?'plein':'vide',v?'check':''),attr:'data-rz="secret" data-id="'+k+'"'});}).join('')+'</div>';
   setView(h+bas+'</div>',b?b.court:z?z.nom:'Le réseau');}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){RZKO='';rzNote('vue','salle');rzNote('faible',0);RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant')retour();else if(a==='secret')rzSecret(b.getAttribute('data-id'));});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rz]');if(!b)return;var a=b.getAttribute('data-rz');if(a==='salle'){RZKO='';rzNote('vue','salle');rzNote('faible',0);RZAPI.calme=RM;vReseau(curRoute().split('/'));}else if(a==='voyant'){var vx=baieDe('',0,curRoute().split('/')[1]);if(vx)versBaie(vx.h);else retour();}else if(a==='secret')rzSecret(b.getAttribute('data-id'));});
+
+/* ================= UNE BAIE, UN CHAPITRE : cours, exercices, cartes, quiz et labos se répondent =================
+   La même liste d'actions sert devant la baie (3D), dans la liste, à la fin d'un cours, des cartes et d'un quiz.
+   S.lu garde les cours lus : « thème:chapitre » → date, ou 0 si l'élève a retiré la marque. */
+var BAIES=null,CHAPQ=null;
+function baies(){if(BAIES)return BAIES;BAIES=[];rzSect().forEach(function(s){s.zones.forEach(function(z){z.baies.forEach(function(b,i){BAIES.push({b:b,z:z,n:i+1,h:'reseau/'+z.id+'/'+(i+1)});});});});return BAIES;}
+function baieDe(t,c,id){var L=baies(),m=id&&L.filter(function(x){return x.b.ex.indexOf(id)>=0;})[0];return m||L.filter(function(x){return x.b.t===t&&x.b.chap===c;})[0]||null;}
+// les exercices d'un chapitre, même s'il occupe deux baies
+function exChap(t,c){return baies().reduce(function(a,x){return x.b.t===t&&x.b.chap===c?a.concat(x.b.ex):a;},[]);}
+function coursCle(b){return b&&b.t&&b.chap>=0&&((theme(b.t)||{}).fiche||[])[b.chap]?'cours/'+b.t+'/'+b.chap:'';}
+function coursH(t,c){return '#t/'+t+'/cours/1/'+c;}
+function coursLu(t,c){var k=t+':'+c;return k in S.lu?!!S.lu[k]:!!(S.th[t]||{}).revu;}
+function coursMarque(t,c,v,el){var k=t+':'+c,neuf=!(k in S.lu);S.lu[k]=v?Date.now():0;if(v&&neuf)addXP(5,el);save();}
+function cartesDe(t,c){var L=Reseau.cartes(t,c).map(function(i){return FCI[i];}).filter(Boolean);return c<=0?L.concat(FC.filter(function(x){return x.t===t&&/^[vw]:/.test(x.id);})):L;}
+function quizDe(t,c){return Reseau.cartes(t,c).filter(function(i){return i[0]==='q';}).map(function(i){return REV.quiz[+i.slice(1)];}).filter(Boolean);}
+// le chapitre d'une question de quiz : pour relire le bon cours après une erreur
+function chapQuiz(q){if(!CHAPQ){CHAPQ={};Object.keys(Reseau.CARTES).forEach(function(t){Reseau.CARTES[t].forEach(function(l,c){l.split(' ').forEach(function(i){CHAPQ[i]=[t,c];});});});}var c=CHAPQ['q'+REV.quiz.indexOf(q)];return c?coursH(c[0],c[1]):'#t/'+q[0];}
+/* ce qu'on peut faire ici, et par quoi commencer : le cours tant qu'il n'est pas lu, puis les exercices, puis les cartes à revoir */
+function baieActions(b){var A=[],cle=coursCle(b),lu=cle&&coursLu(b.t,b.chap),reste=b.ex.filter(function(i){return rzEtat(i)!==2;}),s=b.chap>=0?'/'+b.chap:'',C=b.t?cartesDe(b.t,b.chap):[],now=Date.now(),L=b.t?Reseau.labos(b.t,b.chap):[],pri;
+  if(cle)A.push({k:'cours',t:lu?'Relire le cours':'Lire le cours',h:coursH(b.t,b.chap)});
+  if(b.ex.length)A.push({k:'ex',t:'S’exercer',h:'#ex/'+(reste[0]||b.ex[0])});
+  if(b.blanc)A.push({k:'sujet',t:'Voir le sujet',h:'#blanc/'+b.blanc});
+  if(C.length)A.push({k:'cartes',t:'Cartes',h:'#flash/'+b.t+s});
+  if(b.t&&quizDe(b.t,b.chap).length>2)A.push({k:'quiz',t:'Quiz',h:'#quiz/'+b.t+s});
+  if(L.length)A.push({k:'labo',t:L.length>1?'Labos':'Labo',h:L.length>1?'':L[0].h});
+  pri=cle&&!lu?'cours':reste.length||!C.some(function(c){var x=S.fc.cards[c.id];return x&&x.due<=now;})?'ex':'cartes';
+  A.forEach(function(a){a.pri=a.k===pri;});return A;}
+function baieBtns(x,sauf){var A=baieActions(x.b).filter(function(a){return a.k!==sauf;});if(!A.some(function(a){return a.pri;})&&A[0])A[0].pri=true;
+  return '<div class="actes">'+A.map(function(a){var c=' class="btn big'+(a.pri?' pri':'')+'"';return a.h?'<a'+c+' href="'+a.h+'" data-lx="'+x.h+'">'+a.t+'</a>':'<button type="button"'+c+' data-labos="'+x.h+'">'+a.t+'</button>';}).join('')+'</div>';}
+function baieDeH(h){return baies().filter(function(x){return x.h===h;})[0]||null;}
+function labosFeuille(b){UI.feuille({titre:'Labos',html:'<p class="muted" style="margin-top:0">'+esc(b.nom)+'</p><div class="liste">'+Reseau.labos(b.t,b.chap).map(function(l){var f=l.cle&&S.lab.done[l.cle];return lig(l.h,esc(l.t),l.cle?(f?'Réussi':'À faire'):'Outil libre',{tc:f?'var(--ok)':'',n:noeud(f?'plein':'vide',f?'check':'')});}).join('')+'</div>'});}
+/* le bandeau : la même plaque que dans la salle. Allumé quand le cours est lu ; dessous, un voyant par exercice.
+   o = {h: titre en h1, ici: exercice ouvert, sous: phrase} */
+function voyants(ids,ici){return '<ol class="leds'+(ids.length>10?' long':'')+'" style="--n:'+ids.length+';--m:'+Math.ceil(ids.length/2)+'" aria-label="Exercices">'+ids.map(function(i){var e=rzEtat(i);return '<li><a href="#ex/'+i+'" class="'+['non','ko','ok'][e]+(i===ici?' ici" aria-current="true':'')+'" aria-label="'+esc(rzTitre(i))+', '+['pas encore fait','à revoir','réussi'][e]+'" title="'+esc(rzTitre(i))+'"></a></li>';}).join('')+'</ol>';}
+function bandeau(x,o){o=o||{};var b=x.b,cle=coursCle(b),lu=cle&&coursLu(b.t,b.chap);
+  return '<header class="bandeau'+(lu?' lu':'')+(o.h?'':' mince')+'"><a class="bd-z" href="#'+x.h+'" data-baie="'+x.h+'">'+ico('retour','sm')+'<span>'+esc(x.z.nom)+'</span><span class="bd-n">baie '+x.n+'</span></a>'+(o.h?'<h1>'+o.h+'</h1>':'<a class="bd-c" href="'+(cle?coursH(b.t,b.chap):'#'+x.h)+'">'+esc(b.court)+'</a>')+(o.sous?'<p>'+o.sous+'</p>':'')+(o.ids&&!o.ids.length?'':voyants(o.ids||b.ex,o.ici))+'</header>';}
+// revenir devant la baie d'où l'on vient : en arrière si elle est déjà dans le parcours, sinon on y va
+function versBaie(h){var i=STK.lastIndexOf(h),p=curRoute().split('/');RZX=p[0]==='ex'?p[1]:p[0]==='t'&&p[4]!=null?'cours/'+p[1]+'/'+p[4]:RZX;if(i>=0&&i<STK.length-1){var n=STK.length-1-i;if(n>1)STK=STK.slice(0,i+1).concat('·');history.go(-n);}else location.hash='#'+h;}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-baie],[data-lx],[data-labos],[data-lu]');if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;var x;
+  if(a.hasAttribute('data-baie')){ev.preventDefault();versBaie(a.getAttribute('data-baie'));}
+  else if(a.hasAttribute('data-lx')){x=baieDeH(a.getAttribute('data-lx'));if(x)LX.ids=x.b.ex.slice();}
+  else if(a.hasAttribute('data-labos')){x=baieDeH(a.getAttribute('data-labos'));if(x)labosFeuille(x.b);}
+  else{x=a.getAttribute('data-lu').split(':');luBascule(x[0],+x[1],!coursLu(x[0],+x[1]),a);}});
+/* ---------- la page d'un chapitre ---------- */
+function vChapitre(t,i){var c=t.fiche[i],L=t.fiche,ids=exChap(t.id,i),x=baieDe(t.id,i),n=L.length,h='<article class="lecon" style="'+tc(t)+'">';
+  h+=x?bandeau(x,{h:esc(c.h),ids:ids}):'<header class="bandeau'+(coursLu(t.id,i)?' lu':'')+'"><a class="bd-z" href="#t/'+t.id+'">'+ico('retour','sm')+'<span>'+esc(t.name)+'</span></a><h1>'+esc(c.h)+'</h1></header>';
+  h+='<div class="cours-g"><nav class="somm" aria-label="Chapitres"><b>'+esc(t.name)+'</b><ol>'+L.map(function(f,k){return '<li><a href="'+coursH(t.id,k)+'" data-remplace'+(k===i?' class="ici" aria-current="page"':'')+'><i class="bdm'+(coursLu(t.id,k)?' lu':'')+'"></i><span>'+esc(f.h)+'</span></a></li>';}).join('')+'</ol></nav><div class="chaps"><section class="chap" id="chap'+i+'">'+(c.cov&&c.cov!=='cours'&&!/^\s*\{\{hors\}\}/.test(c.simple||'')?'<p>'+covChip({cov:c.cov})+'</p>':'');
+  SECS.forEach(function(s,k){if(!c[s[0]])return;h+='<details class="sec '+s[0]+'"'+(k===0||s[0]==='memo'?' open':'')+'><summary><span class="si">'+ico(s[1])+'</span>'+s[2]+ico('chev','chev')+'</summary><div class="body rt">'+md(c[s[0]],t.docs)+'</div></details>';
+    if(k===0)(DIAG[t.id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption>'+d.svg+'</figure>';});});
+  h+='</section><section class="suite" id="finchap"><button type="button" class="lumarque'+(coursLu(t.id,i)?' on':'')+'" data-lu="'+t.id+':'+i+'" aria-pressed="'+coursLu(t.id,i)+'"><i class="bdm"></i><span>'+(coursLu(t.id,i)?'Cours lu':'Marquer ce cours comme lu')+'</span></button>'+
+    (x?'<h2>Et maintenant</h2>'+baieBtns(x,'cours'):'')+'</section><nav class="voisins" aria-label="Chapitres voisins">'+(i>0?'<a href="'+coursH(t.id,i-1)+'" data-remplace="retour"><small>Chapitre précédent</small><b>'+esc(L[i-1].h)+'</b></a>':'<a href="#t/'+t.id+'"><small>Tous les chapitres</small><b>'+esc(t.name)+'</b></a>')+(i<n-1?'<a class="apres" href="'+coursH(t.id,i+1)+'" data-remplace><small>Chapitre suivant</small><b>'+esc(L[i+1].h)+'</b></a>':'')+'</nav></div></div></article>';
+  setView(h,'Chapitre '+(i+1)+' sur '+n);var ici=$('.somm .ici');if(ici)ici.scrollIntoView({block:'nearest'});suitLecture(t.id,i);}
+// un cours est lu quand sa fin est restée à l'écran, et pas avant le temps qu'il faut pour le parcourir
+var LEC=null,LECT=null;
+function suitLecture(t,i){if(LEC)LEC.disconnect();clearTimeout(LECT);if(coursLu(t,i)||!('IntersectionObserver' in window))return;var r=curRoute(),t0=Date.now(),f=$('#finchap'),min=Math.min(25000,6000+($('.chap',V).textContent.length/110)*1000);
+  LEC=new IntersectionObserver(function(L){var v=L[L.length-1].isIntersecting;clearTimeout(LECT);if(v)LECT=setTimeout(function(){if(curRoute()===r&&!document.hidden&&!coursLu(t,i))luBascule(t,i,true);},Math.max(900,t0+min-Date.now()));},{rootMargin:'0px 0px -60px 0px'});LEC.observe(f);}
+function luBascule(t,i,v,el){var b=$('.lumarque',V);coursMarque(t,i,v,el||b);clearTimeout(LECT);if(LEC)LEC.disconnect();var B=$('.bandeau',V);if(B)B.classList.toggle('lu',v);if(b){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);$('span',b).textContent=v?'Cours lu':'Marquer ce cours comme lu';}$$('.somm .ici .bdm,.lig[data-c="'+t+':'+i+'"] .bdm',V).forEach(function(e){e.classList.toggle('lu',v);});}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[data-remplace]');if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;ev.preventDefault();voisin(a.getAttribute('href'),a.getAttribute('data-remplace')||'avant');});
+/* ---------- cartes et quiz d'une baie ---------- */
+function cartesBaie(t,c){c=c==null||c===''?-1:+c;var L=cartesDe(t,c),now=Date.now(),du=L.filter(function(x){var s=S.fc.cards[x.id];return s&&s.due<=now;}),nv=L.filter(function(x){return !S.fc.cards[x.id];}).slice(0,20),libre=!du.length&&!nv.length,q=libre?shuffle(L).slice(0,20):du.concat(nv),x=baieDe(t,c);
+  FCS={th:t,queue:q.map(function(y){return y.id;}),done:0,flip:false,libre:libre,baie:x&&x.h};if(q.length)FCS.cur=FCS.queue.shift();else FCS.end=true;}
+function quizBaie(t,c){c=c==null||c===''?-1:+c;var L=quizDe(t,c),x=baieDe(t,c);if(!L.length){QZ=null;QTH=t;return;}QZ={list:shuffle(L).slice(0,10),i:0,score:0,res:[],done:false,baie:x&&x.h};}
+function suiteBaie(h,sauf){var x=h&&baieDeH(h);return x?'<h2>Et maintenant</h2>'+baieBtns(x,sauf)+'<p><a class="lien" href="#'+x.h+'" data-baie="'+x.h+'">Revenir devant la baie</a></p>':'';}
 
 /* ================= AUJOURD'HUI : planning automatique et séance enchaînée ================= */
 // Labs du simulateur proposés par le planning (le module du labo n'est chargé qu'à l'ouverture)
@@ -448,7 +516,7 @@ function planInput(){var prioN={};REV.prio.forEach(function(p){prioN[p.t]=(prioN
     fcDue:fcDueCount(),fcNew:Math.min(fcNewLeft(),fcNewList('all').length),
     labs:PLAN_LABS.map(function(l){return {id:l[0],title:l[1],theme:l[2],href:'#labo/net/'+l[0],done:!!S.lab.done['net:'+l[0]]};})};}
 function todayPlan(){return Planner.plan(planInput());}
-var KIND={err:['retry',F('rouge'),'Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Flashcards'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
+var KIND={err:['retry','var(--bad)','Erreurs'],ex:['pen',F('bleu'),'Exercices'],flash:['cards',F('violet'),'Flashcards'],quiz:['bolt',F('orange'),'Quiz'],lab:['flask',F('aqua'),'Labo']};
 function sessActive(){return S.sess&&!S.sess.over&&S.sess.day===dayKey();}
 function hm(m){return m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';}
 function vToday(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),E=examInfo(),d=Planner.daysUntil(Date.now(),E.date);
@@ -459,7 +527,7 @@ function vToday(){var run=sessActive(),P=run?S.sess.plan:todayPlan(),E=examInfo(
   h+='<div class="row" style="margin-top:var(--e4)">'+(run?'<a class="btn pri big" href="#seance">Reprendre à l’étape '+(S.sess.i+1)+'</a><button type="button" class="btn ghost" id="pstop">Abandonner la séance</button>':'<button type="button" class="btn pri big" id="pgo"'+(P.steps.length?'':' disabled')+'>Commencer la séance</button>')+'</div>';
   if(!run)h+='<h2>Peu de temps ?</h2><p class="muted">Une séance courte, faisable au téléphone : elle démarre tout de suite.</p><div class="row">'+shortBtns()+'</div>';
   var hist=(S.sessHist||[]).slice(-6).reverse();
-  if(hist.length)h+='<h2>Dernières séances</h2><div class="liste">'+hist.map(function(x){return lig('',esc(new Date(x.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})).replace(/^./,function(c){return c.toUpperCase();}),x.min+' min, '+x.ok+' exercice'+(x.ok>1?'s':'')+' réussi'+(x.ok>1?'s':'')+' sur '+(x.ok+x.ko)+', '+pl(x.fc,'carte'),{fixe:1,n:noeud('plein','check'),tc:F('vert'),v:'+'+x.xp+' XP'});}).join('')+'</div>';
+  if(hist.length)h+='<h2>Dernières séances</h2><div class="liste">'+hist.map(function(x){return lig('',esc(new Date(x.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})).replace(/^./,function(c){return c.toUpperCase();}),x.min+' min, '+x.ok+' exercice'+(x.ok>1?'s':'')+' réussi'+(x.ok>1?'s':'')+' sur '+(x.ok+x.ko)+', '+pl(x.fc,'carte'),{fixe:1,n:noeud('plein','check'),tc:'var(--ok)',v:'+'+x.xp+' XP'});}).join('')+'</div>';
   setView(h+'</div>','Programme du jour');
   var pd=$('#pdur');if(pd)pd.onchange=function(){S.plan.dur=+this.value;save();vToday();};
   var pb=$('#pbts');if(pb)pb.onchange=function(){if(this.value===''||/^\d{4}-\d{2}-\d{2}$/.test(this.value)){S.plan.btsDate=this.value;save();vToday();}};
@@ -524,7 +592,7 @@ function insecables(r){if(!r||!document.createTreeWalker)return;var w=document.c
 function defile(r){insecables(r);requestAnimationFrame(function(){var L=$$('.tw',r).map(function(w){var t=$('table',w),n=t&&t.rows[0]?t.rows[0].cells.length:0;return [w,w.clientWidth>0&&(w.scrollWidth>w.clientWidth+2||(n>=4&&w.clientWidth<560))];});L.forEach(function(x){if(x[1]&&!x[0].classList.contains('defile')){x[0].classList.add('defile');x[0].tabIndex=0;}});});}
 function vTrain(){var errN=Object.keys(S.err).length+labFailN(),fd=fcDueCount(),q=S.quiz[S.quiz.length-1],nE=EXL.length,x=exStats(EXL);
   setView(tete('S’exercer','Ce qui fait progresser : refaire ses erreurs, et se tester sans regarder le cours.')+'<div class="liste cols">'+
-    lig('#err','Mes erreurs',errN?'À refaire jusqu’à deux réussites':'Rien à refaire pour l’instant',{tc:F('rouge'),n:noeud(errN?'':'vide'),v:errN||''})+
+    lig('#err','Mes erreurs',errN?'À refaire jusqu’à deux réussites':'Rien à refaire pour l’instant',{tc:'var(--bad)',n:noeud(errN?'':'vide'),v:errN||''})+
     lig('#flash','Flashcards',fd?'À revoir aujourd’hui':'Répétition espacée : chaque carte revient au bon moment',{tc:F('violet'),v:fd||''})+
     lig('#quiz','Quiz éclair','10 questions, réponse immédiate',{tc:F('orange'),v:q?q.s+' sur '+q.n:''})+
     lig('#cible','Révision ciblée','Un thème, un niveau, tirage au hasard',{tc:F('bleu'),v:x.att?x.att+' sur '+nE:''})+
@@ -564,36 +632,23 @@ var SECS=[['simple','chat','En mots simples'],['exam','target','Comment c’est 
 var filt={lvl:0,st:'all'};
 function toggle(act,id,on,label){return '<label class="toggle'+(on?' on':'')+'"><input type="checkbox" data-act="'+act+'" data-t="'+id+'"'+(on?' checked':'')+'><span class="box">'+ico('check')+'</span>'+label+'</label>';}
 function vTheme(id,tab,page,chap){
-  var t=theme(id);if(!t)return vHome();var st=S.th[id]||{},x=exStats(t.exs),p=thProg(t),ch=t.fiche||[],note=(S.notes[id]||'').trim();
-  var h='<div style="'+tc(t)+'"><div class="th-t">'+tete(esc(t.name),esc(t.desc||''))+'<div class="th-p">'+bar(p/100)+'<span class="nb">'+p+' %</span><span>'+(x.att?x.good+' réussi'+(x.good>1?'s':'')+' sur '+x.n:pl(x.n,'exercice'))+'</span>'+covChip(t)+'</div>';
+  var t=theme(id);if(!t)return vHome();if(tab==='cours'&&chap!=null&&(t.fiche||[])[+chap])return vChapitre(t,+chap);var st=S.th[id]||{},x=exStats(t.exs),p=thProg(t),ch=t.fiche||[],zx=baies().filter(function(y){return y.b.t===id;})[0],note=(S.notes[id]||'').trim();
+  var h='<div style="'+tc(t)+'"><div class="th-t"><header class="bandeau'+(ch.length&&ch.every(function(_,i){return coursLu(id,i);})?' lu':'')+'">'+(zx?'<a class="bd-z" href="#reseau/'+zx.z.id+'">'+ico('retour','sm')+'<span>'+esc(zx.z.nom)+'</span><span class="bd-n">dans la salle</span></a>':'')+'<h1>'+typo(esc(t.name))+'</h1>'+(t.desc&&tab==='cours'?'<p>'+typo(esc(t.desc))+'</p>':'')+'<div class="th-p">'+bar(p/100,'var(--ok)')+'<span class="nb">'+p+' %</span><span>'+(x.att?x.good+' réussi'+(x.good>1?'s':'')+' sur '+x.n:pl(x.n,'exercice'))+'</span>'+covChip(t)+'</div></header>';
   h+='<div class="row">'+toggle('revu',id,st.revu,'Revu')+toggle('mai',id,st.mai,'Maîtrisé')+'</div></div>';
   h+='<nav class="seg" aria-label="Parties du thème" style="margin-bottom:var(--e5)">'+[['cours','','Cours'],['ex','/ex','Exercices'],['notes','/notes','Mes notes'+(note?' (1)':'')]].map(function(a){return '<a href="#t/'+id+a[1]+'" data-onglet'+(tab===a[0]?' class="on" aria-current="page"':'')+'>'+a[2]+'</a>';}).join('')+'</nav>';
   if(tab==='cours'&&(t.banner||t.tools))h+='<section class="etroit" style="margin-bottom:var(--e6)">'+(t.banner?'<div class="rt">'+md(t.banner)+'</div>':'')+(t.tools?'<div class="liste">'+t.tools.map(function(x){return modeCard(x[0],x[1],'','',x[2],x[3]);}).join('')+'</div>':'')+'</section>';
   if(tab==='notes')h+=notesPane(id);
   else if(tab==='ex')h+=exList(t.exs,page,'#t/'+id+'/ex/',true);
   else{
-    h+='<div class="cours-g"><nav class="somm" aria-label="Chapitres"><ol class="fil">'+ch.map(function(c,i){return '<li data-som="'+i+'" style="--nx:var(--l1)">'+noeud()+'<a href="#t/'+id+'/cours/1/'+i+'">'+esc(c.h)+'</a></li>';}).join('')+'</ol></nav><div class="chaps">';
-    ch.forEach(function(c,i){h+='<section class="chap" id="chap'+i+'" data-chap="'+i+'"><h2>'+noeud()+esc(c.h)+(c.cov?' '+covChip({cov:c.cov}):'')+'</h2>';
-      SECS.forEach(function(s,k){if(!c[s[0]])return;h+='<details class="sec '+s[0]+'"'+(k===0||s[0]==='memo'?' open':'')+'><summary><span class="si">'+ico(s[1])+'</span>'+s[2]+ico('chev','chev')+'</summary><div class="body rt">'+md(c[s[0]],t.docs)+'</div></details>';
-        if(k===0)(DIAG[id+':'+i]||[]).forEach(function(d){h+='<figure class="diag"><figcaption>'+esc(d.title)+'</figcaption>'+d.svg+'</figure>';});});
-      h+='</section>';});
-    h+='<a class="btn pri big" href="#t/'+id+'/ex">Passer aux exercices</a></div></div>';}
+    h+='<div class="liste cols chl">'+ch.map(function(c,i){var ids=exChap(id,i),lu=coursLu(id,i);return lig(coursH(id,i),esc(c.h),(lu?'Cours lu':'À lire')+(ids.length?', '+pl(ids.length,'exercice'):''),{attr:'data-c="'+id+':'+i+'"',n:'<i class="bdm'+(lu?' lu':'')+'"></i>',v:ids.length?'<span class="leds" aria-hidden="true">'+ids.map(function(x){return '<i class="'+['non','ko','ok'][rzEtat(x)]+'"></i>';}).join('')+'</span>':''});}).join('')+'</div>';}
   setView(h+'</div>',t.name);
-  if(tab==='cours')suitLecture(id,ch.length);
 }
-// pendant la lecture : le sommaire suit, et l'accueil saura reprendre au bon chapitre
-var LEC=null;
-function suitLecture(id,n){if(LEC)LEC.disconnect();if(!('IntersectionObserver' in window)||n<2)return;var vus={};
-  LEC=new IntersectionObserver(function(L){if(!$('#chap0'))return;L.forEach(function(e){vus[e.target.getAttribute('data-chap')]=e.isIntersecting;});var k=-1;for(var i=0;i<n;i++)if(vus[i]){k=i;break;}if(k<0)return;
-    $$('[data-som]').forEach(function(l){var on=+l.getAttribute('data-som')===k;if(on&&!l.classList.contains('ici')&&l.parentNode.parentNode.scrollHeight>l.parentNode.parentNode.clientHeight)l.parentNode.parentNode.scrollTop=l.offsetTop-120;l.classList.toggle('ici',on);});
-    if(window.scrollY>40){S.last='#t/'+id+'/cours/1/'+k;save();}},{rootMargin:'-22% 0px -62% 0px'});
-  $$('.chap').forEach(function(c){LEC.observe(c);});}
 /* ================= EXERCICES ================= */
 // la dernière liste affichée : « suivant » et « précédent » la parcourent
 var LX={ids:[]};
 // une erreur sort de la liste après deux réussites
 function refaits(er){return er.n?', réussi '+Math.min(er.n,1)+' fois sur 2':'';}
-function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire'+refaits(er):''),{tc:s.last==='ko'?F('orange'):cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
+function exRow(e,o){var t=theme(e.t)||{},s=S.ex[e.id]||{},er=S.err[e.id];return lig('#ex/'+e.id,esc(e.title),(o&&o.th?esc(t.name||'')+', ':'')+LVL[e.lvl].n.toLowerCase()+', '+pl(e.pts,'point')+(er?', à refaire'+refaits(er):''),{tc:s.last==='ko'?'var(--bad)':s.last==='ok'?'var(--ok)':cable(t.color),n:noeud(s.last==='ok'?'plein':s.last==='ko'||s.a?'':'vide',s.last==='ok'?'check':''),attr:'aria-label="'+esc(e.title)+', '+(s.last==='ok'?'réussi':s.last==='ko'?'à refaire':s.a?'commencé':'pas encore fait')+'"'});}
 function exList(list,page,base,filters){
   var L=list.filter(function(e){if(filters&&filt.lvl&&e.lvl!==filt.lvl)return false;if(!filters)return true;var s=S.ex[e.id]||{};if(filt.st==='todo'&&(s.ok||s.ko))return false;if(filt.st==='ko'&&s.last!=='ko')return false;return true;});
   var per=60,pages=Math.max(1,Math.ceil(L.length/per));page=Math.min(Math.max(1,page),pages);var h='';
@@ -642,9 +697,9 @@ function coachHTML(e,n){var L=coachSteps(e),h='<div class="reveal hint coach'+(n
   L.slice(0,n).forEach(function(s){h+='<section class="co-s"><h4>'+s[0]+'</h4><div class="rt">'+s[1]+'</div></section>';});
   return h+'<div class="row">'+(n<L.length?'<button type="button" class="btn pri" data-act="coachnext" data-n="'+(n+1)+'">Toujours bloqué ? Étape suivante</button>':'<span class="muted">C’était la dernière aide. Écris une réponse, même incomplète, avant d’ouvrir la correction.</span>')+'</div></div>';}
 function solHTML(e){return '<div class="reveal sol"><div class="rh">'+ico('check','sm')+'Correction</div><div class="rt">'+md(e.sol,e.docs)+'</div><p class="muted small" style="margin:var(--e3) 0 0">Barème indicatif : '+pl(e.pts,'point')+'. Compare avec ta réponse, puis note-toi.</p></div>';}
-function vOne(id){var e=EXI[id];if(!e)return vHome();var t=theme(e.t)||{},L=LX.ids.indexOf(id)>=0?LX.ids:e.blanc?(blancOf(e.blanc)||{qs:[]}).qs.map(function(x){return x.id;}):(t.exs||[]).map(function(x){return x.id;}),i=L.indexOf(id);
+function vOne(id){var e=EXI[id],bx;if(!e)return vHome();var t=theme(e.t)||{},L=LX.ids.indexOf(id)>=0?LX.ids:e.blanc?(blancOf(e.blanc)||{qs:[]}).qs.map(function(x){return x.id;}):(bx=baieDe(e.t,0,id))?bx.b.ex.slice():(t.exs||[]).map(function(x){return x.id;}),i=L.indexOf(id);bx=bx||baieDe(e.t,0,id);
   LX.ids=L;var pr=L[i-1],nx=L[i+1];
-  setView(exCard(e,{duo:1,suite:nx?'liste':'fin'})+(L.length>1?'<nav class="row" aria-label="Exercices voisins" style="margin-top:var(--e5)">'+(pr?'<button type="button" class="btn ghost" data-voisin="'+pr+'" data-sens="retour">Précédent</button>':'')+'<span class="sp"></span>'+(nx?'<button type="button" class="btn ghost" data-voisin="'+nx+'">Suivant</button>':'')+'</nav>':''),L.length>1?'Exercice '+(i+1)+' sur '+L.length:e.title,{immersif:1,dock:1});}
+  setView((bx?bandeau(bx,{ici:id}):'')+exCard(e,{duo:1,suite:nx?'liste':'fin'})+(L.length>1?'<nav class="row" aria-label="Exercices voisins" style="margin-top:var(--e5)">'+(pr?'<button type="button" class="btn ghost" data-voisin="'+pr+'" data-sens="retour">Précédent</button>':'')+'<span class="sp"></span>'+(nx?'<button type="button" class="btn ghost" data-voisin="'+nx+'">Suivant</button>':'')+'</nav>':''),L.length>1?'Exercice '+(i+1)+' sur '+L.length:e.title,{immersif:1,dock:1});}
 
 function exSuite(card){var m=card.getAttribute('data-suite'),id=card.getAttribute('data-id'),i=LX.ids.indexOf(id);
   if(m==='cible')nextCible();else if(m==='seance'){var s=S.sess,st=s.plan.steps[s.i];s.k=(s.k||0)+1;if(s.k>=(st.ids||[]).length)sessNext();else{save();anime(vSeance);}}
@@ -806,16 +861,17 @@ function vQuiz(){
   if(!QZ||QZ.done){var hist=S.quiz.slice(-8).reverse(),fini=QZ&&QZ.done,pc=fini?Math.round(100*QZ.score/QZ.list.length):0;
     var h='<div class="etroit">';
     if(fini)h+=qFil()+'<div class="note" id="qnote"><b>'+QZ.score+'</b><span>sur '+QZ.list.length+'</span></div><p class="lead">'+(pc>=90?'Excellent, c’est acquis.':pc>=70?'Bien joué, encore un petit effort.':pc>=50?'C’est moyen : relis les explications des questions ratées.':'Relis les fiches des thèmes ratés, puis recommence.')+'</p>'+
-      (QZ.res.some(function(r){return !r;})?'<h2>À revoir</h2><div class="liste">'+QZ.list.map(function(q,i){if(QZ.res[i])return '';var t=theme(q[0])||{};return lig('#t/'+q[0],inl(q[1]),'<b>'+inl(q[2][q[3]])+'</b>',{tc:cable(t.color),cls:'qz-r'});}).join('')+'</div>':'');
+      (QZ.res.some(function(r){return !r;})?'<h2>À revoir</h2><div class="liste">'+QZ.list.map(function(q,i){if(QZ.res[i])return '';var t=theme(q[0])||{};return lig(chapQuiz(q),inl(q[1]),'<b>'+inl(q[2][q[3]])+'</b>',{tc:cable(t.color),cls:'qz-r'});}).join('')+'</div>':'');
     else h+=tete('Quiz éclair','Dix questions au hasard parmi '+REV.quiz.length+'. Tu vois la réponse et son explication tout de suite.');
-    h+='<div class="row" style="margin:var(--e5) 0">'+(fini&&QZ.sess?sessBackBtn():'')+'<label class="champ" style="flex:1 1 240px">Sur quoi ?<select class="inp" id="qth">'+thOptions(QTH||'all','Tout le programme E4')+'</select></label><button type="button" class="btn '+(fini&&QZ.sess?'':'pri ')+'big" id="qgo" style="align-self:end">'+(fini?'Nouveau quiz':'Commencer')+'</button></div>';
-    if(hist.length)h+='<h2>Derniers scores</h2><div>'+hist.map(function(q){return '<div class="statrow"><span class="muted">'+quand(q.d)+'</span>'+bar(q.s/q.n,F(q.s/q.n>=.7?'vert':q.s/q.n>=.5?'jaune':'rouge'))+'<b class="nb">'+q.s+' sur '+q.n+'</b></div>'}).join('')+'</div>';
+    if(fini&&QZ.baie)h+=suiteBaie(QZ.baie,'quiz')+'<h2>Un autre quiz</h2>';
+    h+='<div class="row" style="margin:var(--e5) 0">'+(fini&&QZ.sess?sessBackBtn():'')+'<label class="champ" style="flex:1 1 240px">Sur quoi ?<select class="inp" id="qth">'+thOptions(QTH||'all','Tout le programme E4')+'</select></label><button type="button" class="btn '+(fini&&(QZ.sess||QZ.baie)?'':'pri ')+'big" id="qgo" style="align-self:end">'+(fini?'Nouveau quiz':'Commencer')+'</button></div>';
+    if(hist.length)h+='<h2>Derniers scores</h2><div>'+hist.map(function(q){return '<div class="statrow"><span class="muted">'+quand(q.d)+'</span>'+bar(q.s/q.n,q.s/q.n>=.7?'var(--ok)':q.s/q.n>=.5?'var(--amber)':'var(--bad)')+'<b class="nb">'+q.s+' sur '+q.n+'</b></div>'}).join('')+'</div>';
     setView(h+'</div>','Quiz éclair');
     if(fini&&!QZ.celebrated){QZ.celebrated=true;var nb=$('#qnote b');UI.monte(nb,QZ.score);if(QZ.score>=.7*QZ.list.length)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],80)},500);}
     $('#qgo').onclick=function(){var th=$('#qth').value,pool=REV.quiz.filter(function(q){return thSel(th,q[0])});QTH=th;if(!pool.length){toast('Pas de questions pour ce thème');return;}QZ={list:shuffle(pool).slice(0,10),i:0,score:0,res:[],done:false};anime(vQuiz);};
     return;}
   var q=QZ.list[QZ.i],t=theme(q[0])||{},order=shuffle(q[2].map(function(o,i){return i}));
-  setView('<div class="quiz etroit" style="'+tc(t)+'">'+qFil()+'<h1>'+inl(q[1])+'</h1><div role="group" aria-label="Réponses">'+order.map(function(i,k){return '<button type="button" class="opt" data-act="qopt" data-i="'+i+'"><span class="k">'+'ABCD'[k]+'</span><span>'+inl(q[2][i])+'</span></button>'}).join('')+'</div><div id="qex" aria-live="polite"></div></div>',t.name||'Quiz éclair',{immersif:1,retour:function(){QZ=null;anime(vQuiz,'retour');}});}
+  setView((QZ.baie?bandeau(baieDeH(QZ.baie),{ids:[]}):'')+'<div class="quiz etroit" style="'+tc(t)+'">'+qFil()+'<h1>'+inl(q[1])+'</h1><div role="group" aria-label="Réponses">'+order.map(function(i,k){return '<button type="button" class="opt" data-act="qopt" data-i="'+i+'"><span class="k">'+'ABCD'[k]+'</span><span>'+inl(q[2][i])+'</span></button>'}).join('')+'</div><div id="qex" aria-live="polite"></div></div>',t.name||'Quiz éclair',{immersif:1,retour:QZ.baie?null:function(){QZ=null;anime(vQuiz,'retour');}});}
 
 function qFil(){return '<div class="qfil" role="img" aria-label="Question '+Math.min(QZ.i+1,QZ.list.length)+' sur '+QZ.list.length+'">'+QZ.list.map(function(x,i){return '<i class="'+(i<QZ.i||QZ.done?(QZ.res[i]?'ok':'ko'):i===QZ.i?'cur':'')+'" style="'+tc(theme(x[0]))+'"></i>'}).join('')+'</div>';}
 /* ================= MES ERREURS / STATS / SAUVEGARDE ================= */
@@ -1113,7 +1169,7 @@ function actes(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INP
   else if(act==='sol'&&e){var ss=$('.slot-s',card);if(!ss.innerHTML){$('.slot-c',card).innerHTML='';ss.innerHTML=solHTML(e);defile(ss);ex(id).s=1;save();$('.dock',card).innerHTML=dockHTML(e,'sol');}ss.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}
   else if((act==='ok'||act==='ko')&&e){var s=ex(id),msg='';s[act]=(s[act]||0)+1;s.last=act;
     if(sessActive()&&curRoute()==='seance'){S.sess.log[act]=(S.sess.log[act]||0)+1;}
-    if(act==='ko'){S.err[id]={n:0,d:Date.now()};msg='Il t’attend dans « Mes erreurs ».';addXP(2,b);}
+    if(act==='ko'){S.err[id]={n:0,d:Date.now()};msg='Il t’attend dans « Mes erreurs ».'+(function(x){return x&&coursCle(x.b)?' <a class="lien" href="'+coursH(x.b.t,x.b.chap)+'">Relire le cours</a>':'';})(e.blanc?null:baieDe(e.t,0,id));addXP(2,b);}
     else{addXP(s.ok===1?[0,10,20,30][e.lvl]:3,b);if(S.err[id]){S.err[id].n=(S.err[id].n||0)+1;if(S.err[id].n>=2){delete S.err[id];S.g.errOut++;if(sessActive())S.sess.log.errOut=(S.sess.log.errOut||0)+1;msg='Il sort de « Mes erreurs ».';}else msg='Encore une réussite et il sort de « Mes erreurs ».';}}
     save();var sv=$('.slot-v',card);sv.innerHTML=verdict(act==='ok',act==='ok'?'Réussi':'Noté, à refaire',msg);eclate(sv,act==='ok');
     $('.dock',card).innerHTML=dockHTML(e,'note',{suite:card.getAttribute('data-suite')});sv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});var bs=$('.dock .btn',card);if(bs)bs.focus({preventScroll:true});renderNav();}
@@ -1296,6 +1352,7 @@ function fcPreview(id,r){var s=S.fc.cards[id]||{r:0,i:0,e:2.5};if(r===1)return '
 var FCS=null;
 function vFlash(){
   if(FCS&&FCS.queue&&FCS.cur){return fcPaint();}
+  if(FCS&&FCS.baie&&FCS.end){setView('<div class="etroit">'+tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. '+(FCS.libre?'Tu les connaissais déjà : leur prochain passage ne change pas.':'Les suivantes reviendront au bon moment, toutes seules.'))+suiteBaie(FCS.baie,'cartes')+'</div>','Cartes');return;}
   var th=(FCS&&FCS.th)||'all',due=fcDueList(th).length,nw=Math.min(fcNewLeft(),fcNewList(th).length),fin=FCS&&FCS.end,h='<div class="etroit" style="--tc:'+F('violet')+'">';
   h+=fin?tete('Cartes terminées',pl(FCS.done,'carte révisée','cartes révisées')+'. Les suivantes reviendront au bon moment, toutes seules.')+(FCS.sess?'<div class="row" style="margin-bottom:var(--e5)">'+sessBackBtn()+'</div>':''):tete('Flashcards','Une carte ratée revient dans 10 minutes. Une carte réussie revient de plus en plus tard : 1 jour, 3 jours, une semaine…');
   h+=nombres([[due,'à revoir maintenant'],[nw,'nouvelles aujourd’hui'],[Object.keys(S.fc.cards).length+'<small>sur '+FC.length+'</small>','déjà vues']]);
@@ -1308,10 +1365,10 @@ function vFlash(){
 var FCB=null,FCN=0,FCT=['#f','Encore','Difficile','Bien','Facile'];
 function fcNext(){if(!FCS.queue.length){FCS.cur=null;FCS.end=true;if(curRoute()==='flash')anime(vFlash);return;}FCS.cur=FCS.queue.shift();FCS.flip=false;if(curRoute()==='flash')fcPaint();}
 function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},tot=FCS.done+FCS.queue.length+1,s=S.fc.cards[c.id],L=c.b.split('\n'),r1=L[0].replace(/\*\*/g,''),gros=L[0].length<46&&!/~~~|\||\\[([]|\[\[|^\s*([-•]|\d+[.)]) /.test(L[0]),reste=gros?L.slice(1).join('\n'):'';
-  var h='<div class="carte" style="'+tc(t)+'"><div class="scene"><div class="fc'+(FCS.flip?' flip':'')+'" tabindex="0" role="button" aria-pressed="'+!!FCS.flip+'" aria-label="Carte : toucher pour voir la réponse"><div class="fc-in"><div class="fc-face front"'+(FCS.flip?' aria-hidden="true"':'')+'><div class="fc-q rt'+(plain(c.f).length>90?' long':'')+'"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="fc-tip"><span>'+esc(t.name||'')+(s?'':', nouvelle')+'</span><span class="sp"></span>'+(c.sf?sayBtn(c.sf,''):'')+'</div></div>'+
+  var h='<h1 class="sr">Cartes</h1>'+(FCS.baie?bandeau(baieDeH(FCS.baie),{ids:[]}):'')+'<div class="carte" style="'+tc(t)+'"><div class="scene"><div class="fc'+(FCS.flip?' flip':'')+'" tabindex="0" role="button" aria-pressed="'+!!FCS.flip+'" aria-label="Carte : toucher pour voir la réponse"><div class="fc-in"><div class="fc-face front"'+(FCS.flip?' aria-hidden="true"':'')+'><div class="fc-q rt'+(plain(c.f).length>90?' long':'')+'"'+(c.sf?' lang="en"':'')+'>'+md(c.f)+'</div><div class="fc-tip"><span>'+esc(t.name||'')+(s?'':', nouvelle')+'</span><span class="sp"></span>'+(c.sf?sayBtn(c.sf,''):'')+'</div></div>'+
     '<div class="fc-face back"'+(FCS.flip?'':' aria-hidden="true"')+'><div class="fc-rq rt">'+md(c.f.split('\n')[0].replace(/\*\*/g,''))+'</div><div class="rt fc-a"'+(c.sb?' lang="en"':'')+'>'+(gros?'<div class="fc-a gros">'+inl(r1)+'</div>'+md(reste):md(c.b))+'</div><div class="fc-tip"><span>'+esc(t.name||'')+'</span><span class="sp"></span>'+(c.sb?sayBtn(c.sb,''):'')+'</div></div></div></div></div>';
-  h+='<div class="quand'+(FCS.flip?' on':'')+'"><p>'+(FCS.flip?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte')+'</p><div>'+[1,2,3,4].map(function(r){return '<button type="button" data-act="fcrate" data-v="'+r+'"'+(FCS.flip?'':' tabindex="-1" aria-hidden="true"')+'>'+noeud()+'<b>'+FCT[r]+'</b><small>'+fcPreview(c.id,r)+'</small></button>'}).join('')+'</div></div></div>';
-  setView(h,(FCS.done+1)+' sur '+tot,{immersif:1,retour:function(){var d=FCS.done;if(d){FCS.cur=null;FCS.end=true;FCS.queue=null;}else FCS={th:FCS.th};anime(vFlash,'retour');}});
+  h+='<div class="quand'+(FCS.flip?' on':'')+'"><p>'+(FCS.flip?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte')+'</p><div>'+[1,2,3,4].map(function(r){return '<button type="button" data-act="fcrate" data-v="'+r+'"'+(FCS.flip?'':' tabindex="-1" aria-hidden="true"')+'>'+noeud()+'<b>'+FCT[r]+'</b><small>'+(FCS.libre&&r>1?'inchangé':fcPreview(c.id,r))+'</small></button>'}).join('')+'</div></div></div>';
+  setView(h,(FCS.done+1)+' sur '+tot,{immersif:1,retour:FCS.baie&&!FCS.done?null:function(){var d=FCS.done;if(d){FCS.cur=null;FCS.end=true;FCS.queue=null;}else FCS={th:FCS.th};anime(vFlash,'retour');}});
   var el=$('.fc');defile(el);
   FCB=UI.balaye(el,{touche:fcFlip,peut:function(){return FCS&&FCS.flip;},sort:function(sens){var r=FCN||(sens>0?3:1);FCN=0;fcRate(r);},bouge:function(d){var b=$$('.quand button');if(!b.length)return;b[2].classList.toggle('prevu',d>.55);b[0].classList.toggle('prevu',d<-.55);}});
   el.addEventListener('click',function(ev){if(ev.detail===0&&!ev.target.closest('button'))fcFlip();});
@@ -1319,7 +1376,7 @@ function fcPaint(){var c=FCI[FCS.cur],t=theme(c.t)||{},tot=FCS.done+FCS.queue.le
 function fcFlip(){if(!FCS||!FCS.cur)return;FCS.flip=!FCS.flip;var el=$('.fc'),on=FCS.flip;if(el){el.classList.toggle('flip',on);el.setAttribute('aria-pressed',on);$('.front',el).setAttribute('aria-hidden',on);$('.back',el).setAttribute('aria-hidden',!on);}var r=$('.quand');if(r){r.classList.toggle('on',on);$('p',r).textContent=on?'Tu la revois quand ?':'Cherche la réponse, puis retourne la carte';$$('button',r).forEach(function(b){b.tabIndex=on?0:-1;if(on)b.removeAttribute('aria-hidden');else b.setAttribute('aria-hidden','true');});}}
 // noter : la carte part du côté de la note, comme si on l'avait poussée
 function fcNote(r){if(!FCS||!FCS.flip||FCN)return;FCN=r;if(FCB)FCB.part(r===1?-1:1);else{FCN=0;fcRate(r);}}
-function fcRate(r){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;fcSched(id,r);S.g.fcRev++;FCS.done++;if(FCS.sess&&sessActive())S.sess.log.fc=(S.sess.log.fc||0)+1;
+function fcRate(r){if(!FCS||!FCS.cur||!FCS.flip)return;var id=FCS.cur;if(!FCS.libre||r===1)fcSched(id,r);S.g.fcRev++;FCS.done++;if(FCS.sess&&sessActive())S.sess.log.fc=(S.sess.log.fc||0)+1;
   if(r===1)FCS.queue.splice(Math.min(3,FCS.queue.length),0,id);
   addXP(r>=3?5:3);fcNext();}
 
@@ -1466,19 +1523,19 @@ function checkUpdatesNow(){
 function vSettings(){
   var ligne=function(t,s,c,haut){return '<div class="reglage'+(haut?' haut':'')+'"><div class="lt"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'+c+'</div>';};
   setView('<div class="etroit">'+tete('Réglages')+
-    ligne('Apparence','',seg('data-act="theme"',[['auto','Automatique'],['light','Clair'],['dark','Sombre']],themeMode()),1)+
+    ligne('Apparence','',seg('data-act="theme"',[['dark','Sombre'],['light','Clair'],['auto','Selon l’appareil']],themeMode()),1)+
     ligne('Taille du texte','Change tout l’appli, tout de suite.',seg('data-act="taille"',TAILLES,taille()),1)+
     ligne('Objectif quotidien','','<select class="inp" id="goalSel" aria-label="Objectif quotidien">'+goalOptions()+'</select>')+
     ligne('Nouvelles flashcards par jour','','<select class="inp" id="fnewSet" aria-label="Nouvelles flashcards par jour">'+[5,10,15,20,30].map(function(v){return '<option value="'+v+'"'+(v===S.fc.newPerDay?' selected':'')+'>'+v+'</option>'}).join('')+'</select>')+
     '<h2>Version '+esc(VERSION)+'</h2><p class="muted" style="margin:0 0 var(--e2)">'+envName()+'. <span id="updStatus" role="status">'+esc(updText(UPD))+'</span></p><div class="row"><button type="button" class="btn ok" id="updInstall" data-upd="install"'+(UPD.state==='ready'?'':' hidden')+'>Redémarrer et installer</button><button type="button" class="btn" data-act="updcheck">Chercher une mise à jour</button><button type="button" class="btn ghost" data-act="whatsnew">Ce qui a changé</button></div>'+
     '<h2>Et aussi</h2><div class="liste">'+lig('#save','Sauvegarde','Exporter ou importer ta progression',{ic:'install'})+lig('#compte','Compte','Retrouver ta progression partout',{ic:'sync'})+lig('','Raccourcis clavier','',{btn:1,ic:'keyboard',attr:'data-help'})+'</div></div>','Réglages');
   var fs=$('#fnewSet');if(fs)fs.onchange=function(){S.fc.newPerDay=+this.value;save();toast('Réglage enregistré');};}
-/* ================= apparence : automatique, claire ou sombre ================= */
-function themeMode(){try{return localStorage.getItem('btsE4theme')||'auto';}catch(e){return 'auto';}}
-function applyTheme(){var m=themeMode(),d=m==='light'||m==='dark'?m:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+/* ================= apparence : sombre par défaut, comme la salle ; claire ou selon l'appareil si on l'a choisi ================= */
+function themeMode(){try{return localStorage.getItem('btsE4theme')||'dark';}catch(e){return 'dark';}}
+function applyTheme(){var m=themeMode(),d=m==='light'||m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
   document.documentElement.setAttribute('data-theme',d);TEINTE='';teinte();railSol();}
 // couleur de la barre du téléphone et des boutons de la fenêtre : celle de ce qui est dessous
-var TEINTE='';function teinte(){var d=document.documentElement,B=document.body.classList,nuit=d.classList.contains('enreseau')||B.contains('accueil')&&!B.contains('surpage'),c=nuit?'#04110f':d.getAttribute('data-theme')==='light'?'#ffffff':'#000000';if(c===TEINTE)return;TEINTE=c;var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',c);if(window.desktop&&desktop.setTitleBar)desktop.setTitleBar(c==='#ffffff'?'light':'dark');}
+var TEINTE='';function teinte(){var d=document.documentElement,B=document.body.classList,nuit=d.classList.contains('enreseau')||B.contains('accueil')&&!B.contains('surpage'),c=nuit?'#04110f':d.getAttribute('data-theme')==='light'?'#f2f8f5':'#071814';if(c===TEINTE)return;TEINTE=c;var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',c);if(window.desktop&&desktop.setTitleBar)desktop.setTitleBar(c==='#f2f8f5'?'light':'dark');}
 function setTheme(m){try{localStorage.setItem('btsE4theme',m);}catch(e){}if(!RM&&document.startViewTransition&&!document.hidden){document.documentElement.dataset.sens='plat';document.startViewTransition(applyTheme).ready.catch(function(){});}else applyTheme();}
 if(window.matchMedia){var mqL=matchMedia('(prefers-color-scheme: light)');if(mqL.addEventListener)mqL.addEventListener('change',function(){if(themeMode()==='auto')applyTheme();});}
 applyTheme();

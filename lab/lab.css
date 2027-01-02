@@ -4,9 +4,9 @@
    la couleur ne sert qu'à reconnaître un appareil, un protocole ou un état.
    Les consoles restent noires dans les deux modes, comme un vrai terminal.
    ========================================================== */
-:root{--cv:#0a0d10;--con:#0b0f13;--contx:#dfe5eb;--wifi:var(--f-violet);
+:root{--cv:#051210;--con:#04100d;--contx:#dcebe6;--wifi:var(--f-violet);
   --d-pc:var(--f-bleu);--d-laptop:var(--f-violet);--d-server:var(--f-jaune);--d-switch:var(--f-aqua);--d-router:var(--f-rouge);--d-firewall:var(--f-orange);--d-ap:var(--f-rose);--d-cloud:var(--f-ardoise)}
-:root[data-theme=light]{--cv:#f3f6f8;--con:#10161d}
+:root[data-theme=light]{--cv:#e5efeb;--con:#0b2019}
 body.labwide #view{max-width:none;padding-top:0}
 body.labwide #view>.liste,body.labwide #view>h2,body.labwide #view>.lead,body.labwide #view>.lb-note{max-width:1120px}
 .lb-head{display:flex;align-items:center;gap:var(--e3) var(--e4);flex-wrap:wrap;margin:var(--e1) 0 var(--e4)}
@@ -69,15 +69,15 @@ textarea.lb-in{padding:11px 14px;line-height:1.5}
 
 /* ---------- consoles ---------- */
 .lb-term{background:var(--con);color:var(--contx);font:.86rem/1.55 var(--mono);display:flex;flex-direction:column;flex:1;min-height:0;height:100%;cursor:text}
-.lb-term .out{flex:1;overflow:auto;padding:14px 18px 4px;white-space:pre-wrap;word-break:break-word;min-height:0;overscroll-behavior:contain;scrollbar-color:#414a55 transparent}
+.lb-term .out{flex:1;overflow:auto;padding:14px 18px 4px;white-space:pre-wrap;word-break:break-word;min-height:0;overscroll-behavior:contain;scrollbar-color:#3d665a transparent}
 .lb-term .ln{display:flex;align-items:baseline;padding:0 18px 14px}
-.lb-term .ln .pr{white-space:pre;color:#7fd8a2}
-.lb-term .ln input{flex:1;min-width:40px;background:transparent;border:0;color:#fff;font:inherit;font-size:max(16px,1em);padding:0;outline:none;caret-color:#7fd8a2}
+.lb-term .ln .pr{white-space:pre;color:#63e6c8}
+.lb-term .ln input{flex:1;min-width:40px;background:transparent;border:0;color:#fff;font:inherit;font-size:max(16px,1em);padding:0;outline:none;caret-color:#63e6c8}
 .lb-term .hint{color:#f6c768}
-.lb-term .err{color:#ff9d95}
-.lb-term .okl{color:#7fd8a2}
+.lb-term .err{color:#ffab92}
+.lb-term .okl{color:#63e6c8}
 .lb-term .cmd{color:#fff}
-.lb-term .dim{color:#9aa6b2;white-space:pre-wrap}
+.lb-term .dim{color:#a0bab2;white-space:pre-wrap}
 .lb-term .stdin{color:#8dbcf5}
 
 /* ---------- code ---------- */
@@ -351,7 +351,7 @@ textarea.lb-in{padding:11px 14px;line-height:1.5}
 .io-btn{width:58px;height:58px;border-radius:50%;background:var(--s3);box-shadow:inset 0 -5px 0 var(--s4);cursor:pointer;touch-action:none;transition:transform 60ms,box-shadow 60ms}
 .io-btn.down{transform:translateY(3px);box-shadow:none;background:var(--s4)}
 .io-lcd{background:#1b3a8f;border-radius:9px;padding:12px 14px;font:600 1rem/1.4 var(--mono);color:#dbeafe;letter-spacing:1.5px;white-space:pre;align-self:stretch;overflow:hidden}
-.io-lcd.off{background:#23282d;color:transparent}
+.io-lcd.off{background:#18362f;color:transparent}
 .io-lcd:not(.light){filter:brightness(.6)}
 .io-lcd div{min-height:1.4em}
 .io-ser{min-height:200px}
@@ -382,7 +382,7 @@ textarea.lb-in{padding:11px 14px;line-height:1.5}
 
 /* ---------- physique ---------- */
 .ph-bench{display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);gap:var(--e3);align-items:start}
-.ph-scope .ph-screen{margin:0 12px 12px;border-radius:var(--r2);overflow:hidden;background:#0b1410}
+.ph-scope .ph-screen{margin:0 12px 12px;border-radius:var(--r2);overflow:hidden;background:#04100d}
 .ph-screen canvas,.ph-bode canvas{display:block;width:100%}
 .ph-leg{display:flex;gap:var(--e2);align-items:center;font-weight:400;font-size:var(--t2)}
 .ph-leg i{display:inline-block;width:16px;height:5px;border-radius:3px}
@@ -432,28 +432,28 @@ textarea.lb-in{padding:11px 14px;line-height:1.5}
 .lx-term[hidden],.lx-nano[hidden]{display:none}
 .lx-term>.lb-term{flex:1}
 .nano{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--con);color:var(--contx);font:.86rem/1.55 var(--mono)}
-.nano-top{display:flex;gap:16px;align-items:center;padding:6px 14px;background:#dfe5eb;color:#10161d;font-weight:700;font-size:.8rem}
+.nano-top{display:flex;gap:16px;align-items:center;padding:6px 14px;background:#dcebe6;color:#0c211b;font-weight:700;font-size:.8rem}
 .nano-top .nano-file{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nano-top .nano-mod{min-width:60px;text-align:right}
 .nano-body{flex:1;min-height:200px;display:flex;overflow:hidden;position:relative}
-.nano-gutter{width:42px;flex:none;padding:8px 6px 8px 0;text-align:right;color:#7f8b98;white-space:pre;overflow:hidden;user-select:none;line-height:21px}
+.nano-gutter{width:42px;flex:none;padding:8px 6px 8px 0;text-align:right;color:#86a399;white-space:pre;overflow:hidden;user-select:none;line-height:21px}
 .nano-area{position:relative;flex:1;min-width:0}
 .nano-hl,.nano-ta{position:absolute;inset:0;margin:0;padding:8px 10px;font:inherit;line-height:21px;tab-size:8;white-space:pre;overflow:auto;border:0}
 .nano-hl{color:var(--contx);pointer-events:none}
 .nano-ta{background:transparent;color:transparent;caret-color:#f6c768;resize:none;outline:none}
 .nano-ta::selection{background:rgba(90,162,247,.35);color:transparent}
-.nano-ta:focus-visible{box-shadow:inset 0 0 0 2px #5aa2f7;outline:none}
-.nano-msg{min-height:30px;padding:4px 14px;font-size:.8rem;color:#ccd4dc;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.nano-msg.ok{color:#7fd8a2}.nano-msg.err{color:#ff9d95}.nano-msg.warn{color:#f6c768}
-.nano-msg.ask{background:#dfe5eb;color:#10161d;font-weight:600}
-.nano-msg button{font:inherit;min-height:34px;padding:0 14px;border-radius:var(--rr);background:#2a3038;color:#f4f6f8;cursor:pointer}
-.nano-msg.ask button{background:#fff;color:#10161d}
-.nano-q{font:inherit;min-height:34px;background:#fff;color:#10161d;border:0;border-radius:8px;padding:0 10px;min-width:180px}
+.nano-ta:focus-visible{box-shadow:inset 0 0 0 2px #6cb0f5;outline:none}
+.nano-msg{min-height:30px;padding:4px 14px;font-size:.8rem;color:#c6d8d2;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nano-msg.ok{color:#63e6c8}.nano-msg.err{color:#ffab92}.nano-msg.warn{color:#f6c768}
+.nano-msg.ask{background:#dcebe6;color:#0c211b;font-weight:600}
+.nano-msg button{font:inherit;min-height:34px;padding:0 14px;border-radius:var(--rr);background:#1b3b33;color:#e8f2ef;cursor:pointer}
+.nano-msg.ask button{background:#fff;color:#0c211b}
+.nano-q{font:inherit;min-height:34px;background:#fff;color:#0c211b;border:0;border-radius:8px;padding:0 10px;min-width:180px}
 .nano-keys{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px 10px}
-.nano-keys button{min-height:36px;font:.78rem var(--mono);background:#1c2228;color:#ccd4dc;border-radius:var(--rr);padding:0 12px;cursor:pointer}
-.nano-keys button:hover{background:#2a3038}
+.nano-keys button{min-height:36px;font:.78rem var(--mono);background:#153029;color:#c6d8d2;border-radius:var(--rr);padding:0 12px;cursor:pointer}
+.nano-keys button:hover{background:#1b3b33}
 .nano-keys kbd{background:none;color:#fff;padding:0;font:700 .78rem var(--mono)}
-.nx-c{color:#8f9ba8;font-style:italic}.nx-s{color:#f6c768}.nx-n{color:#8dbcf5}.nx-k{color:#7fd8a2;font-weight:700}.nx-d{color:#f0a3c4}.nx-t{color:#f2b56b}.nx-v{color:#c4b2f2}.nx-p{color:#9aa6b2}
+.nx-c{color:#93afa6;font-style:italic}.nx-s{color:#f6c768}.nx-n{color:#8dbcf5}.nx-k{color:#63e6c8;font-weight:700}.nx-d{color:#f0a3c4}.nx-t{color:#f2b56b}.nx-v{color:#c4b2f2}.nx-p{color:#a0bab2}
 @media (max-width:760px){.nano-gutter{width:30px}.nano{font-size:.8rem}.nano-ta{font-size:inherit}}
 
 /* ---------- compléments des onglets d'un équipement ---------- */
@@ -476,3 +476,6 @@ textarea.lb-in{padding:11px 14px;line-height:1.5}
 /* saisies d'un exercice de programmation */
 .lb-essai{display:grid;gap:6px;padding:0 20px var(--e3);color:var(--mut);font-weight:600;font-size:var(--t2)}
 .lb-essai textarea{resize:vertical;min-height:58px;color:var(--tx);font-weight:400}
+.lb-ed .cm-editor .cm-gutters,.io-ed .cm-editor .cm-gutters{background:#0a1d18;color:#7d998f;border-right:0}
+.lb-ed .cm-editor .cm-activeLineGutter,.io-ed .cm-editor .cm-activeLineGutter{background:#18362f;color:#dcebe6}
+.lb-ed .cm-editor .cm-activeLine,.io-ed .cm-editor .cm-activeLine{background:rgba(190,235,226,.045)}
