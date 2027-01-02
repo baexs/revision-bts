@@ -1,5 +1,16 @@
 [
   {
+    "version": "3.2.0",
+    "date": "2027-01-02",
+    "notes": [
+      "L’examen blanc devient une vraie épreuve : une question à la fois, le dossier technique ouvert à côté, et le document utile qui s’affiche tout seul.",
+      "Toutes les questions sous les yeux : répondues, vides ou à revoir. Chaque question indique ses points et le temps conseillé.",
+      "Un barème pour les 158 questions des sujets blancs : tu coches ce qui est dans ta réponse, les points s’additionnent. C’est le barème de l’appli, pas un barème officiel.",
+      "Le bilan montre où sont partis les points, partie par partie, et les questions qui t’ont pris trop de temps.",
+      "Ton épreuve en cours, tes notes et tes anciens passages sont conservés."
+    ]
+  },
+  {
     "version": "3.1.0",
     "date": "2027-01-02",
     "notes": [

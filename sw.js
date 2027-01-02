@@ -7,7 +7,7 @@
      plus mélanger l'ancien app.js avec le nouveau version.js ;
    - activation : suppression des anciens caches, sauf celui des moteurs du Labo.
    VERSION est réécrit par scripts/sync-version.js (ne pas modifier à la main). */
-const VERSION = 'e4-v3.1.0';
+const VERSION = 'e4-v3.2.0';
 const ASSETS = [
   './', './index.html', './app.css', './app.js', './version.js', './changelog.json', './manifest.webmanifest',
   './fonts/barlow-400.woff2', './fonts/barlow-600.woff2', './fonts/jetbrains-mono-400.woff2', './fonts/jetbrains-mono-700.woff2',
@@ -15,7 +15,7 @@ const ASSETS = [
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   './data/t_uml.js', './data/t_sql.js', './data/t_ip.js', './data/t_proto.js', './data/t_wifi.js', './data/t_iot.js',
   './data/t_secu.js', './data/t_web.js', './data/t_prog.js', './data/t_bus.js', './data/t_phys.js',
-  './data/t_sys.js', './data/ext_a.js', './data/ext_b.js', './data/ext_c.js', './data/ext_d.js', './data/ext_e.js', './data/t_phys2.js', './data/blancs1.js', './data/blancs2.js', './data/blancs3.js', './data/quiz.js', './data/prio.js',
+  './data/t_sys.js', './data/ext_a.js', './data/ext_b.js', './data/ext_c.js', './data/ext_d.js', './data/ext_e.js', './data/t_phys2.js', './data/blancs1.js', './data/blancs2.js', './data/blancs3.js', './data/baremes.js', './data/quiz.js', './data/prio.js',
   './data/diagrams.js', './data/planner.js', './data/quickref.js', './data/quick.js', './data/coach.js', './data/reseau.js',
   './data/ep_meta.js', './data/ep_math.js', './data/ep_gen.js', './data/ep_eng.js', './data/ep_oral.js','./data/ep_moral.js','./data/ep_msujet.js','./data/ep_cge.js', './math.js',
   './vendor/katex/katex.min.js', './vendor/supabase/supabase.js', './sync-config.js', './sync-core.js', './sync-cloud.js', './welcome.js', './ui.js', './reseau/reseau.js', './reseau/rendu.js', './reseau/secrets.js', './reseau/apercu-nuit.webp', './reseau/apercu-aube.webp', './reseau/salle.js', './reseau/lumiere.js', './reseau/plan.js', './vendor/katex/katex.min.css',

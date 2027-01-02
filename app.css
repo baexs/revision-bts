@@ -506,8 +506,91 @@ ol.plan li>div{padding-right:72px}
 .ch-mark{min-height:1.6em;font-weight:600}
 body.exam .rail,body.exam .tabbar,body.exam .barre{display:none}
 body.exam{--rail:0px}
-body.exam #view{max-width:860px;padding-top:calc(12px + var(--sat))}
-body.exam .timer{top:0;padding-top:calc(10px + var(--sat))}
+body.exam #view{max-width:760px;padding-top:0}
+/* épreuve : chrono en haut, dossier d'un côté, question de l'autre ; sur téléphone un volet à la fois */
+.epr-t{position:sticky;top:0;z-index:21;display:flex;align-items:center;gap:10px;min-height:calc(64px + var(--sat));padding-top:var(--sat);background:var(--bg)}
+.epr-t h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.epr-t .clock{flex:1;font-size:var(--t5)}
+@media (max-width:519px){.epr-t [data-act=efs],.epr-t [data-act=efinish],.timer .ecpt{display:none}}
+.ecpt{color:var(--mut);font-size:var(--t2);white-space:nowrap}
+#ecount{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.epr .epr-n{display:none}
+.epr-s{position:sticky;top:calc(64px + var(--sat));z-index:20;padding:2px 0 var(--e3);background:var(--bg)}
+.epr-s .seg{display:flex}.epr-s .seg button{flex:1}
+.epr[data-vue=q] .epr-d,.epr[data-vue=d] .epr-q{display:none}
+.epr-d>.seg{display:flex;margin-bottom:var(--e4)}
+.epr-d>.seg button{flex:none}
+.edc h3:first-child{margin-top:0}
+.edc:focus{outline:none}
+.edc pre.code{white-space:pre-wrap;overflow-wrap:anywhere}
+.epart{margin:0 0 var(--e1);color:var(--mut);font-size:var(--t2)}
+#eqt{margin:0;outline:none}
+.edocs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:var(--e4);font-size:var(--t2);color:var(--mut)}
+.epr-q .eh{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:var(--e2);color:var(--mut);font-size:var(--t2)}
+.epr-q .en{margin-top:var(--e4)}
+.epr-q .ans{min-height:200px;margin:var(--e4) 0 var(--e3)}
+.btn.sel{background:var(--s3)}
+.epr-q .btn.sel::after{content:"";width:16px;height:4px;border-radius:2px;background:var(--amber)}
+.epr-p{position:fixed;left:0;right:0;bottom:0;z-index:22;display:flex;gap:8px;align-items:center;padding:10px calc(var(--marge) + var(--sar)) calc(10px + var(--sab)) calc(var(--marge) + var(--sal));background:var(--bg);border-top:1px solid var(--l1)}
+.epr-p .btn{flex:1;min-width:0;padding:0 10px}
+.epr-p .rond:disabled{opacity:.35}
+/* une question = un nœud du fil : plein quand c'est fait, une barre dessous quand c'est à revoir */
+.qg{display:flex;flex-wrap:wrap;gap:6px 4px}
+.qn{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--l3);background:var(--bg);color:var(--tx2);font-weight:600;font-size:var(--t1);font-variant-numeric:tabular-nums;cursor:pointer}
+.qn.plein{background:var(--tc);border-color:var(--tc);color:var(--bg)}
+:root[data-theme=light] .qn.plein{background:color-mix(in srgb,var(--tc) 80%,#000);border-color:transparent}
+.qn[aria-current]{outline:3px solid var(--tx);outline-offset:2px}
+.qn.mk::after{content:"";position:absolute;left:5px;right:5px;bottom:-7px;height:4px;border-radius:2px;background:var(--amber)}
+.qgr .qg{gap:14px 4px}.qgr .qn{width:44px;height:44px;font-size:var(--t3)}
+.qgr h3{margin:var(--e5) 0 var(--e3);font-size:var(--t3)}
+.qleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mut);font-size:var(--t2)}
+.qleg .qn{width:20px;height:20px}.qleg .qn:not(:first-child){margin-left:10px}
+.epr-n{display:flex;flex-wrap:wrap;gap:10px 20px;padding:6px 4px var(--e4)}
+/* correction : sa copie à côté du corrigé, puis les éléments à cocher */
+.copie{display:grid;gap:var(--e5);margin-top:var(--e4)}
+@media (max-width:759px){.epr-n{display:none}}
+@media (min-width:760px){.timer .tel{display:none}}
+.copie h3{margin:0 0 var(--e2);font-size:var(--t4)}
+.copie>*{min-width:0}
+.copie .mine{margin:0;max-height:none}
+.cop-c{--sol:var(--s1);border-radius:var(--r);background:var(--s1);padding:18px}
+.cop-b .chki{align-items:center;min-height:52px}
+.cop-b .chki .rt{flex:1;min-width:0}
+.cop-b .chki.on .rt{color:var(--tx)}
+.cop-s{margin:var(--e3) 0 var(--e4);font-size:var(--t4);text-align:right}
+.enonce>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--tx2)}
+.perdus,.lents{list-style:none;margin:0;padding:0}
+.perdus>li,.lents>li{padding:var(--e3) 0;border-bottom:1px solid var(--l1)}
+.perdus>li>div{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.perdus>li a{min-height:44px;display:flex;align-items:center;font-weight:600}
+.perdus .nb,.lents .nb{white-space:nowrap}
+.perdus ul{margin:0 0 var(--e1);padding-left:20px;color:var(--tx2)}
+.perdus ul li{margin:4px 0}
+.lents>li{display:grid;grid-template-columns:1fr auto;gap:2px 14px}
+.lents small{color:var(--mut)}
+@media (min-width:760px){
+  .copie{grid-template-columns:1fr 1fr;grid-template-areas:"t t" "r c" "b c";grid-template-rows:auto auto 1fr;gap:var(--e5) var(--e6)}
+  .cop-t{grid-area:t}.cop-r{grid-area:r}.cop-c{grid-area:c;align-self:start}.cop-b{grid-area:b}
+}
+@media (min-width:1000px){
+  body.exam{overflow:hidden}
+  body.exam #view{max-width:none;padding:0}
+  .epr{display:grid;height:100dvh;grid-template:auto auto minmax(0,1fr) auto/minmax(0,11fr) minmax(0,12fr);grid-template-areas:"t t" "n n" "d q" "d p"}
+  .epr-t{grid-area:t;position:static;gap:16px;padding-left:28px;padding-right:28px}
+  .epr-t h1{position:static;width:auto;height:auto;clip-path:none;flex:1;margin:0;font-size:var(--t3);color:var(--mut);white-space:nowrap;text-overflow:ellipsis}
+  .epr-t .clock{flex:none;font-size:var(--t6)}
+  .epr .epr-n{display:flex;grid-area:n;padding:6px 32px 18px;border-bottom:1px solid var(--l1)}
+  .epr-s{display:none}
+  .epr[data-vue] .epr-d,.epr[data-vue] .epr-q{display:block}
+  .epr .epr-d{grid-area:d;display:flex;flex-direction:column;min-height:0;padding:20px 0 0 28px;border-right:1px solid var(--l1)}
+  .epr-d>.seg{align-self:start;margin-right:20px;max-width:calc(100% - 20px)}
+  .edc{flex:1;min-height:0;overflow:auto;padding:0 28px 28px 0}
+  .epr .epr-q{grid-area:q;min-height:0;overflow:auto;padding:20px 36px 28px}
+  .epr-q article{max-width:720px}
+  .epr-q .ans{min-height:34vh}
+  .epr-p{grid-area:p;position:static;padding:12px 36px;justify-content:flex-end}
+  .epr-p .btn{flex:none;padding:0 20px}
+}
 .note{display:flex;align-items:baseline;gap:8px;font-weight:600;letter-spacing:-.04em}
 .note b{font-size:clamp(5rem,24vw,9rem);line-height:.9;font-variant-numeric:tabular-nums}
 .note span{font-size:var(--t6);color:var(--mut);letter-spacing:-.02em}

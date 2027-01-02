@@ -523,8 +523,91 @@ ol.plan li>div{padding-right:72px}
 .ch-mark{min-height:1.6em;font-weight:600}
 body.exam .rail,body.exam .tabbar,body.exam .barre{display:none}
 body.exam{--rail:0px}
-body.exam #view{max-width:860px;padding-top:calc(12px + var(--sat))}
-body.exam .timer{top:0;padding-top:calc(10px + var(--sat))}
+body.exam #view{max-width:760px;padding-top:0}
+/* épreuve : chrono en haut, dossier d'un côté, question de l'autre ; sur téléphone un volet à la fois */
+.epr-t{position:sticky;top:0;z-index:21;display:flex;align-items:center;gap:10px;min-height:calc(64px + var(--sat));padding-top:var(--sat);background:var(--bg)}
+.epr-t h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.epr-t .clock{flex:1;font-size:var(--t5)}
+@media (max-width:519px){.epr-t [data-act=efs],.epr-t [data-act=efinish],.timer .ecpt{display:none}}
+.ecpt{color:var(--mut);font-size:var(--t2);white-space:nowrap}
+#ecount{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.epr .epr-n{display:none}
+.epr-s{position:sticky;top:calc(64px + var(--sat));z-index:20;padding:2px 0 var(--e3);background:var(--bg)}
+.epr-s .seg{display:flex}.epr-s .seg button{flex:1}
+.epr[data-vue=q] .epr-d,.epr[data-vue=d] .epr-q{display:none}
+.epr-d>.seg{display:flex;margin-bottom:var(--e4)}
+.epr-d>.seg button{flex:none}
+.edc h3:first-child{margin-top:0}
+.edc:focus{outline:none}
+.edc pre.code{white-space:pre-wrap;overflow-wrap:anywhere}
+.epart{margin:0 0 var(--e1);color:var(--mut);font-size:var(--t2)}
+#eqt{margin:0;outline:none}
+.edocs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:var(--e4);font-size:var(--t2);color:var(--mut)}
+.epr-q .eh{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:var(--e2);color:var(--mut);font-size:var(--t2)}
+.epr-q .en{margin-top:var(--e4)}
+.epr-q .ans{min-height:200px;margin:var(--e4) 0 var(--e3)}
+.btn.sel{background:var(--s3)}
+.epr-q .btn.sel::after{content:"";width:16px;height:4px;border-radius:2px;background:var(--amber)}
+.epr-p{position:fixed;left:0;right:0;bottom:0;z-index:22;display:flex;gap:8px;align-items:center;padding:10px calc(var(--marge) + var(--sar)) calc(10px + var(--sab)) calc(var(--marge) + var(--sal));background:var(--bg);border-top:1px solid var(--l1)}
+.epr-p .btn{flex:1;min-width:0;padding:0 10px}
+.epr-p .rond:disabled{opacity:.35}
+/* une question = un nœud du fil : plein quand c'est fait, une barre dessous quand c'est à revoir */
+.qg{display:flex;flex-wrap:wrap;gap:6px 4px}
+.qn{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--l3);background:var(--bg);color:var(--tx2);font-weight:600;font-size:var(--t1);font-variant-numeric:tabular-nums;cursor:pointer}
+.qn.plein{background:var(--tc);border-color:var(--tc);color:var(--bg)}
+:root[data-theme=light] .qn.plein{background:color-mix(in srgb,var(--tc) 80%,#000);border-color:transparent}
+.qn[aria-current]{outline:3px solid var(--tx);outline-offset:2px}
+.qn.mk::after{content:"";position:absolute;left:5px;right:5px;bottom:-7px;height:4px;border-radius:2px;background:var(--amber)}
+.qgr .qg{gap:14px 4px}.qgr .qn{width:44px;height:44px;font-size:var(--t3)}
+.qgr h3{margin:var(--e5) 0 var(--e3);font-size:var(--t3)}
+.qleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mut);font-size:var(--t2)}
+.qleg .qn{width:20px;height:20px}.qleg .qn:not(:first-child){margin-left:10px}
+.epr-n{display:flex;flex-wrap:wrap;gap:10px 20px;padding:6px 4px var(--e4)}
+/* correction : sa copie à côté du corrigé, puis les éléments à cocher */
+.copie{display:grid;gap:var(--e5);margin-top:var(--e4)}
+@media (max-width:759px){.epr-n{display:none}}
+@media (min-width:760px){.timer .tel{display:none}}
+.copie h3{margin:0 0 var(--e2);font-size:var(--t4)}
+.copie>*{min-width:0}
+.copie .mine{margin:0;max-height:none}
+.cop-c{--sol:var(--s1);border-radius:var(--r);background:var(--s1);padding:18px}
+.cop-b .chki{align-items:center;min-height:52px}
+.cop-b .chki .rt{flex:1;min-width:0}
+.cop-b .chki.on .rt{color:var(--tx)}
+.cop-s{margin:var(--e3) 0 var(--e4);font-size:var(--t4);text-align:right}
+.enonce>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--tx2)}
+.perdus,.lents{list-style:none;margin:0;padding:0}
+.perdus>li,.lents>li{padding:var(--e3) 0;border-bottom:1px solid var(--l1)}
+.perdus>li>div{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.perdus>li a{min-height:44px;display:flex;align-items:center;font-weight:600}
+.perdus .nb,.lents .nb{white-space:nowrap}
+.perdus ul{margin:0 0 var(--e1);padding-left:20px;color:var(--tx2)}
+.perdus ul li{margin:4px 0}
+.lents>li{display:grid;grid-template-columns:1fr auto;gap:2px 14px}
+.lents small{color:var(--mut)}
+@media (min-width:760px){
+  .copie{grid-template-columns:1fr 1fr;grid-template-areas:"t t" "r c" "b c";grid-template-rows:auto auto 1fr;gap:var(--e5) var(--e6)}
+  .cop-t{grid-area:t}.cop-r{grid-area:r}.cop-c{grid-area:c;align-self:start}.cop-b{grid-area:b}
+}
+@media (min-width:1000px){
+  body.exam{overflow:hidden}
+  body.exam #view{max-width:none;padding:0}
+  .epr{display:grid;height:100dvh;grid-template:auto auto minmax(0,1fr) auto/minmax(0,11fr) minmax(0,12fr);grid-template-areas:"t t" "n n" "d q" "d p"}
+  .epr-t{grid-area:t;position:static;gap:16px;padding-left:28px;padding-right:28px}
+  .epr-t h1{position:static;width:auto;height:auto;clip-path:none;flex:1;margin:0;font-size:var(--t3);color:var(--mut);white-space:nowrap;text-overflow:ellipsis}
+  .epr-t .clock{flex:none;font-size:var(--t6)}
+  .epr .epr-n{display:flex;grid-area:n;padding:6px 32px 18px;border-bottom:1px solid var(--l1)}
+  .epr-s{display:none}
+  .epr[data-vue] .epr-d,.epr[data-vue] .epr-q{display:block}
+  .epr .epr-d{grid-area:d;display:flex;flex-direction:column;min-height:0;padding:20px 0 0 28px;border-right:1px solid var(--l1)}
+  .epr-d>.seg{align-self:start;margin-right:20px;max-width:calc(100% - 20px)}
+  .edc{flex:1;min-height:0;overflow:auto;padding:0 28px 28px 0}
+  .epr .epr-q{grid-area:q;min-height:0;overflow:auto;padding:20px 36px 28px}
+  .epr-q article{max-width:720px}
+  .epr-q .ans{min-height:34vh}
+  .epr-p{grid-area:p;position:static;padding:12px 36px;justify-content:flex-end}
+  .epr-p .btn{flex:none;padding:0 20px}
+}
 .note{display:flex;align-items:baseline;gap:8px;font-weight:600;letter-spacing:-.04em}
 .note b{font-size:clamp(5rem,24vw,9rem);line-height:.9;font-variant-numeric:tabular-nums}
 .note span{font-size:var(--t6);color:var(--mut);letter-spacing:-.02em}
@@ -1175,7 +1258,7 @@ window.R=String.raw;
 </script>
 <script>
 /* Généré par scripts/sync-version.js — ne pas modifier à la main */
-window.APP_VERSION = '3.1.0';
+window.APP_VERSION = '3.2.0';
 
 </script>
 <script>
@@ -10166,6 +10249,186 @@ c) Ajouter un **point d’accès** plus proche (ou une antenne externe sur le bo
 
 </script>
 <script>
+/* ===================== BARÈME DES SUJETS BLANCS =====================
+   Une ligne par question : numéro | points élément attendu | points élément attendu…
+   Le total de chaque ligne est celui de la question (vérifié par tests/baremes.test.js).
+   Ce barème est celui de l'appli : il aide à se corriger, ce n'est pas un barème officiel. */
+(function () {
+var B = {
+1: `
+1 | 1 include, d’« Acquitter une alerte » vers « S’authentifier » | 1 extend, d’« Exporter en PDF » vers « Consulter l’historique »
+2 | 0,5 Un héritage entre l’Administrateur et le Technicien | 0,5 Le triangle vide est du côté du Technicien
+3 | 1 Un loop sur les chambres 1 à 6 | 1 Un alt : réponse reçue, sinon pas de réponse en 200 ms | 1 Un opt « hors seuils », placé dans la branche où le boîtier a répondu | 1 Les messages : lecture des registres, envoi de la mesure, création des alertes
+4 | 1 Les cardinalités : 1 à 1, 1 à 1..6, 1 à 0..* | 1 Les protocoles : HTTPS, Modbus RTU sur RS485, HTTPS
+5 | 0,5 30 hôtes pour le VLAN 30 et 14 pour le VLAN 40 | 0,5 Il en faut 10 : c’est suffisant
+6 | 0,5 Réseau 172.16.40.0 | 0,5 Masque 255.255.255.240 | 0,5 Broadcast 172.16.40.15 | 0,5 Plage de .1 à .14, donc la passerelle .14 est correcte
+7 | 1,5 Les quatre VLAN, connectés, avec le bon masque et la bonne sous-interface | 0,5 203.0.113.0/30, connecté sur eth0 | 1 La route par défaut, vers 203.0.113.1
+8 | 1 La sécurité : un objet compromis n’atteint pas les postes | 1 Un second argument : broadcast séparé, ou flux maîtrisés
+9 | 0,5 La politique FORWARD à DROP | 0,5 Les réponses autorisées : ESTABLISHED,RELATED | 1 La passerelle seule vers le serveur, TCP 443 | 1 Le VLAN 20 vers le serveur, TCP 443 | 1 La chaîne FORWARD, parce que les paquets traversent FW
+10 | 1 Le Discover est un broadcast, il ne traverse pas le routeur | 1 Un relais DHCP vers 172.16.30.5 | 1 L’étendue, de .21 à .253 | 1 Le masque, la passerelle .254 et le DNS
+11 | 1,5 TLS 1.3 : supported_versions dans le Server Hello, ou la suite 0x1302 | 1,5 PSK acceptée : pre_shared_key dans le Server Hello | 1 L’intérêt : une reconnexion plus rapide
+12 | 0,5 Esclave 03 | 0,5 Fonction 04 | 0,5 Départ 00 00 | 0,5 Deux registres : 00 02
+13 | 1 0xFFE2 est reconnu comme négatif, soit −30 | 1 −3,0 °C | 1 La porte est ouverte | 1 Une alerte : température trop basse
+14 | 1 11 bits par caractère en 8E1 | 1 88 bits, soit environ 4,58 ms
+15 | 1 Les quatre attributs, privés et bien typés | 1 Le constructeur | 1 Le mutateur, qui divise par 10 en gardant le signe | 1 horsSeuils, qui compare aux deux seuils
+16 | 1 Les deux octets assemblés, poids fort d’abord | 1 La conversion signée | 0,5 La division par 10 | 1,5 Trois tests justes, dont −3,0 et +5,2
+17 | 0,5 Aux deux extrémités du bus | 0,5 Pour éviter les réflexions du signal
+18 | 1 idAlerte, clé primaire auto-incrémentée | 1 Les autres colonnes bien typées, avec fin qui accepte NULL | 1 La clé étrangère vers Chambre
+19 | 0,5 INSERT INTO Mesure, avec la liste des colonnes | 0,5 Les valeurs, dans le même ordre
+20 | 1 Le nom, la température et l’horodatage | 1 La jointure entre Mesure et Chambre | 2 La dernière mesure de chaque chambre : MAX(horodatage) pour cette chambre
+21 | 0,5 POST et le bon chemin | 0,5 L’en-tête Host | 0,5 La clé, dans X-API-Key | 0,5 Content-Type: application/json | 0,5 Le corps JSON juste | 0,5 Le code 201
+22 | 0,4 a) 403 | 0,4 b) 401 | 0,4 c) 409 | 0,4 d) 404 | 0,4 e) 200
+23 | 0,5 Une première obligation | 0,5 Une deuxième obligation | 0,5 Une troisième obligation | 0,5 Une mesure technique
+24 | 0,5 La formule, avec l’étendue de 100 °C | 0,5 12,64 mA
+25 | 1 3,16 V | 1 N vaut environ 647
+26 | 1 4 V pour 100 °C, soit 40 mV par °C | 1,5 Un pas vaut environ 0,12 °C | 0,5 L’exigence est respectée | 1 Une autre source d’erreur
+27 | 1,5 Les pertes : environ 70,25 dB | 1,5 La puissance reçue : environ −70,3 dBm | 1 C’est insuffisant pour −67 dBm`,
+2: `
+1 | 2 Le siège : 192.168.64.0/23, masque, plage et broadcast | 2 Le Nord : 192.168.66.0/25, masque, plage et broadcast | 2 Le Sud : 192.168.66.128/26, masque, plage et broadcast
+2 | 1 Le LAN du siège, connecté | 1 Les deux tunnels, 10.255.0.0/30 et 10.255.0.4/30 | 0,5 Le réseau 81.12.4.0/29, sur wan0 | 1 La route vers le Nord, par 10.255.0.2 | 1 La route vers le Sud, par 10.255.0.6 | 0,5 La route par défaut, par 81.12.4.1
+3 | 1 Les certificats, parce qu’on peut les révoquer un par un | 1 Le VPN ne suffit pas : il faut filtrer les flux
+4 | 1 Un SSID public dans un VLAN dédié | 1 Un portail captif et l’isolation des clients | 1 Les règles : Internet et DNS autorisés, réseaux privés bloqués
+5 | 0,5 La 5 GHz a plus de canaux et de débit | 0,5 Le band steering y oriente les appareils récents
+6 | 1,5 /23, parce que 301 adresses demandent 9 bits | 0,5 Un bail court, d’environ 2 h | 1 La raison : libérer vite les adresses des visiteurs partis
+7 | 0,5 Un enregistrement A pour web01 | 0,5 Un CNAME pour catalogue
+8 | 1 6 adresses | 0,5 PAT pour les postes | 0,5 NAT statique, ou redirection du port 443, pour web01
+9 | 1 La norme ISO 15693 porte à environ 1 m, le NFC à 10 cm | 1 L’anticollision : les étiquettes sont lues une par une
+10 | 1 64 bits, donc 16 caractères hexadécimaux | 1 La jointure entre Document et Site | 1 Le titre et le nom du site, filtrés sur l’UID
+11 | 0,5 200 bits, soit environ 20,8 ms | 0,5 48 messages par seconde
+12 | 0,5 E0 : 1110 0000, soit 224 | 0,5 04 : 0000 0100, soit 4
+13 | 1 Le risque : désactiver l’antivol et sortir avec le document | 1 Une parade : écriture protégée, ou contrôle du prêt en base
+14 | 1 include vers « Identifier l’adhérent » | 1 extend pour le ticket | 1 Le Bibliothécaire hérite de l’Adhérent et prolonge un prêt
+15 | 0,5 L’identification, POST /auth | 1,5 Un alt : adhésion expirée, ou valide | 1 Un loop sur les documents, dans la branche « valide » | 1 Un opt pour le code 409
+16 | 1 Un adhérent, zéro ou plusieurs emprunts | 1 Un document, zéro ou plusieurs emprunts
+17 | 1 Les colonnes demandées | 1 Les deux jointures | 1,5 Non rendu (IS NULL) et date prévue dépassée | 0,5 Le tri, du plus ancien au plus récent
+18 | 0,5 INSERT INTO Emprunt, avec la liste des colonnes | 0,5 Les valeurs justes, sans date de retour
+19 | 1 UPDATE Emprunt, avec la date de retour | 0,5 Le filtre : ce document, pas encore rendu | 0,5 La raison : l’emprunt existe déjà
+20 | 1 Les jointures jusqu’à Site | 1 Le filtre sur 2026 | 1,5 COUNT et GROUP BY par site | 0,5 Le tri décroissant
+21 | 1 Une durée de conservation limitée | 1 L’anonymisation, ou un accès restreint | 1 Une requête de purge cohérente
+22 | 1 L’URL, avec titre, type et page | 1 Les caractères spéciaux encodés en %XX
+23 | 0,4 a) 201 | 0,4 b) 409 | 0,4 c) 403 | 0,4 d) 400 | 0,4 e) 401
+24 | 1 4 h, donc jusqu’à 12:00 UTC | 0,5 13:00 à Paris | 1,5 Un token volé resterait utilisable toute l’année
+25 | 1 La requête GET, avec enCours=true | 1 L’en-tête Authorization: Bearer | 1 Le cas 401 | 1 Le compte des dates passées, comparées à aujourd’hui
+26 | 1 960 Mbit | 1 48 s
+27 | 0,5 20 dBm | 0,5 17 dBm une fois divisée par 2
+28 | 1,5 Les pertes : 23,2 dB | 1 La puissance reçue : −20,2 dBm | 0,5 La marge : 7,8 dB | 1 Le coupleur : 10 log(32), environ 15 dB, plus les pertes d’insertion`,
+3: `
+1 | 1 Les nœuds et leurs artefacts | 1 Les protocoles : Modbus TCP, Modbus RTU sur RS485, MySQL | 1 Les cardinalités
+2 | 1 Un loop sur les trois automates | 1 La lecture du mot d’état et la réponse | 1 Un opt « défaut », qui enregistre l’alarme | 1 Un second opt à l’intérieur, pour la surintensité
+3 | 1 La classe Actionneur, avec repere et arreter() | 0,5 L’attribut propre à Vanne et à Pompe | 0,5 L’héritage, triangle du côté d’Actionneur
+4 | 0,5 Le débitmètre satisfait l’exigence | 0,5 Un test chiffré, à ±5 mL
+5 | 0,5 62 hôtes, plage .1 à .62, broadcast .63 | 0,5 Les adresses sont dans la plage
+6 | 0,5 a) autorisé | 0,5 b) autorisé | 0,5 c) refusé | 0,5 d) refusé | 1 Le flux a est dangereux : il faut une ACL
+7 | 1,5 Le SCADA seul vers l’historisation, TCP 3306 | 1 Tout autre flux depuis l’OT refusé | 1,5 Le réseau IT vers l’historisation, TCP 443 | 1 Les access-group, sur les bonnes interfaces
+8 | 1 Un poste bureautique a écrit le coil à 0 | 1 La remplisseuse s’est arrêtée, l’automate a accepté | 1 Modbus n’a ni authentification ni chiffrement | 1 Une première mesure | 1 Une deuxième mesure
+9 | 1 Le trunk, limité aux VLAN 20 et 30 | 1 Le port d’accès, dans le VLAN 20
+10 | 1 Le NAT bloque l’entrant non sollicité, sauf redirection de port | 1 Mais une machine interne peut attaquer : il faut segmenter et filtrer
+11 | 1 10.20.0.0/26, connecté | 1 10.20.0.64/26, connecté | 1 10.99.0.0/30, connecté | 1 La route par défaut, vers 10.99.0.1
+12 | 1 Trois copies, dont une hors site | 0,5 Un test de restauration | 0,5 La copie hors ligne résiste à un rançongiciel
+13 | 1 Transaction 00 07 et protocole 00 00 | 1 Longueur 00 06 et unité 01 | 1 Fonction 04, départ 00 00, trois registres 00 03, sans CRC
+14 | 1 05 06 00 00 : esclave, fonction et registre | 1 05 DC, soit 1500
+15 | 1 La durée d’un caractère : environ 0,573 ms | 1 Les silences et le temps de réponse comptés | 1 Environ 16,2 ms par variateur | 1 Environ 130 ms pour les huit
+16 | 0,5 Adresse 6 : interrupteurs 2 et 3 | 0,5 Adresse 22 : interrupteurs 2, 3 et 5
+17 | 1 0x19 écrit en binaire : 0001 1001 | 1 Prête, mais arrêtée | 1 Surchauffe et surintensité | 0,5 Code de défaut 42 | 0,5 En C++, le code extrait par décalage | 1 En C++, les défauts testés avec un masque
+18 | 1 L’héritage et le constructeur, qui appelle celui d’Actionneur | 0,5 ouverture est privé | 1,5 Le mutateur borne entre 0 et 100 | 1 arreter() redéfinie, qui ferme la vanne
+19 | 1 100 000 bouteilles | 1 L’expression : poids fort décalé de 16 bits, plus le poids faible
+20 | 1 numLot, clé primaire en VARCHAR(12) | 1 Les autres colonnes bien typées, avec une décimale pour le volume | 1 La clé étrangère vers Ligne
+21 | 1 Le filtre sur décembre 2026 | 1 SUM et AVG | 1 Le regroupement par jour | 1 HAVING pour plus de 50 000
+22 | 1 0,3 % et 1,0 % | 1 La boucle, avec le calcul du taux | 1 Le test à 0,5 et l’affichage
+23 | 0,5 POST, GET, PATCH, DELETE | 0,5 201, 200, 200, 204
+24 | 0,5 120 impulsions | 0,5 Environ 1,67 L/s, soit 100 L/min
+25 | 1,5 La fréquence de coupure : environ 1592 Hz | 1,5 Environ −30 dB à 50 kHz | 1 Le signal utile n’est pas affecté
+26 | 1 7 bar | 1 8 mA
+27 | 1 Tension moyenne : 9,6 V | 1 Tension efficace : environ 15,2 V`,
+4: `
+1 | 1 include vers « Vérifier le forfait » | 1 extend pour « Recharger en ligne » | 1 Le Moniteur hérite du Skieur, et le Perchman force l’ouverture
+2 | 1 Un loop tant que le portique est en service | 1 La demande au contrôleur, puis la base | 2 Un alt à trois cas : valide, expiré, inconnu
+3 | 1 Les cardinalités : 1..12 à 1, puis 1 à 1 | 1 LoRa 868 MHz, puis IP avec UDP 1700
+4 | 1 La classe Forfait, avec ses attributs et estValide | 1 Les deux héritages | 1 dateFin et photo dans ForfaitSaison | 1 estValide est redéfinie dans chaque classe fille
+5 | 0,5 2001:db8:c12::a | 0,5 Un enregistrement AAAA
+6 | 0,5 53 adresses, donc 6 bits | 0,5 10.1.20.0/26
+7 | 2 Les quatre VLAN, connectés, avec le bon masque | 1 185.20.3.0/29, connecté | 1 La route par défaut, vers 185.20.3.1
+8 | 1 Le Wi-Fi public isolé, limité à Internet | 1 Un autre argument : flux limités, ou broadcast réduit
+9 | 0,5 La politique INPUT à DROP | 0,5 Les réponses autorisées : ESTABLISHED,RELATED | 1 TCP 443, depuis partout | 1 UDP 1700, depuis 10.1.40.9 seulement | 1 TCP 22, depuis 10.1.10.0/24 seulement
+10 | 1 TLS 1.3 prouvé par le Server Hello | 1 La reprise de session prouvée par pre_shared_key | 1,5 early_data, ou 0-RTT : des données dès le premier message | 1,5 Le risque de rejeu, donc jamais pour un achat
+11 | 1 La clé API identifie un équipement, sans utilisateur, en lecture seule | 1 Le token identifie un utilisateur, avec une durée limitée
+12 | 0,5 Le PAT | 0,5 Un port différent par connexion, gardé dans une table
+13 | 2 Les pertes : environ 109,3 dB | 1 La puissance reçue : environ −87,3 dBm | 1 La marge : environ 42,7 dB | 1 La conclusion : liaison confortable
+14 | 1 10 Hz, soit 24 km/h | 1 30 Hz
+15 | 0,5 Vent : 24,0 km/h | 1 Température : −10,0 °C, valeur signée | 0,5 Batterie : 90 % | 1 En Python, les bons octets lus | 1 En Python, la température lue en signé et les divisions par 10
+16 | 1 Le quantum : environ 0,806 mV | 0,5 180° | 0,5 Environ 0,088° par pas
+17 | 0,5 10⁻¹³ mW | 0,5 10⁻¹⁶ W
+18 | 1 RS485, justifié par la distance, le multipoint ou les parasites | 1 Paire torsadée en bus, 120 Ω aux deux extrémités
+19 | 1 idPassage, clé primaire auto-incrémentée | 1 Les autres colonnes bien typées | 1 Les deux clés étrangères
+20 | 1 Les deux jointures | 1 Le filtre sur le 9 décembre 2026 | 1,5 COUNT et GROUP BY par remontée | 0,5 Le tri décroissant
+21 | 1 L’UID et le type | 1,5 LEFT JOIN, ou NOT IN | 1,5 Le test qui garde seulement les forfaits sans passage
+22 | 1 UPDATE Remontee SET etat | 0,5 Le filtre sur la remontée 4 | 0,5 La raison : la ligne existe déjà
+23 | 1 Le serveur envoie l’information dès qu’elle change, avec moins de requêtes | 1 Le code 101
+24 | 0,4 a) 201 | 0,3 b) 400 | 0,3 c) 401
+25 | 0,5 Liste vide : INCONNU | 0,5 La moyenne | 1 FERMER : moyenne au-dessus de 72, ou rafale au-dessus de 90 | 1 SURVEILLER, puis OUVERT, dans le bon ordre | 2 Quatre tests justes, dont un cas limite
+26 | 1 0x03 | 0,5 La maintenance mise à 1 avec un OU | 0,5 La marche effacée avec un ET et un NON`,
+5: `
+1 | 1 include vers « S’identifier » | 1 Les deux façons de s’identifier, par héritage | 1 extend pour le paiement par CB, et l’opérateur qui supervise
+2 | 1 StartTransaction et sa réponse | 1 Un loop pendant la charge, toutes les 60 s | 1 Un opt dans la boucle, sous 1 kW | 1 StopTransaction, après la boucle
+3 | 0,5 1 serveur, 1 à 40 routeurs | 0,5 1 routeur, 1 à 8 bornes
+4 | 1 4096 sous-réseaux | 0,5 14 hôtes | 0,5 Il en faut 10 : ça tient
+5 | 1 Réseau 10.41.0.192/28 | 1 Plage de .193 à .206, broadcast .207 | 1 Routeur .193 et compteur .194
+6 | 1 Le LAN et le lien Internet, connectés | 1 10.41.0.0/16 par tun0 | 1 La route par défaut, vers 203.0.113.1 | 1 La raison : une route résumée contient tous les /28
+7 | 1 Derrière le CGNAT, les stations sont injoignables sans tunnel | 1 Le trafic est chiffré et authentifié
+8 | 0,5 La politique INPUT à DROP | 0,5 Les réponses autorisées : ESTABLISHED,RELATED | 1,5 TCP 443, depuis 10.41.0.0/16 seulement | 1,5 TCP 22, depuis 10.40.10.50 seulement
+9 | 1,5 La borne présente aussi un certificat, vérifié par le serveur | 1,5 Une identité par borne, sans secret partagé | 1 Révoquer son certificat
+10 | 0,5 2 : un appel, et « 77 » : son identifiant | 0,5 Une réponse de type 3, avec le même identifiant
+11 | 1 15,25 kWh | 1 2,5 h, soit 6,1 kW en moyenne | 1 Environ 5,95 €
+12 | 1 Le serveur peut envoyer des ordres à tout moment | 1 Le code 101
+13 | 1 Le message décodé en JSON | 1 Le test : appel et BootNotification | 1 La réponse de type 3, avec le même identifiant | 1 Accepted, l’heure UTC, 300, et None sinon
+14 | 1 La liste des bornes libres, en GET | 1 Le démarrage, en POST | 0,5 L’historique, en GET | 0,5 403 pour un badge bloqué
+15 | 1 01 04 00 00 00 04 | 1 80 bits, soit environ 8,3 ms
+16 | 1,5 125 400 Wh, sur deux registres | 1 6800 W | 1 230,0 V | 0,5 C’est cohérent avec meterStart
+17 | 1 idSession, clé primaire auto-incrémentée | 1 Les autres colonnes, avec fin et energieWh qui acceptent NULL | 1 Les deux clés étrangères
+18 | 1,5 INSERT au démarrage, sans date de fin | 1,5 UPDATE à l’arrêt : fin et énergie de la session 3011
+19 | 1 Les colonnes demandées | 1 Les jointures jusqu’à Station | 1 fin IS NULL
+20 | 1 Les jointures et le filtre sur décembre | 1 SUM, converti en kWh | 1 GROUP BY par station et tri décroissant | 1 HAVING pour plus de 500 kWh
+21 | 0,5 Le badge est lié à une personne, et montre ses déplacements | 0,5 Une première mesure | 0,5 Une deuxième mesure | 0,5 Une troisième mesure
+22 | 1 7 360 W | 1 Environ 22 kW
+23 | 1 Environ 2 h à 22 kW | 1 Environ 6 h à 7,4 kW
+24 | 1 Environ 3,2 × 10⁻¹¹ mW | 2 −100 dBm | 1 Multipliée par environ 3,2
+25 | 0,5 12,48 € | 0,5 Environ 25,6 kWh`,
+6: `
+1 | 1 include vers « S’authentifier » | 1 extend pour l’export du graphique | 1 Le Vétérinaire hérite du Soigneur et modifie les seuils
+2 | 1 Un loop toutes les 60 s : lecture, puis publication | 1 Un opt pour l’alerte de pH
+3 | 1 Les attributs privés | 1 Le constructeur | 1 Le bit 0 pour la température | 1 Le bit 1 pour le pH, ajouté au même masque
+4 | 0,5 62 hôtes | 0,5 29 adresses utilisées, 33 libres
+5 | 1 1022 adresses | 0,5 Un bail court, justifié | 0,5 La plage, de 10.40.0.1 à 10.40.3.253
+6 | 1 IOT vers le serveur, TCP 8883 | 1 BUREAUX vers le serveur, TCP 443 | 1 Les visiteurs bloqués vers les réseaux privés | 1 Les visiteurs autorisés vers Internet, avec le DNS | 1 Le reste est bloqué, et les règles sont dans le bon ordre
+7 | 1 Un SSID dédié, en 2,4 GHz, dans le VLAN 20 | 1 Une phrase de passe longue | 1 Une autre protection : VLAN isolé, ou clients isolés
+8 | 1 Un enregistrement A vers 192.168.30.4 | 1 Le nom dans le certificat, signé par la CA interne | 1 Le certificat de la CA, et une heure juste
+9 | 1 Les identifiants passent en clair | 1 Un mot de passe faible et commun, ou de fausses mesures possibles | 1 MQTT sur TLS, port 8883 | 1 Un identifiant par boîtier, limité à son topic | 1 Le port 1883 fermé, et le mot de passe changé
+10 | 1 La formule, avec l’étendue de 14 | 1 13,28 mA
+11 | 1 Environ 1,992 V | 1 N vaut environ 2472 | 1 3,0 V à 20 mA : compatible avec 3,3 V
+12 | 0,5 Écriture : 0xC2 | 0,5 Lecture : 0xC3
+13 | 1,5 03 06 00 04 00 78 | 0,5 La réponse est l’écho de la requête
+14 | 1 24,5625 °C | 1 −10,125 °C, valeur signée | 1 Résolution : 0,0625 °C | 1 La première valeur est dans la plage
+15 | 1 Léger : connexion gardée et petits en-têtes | 1 Publication et abonnement : un envoi, plusieurs abonnés
+16 | 1 La moyenne, arrondie à 2 décimales | 1 La jointure et le filtre sur le 8 décembre | 1 GROUP BY par bassin
+17 | 1 Les colonnes et la jointure | 1 Le filtre sur aujourd’hui | 1 Les quatre comparaisons aux seuils | 1 Les parenthèses autour des OR
+18 | 1 INSERT INTO Intervention, avec la liste des colonnes | 1 Les valeurs justes, date comprise
+19 | 1 Le numéro de bassin tiré du topic | 1 Le JSON décodé | 1 Les deux comparaisons aux seuils | 1 La liste des alertes renvoyée
+20 | 1 PATCH et le bon chemin | 1 Le token et le corps JSON | 0,5 403 pour le soigneur | 0,5 404 pour le bassin 99
+21 | 0,5 09:00 | 0,5 1 796 806 800
+22 | 0,5 41,8 × 10⁶ J | 0,5 Environ 11,6 kWh | 1 Environ 3,9 h
+23 | 1 20 L/min | 1 500 min, soit environ 8 h 20
+24 | 1 Environ 159 Hz | 1,5 Environ −0,4 dB à 50 Hz | 1,5 Le filtre est inadapté, avec une meilleure solution
+25 | 1 18 dB de marge | 1 −86 dBm | 1 4 dB : ça tient, mais c’est fragile | 1 Une solution : point d’accès plus proche, antenne, ou filaire`
+};
+var R = {};
+Object.keys(B).forEach(function (id) {
+  R[id] = B[id].trim().split('\n').map(function (l) { return l.split(' | ').slice(1).map(function (x) { var m = /^(\d+(?:,\d+)?) (.+)$/.exec(x); return [+m[1].replace(',', '.'), m[2]]; }); });
+});
+if (typeof module === 'object' && module.exports) module.exports = R; else window.REV.baremes = R;
+})();
+
+</script>
+<script>
 /* ===================== QUIZ ÉCLAIR : [thème, question, options, index bonne réponse, explication] ===================== */
 REV.quiz.push(
 /* UML */
@@ -16012,8 +16275,16 @@ function actes(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INP
   else if(act==='preset'){pomoReset();}
   else if(act==='estart'){var eid=+b.getAttribute('data-id');S.examCur={id:eid,dur:+$('#edur').value,start:Date.now(),phase:'run',ans:{},grade:{}};save();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e2){}route();}
   else if(act==='efs'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){});}catch(e3){}}
-  else if(act==='efinish'){var vd=blancOf(S.examCur.id).qs.length-examFaits();demande('Terminer l’épreuve ?',(vd?'Il reste '+pl(vd,'question')+' sans réponse. ':'')+'Tu passeras à la correction, sans pouvoir revenir à ta copie.','Terminer').then(function(o){if(o&&S.examCur&&S.examCur.phase==='run'){S.examCur.phase='grade';S.examCur.endAt=Date.now();save();exitFS();route();}});}
-  else if(act==='egrade'){var E=S.examCur,gi=+b.getAttribute('data-i');E.grade[gi]=+b.getAttribute('data-v');save();$$('[data-act=egrade][data-i="'+gi+'"]',V).forEach(function(x){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});var nG=Object.keys(E.grade).length,tot=blancOf(E.id).qs.length;$('#egcount').innerHTML='<b>'+nG+'</b> sur '+tot+' corrigées';$('#eres').disabled=nG<tot;var nxt=$('[data-eg="'+(gi+1)+'"]');if(nxt&&E.grade[gi+1]===undefined)nxt.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}
+  else if(act==='efinish'){examFin();}
+  else if(act==='equit'){demande('Mettre l’épreuve de côté ?','Ta copie est enregistrée, et tu la retrouves sur l’accueil. Le chrono, lui, continue.','Mettre de côté').then(function(o){if(o){save();exitFS();location.hash='#blancs';}});}
+  else if(act==='eq'){examVa(+b.getAttribute('data-i'));}
+  else if(act==='eliste'){examListe();}
+  else if(act==='emark'){var Em=S.examCur,mi=Em.cur||0;Em.mk=Em.mk||{};if(Em.mk[mi])delete Em.mk[mi];else Em.mk[mi]=1;save();b.classList.toggle('sel',!!Em.mk[mi]);b.setAttribute('aria-pressed',!!Em.mk[mi]);examNav();}
+  else if(act==='edoc'){examDoc(b.getAttribute('data-d'),b.hasAttribute('data-saut'));}
+  else if(act==='evue'){examVue(b.getAttribute('data-v'));}
+  else if(act==='etout'){var Et=S.examCur,ti=Et.cur||0;Et.el=Et.el||{};Et.el[ti]=bareme(blancOf(Et.id),ti).map(function(){return 1;});Et.grade[ti]=1;save();examSuite();}
+  else if(act==='egrade'){var Eg=S.examCur;examNote(Eg.cur||0);save();examSuite();}
+  else if(act==='evides'){var Ez=S.examCur,bz=blancOf(Ez.id);demande('Compter 0 aux questions vides ?','Seulement si tu n’y as pas répondu sur papier. Tu pourras encore changer chaque question.','Compter 0').then(function(o){if(!o)return;bz.qs.forEach(function(e,i){if(Ez.grade[i]===undefined&&!(Ez.ans[i]||'').trim()){Ez.grade[i]=0;Ez.el=Ez.el||{};Ez.el[i]=[];}});save();examSuite();});}
   else if(act==='eresult'){examResult();}
   else if(act==='eagain'){S.examCur=null;save();route();}
   else if(act==='updcheck'){checkUpdatesNow();}
@@ -16065,11 +16336,12 @@ V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('dat
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
   else if(act==='chki'){var Xk=grCtx(b.getAttribute('data-k'));Xk.st.chk=Xk.st.chk||{};if(b.checked)Xk.st.chk[b.getAttribute('data-i')]=1;else delete Xk.st.chk[b.getAttribute('data-i')];save();b.closest('.chki').classList.toggle('on',b.checked);var nk=$('#chkn');if(nk)nk.textContent=Object.keys(Xk.st.chk).length+'/'+Xk.checklist.length;}
+  else if(act==='eel'){var Ee=S.examCur,ie=Ee.cur||0;var le=examEl(blancOf(Ee.id),Ee,ie);Ee.el=Ee.el||{};Ee.el[ie]=le;le[+b.getAttribute('data-k')]=b.checked?1:0;b.closest('.chki').classList.toggle('on',b.checked);examNote(ie);save();examNav();examTotal(ie);}
   else if(act==='chsnd'){S.oral.snd=b.checked;save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(act==='cnf'){S.cible.nf=b.checked;cq=[];save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(b.id==='goalSel'){S.g.goal=+b.value;save();if(curRoute()==='settings')toast('Objectif enregistré');else route();}});
 var nT=null;V.addEventListener('input',function(ev){var b=ev.target,a=b.getAttribute('data-act');
-  if(a==='eans'&&S.examCur){S.examCur.ans[b.getAttribute('data-i')]=b.value;clearTimeout(nT);nT=setTimeout(save,400);}
+  if(a==='eans'&&S.examCur){var av=!!(S.examCur.ans[b.getAttribute('data-i')]||'').trim();S.examCur.ans[b.getAttribute('data-i')]=b.value;if(av!==!!b.value.trim())examNav();clearTimeout(nT);nT=setTimeout(save,400);}
   else if(a==='note'){var tid=b.getAttribute('data-t');S.notes[tid]=b.value;var ns=$('#nsaved');if(ns)ns.textContent='…';clearTimeout(nT);nT=setTimeout(function(){save();if($('#nsaved'))$('#nsaved').textContent='Enregistré';var pv=$('#nprev');if(pv)pv.innerHTML=md(b.value);checkBadges();},500);}});
 /* ================= GAMIFICATION : XP, niveaux, série, objectif, badges ================= */
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -16207,50 +16479,107 @@ function vPomo(){var td=S.pomo.today[dayKey()]||0;
     nombres([[td,'terminé'+(td>1?'s':'')+' aujourd’hui'],[S.g.pomoDone,'au total']])+'</div>','Pomodoro');paintPomo();}
 
 function examFaits(){var E=S.examCur;return E?Object.keys(E.ans).filter(function(k){return (E.ans[k]||'').trim();}).length:0;}
-function exTete(e,i){return '<h2 class="et">'+esc(e.title)+'</h2><div class="eh"><span>Question '+(i+1)+'</span><span>'+pl(e.pts,'point')+'</span>'+lvlChip(e.lvl)+'</div>';}
 /* ================= MODE EXAMEN ================= */
-function examQ(b,i){return b.qs[i];}
 function enterExam(on){document.body.classList.toggle('exam',!!on);paintPomo();}
 function vExam(id){var b=blancOf(id);if(!b)return vBlancs();var E=S.examCur&&S.examCur.id===id?S.examCur:null;
   var pts=b.qs.reduce(function(s,e){return s+e.pts},0),col='--tc:'+cable(b.color),fr=function(x){return x.toFixed(1).replace('.',',');};
   if(!E){enterExam(false);var hist=S.exams.filter(function(x){return x.id===id});
-    var h='<div class="etroit" style="'+col+'">'+tete(esc(b.title),b.qs.length+' questions, '+pts+' points, en conditions réelles : chrono, plein écran, ni indice ni correction.');
-    h+='<ol class="fil"><li style="--nx:var(--tc)">'+noeud()+'<b>Tu réponds</b><small>Ta copie est enregistrée au fur et à mesure. Si tu fermes l’appli, tu la retrouves.</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Le temps s’arrête</b><small>À la fin du chrono, ou quand tu choisis « Terminer ».</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Tu corriges ta copie</b><small>Question par question, avec le corrigé : réussie, partielle ou ratée.</small></li><li>'+noeud()+'<b>Tu as ta note sur 20</b><small>Et un bilan par thème. Les questions ratées vont dans « Mes erreurs ».</small></li></ol>';
+    var h='<div class="etroit" style="'+col+'">'+tete(esc(b.title),b.qs.length+' questions, '+pts+' points, en conditions réelles : chrono, plein écran, dossier à côté, ni indice ni correction.');
+    h+='<ol class="fil"><li style="--nx:var(--tc)">'+noeud()+'<b>Tu réponds</b><small>Ta copie est enregistrée au fur et à mesure. Si tu fermes l’appli, tu la retrouves.</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Le temps s’arrête</b><small>À la fin du chrono, ou quand tu choisis « Terminer ».</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Tu corriges ta copie</b><small>Ta réponse à côté du corrigé : tu coches chaque élément attendu, les points s’additionnent.</small></li><li>'+noeud()+'<b>Tu as ta note sur 20</b><small>Avec les points perdus, par partie et par thème. Les questions incomplètes vont dans « Mes erreurs ».</small></li></ol>';
     h+='<div class="row" style="margin-top:var(--e4);align-items:end"><label class="champ">Durée<select class="inp" id="edur"><option value="3600">1 h</option><option value="7200">2 h</option><option value="16200" selected>4 h 30</option></select></label><button type="button" class="btn pri big" data-act="estart" data-id="'+id+'">Commencer l’épreuve</button></div>';
     if(hist.length)h+='<h2>Tes passages</h2><div>'+hist.slice(-5).reverse().map(function(x){return '<div class="statrow"><span class="muted">'+new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</span>'+bar(x.note/20,F(x.note>=10?'vert':'rouge'))+'<b class="nb">'+fr(x.note)+' sur 20</b></div>'}).join('')+'</div>';
     return setView(h+'</div>','Épreuve blanche');}
-  if(E.phase==='run'){enterExam(true);
-    var h2='<div style="'+col+'"><div class="timer"><span class="clock" id="eclock" role="timer">--:--:--</span><span class="muted small"><span class="sr">Questions répondues : </span><span id="ecount"></span></span><span class="sp"></span><button type="button" class="rond" data-act="efs" aria-label="Plein écran">'+ico('expand')+'</button><button type="button" class="btn sm" data-act="efinish">Terminer</button></div>';
-    h2+='<h1>'+esc(b.title)+'</h1><div class="rt" style="margin:var(--e4) 0">'+md(b.ctx,b.docs)+'</div>';
-    if(b.docOrder)b.docOrder.forEach(function(d){h2+=docBox(d,b.docs)});
-    b.qs.forEach(function(e,i){var part=b.parts&&b.parts[i+1];if(part)h2+='<h2>'+esc(part)+'</h2>';var t=theme(e.t)||{};
-      h2+='<article class="ex" style="'+tc(t)+';margin:var(--e6) 0" data-eq="'+i+'">'+exTete(e,i)+'<div class="en rt">'+(e.ctx?md(e.ctx,e.docs):'')+md(e.q,e.docs)+'</div>'+(e.simple?'<details class="motsimples"><summary>'+ico('chat','sm')+'La question en mots simples</summary><div class="rt simplebox">'+md(e.simple)+'</div></details>':'')+'<textarea class="ans" style="margin-top:var(--e3)" data-act="eans" data-i="'+i+'" aria-label="Ta réponse à la question '+(i+1)+'" placeholder="Ta réponse">'+esc(E.ans[i]||'')+'</textarea></article>';});
-    h2+='<div class="row" style="justify-content:center;margin:var(--e6) 0"><button type="button" class="btn pri big" data-act="efinish">Terminer l’épreuve</button></div></div>';
-    setView(h2,'Épreuve en cours',{immersif:1});examTick();return;}
+  if(E.phase==='run')return vEpreuve(b,E,col);
   enterExam(false);
-  if(E.phase==='grade'){var nG=Object.keys(E.grade).length;
-    var h3='<div class="etroit" style="'+col+'">'+tete('Corrige ta copie','Compare ta réponse au corrigé, puis choisis : réussie (tous les points), partielle (la moitié) ou ratée.')+'<div class="timer"><span id="egcount"><b>'+nG+'</b> sur '+b.qs.length+' corrigées</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="eresult" id="eres"'+(nG<b.qs.length?' disabled':'')+'>Voir ma note</button></div>';
-    b.qs.forEach(function(e,i){var t=theme(e.t)||{},g=E.grade[i];
-      h3+='<article class="ex" style="'+tc(t)+';margin:0 0 var(--e7)" data-eg="'+i+'">'+exTete(e,i)+'<div class="en rt">'+md(e.q,e.docs)+'</div><h4>Ta réponse</h4><pre class="mine">'+esc(E.ans[i]||'Pas de réponse')+'</pre><div class="reveal sol still"><div class="rh">'+ico('check','sm')+'Corrigé</div><div class="rt">'+md(e.sol,e.docs)+'</div></div><div class="row" style="margin-top:var(--e4)" role="group" aria-label="Ta note à la question '+(i+1)+'">'+[[1,'Réussie'],[0.5,'Partielle'],[0,'Ratée']].map(function(x){return '<button type="button" class="btn'+(g===x[0]?' sel':'')+'" aria-pressed="'+(g===x[0])+'" data-act="egrade" data-i="'+i+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></article>';});
-    return setView(h3+'</div>','Correction');}
-  /* phase done : résultat */
-  var R=E.result,note=R.note,weak=Object.keys(R.per).filter(function(k){return R.per[k][0]/R.per[k][1]<0.5});
-  var h4='<div class="etroit" style="'+col+'"><h1 style="font-size:var(--t5)">'+esc(b.title)+'</h1><div class="note" id="enote"><b>'+fr(note)+'</b><span>sur 20</span></div><p class="lead">'+(note>=16?'Très bien.':note>=14?'Bien.':note>=12?'Assez bien.':note>=10?'La moyenne est là, il reste de la marge.':'La moyenne n’y est pas encore : les thèmes ci-dessous sont les plus rentables à revoir.')+' '+fr(R.got)+' points sur '+R.tot+', en '+hm(Math.round(R.dur/60))+'. +'+R.xp+' XP.</p>';
-  h4+='<div class="row" style="margin:var(--e5) 0">'+(Object.keys(S.err).length?'<a class="btn pri big" href="#err">Refaire mes erreurs</a>':'')+'<button type="button" class="btn big" data-act="eagain" data-id="'+id+'">Repasser ce sujet</button></div><h2>Bilan par thème</h2><div>';
-  Object.keys(R.per).map(function(k){return [k,R.per[k]]}).sort(function(a,b){return a[1][0]/a[1][1]-b[1][0]/b[1][1]}).forEach(function(x){var t=theme(x[0])||{};h4+='<div class="statrow" style="'+tc(t)+'"><a href="#t/'+x[0]+'">'+noeud()+'<b>'+esc(court(t)||x[0])+'</b></a>'+bar(x[1][0]/x[1][1],'var(--tx)')+'<b class="nb">'+fr(x[1][0])+' sur '+x[1][1]+'</b></div>';});
-  h4+='</div>'+(weak.length?'<p class="muted">Sous la moitié des points : '+weak.map(function(k){return esc((theme(k)||{}).name||k);}).join(', ')+'.</p>':'');
-  setView(h4+'</div>','Résultat');
-  if(!R.cele){R.cele=1;save();var nb=$('#enote b');UI.monte(nb,note,1);if(note>=10)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],note>=14?90:60)},800);}}
+  if(E.phase==='grade')return vCopie(b,E,col);
+  vBilan(b,E,col);}
+/* ---------- l'épreuve : le dossier d'un côté, une question à la fois de l'autre ---------- */
+var EXD=null,EXY={};
+function nf(x){return String(Math.round(x*100)/100).replace('.',',');}
+function pts(x){return nf(x)+(x>=2?' points':' point');}
+function bareme(b,i){var r=REV.baremes&&REV.baremes[b.id];return (r&&r[i])||[[b.qs[i].pts,'La réponse attendue']];}
+function examTot(b){return b.qs.reduce(function(s,e){return s+e.pts;},0);}
+function partieDe(b,i){var n='';for(var k=0;k<=i;k++)if(b.parts&&b.parts[k+1])n=b.parts[k+1];return n;}
+// documents cités par une question : ils s'ouvrent dans le dossier au lieu d'être recopiés dans l'énoncé
+function examDocs(b,e){var L=[];var t=((e.ctx||'')+'\n'+e.q).replace(/^[ \t]*@(\w+)[ \t]*$/gm,function(m,n){if((b.docOrder||[]).indexOf(n)<0)return m;if(L.indexOf(n)<0)L.push(n);return '';}).replace(/\*\*Q\d+\.\*\* */,'');return {l:L,t:t};}
+function examEtat(E,i){if(E.phase==='grade')return E.grade[i]!==undefined?'corrigée':'à corriger';return ((E.ans[i]||'').trim()?'répondue':'sans réponse')+((E.mk||{})[i]?', à revoir':'');}
+function examGrille(b,E,titres){var cur=E.cur||0,h='',g=-1,n=b.qs.length;
+  for(var i=0;i<n;i++){if(b.parts&&b.parts[i+1]||i===0){if(g>=0)h+='</div>';g++;h+=(titres?'<h3>'+esc(partieDe(b,i)||'Questions')+'</h3>':'')+'<div class="qg" role="group" aria-label="'+esc(partieDe(b,i)||'Questions')+'">';}
+    var plein=E.phase==='grade'?E.grade[i]!==undefined:!!(E.ans[i]||'').trim();
+    h+='<button type="button" class="qn'+(plein?' plein':'')+(E.phase==='run'&&(E.mk||{})[i]?' mk':'')+'" data-act="eq" data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+' aria-label="Question '+(i+1)+', '+examEtat(E,i)+'">'+(i+1)+'</button>';}
+  return h+'</div>';}
+function examNav(){var E=S.examCur,b=E&&blancOf(E.id),n=$('#enav');if(!b)return;if(n)n.innerHTML=examGrille(b,E);
+  var c=$('#ecount');if(c)c.textContent=(E.phase==='grade'?Object.keys(E.grade).length:examFaits())+' sur '+b.qs.length;
+  var r=$('#eres');if(r)r.disabled=Object.keys(E.grade).length<b.qs.length;}
+function examListe(){var E=S.examCur,b=blancOf(E.id),f=UI.feuille({titre:'Questions',html:'<p class="qleg" style="--tc:'+cable(b.color)+'"><span class="qn plein" aria-hidden="true"></span>'+(E.phase==='grade'?'corrigée':'répondue')+'<span class="qn" aria-hidden="true"></span>'+(E.phase==='grade'?'à corriger':'sans réponse')+(E.phase==='run'?'<span class="qn mk" aria-hidden="true"></span>à revoir':'')+'</p><div class="qgr" style="--tc:'+cable(b.color)+'">'+examGrille(b,E,true)+'</div>'+(E.phase==='run'?'<div class="askopts"><button type="button" class="btn big" data-fin>Terminer l’épreuve</button></div>':'')});
+  f.corps.addEventListener('click',function(ev){var x=ev.target.closest('[data-act=eq]');if(x){f.fermer();examVa(+x.getAttribute('data-i'));}else if(ev.target.closest('[data-fin]')){f.fermer();examFin();}});}
+function examFin(){var E=S.examCur,vd=blancOf(E.id).qs.length-examFaits(),am=Object.keys(E.mk||{}).length;demande('Terminer l’épreuve ?',(vd?'Il reste '+pl(vd,'question')+' sans réponse. ':'')+(am?pl(am,'question')+' à revoir. ':'')+'Tu passeras à la correction, sans pouvoir modifier ta copie.','Terminer').then(function(o){if(o&&S.examCur&&S.examCur.phase==='run'){S.examCur.phase='grade';S.examCur.endAt=Date.now();S.examCur.cur=0;save();exitFS();window.scrollTo(0,0);route();}});}
+// change de question sans quitter l'écran : la copie, le dossier et la place dans chaque volet sont gardés
+function examVa(i){var E=S.examCur,b=E&&blancOf(E.id);if(!b)return;E.cur=Math.max(0,Math.min(b.qs.length-1,i));save();
+  if(E.phase==='grade'){vCopie(b,E,'--tc:'+cable(b.color));window.scrollTo(0,0);}
+  else{$('#eq').innerHTML=examQuestion(b,E);defile($('#eq'));examAuto(b,E);examVue('q');examNav();EXY.q=0;$('#eq').scrollTop=0;window.scrollTo(0,0);examPied(b,E);}
+  var h=$('#eqt');if(h)h.focus({preventScroll:true});}
+function examPied(b,E){var i=E.cur||0,p=$('#epied');if(p)p.innerHTML='<button type="button" class="rond" data-act="eq" data-i="'+(i-1)+'"'+(i?'':' disabled')+' aria-label="Question précédente">'+ico('back')+'</button><button type="button" class="btn" data-act="eliste">Question '+(i+1)+' sur '+b.qs.length+'</button>'+(i<b.qs.length-1?'<button type="button" class="btn pri" data-act="eq" data-i="'+(i+1)+'" aria-label="Question suivante">Suivante</button>':'<button type="button" class="btn pri" data-act="efinish">Terminer</button>');}
+function examQuestion(b,E){var i=E.cur||0,e=b.qs[i],t=theme(e.t)||{},x=examDocs(b,e),mk=!!(E.mk||{})[i],mn=Math.max(1,Math.round(E.dur*e.pts/examTot(b)/60));
+  return '<article style="'+tc(t)+'"><p class="epart">'+esc(partieDe(b,i))+'</p><h2 class="et" id="eqt" tabindex="-1">'+(i+1)+'. '+esc(e.title)+'</h2><div class="eh"><span>'+pts(e.pts)+'</span><span>environ '+mn+' min</span></div>'+
+    (x.l.length?'<div class="edocs"><span>'+(x.l.length>1?'Documents utiles':'Document utile')+'</span>'+x.l.map(function(n){return '<button type="button" class="btn sm" data-act="edoc" data-saut data-d="'+n+'">'+ico('clip','sm')+esc(b.docs[n][0])+'</button>';}).join('')+'</div>':'')+
+    '<div class="en rt">'+md(x.t,e.docs)+'</div>'+(e.simple?'<details class="motsimples"><summary>'+ico('chat','sm')+'La question en mots simples</summary><div class="rt simplebox">'+md(e.simple)+'</div></details>':'')+
+    '<textarea class="ans" data-act="eans" data-i="'+i+'" aria-label="Ta réponse à la question '+(i+1)+'" placeholder="Ta réponse">'+esc(E.ans[i]||'')+'</textarea><div class="row"><button type="button" class="btn'+(mk?' sel':'')+'" data-act="emark" aria-pressed="'+mk+'">À revoir plus tard</button><span class="muted small">Enregistré au fur et à mesure</span></div></article>';}
+function examAuto(b,E){var L=examDocs(b,b.qs[E.cur||0]).l;if(L.length&&L.indexOf(EXD)<0)examDoc(L[0]);}
+function examDoc(n,saut){EXD=n;$$('#ed [data-doc]').forEach(function(x){x.hidden=x.getAttribute('data-doc')!==n;});$$('#ed [data-act=edoc]').forEach(function(x){var on=x.getAttribute('data-d')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);if(on&&x.parentNode.scrollTo)x.parentNode.scrollTo(x.offsetLeft-20,0);});
+  var c=$('#edc');if(c)c.scrollTop=0;EXY.d=0;if(saut)examVue('d');}
+// sur téléphone, un seul volet à la fois ; chacun retrouve l'endroit où on l'avait laissé
+function examVue(v){var r=$('#epr');if(!r||r.getAttribute('data-vue')===v)return;EXY[r.getAttribute('data-vue')]=window.scrollY;r.setAttribute('data-vue',v);$$('[data-act=evue]',r).forEach(function(x){var on=x.getAttribute('data-v')===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});window.scrollTo(0,EXY[v]||0);}
+function vEpreuve(b,E,col){enterExam(true);EXD=null;EXY={};var fs=document.documentElement.requestFullscreen,D=[['',['Présentation',b.ctx]]].concat((b.docOrder||[]).map(function(n){return [n,b.docs[n]];}));
+  setView('<div class="epr" id="epr" data-vue="q" style="'+col+'"><header class="epr-t"><button type="button" class="rond" data-act="equit" aria-label="Mettre l’épreuve de côté">'+ico('x')+'</button><span class="clock" id="eclock" role="timer">--:--:--</span><h1>'+esc(b.title)+'</h1><span class="ecpt"><span id="ecount"></span><span> répondues</span></span>'+(fs?'<button type="button" class="rond" data-act="efs" aria-label="Plein écran">'+ico('expand')+'</button>':'')+'<button type="button" class="btn sm" data-act="efinish">Terminer</button></header>'+
+    '<nav class="epr-n" id="enav" aria-label="Questions"></nav>'+
+    '<div class="epr-s"><div class="seg" role="group" aria-label="Volet affiché"><button type="button" class="on" aria-pressed="true" data-act="evue" data-v="q">Question</button><button type="button" aria-pressed="false" data-act="evue" data-v="d">Dossier</button></div></div>'+
+    '<section class="epr-d" id="ed" aria-label="Dossier technique"><div class="seg" role="group" aria-label="Documents">'+D.map(function(x,i){return '<button type="button" data-act="edoc" data-d="'+x[0]+'" aria-label="'+esc(x[1][0])+'">'+esc(x[1][0].split(' :')[0])+'</button>';}).join('')+'</div><div class="edc" id="edc" tabindex="0" role="region" aria-label="Document affiché">'+D.map(function(x){return '<div class="rt" data-doc="'+x[0]+'" hidden>'+(x[0]?'<h3>'+esc(x[1][0].replace(/^DT\d+ : ./,function(m){return m.slice(-1).toUpperCase();}))+'</h3>':'')+md(x[1][1],b.docs)+'</div>';}).join('')+'</div></section>'+
+    '<section class="epr-q" id="eq" aria-label="Question">'+examQuestion(b,E)+'</section><footer class="epr-p" id="epied"></footer></div>',b.title,{immersif:1});
+  examDoc('');examAuto(b,E);examNav();examPied(b,E);examTick();}
+/* ---------- la correction : sa copie à côté du corrigé, un élément attendu après l'autre ---------- */
+function examGot(b,E,i){var l=(E.el||{})[i];if(!l)return (E.grade[i]||0)*b.qs[i].pts;return bareme(b,i).reduce(function(s,x,k){return s+(l[k]?x[0]:0);},0);}
+// une question notée « réussie » avant le barème détaillé a tous ses éléments cochés
+function examEl(b,E,i){var l=(E.el||{})[i];return l||(E.grade[i]===1?bareme(b,i).map(function(){return 1;}):[]);}
+function examNote(i){var E=S.examCur,b=blancOf(E.id);E.el=E.el||{};E.el[i]=E.el[i]||[];var B=bareme(b,i);E.grade[i]=B.every(function(x,k){return E.el[i][k];})?1:Math.round(examGot(b,E,i)/b.qs[i].pts*1000)/1000;}
+function examTotal(i){var E=S.examCur,b=blancOf(E.id),x=$('#epts');if(x)x.textContent=nf(examGot(b,E,i))+' sur '+nf(b.qs[i].pts);}
+function examSuite(){var E=S.examCur,b=blancOf(E.id),n=b.qs.length,c=E.cur||0;for(var k=1;k<=n;k++){var i=(c+k)%n;if(E.grade[i]===undefined)return examVa(i);}examVa(c);}
+function vCopie(b,E,col){var i=E.cur||0,e=b.qs[i],t=theme(e.t)||{},r=(E.ans[i]||'').trim(),nG=Object.keys(E.grade).length,n=b.qs.length,l=examEl(b,E,i),fini=nG>=n,
+    vides=b.qs.filter(function(q,k){return E.grade[k]===undefined&&!(E.ans[k]||'').trim();}).length,x=examDocs(b,e);
+  setView('<div style="'+col+'">'+tete('Corrige ta copie','Coche ce qui se trouve vraiment dans ta réponse : les points s’additionnent.')+
+    '<div class="timer"><button type="button" class="btn sm tel" data-act="eliste">Question '+(i+1)+' sur '+n+'</button><span class="ecpt"><span id="ecount"></span><span> corrigées</span></span><span class="sp"></span><button type="button" class="btn sm pri" data-act="eresult" id="eres">Voir ma note</button></div><nav class="epr-n" id="enav" aria-label="Questions"></nav>'+(vides>1?'<button type="button" class="btn sm" data-act="evides">Compter 0 aux '+vides+' questions vides</button>':'')+
+    '<article class="copie" style="'+tc(t)+'"><div class="cop-t"><p class="epart">'+esc(partieDe(b,i))+'</p><h2 class="et" id="eqt" tabindex="-1">'+(i+1)+'. '+esc(e.title)+'</h2><details class="enonce"><summary>Relire l’énoncé</summary><div class="rt">'+md(x.t,e.docs)+x.l.map(function(d){return docBox(d,b.docs);}).join('')+'</div></details></div>'+
+    '<section class="cop-r"><h3>Ta réponse</h3>'+(r?'<pre class="mine">'+esc(E.ans[i])+'</pre>':'<p class="muted">Rien d’écrit ici. Si tu as répondu sur papier, compare avec ta feuille.</p>')+'</section>'+
+    '<section class="cop-c"><h3>Corrigé</h3><div class="rt">'+md(e.sol,e.docs)+'</div></section>'+
+    '<section class="cop-b"><h3>Ce qui rapporte des points</h3>'+bareme(b,i).map(function(x,k){return '<label class="chki'+(l[k]?' on':'')+'"><input type="checkbox" data-act="eel" data-k="'+k+'"'+(l[k]?' checked':'')+'><span class="box">'+ico('check')+'</span><span class="rt">'+esc(x[1])+'</span><b class="nb">'+nf(x[0])+'</b></label>';}).join('')+
+      '<p class="cop-s"><b class="nb" id="epts"></b><span class="muted"> points</span></p><div class="row"><button type="button" class="btn pri big" data-act="'+(fini?'eresult':'egrade')+'">'+(fini?'Voir ma note':'Valider cette question')+'</button>'+(fini?'':'<button type="button" class="btn big" data-act="etout">Tout est juste</button>')+'</div></section></article>'+
+    '<p class="muted small">Ce barème est celui de l’appli : il t’aide à te corriger, ce n’est pas un barème officiel.</p></div>','Correction');
+  examNav();examTotal(i);}
+/* ---------- le bilan : la note, puis où sont partis les points et le temps ---------- */
+function vBilan(b,E,col){var R=E.result,note=R.note,fr=function(x){return x.toFixed(1).replace('.',',');},tot=examTot(b),hist=S.exams.filter(function(x){return x.id===b.id;}),av=hist[hist.length-2],parts=[],cur=null,justes=0,perdu=[],lent=[];
+  b.qs.forEach(function(e,i){if(!cur||b.parts&&b.parts[i+1]){cur={n:partieDe(b,i)||'Questions',g:0,p:0};parts.push(cur);}var g=examGot(b,E,i),s=(E.tq||{})[i]||0,c=E.dur*e.pts/tot;cur.g+=g;cur.p+=e.pts;if(g>=e.pts-.001)justes++;else perdu.push({e:e,i:i,g:g,p:e.pts-g});if(s>300&&s>c*1.5)lent.push({e:e,i:i,s:s,c:c});});
+  perdu.sort(function(x,y){return y.p-x.p||x.i-y.i;});lent.sort(function(x,y){return (y.s-y.c)-(x.s-x.c);});
+  var ligne=function(x){var l=(E.el||{})[x.i],m=l?bareme(b,x.i).filter(function(y,k){return !l[k];}):[];return '<li style="'+tc(theme(x.e.t)||{})+'"><div><a href="#ex/'+x.e.id+'">'+(x.i+1)+'. '+esc(x.e.title)+'</a><b class="nb">'+nf(x.g)+' sur '+nf(x.e.pts)+'</b></div>'+(m.length?'<ul>'+m.map(function(y){return '<li>'+esc(y[1])+'</li>';}).join('')+'</ul>':'')+'</li>';};
+  var rang=function(nom,g,p,href,st){return '<div class="statrow"'+(st?' style="'+st+'"':'')+'>'+(href?'<a href="'+href+'">'+noeud()+'<b>'+esc(nom)+'</b></a>':'<b>'+esc(nom)+'</b>')+bar(g/p,st?'var(--tx)':'var(--tc)')+'<b class="nb">'+nf(Math.round(g*10)/10)+' sur '+nf(p)+'</b></div>';};
+  var h='<div class="etroit" style="'+col+'"><h1 style="font-size:var(--t5)">'+esc(b.title)+'</h1><div class="note" id="enote"><b>'+fr(note)+'</b><span>sur 20</span></div><p class="lead">'+(note>=16?'Très bien.':note>=14?'Bien.':note>=12?'Assez bien.':note>=10?'La moyenne est là, il reste de la marge.':'La moyenne n’y est pas encore : commence par les points les plus faciles à reprendre, juste en dessous.')+' '+fr(R.got)+' points sur '+R.tot+', en '+hm(Math.max(1,Math.round(R.dur/60)))+'. +'+R.xp+' XP.'+(av?' La fois d’avant : '+fr(av.note)+' sur 20.':'')+'</p>';
+  h+='<div class="row" style="margin:var(--e5) 0">'+(Object.keys(S.err).length?'<a class="btn pri big" href="#err">Refaire mes erreurs</a>':'')+'<button type="button" class="btn big" data-act="eagain" data-id="'+b.id+'">Repasser ce sujet</button></div>';
+  if(perdu.length)h+='<h2>Où sont partis les points</h2><p class="muted">'+(justes?pl(justes,'question')+' tout'+(justes>1?'es justes':'e juste')+'. ':'')+'Les plus gros manques d’abord.</p><ol class="perdus">'+perdu.slice(0,5).map(ligne).join('')+'</ol>'+(perdu.length>5?'<details class="enonce"><summary>'+(perdu.length>6?'Les '+(perdu.length-5)+' autres questions':'L’autre question')+'</summary><ol class="perdus">'+perdu.slice(5).map(ligne).join('')+'</ol></details>':'');
+  h+='<h2>Par partie</h2><div>'+parts.map(function(p){return rang(p.n,p.g,p.p);}).join('')+'</div><h2>Par thème</h2><div>'+Object.keys(R.per).map(function(k){return [k,R.per[k]];}).sort(function(x,y){return x[1][0]/x[1][1]-y[1][0]/y[1][1];}).map(function(x){var t=theme(x[0])||{};return rang(court(t)||x[0],x[1][0],x[1][1],'#t/'+x[0],tc(t));}).join('')+'</div>';
+  if(lent.length)h+='<h2>Là où le temps a filé</h2><p class="muted">Le temps conseillé suit les points : une question à 2 points ne mérite pas une demi-heure.</p><ul class="lents">'+lent.slice(0,4).map(function(x){return '<li><span>'+(x.i+1)+'. '+esc(x.e.title)+'</span><b class="nb">'+hm(Math.round(x.s/60))+'</b><small>conseillé : '+hm(Math.max(1,Math.round(x.c/60)))+'</small></li>';}).join('')+'</ul>';
+  setView(h+'</div>','Résultat');
+  if(!R.cele){R.cele=1;save();var nb=$('#enote b');UI.monte(nb,note,1);if(note>=10)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],note>=14?90:60);},800);}}
 function examLeft(){var E=S.examCur;return Math.max(0,Math.round((E.start+E.dur*1000-Date.now())/1000));}
 function examTick(){var E=S.examCur;if(!E||E.phase!=='run')return;var c=$('#eclock');var s=examLeft();
-  if(c){c.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(function(n){return String(n).padStart(2,'0')}).join(':');c.classList.toggle('low',s<600);var b=blancOf(E.id),ct=$('#ecount');if(ct)ct.textContent=examFaits()+' sur '+b.qs.length;}
-  if(s<=0){E.phase='grade';E.endAt=Date.now();save();toast('Temps écoulé : passe à la correction');exitFS();if(curRoute().indexOf('exam/')===0)route();}}
+  if(c){c.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(function(n){return String(n).padStart(2,'0')}).join(':');c.classList.toggle('low',s<600);
+    if(!document.hidden){E.tq=E.tq||{};var q=E.cur||0;E.tq[q]=(E.tq[q]||0)+1;if(E.tq[q]%30===0)save();}
+    [30,10].forEach(function(m){if(s<=m*60&&s>m*60-5&&E.dur>m*60&&E.av!==m){E.av=m;save();toast('Il reste '+m+' minutes');}});}
+  if(s<=0){E.phase='grade';E.endAt=E.start+E.dur*1000;E.cur=0;save();toast('Temps écoulé : passe à la correction');exitFS();if(curRoute().indexOf('exam/')===0)route();}}
 setInterval(examTick,1000);
 function exitFS(){try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
 function examResult(){var E=S.examCur,b=REV.blancs.filter(function(x){return x.id===E.id})[0],got=0,tot=0,per={};
   b.qs.forEach(function(e,i){var g=E.grade[i]||0;got+=g*e.pts;tot+=e.pts;var p=per[e.t]||(per[e.t]=[0,0]);p[0]+=g*e.pts;p[1]+=e.pts;
     var s=ex(e.id);if(g===1){s.ok=(s.ok||0)+1;s.last='ok';}else{s.ko=(s.ko||0)+1;s.last='ko';S.err[e.id]={n:0,d:Date.now()};}});
-  var note=Math.round(200*got/tot)/10,xp=50+Math.round(note*5);
+  got=Math.round(got*10)/10;Object.keys(per).forEach(function(k){per[k][0]=Math.round(per[k][0]*100)/100;});var note=Math.round(200*got/tot)/10,xp=50+Math.round(note*5);
   E.result={note:note,got:got,tot:tot,per:per,dur:Math.round(((E.endAt||Date.now())-E.start)/1000),xp:xp};E.phase='done';
   S.exams.push({id:E.id,d:Date.now(),note:note,per:per});addXP(xp);renderNav();route();}
 
@@ -16271,6 +16600,7 @@ document.addEventListener('keydown',function(ev){
   var tag=document.activeElement&&document.activeElement.tagName,typing=/INPUT|TEXTAREA|SELECT/.test(tag)||!!(document.activeElement&&document.activeElement.isContentEditable)||curRoute().indexOf('labo/')===0;
   if(typing||ev.ctrlKey||ev.metaKey||ev.altKey||!$('#palette').hidden||UI.ouverte()||document.querySelector('.wel'))return;
   var k=ev.key,r=curRoute();
+  if($('#epr')){if(k==='ArrowRight'||k==='ArrowLeft'){var ec=(S.examCur.cur||0)+(k==='ArrowRight'?1:-1);if(ec>=0&&ec<blancOf(S.examCur.id).qs.length)examVa(ec);}return;}
   if(r==='flash'&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
   if(r==='quiz'&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
   if(k==='?'){helpOpen();return;}

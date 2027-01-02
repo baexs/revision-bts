@@ -1118,8 +1118,16 @@ function actes(ev){var b=ev.target.closest('[data-act]');if(!b||b.tagName==='INP
   else if(act==='preset'){pomoReset();}
   else if(act==='estart'){var eid=+b.getAttribute('data-id');S.examCur={id:eid,dur:+$('#edur').value,start:Date.now(),phase:'run',ans:{},grade:{}};save();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e2){}route();}
   else if(act==='efs'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){});}catch(e3){}}
-  else if(act==='efinish'){var vd=blancOf(S.examCur.id).qs.length-examFaits();demande('Terminer l’épreuve ?',(vd?'Il reste '+pl(vd,'question')+' sans réponse. ':'')+'Tu passeras à la correction, sans pouvoir revenir à ta copie.','Terminer').then(function(o){if(o&&S.examCur&&S.examCur.phase==='run'){S.examCur.phase='grade';S.examCur.endAt=Date.now();save();exitFS();route();}});}
-  else if(act==='egrade'){var E=S.examCur,gi=+b.getAttribute('data-i');E.grade[gi]=+b.getAttribute('data-v');save();$$('[data-act=egrade][data-i="'+gi+'"]',V).forEach(function(x){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});var nG=Object.keys(E.grade).length,tot=blancOf(E.id).qs.length;$('#egcount').innerHTML='<b>'+nG+'</b> sur '+tot+' corrigées';$('#eres').disabled=nG<tot;var nxt=$('[data-eg="'+(gi+1)+'"]');if(nxt&&E.grade[gi+1]===undefined)nxt.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}
+  else if(act==='efinish'){examFin();}
+  else if(act==='equit'){demande('Mettre l’épreuve de côté ?','Ta copie est enregistrée, et tu la retrouves sur l’accueil. Le chrono, lui, continue.','Mettre de côté').then(function(o){if(o){save();exitFS();location.hash='#blancs';}});}
+  else if(act==='eq'){examVa(+b.getAttribute('data-i'));}
+  else if(act==='eliste'){examListe();}
+  else if(act==='emark'){var Em=S.examCur,mi=Em.cur||0;Em.mk=Em.mk||{};if(Em.mk[mi])delete Em.mk[mi];else Em.mk[mi]=1;save();b.classList.toggle('sel',!!Em.mk[mi]);b.setAttribute('aria-pressed',!!Em.mk[mi]);examNav();}
+  else if(act==='edoc'){examDoc(b.getAttribute('data-d'),b.hasAttribute('data-saut'));}
+  else if(act==='evue'){examVue(b.getAttribute('data-v'));}
+  else if(act==='etout'){var Et=S.examCur,ti=Et.cur||0;Et.el=Et.el||{};Et.el[ti]=bareme(blancOf(Et.id),ti).map(function(){return 1;});Et.grade[ti]=1;save();examSuite();}
+  else if(act==='egrade'){var Eg=S.examCur;examNote(Eg.cur||0);save();examSuite();}
+  else if(act==='evides'){var Ez=S.examCur,bz=blancOf(Ez.id);demande('Compter 0 aux questions vides ?','Seulement si tu n’y as pas répondu sur papier. Tu pourras encore changer chaque question.','Compter 0').then(function(o){if(!o)return;bz.qs.forEach(function(e,i){if(Ez.grade[i]===undefined&&!(Ez.ans[i]||'').trim()){Ez.grade[i]=0;Ez.el=Ez.el||{};Ez.el[i]=[];}});save();examSuite();});}
   else if(act==='eresult'){examResult();}
   else if(act==='eagain'){S.examCur=null;save();route();}
   else if(act==='updcheck'){checkUpdatesNow();}
@@ -1171,11 +1179,12 @@ V.addEventListener('change',function(ev){var b=ev.target,act=b.getAttribute('dat
   if(act==='revu'||act==='mai'){var t=b.getAttribute('data-t'),st=S.th[t]||(S.th[t]={});var was=!!st[act];st[act]=b.checked;if(act==='mai'&&b.checked)st.revu=true;if(b.checked&&!was&&!(st['xp_'+act])){st['xp_'+act]=1;addXP(act==='mai'?50:20,b.closest('.toggle'));}save();
     b.closest('.toggle').classList.toggle('on',b.checked);if(b.checked){var c=centerOf(b.closest('.toggle'));confetti(c[0],c[1],act==='mai'?50:18);}setTimeout(function(){renderNav();route();},act==='mai'&&b.checked?450:0);}
   else if(act==='chki'){var Xk=grCtx(b.getAttribute('data-k'));Xk.st.chk=Xk.st.chk||{};if(b.checked)Xk.st.chk[b.getAttribute('data-i')]=1;else delete Xk.st.chk[b.getAttribute('data-i')];save();b.closest('.chki').classList.toggle('on',b.checked);var nk=$('#chkn');if(nk)nk.textContent=Object.keys(Xk.st.chk).length+'/'+Xk.checklist.length;}
+  else if(act==='eel'){var Ee=S.examCur,ie=Ee.cur||0;var le=examEl(blancOf(Ee.id),Ee,ie);Ee.el=Ee.el||{};Ee.el[ie]=le;le[+b.getAttribute('data-k')]=b.checked?1:0;b.closest('.chki').classList.toggle('on',b.checked);examNote(ie);save();examNav();examTotal(ie);}
   else if(act==='chsnd'){S.oral.snd=b.checked;save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(act==='cnf'){S.cible.nf=b.checked;cq=[];save();b.closest('.toggle').classList.toggle('on',b.checked);}
   else if(b.id==='goalSel'){S.g.goal=+b.value;save();if(curRoute()==='settings')toast('Objectif enregistré');else route();}});
 var nT=null;V.addEventListener('input',function(ev){var b=ev.target,a=b.getAttribute('data-act');
-  if(a==='eans'&&S.examCur){S.examCur.ans[b.getAttribute('data-i')]=b.value;clearTimeout(nT);nT=setTimeout(save,400);}
+  if(a==='eans'&&S.examCur){var av=!!(S.examCur.ans[b.getAttribute('data-i')]||'').trim();S.examCur.ans[b.getAttribute('data-i')]=b.value;if(av!==!!b.value.trim())examNav();clearTimeout(nT);nT=setTimeout(save,400);}
   else if(a==='note'){var tid=b.getAttribute('data-t');S.notes[tid]=b.value;var ns=$('#nsaved');if(ns)ns.textContent='…';clearTimeout(nT);nT=setTimeout(function(){save();if($('#nsaved'))$('#nsaved').textContent='Enregistré';var pv=$('#nprev');if(pv)pv.innerHTML=md(b.value);checkBadges();},500);}});
 /* ================= GAMIFICATION : XP, niveaux, série, objectif, badges ================= */
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -1313,50 +1322,107 @@ function vPomo(){var td=S.pomo.today[dayKey()]||0;
     nombres([[td,'terminé'+(td>1?'s':'')+' aujourd’hui'],[S.g.pomoDone,'au total']])+'</div>','Pomodoro');paintPomo();}
 
 function examFaits(){var E=S.examCur;return E?Object.keys(E.ans).filter(function(k){return (E.ans[k]||'').trim();}).length:0;}
-function exTete(e,i){return '<h2 class="et">'+esc(e.title)+'</h2><div class="eh"><span>Question '+(i+1)+'</span><span>'+pl(e.pts,'point')+'</span>'+lvlChip(e.lvl)+'</div>';}
 /* ================= MODE EXAMEN ================= */
-function examQ(b,i){return b.qs[i];}
 function enterExam(on){document.body.classList.toggle('exam',!!on);paintPomo();}
 function vExam(id){var b=blancOf(id);if(!b)return vBlancs();var E=S.examCur&&S.examCur.id===id?S.examCur:null;
   var pts=b.qs.reduce(function(s,e){return s+e.pts},0),col='--tc:'+cable(b.color),fr=function(x){return x.toFixed(1).replace('.',',');};
   if(!E){enterExam(false);var hist=S.exams.filter(function(x){return x.id===id});
-    var h='<div class="etroit" style="'+col+'">'+tete(esc(b.title),b.qs.length+' questions, '+pts+' points, en conditions réelles : chrono, plein écran, ni indice ni correction.');
-    h+='<ol class="fil"><li style="--nx:var(--tc)">'+noeud()+'<b>Tu réponds</b><small>Ta copie est enregistrée au fur et à mesure. Si tu fermes l’appli, tu la retrouves.</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Le temps s’arrête</b><small>À la fin du chrono, ou quand tu choisis « Terminer ».</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Tu corriges ta copie</b><small>Question par question, avec le corrigé : réussie, partielle ou ratée.</small></li><li>'+noeud()+'<b>Tu as ta note sur 20</b><small>Et un bilan par thème. Les questions ratées vont dans « Mes erreurs ».</small></li></ol>';
+    var h='<div class="etroit" style="'+col+'">'+tete(esc(b.title),b.qs.length+' questions, '+pts+' points, en conditions réelles : chrono, plein écran, dossier à côté, ni indice ni correction.');
+    h+='<ol class="fil"><li style="--nx:var(--tc)">'+noeud()+'<b>Tu réponds</b><small>Ta copie est enregistrée au fur et à mesure. Si tu fermes l’appli, tu la retrouves.</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Le temps s’arrête</b><small>À la fin du chrono, ou quand tu choisis « Terminer ».</small></li><li style="--nx:var(--tc)">'+noeud()+'<b>Tu corriges ta copie</b><small>Ta réponse à côté du corrigé : tu coches chaque élément attendu, les points s’additionnent.</small></li><li>'+noeud()+'<b>Tu as ta note sur 20</b><small>Avec les points perdus, par partie et par thème. Les questions incomplètes vont dans « Mes erreurs ».</small></li></ol>';
     h+='<div class="row" style="margin-top:var(--e4);align-items:end"><label class="champ">Durée<select class="inp" id="edur"><option value="3600">1 h</option><option value="7200">2 h</option><option value="16200" selected>4 h 30</option></select></label><button type="button" class="btn pri big" data-act="estart" data-id="'+id+'">Commencer l’épreuve</button></div>';
     if(hist.length)h+='<h2>Tes passages</h2><div>'+hist.slice(-5).reverse().map(function(x){return '<div class="statrow"><span class="muted">'+new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</span>'+bar(x.note/20,F(x.note>=10?'vert':'rouge'))+'<b class="nb">'+fr(x.note)+' sur 20</b></div>'}).join('')+'</div>';
     return setView(h+'</div>','Épreuve blanche');}
-  if(E.phase==='run'){enterExam(true);
-    var h2='<div style="'+col+'"><div class="timer"><span class="clock" id="eclock" role="timer">--:--:--</span><span class="muted small"><span class="sr">Questions répondues : </span><span id="ecount"></span></span><span class="sp"></span><button type="button" class="rond" data-act="efs" aria-label="Plein écran">'+ico('expand')+'</button><button type="button" class="btn sm" data-act="efinish">Terminer</button></div>';
-    h2+='<h1>'+esc(b.title)+'</h1><div class="rt" style="margin:var(--e4) 0">'+md(b.ctx,b.docs)+'</div>';
-    if(b.docOrder)b.docOrder.forEach(function(d){h2+=docBox(d,b.docs)});
-    b.qs.forEach(function(e,i){var part=b.parts&&b.parts[i+1];if(part)h2+='<h2>'+esc(part)+'</h2>';var t=theme(e.t)||{};
-      h2+='<article class="ex" style="'+tc(t)+';margin:var(--e6) 0" data-eq="'+i+'">'+exTete(e,i)+'<div class="en rt">'+(e.ctx?md(e.ctx,e.docs):'')+md(e.q,e.docs)+'</div>'+(e.simple?'<details class="motsimples"><summary>'+ico('chat','sm')+'La question en mots simples</summary><div class="rt simplebox">'+md(e.simple)+'</div></details>':'')+'<textarea class="ans" style="margin-top:var(--e3)" data-act="eans" data-i="'+i+'" aria-label="Ta réponse à la question '+(i+1)+'" placeholder="Ta réponse">'+esc(E.ans[i]||'')+'</textarea></article>';});
-    h2+='<div class="row" style="justify-content:center;margin:var(--e6) 0"><button type="button" class="btn pri big" data-act="efinish">Terminer l’épreuve</button></div></div>';
-    setView(h2,'Épreuve en cours',{immersif:1});examTick();return;}
+  if(E.phase==='run')return vEpreuve(b,E,col);
   enterExam(false);
-  if(E.phase==='grade'){var nG=Object.keys(E.grade).length;
-    var h3='<div class="etroit" style="'+col+'">'+tete('Corrige ta copie','Compare ta réponse au corrigé, puis choisis : réussie (tous les points), partielle (la moitié) ou ratée.')+'<div class="timer"><span id="egcount"><b>'+nG+'</b> sur '+b.qs.length+' corrigées</span><span class="sp"></span><button type="button" class="btn sm pri" data-act="eresult" id="eres"'+(nG<b.qs.length?' disabled':'')+'>Voir ma note</button></div>';
-    b.qs.forEach(function(e,i){var t=theme(e.t)||{},g=E.grade[i];
-      h3+='<article class="ex" style="'+tc(t)+';margin:0 0 var(--e7)" data-eg="'+i+'">'+exTete(e,i)+'<div class="en rt">'+md(e.q,e.docs)+'</div><h4>Ta réponse</h4><pre class="mine">'+esc(E.ans[i]||'Pas de réponse')+'</pre><div class="reveal sol still"><div class="rh">'+ico('check','sm')+'Corrigé</div><div class="rt">'+md(e.sol,e.docs)+'</div></div><div class="row" style="margin-top:var(--e4)" role="group" aria-label="Ta note à la question '+(i+1)+'">'+[[1,'Réussie'],[0.5,'Partielle'],[0,'Ratée']].map(function(x){return '<button type="button" class="btn'+(g===x[0]?' sel':'')+'" aria-pressed="'+(g===x[0])+'" data-act="egrade" data-i="'+i+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></article>';});
-    return setView(h3+'</div>','Correction');}
-  /* phase done : résultat */
-  var R=E.result,note=R.note,weak=Object.keys(R.per).filter(function(k){return R.per[k][0]/R.per[k][1]<0.5});
-  var h4='<div class="etroit" style="'+col+'"><h1 style="font-size:var(--t5)">'+esc(b.title)+'</h1><div class="note" id="enote"><b>'+fr(note)+'</b><span>sur 20</span></div><p class="lead">'+(note>=16?'Très bien.':note>=14?'Bien.':note>=12?'Assez bien.':note>=10?'La moyenne est là, il reste de la marge.':'La moyenne n’y est pas encore : les thèmes ci-dessous sont les plus rentables à revoir.')+' '+fr(R.got)+' points sur '+R.tot+', en '+hm(Math.round(R.dur/60))+'. +'+R.xp+' XP.</p>';
-  h4+='<div class="row" style="margin:var(--e5) 0">'+(Object.keys(S.err).length?'<a class="btn pri big" href="#err">Refaire mes erreurs</a>':'')+'<button type="button" class="btn big" data-act="eagain" data-id="'+id+'">Repasser ce sujet</button></div><h2>Bilan par thème</h2><div>';
-  Object.keys(R.per).map(function(k){return [k,R.per[k]]}).sort(function(a,b){return a[1][0]/a[1][1]-b[1][0]/b[1][1]}).forEach(function(x){var t=theme(x[0])||{};h4+='<div class="statrow" style="'+tc(t)+'"><a href="#t/'+x[0]+'">'+noeud()+'<b>'+esc(court(t)||x[0])+'</b></a>'+bar(x[1][0]/x[1][1],'var(--tx)')+'<b class="nb">'+fr(x[1][0])+' sur '+x[1][1]+'</b></div>';});
-  h4+='</div>'+(weak.length?'<p class="muted">Sous la moitié des points : '+weak.map(function(k){return esc((theme(k)||{}).name||k);}).join(', ')+'.</p>':'');
-  setView(h4+'</div>','Résultat');
-  if(!R.cele){R.cele=1;save();var nb=$('#enote b');UI.monte(nb,note,1);if(note>=10)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],note>=14?90:60)},800);}}
+  if(E.phase==='grade')return vCopie(b,E,col);
+  vBilan(b,E,col);}
+/* ---------- l'épreuve : le dossier d'un côté, une question à la fois de l'autre ---------- */
+var EXD=null,EXY={};
+function nf(x){return String(Math.round(x*100)/100).replace('.',',');}
+function pts(x){return nf(x)+(x>=2?' points':' point');}
+function bareme(b,i){var r=REV.baremes&&REV.baremes[b.id];return (r&&r[i])||[[b.qs[i].pts,'La réponse attendue']];}
+function examTot(b){return b.qs.reduce(function(s,e){return s+e.pts;},0);}
+function partieDe(b,i){var n='';for(var k=0;k<=i;k++)if(b.parts&&b.parts[k+1])n=b.parts[k+1];return n;}
+// documents cités par une question : ils s'ouvrent dans le dossier au lieu d'être recopiés dans l'énoncé
+function examDocs(b,e){var L=[];var t=((e.ctx||'')+'\n'+e.q).replace(/^[ \t]*@(\w+)[ \t]*$/gm,function(m,n){if((b.docOrder||[]).indexOf(n)<0)return m;if(L.indexOf(n)<0)L.push(n);return '';}).replace(/\*\*Q\d+\.\*\* */,'');return {l:L,t:t};}
+function examEtat(E,i){if(E.phase==='grade')return E.grade[i]!==undefined?'corrigée':'à corriger';return ((E.ans[i]||'').trim()?'répondue':'sans réponse')+((E.mk||{})[i]?', à revoir':'');}
+function examGrille(b,E,titres){var cur=E.cur||0,h='',g=-1,n=b.qs.length;
+  for(var i=0;i<n;i++){if(b.parts&&b.parts[i+1]||i===0){if(g>=0)h+='</div>';g++;h+=(titres?'<h3>'+esc(partieDe(b,i)||'Questions')+'</h3>':'')+'<div class="qg" role="group" aria-label="'+esc(partieDe(b,i)||'Questions')+'">';}
+    var plein=E.phase==='grade'?E.grade[i]!==undefined:!!(E.ans[i]||'').trim();
+    h+='<button type="button" class="qn'+(plein?' plein':'')+(E.phase==='run'&&(E.mk||{})[i]?' mk':'')+'" data-act="eq" data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+' aria-label="Question '+(i+1)+', '+examEtat(E,i)+'">'+(i+1)+'</button>';}
+  return h+'</div>';}
+function examNav(){var E=S.examCur,b=E&&blancOf(E.id),n=$('#enav');if(!b)return;if(n)n.innerHTML=examGrille(b,E);
+  var c=$('#ecount');if(c)c.textContent=(E.phase==='grade'?Object.keys(E.grade).length:examFaits())+' sur '+b.qs.length;
+  var r=$('#eres');if(r)r.disabled=Object.keys(E.grade).length<b.qs.length;}
+function examListe(){var E=S.examCur,b=blancOf(E.id),f=UI.feuille({titre:'Questions',html:'<p class="qleg" style="--tc:'+cable(b.color)+'"><span class="qn plein" aria-hidden="true"></span>'+(E.phase==='grade'?'corrigée':'répondue')+'<span class="qn" aria-hidden="true"></span>'+(E.phase==='grade'?'à corriger':'sans réponse')+(E.phase==='run'?'<span class="qn mk" aria-hidden="true"></span>à revoir':'')+'</p><div class="qgr" style="--tc:'+cable(b.color)+'">'+examGrille(b,E,true)+'</div>'+(E.phase==='run'?'<div class="askopts"><button type="button" class="btn big" data-fin>Terminer l’épreuve</button></div>':'')});
+  f.corps.addEventListener('click',function(ev){var x=ev.target.closest('[data-act=eq]');if(x){f.fermer();examVa(+x.getAttribute('data-i'));}else if(ev.target.closest('[data-fin]')){f.fermer();examFin();}});}
+function examFin(){var E=S.examCur,vd=blancOf(E.id).qs.length-examFaits(),am=Object.keys(E.mk||{}).length;demande('Terminer l’épreuve ?',(vd?'Il reste '+pl(vd,'question')+' sans réponse. ':'')+(am?pl(am,'question')+' à revoir. ':'')+'Tu passeras à la correction, sans pouvoir modifier ta copie.','Terminer').then(function(o){if(o&&S.examCur&&S.examCur.phase==='run'){S.examCur.phase='grade';S.examCur.endAt=Date.now();S.examCur.cur=0;save();exitFS();window.scrollTo(0,0);route();}});}
+// change de question sans quitter l'écran : la copie, le dossier et la place dans chaque volet sont gardés
+function examVa(i){var E=S.examCur,b=E&&blancOf(E.id);if(!b)return;E.cur=Math.max(0,Math.min(b.qs.length-1,i));save();
+  if(E.phase==='grade'){vCopie(b,E,'--tc:'+cable(b.color));window.scrollTo(0,0);}
+  else{$('#eq').innerHTML=examQuestion(b,E);defile($('#eq'));examAuto(b,E);examVue('q');examNav();EXY.q=0;$('#eq').scrollTop=0;window.scrollTo(0,0);examPied(b,E);}
+  var h=$('#eqt');if(h)h.focus({preventScroll:true});}
+function examPied(b,E){var i=E.cur||0,p=$('#epied');if(p)p.innerHTML='<button type="button" class="rond" data-act="eq" data-i="'+(i-1)+'"'+(i?'':' disabled')+' aria-label="Question précédente">'+ico('back')+'</button><button type="button" class="btn" data-act="eliste">Question '+(i+1)+' sur '+b.qs.length+'</button>'+(i<b.qs.length-1?'<button type="button" class="btn pri" data-act="eq" data-i="'+(i+1)+'" aria-label="Question suivante">Suivante</button>':'<button type="button" class="btn pri" data-act="efinish">Terminer</button>');}
+function examQuestion(b,E){var i=E.cur||0,e=b.qs[i],t=theme(e.t)||{},x=examDocs(b,e),mk=!!(E.mk||{})[i],mn=Math.max(1,Math.round(E.dur*e.pts/examTot(b)/60));
+  return '<article style="'+tc(t)+'"><p class="epart">'+esc(partieDe(b,i))+'</p><h2 class="et" id="eqt" tabindex="-1">'+(i+1)+'. '+esc(e.title)+'</h2><div class="eh"><span>'+pts(e.pts)+'</span><span>environ '+mn+' min</span></div>'+
+    (x.l.length?'<div class="edocs"><span>'+(x.l.length>1?'Documents utiles':'Document utile')+'</span>'+x.l.map(function(n){return '<button type="button" class="btn sm" data-act="edoc" data-saut data-d="'+n+'">'+ico('clip','sm')+esc(b.docs[n][0])+'</button>';}).join('')+'</div>':'')+
+    '<div class="en rt">'+md(x.t,e.docs)+'</div>'+(e.simple?'<details class="motsimples"><summary>'+ico('chat','sm')+'La question en mots simples</summary><div class="rt simplebox">'+md(e.simple)+'</div></details>':'')+
+    '<textarea class="ans" data-act="eans" data-i="'+i+'" aria-label="Ta réponse à la question '+(i+1)+'" placeholder="Ta réponse">'+esc(E.ans[i]||'')+'</textarea><div class="row"><button type="button" class="btn'+(mk?' sel':'')+'" data-act="emark" aria-pressed="'+mk+'">À revoir plus tard</button><span class="muted small">Enregistré au fur et à mesure</span></div></article>';}
+function examAuto(b,E){var L=examDocs(b,b.qs[E.cur||0]).l;if(L.length&&L.indexOf(EXD)<0)examDoc(L[0]);}
+function examDoc(n,saut){EXD=n;$$('#ed [data-doc]').forEach(function(x){x.hidden=x.getAttribute('data-doc')!==n;});$$('#ed [data-act=edoc]').forEach(function(x){var on=x.getAttribute('data-d')===n;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);if(on&&x.parentNode.scrollTo)x.parentNode.scrollTo(x.offsetLeft-20,0);});
+  var c=$('#edc');if(c)c.scrollTop=0;EXY.d=0;if(saut)examVue('d');}
+// sur téléphone, un seul volet à la fois ; chacun retrouve l'endroit où on l'avait laissé
+function examVue(v){var r=$('#epr');if(!r||r.getAttribute('data-vue')===v)return;EXY[r.getAttribute('data-vue')]=window.scrollY;r.setAttribute('data-vue',v);$$('[data-act=evue]',r).forEach(function(x){var on=x.getAttribute('data-v')===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});window.scrollTo(0,EXY[v]||0);}
+function vEpreuve(b,E,col){enterExam(true);EXD=null;EXY={};var fs=document.documentElement.requestFullscreen,D=[['',['Présentation',b.ctx]]].concat((b.docOrder||[]).map(function(n){return [n,b.docs[n]];}));
+  setView('<div class="epr" id="epr" data-vue="q" style="'+col+'"><header class="epr-t"><button type="button" class="rond" data-act="equit" aria-label="Mettre l’épreuve de côté">'+ico('x')+'</button><span class="clock" id="eclock" role="timer">--:--:--</span><h1>'+esc(b.title)+'</h1><span class="ecpt"><span id="ecount"></span><span> répondues</span></span>'+(fs?'<button type="button" class="rond" data-act="efs" aria-label="Plein écran">'+ico('expand')+'</button>':'')+'<button type="button" class="btn sm" data-act="efinish">Terminer</button></header>'+
+    '<nav class="epr-n" id="enav" aria-label="Questions"></nav>'+
+    '<div class="epr-s"><div class="seg" role="group" aria-label="Volet affiché"><button type="button" class="on" aria-pressed="true" data-act="evue" data-v="q">Question</button><button type="button" aria-pressed="false" data-act="evue" data-v="d">Dossier</button></div></div>'+
+    '<section class="epr-d" id="ed" aria-label="Dossier technique"><div class="seg" role="group" aria-label="Documents">'+D.map(function(x,i){return '<button type="button" data-act="edoc" data-d="'+x[0]+'" aria-label="'+esc(x[1][0])+'">'+esc(x[1][0].split(' :')[0])+'</button>';}).join('')+'</div><div class="edc" id="edc" tabindex="0" role="region" aria-label="Document affiché">'+D.map(function(x){return '<div class="rt" data-doc="'+x[0]+'" hidden>'+(x[0]?'<h3>'+esc(x[1][0].replace(/^DT\d+ : ./,function(m){return m.slice(-1).toUpperCase();}))+'</h3>':'')+md(x[1][1],b.docs)+'</div>';}).join('')+'</div></section>'+
+    '<section class="epr-q" id="eq" aria-label="Question">'+examQuestion(b,E)+'</section><footer class="epr-p" id="epied"></footer></div>',b.title,{immersif:1});
+  examDoc('');examAuto(b,E);examNav();examPied(b,E);examTick();}
+/* ---------- la correction : sa copie à côté du corrigé, un élément attendu après l'autre ---------- */
+function examGot(b,E,i){var l=(E.el||{})[i];if(!l)return (E.grade[i]||0)*b.qs[i].pts;return bareme(b,i).reduce(function(s,x,k){return s+(l[k]?x[0]:0);},0);}
+// une question notée « réussie » avant le barème détaillé a tous ses éléments cochés
+function examEl(b,E,i){var l=(E.el||{})[i];return l||(E.grade[i]===1?bareme(b,i).map(function(){return 1;}):[]);}
+function examNote(i){var E=S.examCur,b=blancOf(E.id);E.el=E.el||{};E.el[i]=E.el[i]||[];var B=bareme(b,i);E.grade[i]=B.every(function(x,k){return E.el[i][k];})?1:Math.round(examGot(b,E,i)/b.qs[i].pts*1000)/1000;}
+function examTotal(i){var E=S.examCur,b=blancOf(E.id),x=$('#epts');if(x)x.textContent=nf(examGot(b,E,i))+' sur '+nf(b.qs[i].pts);}
+function examSuite(){var E=S.examCur,b=blancOf(E.id),n=b.qs.length,c=E.cur||0;for(var k=1;k<=n;k++){var i=(c+k)%n;if(E.grade[i]===undefined)return examVa(i);}examVa(c);}
+function vCopie(b,E,col){var i=E.cur||0,e=b.qs[i],t=theme(e.t)||{},r=(E.ans[i]||'').trim(),nG=Object.keys(E.grade).length,n=b.qs.length,l=examEl(b,E,i),fini=nG>=n,
+    vides=b.qs.filter(function(q,k){return E.grade[k]===undefined&&!(E.ans[k]||'').trim();}).length,x=examDocs(b,e);
+  setView('<div style="'+col+'">'+tete('Corrige ta copie','Coche ce qui se trouve vraiment dans ta réponse : les points s’additionnent.')+
+    '<div class="timer"><button type="button" class="btn sm tel" data-act="eliste">Question '+(i+1)+' sur '+n+'</button><span class="ecpt"><span id="ecount"></span><span> corrigées</span></span><span class="sp"></span><button type="button" class="btn sm pri" data-act="eresult" id="eres">Voir ma note</button></div><nav class="epr-n" id="enav" aria-label="Questions"></nav>'+(vides>1?'<button type="button" class="btn sm" data-act="evides">Compter 0 aux '+vides+' questions vides</button>':'')+
+    '<article class="copie" style="'+tc(t)+'"><div class="cop-t"><p class="epart">'+esc(partieDe(b,i))+'</p><h2 class="et" id="eqt" tabindex="-1">'+(i+1)+'. '+esc(e.title)+'</h2><details class="enonce"><summary>Relire l’énoncé</summary><div class="rt">'+md(x.t,e.docs)+x.l.map(function(d){return docBox(d,b.docs);}).join('')+'</div></details></div>'+
+    '<section class="cop-r"><h3>Ta réponse</h3>'+(r?'<pre class="mine">'+esc(E.ans[i])+'</pre>':'<p class="muted">Rien d’écrit ici. Si tu as répondu sur papier, compare avec ta feuille.</p>')+'</section>'+
+    '<section class="cop-c"><h3>Corrigé</h3><div class="rt">'+md(e.sol,e.docs)+'</div></section>'+
+    '<section class="cop-b"><h3>Ce qui rapporte des points</h3>'+bareme(b,i).map(function(x,k){return '<label class="chki'+(l[k]?' on':'')+'"><input type="checkbox" data-act="eel" data-k="'+k+'"'+(l[k]?' checked':'')+'><span class="box">'+ico('check')+'</span><span class="rt">'+esc(x[1])+'</span><b class="nb">'+nf(x[0])+'</b></label>';}).join('')+
+      '<p class="cop-s"><b class="nb" id="epts"></b><span class="muted"> points</span></p><div class="row"><button type="button" class="btn pri big" data-act="'+(fini?'eresult':'egrade')+'">'+(fini?'Voir ma note':'Valider cette question')+'</button>'+(fini?'':'<button type="button" class="btn big" data-act="etout">Tout est juste</button>')+'</div></section></article>'+
+    '<p class="muted small">Ce barème est celui de l’appli : il t’aide à te corriger, ce n’est pas un barème officiel.</p></div>','Correction');
+  examNav();examTotal(i);}
+/* ---------- le bilan : la note, puis où sont partis les points et le temps ---------- */
+function vBilan(b,E,col){var R=E.result,note=R.note,fr=function(x){return x.toFixed(1).replace('.',',');},tot=examTot(b),hist=S.exams.filter(function(x){return x.id===b.id;}),av=hist[hist.length-2],parts=[],cur=null,justes=0,perdu=[],lent=[];
+  b.qs.forEach(function(e,i){if(!cur||b.parts&&b.parts[i+1]){cur={n:partieDe(b,i)||'Questions',g:0,p:0};parts.push(cur);}var g=examGot(b,E,i),s=(E.tq||{})[i]||0,c=E.dur*e.pts/tot;cur.g+=g;cur.p+=e.pts;if(g>=e.pts-.001)justes++;else perdu.push({e:e,i:i,g:g,p:e.pts-g});if(s>300&&s>c*1.5)lent.push({e:e,i:i,s:s,c:c});});
+  perdu.sort(function(x,y){return y.p-x.p||x.i-y.i;});lent.sort(function(x,y){return (y.s-y.c)-(x.s-x.c);});
+  var ligne=function(x){var l=(E.el||{})[x.i],m=l?bareme(b,x.i).filter(function(y,k){return !l[k];}):[];return '<li style="'+tc(theme(x.e.t)||{})+'"><div><a href="#ex/'+x.e.id+'">'+(x.i+1)+'. '+esc(x.e.title)+'</a><b class="nb">'+nf(x.g)+' sur '+nf(x.e.pts)+'</b></div>'+(m.length?'<ul>'+m.map(function(y){return '<li>'+esc(y[1])+'</li>';}).join('')+'</ul>':'')+'</li>';};
+  var rang=function(nom,g,p,href,st){return '<div class="statrow"'+(st?' style="'+st+'"':'')+'>'+(href?'<a href="'+href+'">'+noeud()+'<b>'+esc(nom)+'</b></a>':'<b>'+esc(nom)+'</b>')+bar(g/p,st?'var(--tx)':'var(--tc)')+'<b class="nb">'+nf(Math.round(g*10)/10)+' sur '+nf(p)+'</b></div>';};
+  var h='<div class="etroit" style="'+col+'"><h1 style="font-size:var(--t5)">'+esc(b.title)+'</h1><div class="note" id="enote"><b>'+fr(note)+'</b><span>sur 20</span></div><p class="lead">'+(note>=16?'Très bien.':note>=14?'Bien.':note>=12?'Assez bien.':note>=10?'La moyenne est là, il reste de la marge.':'La moyenne n’y est pas encore : commence par les points les plus faciles à reprendre, juste en dessous.')+' '+fr(R.got)+' points sur '+R.tot+', en '+hm(Math.max(1,Math.round(R.dur/60)))+'. +'+R.xp+' XP.'+(av?' La fois d’avant : '+fr(av.note)+' sur 20.':'')+'</p>';
+  h+='<div class="row" style="margin:var(--e5) 0">'+(Object.keys(S.err).length?'<a class="btn pri big" href="#err">Refaire mes erreurs</a>':'')+'<button type="button" class="btn big" data-act="eagain" data-id="'+b.id+'">Repasser ce sujet</button></div>';
+  if(perdu.length)h+='<h2>Où sont partis les points</h2><p class="muted">'+(justes?pl(justes,'question')+' tout'+(justes>1?'es justes':'e juste')+'. ':'')+'Les plus gros manques d’abord.</p><ol class="perdus">'+perdu.slice(0,5).map(ligne).join('')+'</ol>'+(perdu.length>5?'<details class="enonce"><summary>'+(perdu.length>6?'Les '+(perdu.length-5)+' autres questions':'L’autre question')+'</summary><ol class="perdus">'+perdu.slice(5).map(ligne).join('')+'</ol></details>':'');
+  h+='<h2>Par partie</h2><div>'+parts.map(function(p){return rang(p.n,p.g,p.p);}).join('')+'</div><h2>Par thème</h2><div>'+Object.keys(R.per).map(function(k){return [k,R.per[k]];}).sort(function(x,y){return x[1][0]/x[1][1]-y[1][0]/y[1][1];}).map(function(x){var t=theme(x[0])||{};return rang(court(t)||x[0],x[1][0],x[1][1],'#t/'+x[0],tc(t));}).join('')+'</div>';
+  if(lent.length)h+='<h2>Là où le temps a filé</h2><p class="muted">Le temps conseillé suit les points : une question à 2 points ne mérite pas une demi-heure.</p><ul class="lents">'+lent.slice(0,4).map(function(x){return '<li><span>'+(x.i+1)+'. '+esc(x.e.title)+'</span><b class="nb">'+hm(Math.round(x.s/60))+'</b><small>conseillé : '+hm(Math.max(1,Math.round(x.c/60)))+'</small></li>';}).join('')+'</ul>';
+  setView(h+'</div>','Résultat');
+  if(!R.cele){R.cele=1;save();var nb=$('#enote b');UI.monte(nb,note,1);if(note>=10)setTimeout(function(){var c=centerOf(nb);confetti(c[0],c[1],note>=14?90:60);},800);}}
 function examLeft(){var E=S.examCur;return Math.max(0,Math.round((E.start+E.dur*1000-Date.now())/1000));}
 function examTick(){var E=S.examCur;if(!E||E.phase!=='run')return;var c=$('#eclock');var s=examLeft();
-  if(c){c.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(function(n){return String(n).padStart(2,'0')}).join(':');c.classList.toggle('low',s<600);var b=blancOf(E.id),ct=$('#ecount');if(ct)ct.textContent=examFaits()+' sur '+b.qs.length;}
-  if(s<=0){E.phase='grade';E.endAt=Date.now();save();toast('Temps écoulé : passe à la correction');exitFS();if(curRoute().indexOf('exam/')===0)route();}}
+  if(c){c.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(function(n){return String(n).padStart(2,'0')}).join(':');c.classList.toggle('low',s<600);
+    if(!document.hidden){E.tq=E.tq||{};var q=E.cur||0;E.tq[q]=(E.tq[q]||0)+1;if(E.tq[q]%30===0)save();}
+    [30,10].forEach(function(m){if(s<=m*60&&s>m*60-5&&E.dur>m*60&&E.av!==m){E.av=m;save();toast('Il reste '+m+' minutes');}});}
+  if(s<=0){E.phase='grade';E.endAt=E.start+E.dur*1000;E.cur=0;save();toast('Temps écoulé : passe à la correction');exitFS();if(curRoute().indexOf('exam/')===0)route();}}
 setInterval(examTick,1000);
 function exitFS(){try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
 function examResult(){var E=S.examCur,b=REV.blancs.filter(function(x){return x.id===E.id})[0],got=0,tot=0,per={};
   b.qs.forEach(function(e,i){var g=E.grade[i]||0;got+=g*e.pts;tot+=e.pts;var p=per[e.t]||(per[e.t]=[0,0]);p[0]+=g*e.pts;p[1]+=e.pts;
     var s=ex(e.id);if(g===1){s.ok=(s.ok||0)+1;s.last='ok';}else{s.ko=(s.ko||0)+1;s.last='ko';S.err[e.id]={n:0,d:Date.now()};}});
-  var note=Math.round(200*got/tot)/10,xp=50+Math.round(note*5);
+  got=Math.round(got*10)/10;Object.keys(per).forEach(function(k){per[k][0]=Math.round(per[k][0]*100)/100;});var note=Math.round(200*got/tot)/10,xp=50+Math.round(note*5);
   E.result={note:note,got:got,tot:tot,per:per,dur:Math.round(((E.endAt||Date.now())-E.start)/1000),xp:xp};E.phase='done';
   S.exams.push({id:E.id,d:Date.now(),note:note,per:per});addXP(xp);renderNav();route();}
 
@@ -1377,6 +1443,7 @@ document.addEventListener('keydown',function(ev){
   var tag=document.activeElement&&document.activeElement.tagName,typing=/INPUT|TEXTAREA|SELECT/.test(tag)||!!(document.activeElement&&document.activeElement.isContentEditable)||curRoute().indexOf('labo/')===0;
   if(typing||ev.ctrlKey||ev.metaKey||ev.altKey||!$('#palette').hidden||UI.ouverte()||document.querySelector('.wel'))return;
   var k=ev.key,r=curRoute();
+  if($('#epr')){if(k==='ArrowRight'||k==='ArrowLeft'){var ec=(S.examCur.cur||0)+(k==='ArrowRight'?1:-1);if(ec>=0&&ec<blancOf(S.examCur.id).qs.length)examVa(ec);}return;}
   if(r==='flash'&&FCS&&FCS.cur){if(k===' '||k==='Enter'){if(tag==='BUTTON')return;ev.preventDefault();if(k===' '||!FCS.flip)fcFlip();return;}if(/^[1-4]$/.test(k)&&FCS.flip){fcNote(+k);return;}if((k==='ArrowRight'||k==='ArrowLeft')&&FCS.flip){fcNote(k==='ArrowRight'?3:1);return;}}
   if(r==='quiz'&&QZ&&!QZ.done){var idx='1234abcd'.indexOf(k.toLowerCase());if(idx>=0&&!QZ.answered){var opts=$$('.opt',V);var o=opts[idx%4];if(o){o.click();}return;}if(k==='Enter'&&QZ.answered){ev.preventDefault();var nb=$('[data-act=qnext]');if(nb)nb.click();return;}}
   if(k==='?'){helpOpen();return;}
